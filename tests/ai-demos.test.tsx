@@ -25,7 +25,7 @@ describe("ChatMessage streaming demo", () => {
     expect(screen.getByRole("button", { name: "Stop response" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Reset response" }));
     expect(within(article).getByRole("status")).toHaveTextContent("Ready to preview");
-    expect(within(article).getByText("Start the preview to watch a response arrive.")).toBeInTheDocument();
+    expect(within(article).getByText("Keep the primary action easy to find, with clear labels and keyboard access.")).toBeInTheDocument();
     view.unmount();
     expect(vi.getTimerCount()).toBe(0);
   });

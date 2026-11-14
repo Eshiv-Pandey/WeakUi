@@ -25,6 +25,6 @@ export function ThinkingIndicator({ label = "Thinking", active = true, announce 
     return () => { observer?.disconnect(); document.removeEventListener("visibilitychange", sync); media.removeEventListener("change", sync); };
   }, [active]);
   return <div ref={ref} className={uiClass("ui-thinking-indicator", className)} data-appearance={appearance} data-motion="paused" role={announce ? "status" : undefined} aria-live={announce ? "polite" : undefined} aria-atomic={announce || undefined}>
-    <span className="ui-thinking-dots" aria-hidden="true"><span /><span /><span /></span><span>{label.trim() || "Thinking"}</span>
+    <span className="ui-thinking-dots" aria-hidden="true">{Array.from({ length: 9 }, (_, index) => <span key={index} />)}</span><span>{label.trim() || "Thinking"}</span>
   </div>;
 }

@@ -11,7 +11,7 @@ export function FilmStrip({ photos = KEEPSAKE_PHOTOS, onSelect, theme = "auto", 
   const [selectedId, setSelectedId] = useState(photos[0]?.id), resolved = useCreativeTheme(theme), selected = photos.find((photo) => photo.id === selectedId) ?? photos[0];
   const clipId = useId().replace(/:/g, "");
   return <section className={["creative-surface interaction-surface film-strip", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} aria-label={label}>
-    <div className="film-strip-scroll" aria-label="Film photographs"><div className="film-strip-line">
+    <div className="film-strip-scroll" role="region" tabIndex={0} aria-label="Film photographs"><div className="film-strip-line">
       {photos.length === 0 && <p className="keepsake-empty">Add photos to fill the film frames.</p>}
       {photos.map((photo, index) => <div className="film-hanging-frame" key={photo.id} style={{ "--film-rotation": `${[-6, 36, 5, -10, 9][index % 5]}deg` } as CSSProperties}><button className="film-frame" type="button" aria-label={`Select ${photo.title}, frame ${String(index + 1).padStart(2, "0")} A`} aria-pressed={selected?.id === photo.id} onClick={() => { setSelectedId(photo.id); onSelect?.(photo); }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

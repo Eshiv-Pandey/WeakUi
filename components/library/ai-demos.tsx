@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { Appearance } from "../ui/appearance";
 import { Button } from "../ui/button";
@@ -55,11 +56,11 @@ export function ChatMessageDemo({ appearance, thumbnail = false }: { appearance:
     const interval = window.setInterval(() => dispatch("tick"), 80);
     return () => window.clearInterval(interval);
   }, [stream.mode, thumbnail]);
-  const content = thumbnail ? "Keep the primary action easy to find, with clear labels and keyboard access." : responseWords.slice(0, stream.position).join("");
+  const content = thumbnail || stream.mode === "idle" ? "Keep the primary action easy to find, with clear labels and keyboard access." : responseWords.slice(0, stream.position).join("");
   const label = stream.mode === "streaming" ? "Responding" : stream.mode === "stopped" ? "Response stopped" : stream.mode === "complete" ? "Response complete" : "Ready to preview";
   return <div className="demo-stack launch-chat-demo"><div>
     <ChatMessage role="user" appearance={appearance}>How can I simplify this interface?</ChatMessage>
-    <ChatMessage role="assistant" author="Workspace helper" appearance={appearance} status={stream.mode === "streaming" ? "streaming" : "complete"} statusLabel={thumbnail ? "" : label}>
+    <ChatMessage role="assistant" author="Workspace helper" appearance={appearance} status={stream.mode === "streaming" ? "streaming" : "complete"} timestamp="10:42" dateTime="2026-11-15T10:42:00Z" statusLabel={thumbnail ? "" : label}>
       {content ? <Markdown content={content} appearance={appearance} /> : <p className="launch-ai-placeholder">Start the preview to watch a response arrive.</p>}
     </ChatMessage>
   </div>{!thumbnail && <><div className="demo-row"><Button appearance={appearance} onClick={() => dispatch("start")} disabled={stream.mode === "streaming"}>Start response</Button><Button appearance={appearance} variant="secondary" onClick={() => dispatch("stop")} disabled={stream.mode !== "streaming"}>Stop response</Button><Button appearance={appearance} variant="ghost" onClick={() => dispatch("reset")} disabled={stream.mode === "idle"}>Reset response</Button></div><p className="demo-feedback">This local preview streams a fixed example. It does not contact a model.</p></>}</div>;
@@ -69,7 +70,7 @@ function PromptInputDemo({ appearance, thumbnail }: { appearance: Appearance; th
   const [draft, setDraft] = useState(""), [model, setModel] = useState("swift"), [submitting, setSubmitting] = useState(false), [feedback, setFeedback] = useState("");
   const [attachments, setAttachments] = useState<PromptAttachment[]>([]), nextFile = useRef(0);
   useEffect(() => { if (!submitting) return; const timer = window.setTimeout(() => setSubmitting(false), 1600); return () => window.clearTimeout(timer); }, [submitting]);
-  return <div className="demo-stack"><PromptInput appearance={appearance} value={draft} onValueChange={setDraft} onSubmit={(text) => { setFeedback(text.trim() ? `Submitted to the local preview: ${text}` : `Submitted ${attachments.length} attachment${attachments.length === 1 ? "" : "s"} to the local preview.`); setDraft(""); setAttachments([]); setSubmitting(true); }} submitting={submitting} onStop={() => { setSubmitting(false); setFeedback("Response stopped in this preview."); }} label="Your message" description={thumbnail ? undefined : "Enter sends. Shift+Enter adds a line. Files stay in this preview."} toolbar={thumbnail ? undefined : <ModelPicker appearance={appearance} label="Response model" options={demoModels} value={model} onValueChange={setModel} />} attachments={attachments} onRemoveAttachment={(id) => setAttachments((current) => current.filter((file) => file.id !== id))} onFilesSelected={thumbnail ? undefined : (files) => { const incoming = files.map((file) => ({ id: String(++nextFile.current), name: file.name, detail: `${Math.max(1, Math.ceil(file.size / 1024))} KB` })); setAttachments((current) => [...current, ...incoming]); }} />{!thumbnail && <p className="demo-feedback launch-submitted-text" role="status">{submitting ? "Preparing the local preview response." : feedback || "Send a draft to try the composer."}</p>}</div>;
+  return <div className="demo-stack"><PromptInput appearance={appearance} value={draft} onValueChange={setDraft} onSubmit={(text) => { setFeedback(text.trim() ? `Submitted to the local preview: ${text}` : `Submitted ${attachments.length} attachment${attachments.length === 1 ? "" : "s"} to the local preview.`); setDraft(""); setAttachments([]); setSubmitting(true); }} submitting={submitting} onStop={() => { setSubmitting(false); setFeedback("Response stopped in this preview."); }} label="Your message" description={thumbnail ? undefined : "Enter sends. Shift+Enter adds a line. Files stay in this preview."} toolbar={<ModelPicker compact appearance={appearance} label="Response model" options={demoModels} value={model} onValueChange={setModel} />} attachments={attachments} onRemoveAttachment={(id) => setAttachments((current) => current.filter((file) => file.id !== id))} onFilesSelected={thumbnail ? undefined : (files) => { const incoming = files.map((file) => ({ id: String(++nextFile.current), name: file.name, detail: `${Math.max(1, Math.ceil(file.size / 1024))} KB` })); setAttachments((current) => [...current, ...incoming]); }} />{!thumbnail && <p className="demo-feedback launch-submitted-text" role="status">{submitting ? "Preparing the local preview response." : feedback || "Send a draft to try the composer."}</p>}</div>;
 }
 
 function ToolCallDemo({ appearance, thumbnail }: { appearance: Appearance; thumbnail: boolean }) {
@@ -80,7 +81,7 @@ function ToolCallDemo({ appearance, thumbnail }: { appearance: Appearance; thumb
 function AgentStatusDemo({ appearance, thumbnail }: { appearance: Appearance; thumbnail: boolean }) {
   const [state, setState] = useState<AgentState>("working");
   const details: Record<AgentState, string> = { idle: "Choose a task to begin.", thinking: "Considering the available information.", working: "Reading the selected project files.", waiting: "A source needs your selection.", complete: "The requested work is ready to review.", error: "The source is unavailable. Choose another source or try again." };
-  return <div className="demo-stack"><AgentStatus appearance={appearance} status={state} detail={details[state]} />{!thumbnail && <Select appearance={appearance} label="Agent state" value={state} onValueChange={(next) => setState(next as AgentState)} options={["idle", "thinking", "working", "waiting", "complete", "error"].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))} />}</div>;
+  return <div className="demo-stack"><AgentStatus appearance={appearance} status={state} label={state === "working" ? "Reading project sources" : undefined} detail={details[state]} sources={<><Link href="/docs">Component guide</Link><Link href="/components/markdown">Markdown</Link><Link href="/components/prompt-input">Prompt input</Link></>} />{!thumbnail && <Select appearance={appearance} label="Agent state" value={state} onValueChange={(next) => setState(next as AgentState)} options={["idle", "thinking", "working", "waiting", "complete", "error"].map((value) => ({ value, label: value.charAt(0).toUpperCase() + value.slice(1) }))} />}</div>;
 }
 
 function ThinkingDemo({ appearance, thumbnail }: { appearance: Appearance; thumbnail: boolean }) {

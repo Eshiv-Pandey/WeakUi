@@ -13,8 +13,8 @@ import "../../styles/atmosphere-demos.css";
 export type AtmosphereSlug = "electric-bolt" | "satin-waves" | "contour-landscape" | "phosphor-screen";
 type Control = { key: string; label: string; min: number; max: number; step: number; value: number };
 const SETTINGS: Record<AtmosphereSlug, { colors: readonly [string, string, string]; alternatives: readonly [string, string, string]; controls: readonly Control[] }> = {
-  "electric-bolt": { colors: ["#78a8ff", "#e9f4ff", "#0d101a"], alternatives: ["#7be4d1", "#ecfff8", "#0e2020"], controls: [
-    { key: "spread", label: "Arc spread", min: .2, max: 2, step: .1, value: 1 }, { key: "branches", label: "Forks", min: 0, max: 6, step: 1, value: 4 }, { key: "glow", label: "Glow", min: 0, max: 2, step: .1, value: 1 },
+  "electric-bolt": { colors: ["#4d6bff", "#eff5ff", "#120f17"], alternatives: ["#7be4d1", "#ecfff8", "#0e2020"], controls: [
+    { key: "spread", label: "Arc spread", min: .2, max: 2, step: .1, value: 1 }, { key: "branches", label: "Forks", min: 0, max: 6, step: 1, value: 3 }, { key: "glow", label: "Glow", min: 0, max: 2, step: .1, value: 1 },
   ] },
   "satin-waves": { colors: ["#7861d4", "#b8a6f1", "#100e21"], alternatives: ["#759e8b", "#e7ead0", "#20332f"], controls: [
     { key: "folds", label: "Fold count", min: 2, max: 12, step: 1, value: 5 }, { key: "drape", label: "Drape", min: 0, max: 2, step: .1, value: .8 }, { key: "sheen", label: "Sheen", min: 0, max: 2, step: .1, value: 1 }, { key: "angle", label: "Fabric angle", min: -180, max: 180, step: 1, value: -35 },
@@ -22,7 +22,7 @@ const SETTINGS: Record<AtmosphereSlug, { colors: readonly [string, string, strin
   "contour-landscape": { colors: ["#669ecb", "#a6d6f1", "#0d111b"], alternatives: ["#99b9af", "#e5b273", "#142e2c"], controls: [
     { key: "levels", label: "Contour count", min: 6, max: 40, step: 1, value: 24 }, { key: "elevation", label: "Elevation", min: .25, max: 2, step: .05, value: 1 }, { key: "lineWidth", label: "Line weight", min: .5, max: 2.5, step: .1, value: 1 }, { key: "scale", label: "Map scale", min: .5, max: 3, step: .1, value: 1 },
   ] },
-  "phosphor-screen": { colors: ["#df6eb5", "#8d7df4", "#100e18"], alternatives: ["#d8b97e", "#ec8f7a", "#201b15"], controls: [
+  "phosphor-screen": { colors: ["#c755f7", "#942dee", "#120f17"], alternatives: ["#d8b97e", "#ec8f7a", "#201b15"], controls: [
     { key: "density", label: "Signal density", min: 4, max: 24, step: 1, value: 10 }, { key: "curvature", label: "Lens curvature", min: 0, max: 1, step: .05, value: .35 }, { key: "scanlines", label: "Scanlines", min: 0, max: 1, step: .05, value: .65 }, { key: "chromatic", label: "Color separation", min: 0, max: 2, step: .1, value: .5 },
   ] },
 };

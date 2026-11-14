@@ -5,13 +5,14 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     slug: "chat-message", name: "ChatMessage", category: "AI & chat",
     description: "A readable conversation message with author metadata and stable streaming announcements.",
     props: [
+      { name: "presentation", type: "bubble | transcript", defaultValue: "bubble", description: "Compact asymmetric bubbles, or an author-led transcript. Bubble timestamps reveal on click or through the time button." },
       { name: "role / children", type: "user | assistant | system | tool / ReactNode", defaultValue: "required", description: "Message identity and plain or rich response content." },
       { name: "author / avatar / metadata", type: "string / ReactNode / ReactNode", defaultValue: "Role label / Not set / Not set", description: "Author display, decorative inert avatar and supplementary metadata." },
       { name: "status / statusLabel", type: "complete | sending | streaming | error / string", defaultValue: "complete / State label", description: "Marks busy content and announces a stable status without reading every streamed token." },
       { name: "timestamp / dateTime", type: "ReactNode / string", defaultValue: "Not set", description: "Human-readable time and an optional machine-readable date." },
       { name: "actions", type: "ReactNode", defaultValue: "Not set", description: "Application-owned copy, feedback or retry controls in a named action group." },
     ],
-    keyboard: "The article does not add a focus stop. Its actions and links remain reachable with Tab. Streaming updates mark the content busy and announce state separately from the changing response.",
+    keyboard: "The article does not add a focus stop. Tab reaches actions, links and the optional timestamp toggle. Streaming updates mark the content busy and announce state separately from the changing response.",
     usageImports: ['import { Markdown } from "./components/ui/markdown";'],
     usage: '<ChatMessage appearance="polished" role="assistant" author="Workspace helper"><Markdown appearance="polished" content="Start with clear labels and a single useful action." /></ChatMessage>',
     file: "components/ui/chat-message.tsx",
@@ -20,6 +21,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     slug: "prompt-input", name: "PromptInput", category: "AI & chat",
     description: "A controlled prompt composer with keyboard submission, model controls and local attachment selection.",
     props: [
+      { name: "layout / onVoiceInput", type: "compact | expanded / () => void", defaultValue: "compact / Not set", description: "Single-row composer that grows with the draft, or a larger writing surface. An optional microphone callback is owned by your app." },
       { name: "value / onValueChange / onSubmit", type: "string / (value: string) => void / (value: string) => void", defaultValue: "required", description: "The application owns the draft, transport and clearing behavior. Submission preserves the exact string." },
       { name: "submitting / onStop", type: "boolean / () => void", defaultValue: "false / Not set", description: "Block repeat sends and optionally expose a Stop response action while retaining the draft." },
       { name: "enterBehavior", type: "submit | newline", defaultValue: "submit", description: "Choose Enter submission or native newline behavior. Shift+Enter always keeps a newline." },
@@ -51,6 +53,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     slug: "agent-status", name: "AgentStatus", category: "AI & chat",
     description: "Readable agent activity with a static symbol and a clear next-step description.",
     props: [
+      { name: "sources", type: "ReactNode", defaultValue: "Not set", description: "Optional compact source links or chips beneath the activity." },
       { name: "status", type: "idle | thinking | working | waiting | complete | error", defaultValue: "required", description: "Caller-owned activity state, represented by a symbol and text rather than invented progress." },
       { name: "label / detail", type: "string / ReactNode", defaultValue: "State label / Not set", description: "A concise activity name and optional supporting context." },
       { name: "announce", type: "boolean", defaultValue: "true", description: "Disable when a surrounding message already announces the same status." },
@@ -75,6 +78,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     slug: "model-picker", name: "ModelPicker", category: "AI & chat",
     description: "Choose a model by name, provider and capability with accessible selection and typeahead.",
     props: [
+      { name: "compact", type: "boolean", defaultValue: "false", description: "Inline model selector with a hidden visual label and retained accessible name." },
       { name: "options", type: "ModelOption[]", defaultValue: "required", description: "Unique values, labels and optional provider, description, capability tags and disabled state." },
       { name: "value / defaultValue / onValueChange", type: "string / string / (value: string) => void", defaultValue: "Not set", description: "Controlled or initial selected model." },
       { name: "label / description / error", type: "string", defaultValue: "Model / Not set / Not set", description: "Named selection with linked help or validation feedback." },

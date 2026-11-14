@@ -8,6 +8,7 @@ export type AgentStatusProps = AppearanceProps & {
   status: AgentState;
   label?: string;
   detail?: ReactNode;
+  sources?: ReactNode;
   /** Turn off when a parent already announces the same status. */
   announce?: boolean;
 };
@@ -18,10 +19,10 @@ const states: Record<AgentState, { label: string; icon: AIGlyphName }> = {
   complete: { label: "Complete", icon: "check" }, error: { label: "Needs attention", icon: "error" },
 };
 
-export function AgentStatus({ status, label, detail, announce = true, appearance = "polished", className }: AgentStatusProps) {
+export function AgentStatus({ status, label, detail, sources, announce = true, appearance = "polished", className }: AgentStatusProps) {
   const state = states[status];
   return <div className={uiClass("ui-agent-status", className)} data-appearance={appearance} data-status={status} role={announce ? "status" : undefined} aria-live={announce ? "polite" : undefined} aria-atomic={announce || undefined}>
-    <span className="ui-agent-symbol"><AIGlyph name={state.icon} /></span>
-    <div><span className="ui-agent-label">{label?.trim() || state.label}</span>{detail && <div className="ui-agent-detail">{detail}</div>}</div>
+    <span className="ui-agent-symbol"><AIGlyph name={status === "working" || status === "thinking" ? "activity" : state.icon} /></span>
+    <div><span className="ui-agent-label">{label?.trim() || state.label}</span>{detail && <div className="ui-agent-detail">{detail}</div>}{sources && <div className="ui-agent-sources" aria-label="Sources">{sources}</div>}</div>
   </div>;
 }

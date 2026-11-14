@@ -17,3 +17,8 @@
   .launch-chat-demo .demo-row { gap: 8px; }
   .launch-chat-demo .demo-row > .pixel-button { flex: 1; padding-inline: 8px; }
 }
+
+.launch-chat-demo { width: 100%; max-width: 607px; margin-inline: auto; }
+.launch-chat-demo .ui-chat-message[data-presentation="bubble"] { padding-block: 5px; }
+.agent-map-conversation { display: grid; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto; font-size: 14px; line-height: 1.65; }
+.agent-map-conversation > p { margin: 0; }

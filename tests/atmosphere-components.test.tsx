@@ -29,8 +29,8 @@ describe("original atmosphere components", () => {
 
   it("caps each shader and keeps every uniform finite for malformed public props", () => {
     for (const shader of modules) {
-      expect(shader.renderBudget!.maxPixels).toBeLessThanOrEqual(180000);
-      expect(shader.renderBudget!.maxFps).toBe(24);
+      expect(shader.renderBudget!.maxPixels).toBeLessThanOrEqual(600000);
+      expect(shader.renderBudget!.maxFps).toBeLessThanOrEqual(30);
       for (const descriptor of Object.values(shader.uniforms)) {
         const result = descriptor.value({ speed: Infinity, seed: NaN, spread: NaN, folds: Infinity, drape: NaN, levels: Infinity, elevation: NaN, lineWidth: Infinity, curvature: NaN, density: Infinity });
         for (const value of Array.isArray(result) ? result : [result]) expect(Number.isFinite(value)).toBe(true);

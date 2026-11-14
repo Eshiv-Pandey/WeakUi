@@ -182,6 +182,20 @@ describe("ToolCallCard", () => {
 });
 
 describe("message and activity", () => {
+  it("reveals bubble timestamps with pointer and keyboard while retaining transcript times", async () => {
+    const user = userEvent.setup();
+    const view = render(<ChatMessage role="assistant" timestamp="10:42"><p>Ready to review</p></ChatMessage>);
+    expect(screen.queryByText("10:42")).toBeNull();
+    await user.click(screen.getByText("Ready to review"));
+    expect(screen.getByText("10:42")).toBeInTheDocument();
+    const toggle = screen.getByRole("button", { name: "Hide Assistant message time" });
+    toggle.focus(); await user.keyboard("{Enter}");
+    expect(screen.queryByText("10:42")).toBeNull();
+    view.rerender(<ChatMessage presentation="transcript" role="assistant" timestamp="10:42">Ready</ChatMessage>);
+    expect(screen.getByText("10:42")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /message time/ })).toBeNull();
+  });
+
   it("names the message, keeps streaming content out of live announcements and announces state", () => {
     const view = render(<ChatMessage role="assistant" author="Research helper" status="streaming" timestamp="10:42" dateTime="2026-01-01T10:42:00Z" avatar={<button>Decorative avatar</button>} actions={<button>Copy response</button>}><p>Partial response</p></ChatMessage>);
     const article = screen.getByRole("article", { name: "Research helper" });

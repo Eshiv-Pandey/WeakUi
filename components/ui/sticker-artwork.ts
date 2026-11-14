@@ -221,9 +221,9 @@ export const STICKER_ARTWORK = [
   art("bookmark-ribbon", "Bookmark ribbon", "Everyday", "save bookmark reading favorite book orange", "#fba974",
     "M35 14h58v100L64 96l-29 18Z",
     p("M35 14h58v100L64 96l-29 18Z", "#fba974") + p("M64 14h29v100L64 96Z", "#f28267", "none") + spark(64,47,15,"#fff3c4") + line("M43 22v44", "#ffe8d4", 3)),
-  art("peace-hand", "Peace hand", "Everyday", "peace victory two fingers hand gesture yellow", "#ffd16c",
-    "M47 111C37 108 31 99 30 87L23 71C20 63 24 58 30 60L42 70 28 29C25 20 29 15 36 17C42 19 43 23 46 31L57 62 69 23C71 16 76 13 82 16C88 19 87 25 85 31L77 63C82 60 88 65 89 70C96 69 101 74 101 81L98 96C95 107 86 113 77 113Z",
-    p("M47 111C37 108 31 99 30 87L23 71C20 63 24 58 30 60L42 70 28 29C25 20 29 15 36 17C42 19 43 23 46 31L57 62 69 23C71 16 76 13 82 16C88 19 87 25 85 31L77 63C82 60 88 65 89 70C96 69 101 74 101 81L98 96C95 107 86 113 77 113Z", "#ffd16c", ink, 3.4) + p("M70 62Q79 60 83 68L87 77Q88 83 82 87Q76 90 72 85L65 76Q60 68 70 62Z", "#f3ac67", ink, 2.7) + p("M88 69Q98 67 98 77L96 88Q95 97 86 94L79 89Q73 84 79 78Z", "#f3ac67", ink, 2.7) + p("M29 62C34 60 38 64 41 68L60 79C65 82 66 89 61 93C57 96 53 94 49 91L39 86C34 83 31 77 29 72Z", "#ffd16c", ink, 2.8) + line("M68 70q5-2 10 3m7 10 8 3", "#b9784e", 1.8) + line("M50 101Q67 106 81 98", "#b9784e", 2.2) + line("M34 25 45 55m34-33-10 30", "#fff0d5", 3)),
+  art("pocket-compass", "Pocket compass", "Everyday", "compass explore adventure travel north direction brass", "#e5b45e",
+    "M54 27V19a10 10 0 0 1 20 0v8a43 43 0 1 1-20 0Z",
+    c(64,19,10,"#e5b45e") + c(64,19,5,"#fff8e7") + c(64,69,43,"#e5b45e",ink,3) + c(64,69,35,"#fff5d8") + c(64,69,29,"#d7e5d5",ink,1.5) + line("M64 42v7m27 20h-7M64 96v-7M37 69h7",ink,2) + p("M80 45 69 74 48 93 59 64Z","#f07856",ink,2) + p("M69 74 48 93 59 64Z","#557d8b",ink,2) + c(64,69,4,"#fff5d8",ink,2) + line("M34 51q7-16 23-18","#fff5d8",3)),
   art("rainbow-arc", "Rainbow arc", "Everyday", "rainbow colors hope pride bright arch", "#f7949e",
     "M13 109V64a51 51 0 0 1 102 0v45H88V65a24 24 0 0 0-48 0v44Z",
     p("M13 109V64a51 51 0 0 1 102 0v45H98V64a34 34 0 0 0-68 0v45Z", "#f7949e") + p("M30 109V64a34 34 0 0 1 68 0v45H82V64a18 18 0 0 0-36 0v45Z", "#ffd16c") + p("M46 109V64a18 18 0 0 1 36 0v45H68V64a4 4 0 0 0-8 0v45Z", "#85c7bf") + line("M23 55q4-22 24-30", "#ffe0e6", 3)),
@@ -347,7 +347,7 @@ const sharpFacets: Readonly<Partial<Record<StickerName, string>>> = {
   "comet-tail": p("M91 41 107 22 95 56 83 73 74 82 83 60Z", "#ff9319", "none"),
   "infinity-ribbon": p("M14 70Q18 94 33 95C43 95 51 84 59 76L63 80C52 94 43 99 33 99Q18 99 14 82Z", "#1669c9", "none"),
   "link-knot": p("M22 102Q35 115 49 108L60 97 53 103Q38 115 24 101Z", "#168bc6", "none"),
-  "peace-hand": p("M92 96Q89 107 78 109H50L47 106Q73 109 85 100Z", "#ed9c38", "none"),
+  "pocket-compass": p("M82 39Q105 54 100 79Q96 101 76 108", "none", "#ad7839", 3),
 };
 
 function sharpBody(body: string): string {

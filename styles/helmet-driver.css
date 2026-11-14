@@ -19,7 +19,7 @@
 :is(.helmet, .mini-driver) .helmet-blink { transform: scaleY(var(--blink-scale, 1)); }
 :is(.helmet, .mini-driver) :is(.mini-driver-body, .mini-driver-foreground) { transform-origin: 120px 290px; animation: mini-driver-breathe 3.8s ease-in-out infinite; }
 :is(.helmet, .mini-driver) .mini-driver-head { transform-origin: 120px 144px; animation: mini-driver-bob 3.8s ease-in-out infinite; }
-:is(.helmet, .mini-driver) .mini-driver-arm-wave { transform-origin: 158px 157px; }
+:is(.helmet, .mini-driver) .mini-driver-arm-wave { transform-origin: 160px 183px; }
 .mini-driver[data-gesture="wave"] .mini-driver-arm-wave { opacity: 1; animation: mini-driver-raise 240ms cubic-bezier(.16,1,.3,1) both; }
 .mini-driver .driver-hand-wave { transform-origin: 211px 161px; }
 .mini-driver[data-gesture="wave"] .driver-hand-wave { animation: mini-driver-wave 1500ms ease-in-out both; }

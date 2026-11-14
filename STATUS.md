@@ -1,5 +1,17 @@
 # oRangeUi status
 
+## Film, shader and AI/chat follow-up
+
+November 15, 2026: the requested follow-up is implemented on `main`. AgentMap belongs to AI & chat and uses photo cards inside the map, a compact route pill, separate marker hit targets, collision-aware labels and a dark geographic palette. Its demo includes three licensed London place photographs with credits. Route choice, selection, reordering, pan, zoom, expansion and keyboard focus restoration remain available.
+
+The seven AI/chat previews use the closest inspected Kobra counterparts for message bubbles, compact composition, inline model selection, activity/source chips, thinking dots, tool disclosure and code spacing. Bubble timestamps reveal by click or an accessible time button. Transcript messages and expanded composers remain explicit options. Controlled submission preserves draft whitespace, attachments, IME composition, Shift+Enter and stop behavior. Voice input is an optional callback API; the demo does not implement dictation.
+
+ElectricBolt now uses a turbulent gradient-noise discharge with a bright core, corona, filament pockets, pointer bending and click strikes. PhosphorScreen uses quantized plasma, black islands, local bloom, phosphor triads, alternating scanlines and afterglow. Both preserve bounded rendering, motion controls and static fallbacks. EndlessFilm retains its loop with transported cross sections and camera fitting against every ribbon vertex. FilmStrip has uniform 210 by 187 pixel frames and 196 by 147 pixel photo apertures, positive gaps and horizontal clearance on desktop and phone. MiniDriver's right sleeve starts below the helmet and connects to a bent forearm and clear upright thumb. Pocket compass replaces Peace hand; the collection remains at 70 designs. Existing imports of `PeaceHandSticker` and names of `peace-hand` must migrate to `PocketCompassSticker` and `pocket-compass`.
+
+The confirmation matrix covers 52 renders across 13 components, desktop and phone widths, and both themes, with no runtime errors, interaction failures or horizontal page overflow. Map labels do not collide in those captures; map and composer interactions pass. Shader pixels change during animation and freeze on pause. Film frames have at least 16 pixels of vertical separation, and all projected EndlessFilm bounds remain inside the viewport. Focused component/source checks, lint, copy checks and the production build pass. The whole-catalogue portable-source run retains one unrelated Morphing Icons failure because its existing `replaceAll` usage conflicts with that test's ES2020 compiler target; it is not counted as passing. Physical-device performance and exact pixel parity with animated third-party references have not been established. Local evidence is under `.impeccable/review/component-followup/`.
+
+Preview: `http://127.0.0.1:3170/components/agent-map`. From `E:\CreativeCorner\OranGe Ui-main`, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
+
 ## Reference component refresh and documentation navigation
 
 November 15, 2026: the reference refresh covers the eight recent background and interaction components, FilmStrip, EndlessFilm, MiniDriver and documentation navigation. The catalogue retains 127 unique entries, including the integrated sticker, morph-icon, AgentMap and GlyphOrb work. The four-entry adaptive public scope and published sticker package 0.1.2 are preserved.

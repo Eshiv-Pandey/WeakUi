@@ -74,7 +74,7 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
         if (row < rows && column < columns) { const a = row * (columns + 1) + column, b = a + columns + 1; indices.push(a, b, a + 1, b, b + 1, a + 1); }
       }
     }
-    next.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); next.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); next.setIndex(indices); next.computeVertexNormals();
+    next.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3)); next.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); next.setIndex(indices); next.computeVertexNormals(); next.computeBoundingBox();
     geometry.dispose(); geometry = next; front.geometry = geometry; back.geometry = geometry; texture.repeat.x = path.length / (FILM_FRAME_SPACING * photos.length);
   }
   function paint() {
@@ -86,7 +86,23 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
     const bounds = canvas.getBoundingClientRect(), width = Math.max(1, bounds.width), height = Math.max(1, bounds.height), nextCompact = width < 480;
     if (compact !== nextCompact) { compact = nextCompact; rebuild(compact); }
     const pixelRatio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2500000 / (width * height)));
-    renderer.setPixelRatio(pixelRatio); renderer.setSize(width, height, false); camera.aspect = width / height; camera.position.z = compact ? 1140 : 1100; camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); paint();
+    renderer.setPixelRatio(pixelRatio); renderer.setSize(width, height, false); camera.aspect = width / height;
+    const center = geometry.boundingBox!.getCenter(new THREE.Vector3()), direction = new THREE.Vector3(0, 80, 1100).normalize();
+    camera.position.copy(center).addScaledVector(direction, 1100); camera.lookAt(center);
+    const inverse = camera.quaternion.clone().invert(), vertex = new THREE.Vector3(), positions = geometry.getAttribute('position');
+    const tangent = Math.tan(camera.fov * Math.PI / 360), margin = Math.max(.75, 1 - 32 / Math.min(width, height));
+    let distance = 0;
+    for (let index = 0; index < positions.count; index++) {
+      vertex.fromBufferAttribute(positions, index).sub(center).applyQuaternion(inverse);
+      distance = Math.max(distance, vertex.z + Math.abs(vertex.x) / (tangent * camera.aspect * margin), vertex.z + Math.abs(vertex.y) / (tangent * margin));
+    }
+    camera.position.copy(center).addScaledVector(direction, distance); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const framing = [1, -1, 1, -1];
+    for (let index = 0; index < positions.count; index++) {
+      vertex.fromBufferAttribute(positions, index).project(camera);
+      framing[0] = Math.min(framing[0], vertex.x); framing[1] = Math.max(framing[1], vertex.x); framing[2] = Math.min(framing[2], vertex.y); framing[3] = Math.max(framing[3], vertex.y);
+    }
+    canvas.parentElement?.setAttribute('data-film-bounds', framing.map(value => value.toFixed(4)).join(',')); paint();
   }
   const sizing = new ResizeObserver(resize); sizing.observe(canvas); const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function lost(event: Event) { event.preventDefault(); available = false; canvas.parentElement?.setAttribute('data-renderer', 'fallback'); }

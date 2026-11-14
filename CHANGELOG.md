@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Bring AgentMap and AI/chat previews closer to the inspected Kobra references: overlay photo cards, compact route controls, collision-aware labels, asymmetric message bubbles, an inline model composer, source chips and restrained activity indicators. Preserve keyboard controls, exact draft submission and response-state announcements.
+- Correct EndlessFilm camera framing and transported ribbon cross sections, separate equal-size FilmStrip frames, and redraw MiniDriver's shoulder, bent sleeve and thumbs-up.
+- Rebuild ElectricBolt's turbulent discharge and PhosphorScreen's quantized plasma, phosphor mask, scanlines, bloom and afterglow against the React Bits references.
+- Replace Peace hand with the original Pocket compass while retaining 70 stickers. Replace `PeaceHandSticker` and `peace-hand` with `PocketCompassSticker` and `pocket-compass`.
+
 - Put Getting started, Installation and Setup guide before Components, Blocks, Morphing icons and Stickers. Use Primitives for conventional components, alphabetize entries within families, retain expanded groups across client-side navigation and preserve live hover previews and keyboard disclosures.
 - Add original geographic AgentMap and interactive ASCII GlyphOrb components, with editable previews and portable source.
 - Rework the four original backgrounds as ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen, with reference-led geometry, editable palettes, bounded rendering and server-rendered fallbacks.

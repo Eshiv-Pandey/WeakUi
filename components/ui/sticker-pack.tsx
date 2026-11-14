@@ -116,6 +116,6 @@ export const ChatPopSticker = named("chat-pop");
 export const LinkKnotSticker = named("link-knot");
 export const CodeBracketsSticker = named("code-brackets");
 export const BookmarkRibbonSticker = named("bookmark-ribbon");
-export const PeaceHandSticker = named("peace-hand");
+export const PocketCompassSticker = named("pocket-compass");
 export const RainbowArcSticker = named("rainbow-arc");
 export const SmallWinSticker = named("small-win");

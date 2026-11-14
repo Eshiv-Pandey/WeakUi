@@ -9,6 +9,7 @@ import "../../styles/launch-ai.css";
 
 export type ModelOption = { value: string; label: string; provider?: string; description?: string; tags?: readonly string[]; disabled?: boolean };
 export type ModelPickerProps = AppearanceProps & {
+  compact?: boolean;
   options: readonly ModelOption[];
   value?: string;
   defaultValue?: string;
@@ -26,14 +27,14 @@ export type ModelPickerProps = AppearanceProps & {
 };
 
 /** A rich select with native typeahead, roving focus and form participation. */
-export function ModelPicker({ options, value: controlled, defaultValue = "", onValueChange, label = "Model", placeholder = "Choose a model", description, error, disabled = false, required = false, name, open, defaultOpen, onOpenChange, appearance = "polished", className }: ModelPickerProps) {
+export function ModelPicker({ compact = false, options, value: controlled, defaultValue = "", onValueChange, label = "Model", placeholder = "Choose a model", description, error, disabled = false, required = false, name, open, defaultOpen, onOpenChange, appearance = "polished", className }: ModelPickerProps) {
   const id = useId(), modalBackground = useModalBackground();
   const [local, setLocal] = useState(defaultValue);
   const value = controlled === undefined ? local : controlled;
   const available = options.filter((option) => option.value.length > 0);
   const selected = available.find((option) => option.value === value);
   const help = error || description;
-  return <div className={uiClass("ui-model-picker", className)} data-appearance={appearance}>
+  return <div className={uiClass("ui-model-picker", className)} data-appearance={appearance} data-compact={compact}>
     <label id={`${id}-label`} htmlFor={id}>{label}</label>
     <Primitive.Root value={value} onValueChange={(next) => { if (controlled === undefined) setLocal(next); if (next !== value) onValueChange?.(next); }} disabled={disabled || !available.length} required={required} name={name} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       <Primitive.Trigger id={id} className="ui-model-trigger" aria-labelledby={`${id}-label`} aria-invalid={Boolean(error)} aria-describedby={help ? `${id}-help` : undefined}>

@@ -63,16 +63,15 @@
 .keepsake-empty { padding: 60px 20px; text-align: center; }
 .film-strip { --film-surface: #f5f2ed; display: grid; grid-template-columns: minmax(280px, 1.25fr) 1fr; align-items: center; width: 100%; max-width: 760px; padding: 0 24px 0 8px; border-radius: var(--ix-radius); background: var(--film-surface); color: #34312d; }
 .film-strip[data-theme="dark"] { --film-surface: #292623; color: #f4eee0; }
-.film-strip-scroll { height: 590px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #91816b transparent; }
-.film-strip-line { position: relative; padding: 44px 40px 50px 60px; display: grid; justify-items: start; align-content: start; grid-auto-rows: max-content; gap: 38px; min-height: 100%; }
-.film-strip-line::before { content: ""; position: absolute; left: 58px; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(145deg, #574331 0 2px, #b39169 2px 4px, #76563c 4px 6px); box-shadow: 2px 0 3px #0002; }
-.film-hanging-frame { position: relative; width: min(100%, 210px); margin-bottom: 12px; }
-.film-hanging-frame:nth-of-type(5n + 2) { margin-bottom: 110px; }
-.film-frame { position: relative; display: block; width: 100%; padding: 20px 7px; border: 0; border-radius: 0; background: #101112; color: #c8b184; box-shadow: 3px 5px 4px -1px #0004; cursor: pointer; transform-origin: 0 50%; transform: rotate(var(--film-rotation)); transition: filter 180ms ease; }
+.film-strip-scroll { height: 590px; overflow-y: auto; overflow-x: hidden; container-type: inline-size; scroll-snap-type: y proximity; scrollbar-width: thin; scrollbar-color: #91816b transparent; }
+.film-strip-line { --film-frame-width: min(210px, calc(100cqw - 124px)); position: relative; padding: 20px 26px 24px 86px; display: grid; justify-items: start; align-content: start; gap: 20px; min-height: 100%; }
+.film-strip-line::before { content: ""; position: absolute; left: 84px; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(145deg, #574331 0 2px, #b39169 2px 4px, #76563c 4px 6px); box-shadow: 2px 0 3px #0002; }
+.film-hanging-frame { position: relative; width: var(--film-frame-width); height: calc(var(--film-frame-width) * 1.1 + 58px); scroll-snap-align: center; scroll-margin-block: 20px; }
+.film-frame { position: absolute; top: 50%; left: 0; display: block; box-sizing: border-box; width: 100%; padding: 20px 7px; border: 0; border-radius: 0; background: #101112; color: #c8b184; box-shadow: 3px 5px 4px -1px #0004; cursor: pointer; transform-origin: 0 50%; transform: translateY(-50%) rotate(var(--film-rotation)); transition: filter 180ms ease; }
 .film-frame::before, .film-frame::after { content: ""; position: absolute; left: 7px; right: 7px; height: 10px; background: repeating-linear-gradient(90deg, var(--film-surface) 0 8px, transparent 8px 20px); }
 .film-frame::before { top: 5px; }
 .film-frame::after { bottom: 5px; }
-.film-frame img { display: block; width: 100%; height: auto; object-fit: cover; }
+.film-frame img { display: block; width: 100%; height: calc((var(--film-frame-width) - 14px) * .75); object-fit: cover; }
 .film-frame[aria-pressed="true"] .film-index { color: #fff4dc; }
 .film-frame:hover { filter: brightness(1.08); }
 .film-frame:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
@@ -83,4 +82,4 @@
 .film-strip-caption strong { font-size: 13px; }
 .film-strip-caption p { max-width: 22ch; font-size: 12px; line-height: 1.65; }
 @keyframes garland-sway { from { rotate: -.6deg; } to { rotate: .6deg; } }
-@media (max-width: 480px) { .journal-stack { padding-top: 24px; }.journal-stack-stage { height: 290px; }.journal-book { width: 88%; }.journal-page-title { font-size: 14px; }.photo-garland-stage { min-height: 460px; }.garland-photo { padding: 4px 4px 7px; }.garland-caption { padding-inline: 12px; }.film-strip { grid-template-columns: 1fr; padding: 0 10px 12px; }.film-strip-line { padding-left: 60px; padding-right: 35px; }.film-strip-line::before { left: 58px; }.film-strip-caption { padding: 20px 22px; }.film-strip-caption h2 { max-width: 15ch; font-size: 29px; margin-bottom: 14px; }.film-strip-scroll { height: 520px; } }
+@media (max-width: 480px) { .journal-stack { padding-top: 24px; }.journal-stack-stage { height: 290px; }.journal-book { width: 88%; }.journal-page-title { font-size: 14px; }.photo-garland-stage { min-height: 460px; }.garland-photo { padding: 4px 4px 7px; }.garland-caption { padding-inline: 12px; }.film-strip { grid-template-columns: 1fr; padding: 0 10px 12px; }.film-strip-caption { padding: 20px 22px; }.film-strip-caption h2 { max-width: 15ch; font-size: 29px; margin-bottom: 14px; }.film-strip-scroll { height: 520px; } }

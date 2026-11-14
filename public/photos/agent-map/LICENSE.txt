@@ -1,0 +1,19 @@
+AgentMap example photography
+
+museum.jpg
+Original: https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG
+Author: Ham
+License: CC BY-SA 3.0 http://creativecommons.org/licenses/by-sa/3.0/
+Changes: resized by Wikimedia thumbnail service; displayed with object-fit crop.
+
+garden.jpg
+Original: https://commons.wikimedia.org/wiki/File:RussellSquare.jpg
+Author: Secretlondon
+License: CC BY-SA 3.0 http://creativecommons.org/licenses/by-sa/3.0/
+Changes: resized by Wikimedia thumbnail service; displayed with object-fit crop.
+
+library.jpg
+Original: https://commons.wikimedia.org/wiki/File:British_library_%282825447785%29.jpg
+Author: fsse8info from UK
+License: CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0
+Changes: resized by Wikimedia thumbnail service; displayed with object-fit crop.
