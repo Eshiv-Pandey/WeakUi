@@ -34,30 +34,30 @@ test("setup leads the four offerings and ordinary primitives start collapsed", a
   const navigation = desktopNavigation(page);
   await expect(navigation).toBeVisible();
   const offerings = navigation.getByRole("group", { name: "Main offerings", exact: true });
-  await expect(offerings.getByRole("link")).toHaveText(["Stickers", "Morphing icons", "Components", "Blocks"]);
-  const destinations = await navigation.locator(":scope > a, .docs-nav-offerings a").evaluateAll(links => links
+  await expect(offerings.getByRole("link")).toHaveText(["Components", "Blocks", "Morphing icons", "Stickers"]);
+  const destinations = await navigation.locator(".docs-nav-setup > li > a, .docs-nav-offerings a").evaluateAll(links => links
     .map(link => new URL((link as HTMLAnchorElement).href).pathname));
-  expect(destinations.slice(0, 5)).toEqual([
-    "/docs", "/stickers", "/components/morphing-icons", "/components", "/blocks",
+  expect(destinations.slice(0, 6)).toEqual([
+    "/docs", "/docs", "/components", "/blocks", "/components/morphing-icons", "/stickers",
   ]);
   const order = await navigation.evaluate(element => [...element.children].map(child => child.textContent));
-  expect(order[1]).toContain("Setup guide");
-  await expect(navigation.getByRole("button", { name: /^Essentials/ })).toHaveAttribute("aria-expanded", "false");
+  expect(order[0]).toContain("Setup guide");
+  await expect(navigation.getByRole("button", { name: /^Primitives/ })).toHaveAttribute("aria-expanded", "false");
   await expect(navigation.getByRole("link", { name: "Button", exact: true, includeHidden: true })).toBeHidden();
 });
 
-test("Essentials can be expanded and collapsed with the keyboard", async ({ page }) => {
+test("Primitives can be expanded and collapsed with the keyboard", async ({ page }) => {
   await page.goto("/docs?style=polished");
   const navigation = desktopNavigation(page);
-  const essentials = navigation.getByRole("button", { name: /^Essentials/ });
-  await essentials.focus();
-  await essentials.press("Enter");
-  await expect(essentials).toHaveAttribute("aria-expanded", "true");
+  const primitives = navigation.getByRole("button", { name: /^Primitives/ });
+  await primitives.focus();
+  await primitives.press("Enter");
+  await expect(primitives).toHaveAttribute("aria-expanded", "true");
   await expect(navigation.getByRole("link", { name: "Button", exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Input", exact: true })).toBeVisible();
-  await essentials.press("Space");
-  await expect(essentials).toHaveAttribute("aria-expanded", "false");
-  await expect(essentials).toBeFocused();
+  await primitives.press("Space");
+  await expect(primitives).toHaveAttribute("aria-expanded", "false");
+  await expect(primitives).toBeFocused();
   await expect(navigation.getByRole("link", { name: "Button", exact: true, includeHidden: true })).toBeHidden();
 });
 
@@ -68,7 +68,7 @@ test("sidebar hover shows one live preview and links remain direct", async ({ pa
   const preview = page.locator(".docs-link-preview");
   await expect(preview).toHaveCount(1);
   await expect(preview.locator("[data-morph-icon]").first()).toBeVisible();
-  await navigation.getByRole("button", { name: /^Essentials/ }).click();
+  await navigation.getByRole("button", { name: /^Primitives/ }).click();
   const input = navigation.getByRole("link", { name: "Input", exact: true });
   await input.hover();
   await expect(preview).toHaveCount(1);
@@ -80,7 +80,7 @@ test("sidebar hover shows one live preview and links remain direct", async ({ pa
 
 test("morph inspector uses the full panel width for editing", async ({ page }) => {
   await page.goto("/components/morphing-icons?style=polished");
-  const controls = page.locator(".morph-icon-controls");
+  const controls = page.locator(".workspace-controls .morph-icon-controls");
   await expect(controls).toBeVisible();
   const bounds = await controls.evaluate(element => ({ width: element.clientWidth, content: element.scrollWidth }));
   expect(bounds.width).toBeGreaterThan(260);
@@ -94,8 +94,8 @@ test("morph inspector uses the full panel width for editing", async ({ page }) =
 });
 
 for (const destination of [
-  { path: "/components/button", group: /^Essentials/ },
-  { path: "/components/film-strip", group: /^Galleries & keepsakes/ },
+  { path: "/components/button", group: /^Primitives/ },
+  { path: "/components/film-strip", group: /^Photos & galleries/ },
 ]) {
   test(`direct navigation opens the active ancestry for ${destination.path}`, async ({ page }) => {
     await page.goto(`${destination.path}?style=polished`);
@@ -194,9 +194,9 @@ test("mobile navigation closes on route selection and restores focus after keybo
   const sheet = page.getByRole("dialog", { name: "oRangeUi navigation", exact: true });
   await expect(sheet).toBeVisible();
   const navigation = sheet.getByRole("navigation", { name: "Component navigation", exact: true });
-  const essentials = navigation.getByRole("button", { name: /^Essentials/ });
-  await essentials.focus();
-  await essentials.press("Enter");
+  const primitives = navigation.getByRole("button", { name: /^Primitives/ });
+  await primitives.focus();
+  await primitives.press("Enter");
   await expect(sheet).toBeVisible();
   await navigation.getByRole("link", { name: "Button", exact: true }).click();
   await expectDestination(page, "/components/button", "polished");
@@ -269,7 +269,7 @@ for (const route of [
     else await expect(heading).toBeVisible();
     if (route.startsWith("/blocks")) {
       await expect(desktopNavigation(page).getByRole("region", { name: "Block categories", exact: true })).toBeVisible();
-      await expect(desktopNavigation(page).getByRole("button", { name: /^Essentials/ })).toHaveAttribute("aria-expanded", "false");
+      await expect(desktopNavigation(page).getByRole("button", { name: /^Primitives/ })).toHaveAttribute("aria-expanded", "false");
     }
     expect(runtimeErrors).toEqual([]);
   });

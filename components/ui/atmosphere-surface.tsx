@@ -21,7 +21,7 @@ export function AtmosphereSurface({ kind, module, source, colors, height = 420, 
   return <div className={["atmosphere-surface", kind, className].filter(Boolean).join(" ")} data-appearance={appearance}
     style={{ height: safeHeight, "--atmosphere-color": colors[0], "--atmosphere-accent": colors[1], "--atmosphere-background": colors[2] } as CSSProperties}>
     <ShaderCanvas modules={[module]} source={{ ...source, colors: [colors[2], colors[0], colors[1]] }} interaction={{ warp: interactive, ripple: interactive, radius: .3, strength: .65 }}
-      paused={paused} renderScale={renderScale} theme={theme} appearance={appearance} label={label ?? kind.replace(/-/g, " ") + " background"} />
+      paused={paused} renderScale={renderScale} theme={theme} appearance={appearance} label={label ?? ({ "arc-field": "Electric Bolt", "satin-flow": "Satin Waves", "contour-terrain": "Contour Landscape", "signal-lens": "Phosphor Screen" }[kind] + " background")} />
     <AtmosphereFallback kind={kind} source={source} />
     {children && <div className="atmosphere-content">{children}</div>}
   </div>;
@@ -30,30 +30,41 @@ export function AtmosphereSurface({ kind, module, source, colors, height = 420, 
 function AtmosphereFallback({ kind, source }: { kind: AtmosphereKind; source: ShaderSource }) {
   const id = useId().replace(/:/g, "");
   const seed = clamp(source.seed, 0, 1000, 7);
-  const point = (i: number) => [64 + i / 40 * 672, 240 + Math.sin(i / 40 * Math.PI) * clamp(source.spread, .2, 2, 1) * (Math.sin(i * .6924 + seed) * 30.24 + Math.sin(i * 1.652) * 12 + Math.sin(i * 4.871) * 4.32)];
+  const point = (i: number) => [400 + clamp(source.spread, .2, 2, 1) * (Math.sin(i * .17 + seed) * 70 + Math.sin(i * .71) * 24 + Math.sin(i * 2.13) * 9), i * 4];
   if (kind === "arc-field") {
-    const points = Array.from({ length: 41 }, (_, i) => point(i).map(n => n.toFixed(2)).join(",")).join(" ");
-    return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><defs><filter id={id}><feGaussianBlur stdDeviation="5" /></filter></defs>
-      <polyline points={points} fill="none" stroke="var(--atmosphere-color)" strokeWidth="6" filter={`url(#${id})`} opacity=".65" />
-      <polyline points={points} fill="none" stroke="var(--atmosphere-accent)" strokeWidth="1.6" strokeLinejoin="round" />
-      {Array.from({ length: Math.round(clamp(source.branches, 0, 6, 4)) }, (_, i) => { const [x, y] = point(7.5 + i * 4.5), side = i % 2 ? 1 : -1; return <path key={i} d={`M${x} ${y}l32 ${side * 36}l44 ${side * 43}`} fill="none" stroke="var(--atmosphere-color)" strokeWidth="1" opacity=".6" />; })}
-      <g fill="var(--atmosphere-accent)"><circle cx="64" cy="240" r="3" /><circle cx="736" cy="240" r="3" /></g>
+    const points = Array.from({ length: 121 }, (_, i) => point(i).map(n => n.toFixed(2)).join(",")).join(" ");
+    return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><defs><filter id={id}><feGaussianBlur stdDeviation="8" /></filter></defs>
+      <polyline points={points} fill="none" stroke="var(--atmosphere-color)" strokeWidth="13" filter={`url(#${id})`} opacity=".55" />
+      <polyline points={points} fill="none" stroke="var(--atmosphere-color)" strokeWidth="3.5" opacity=".6" />
+      <polyline points={points} fill="none" stroke="var(--atmosphere-accent)" strokeWidth="1.4" strokeLinejoin="round" />
+      {Array.from({ length: Math.round(clamp(source.branches, 0, 6, 4)) }, (_, i) => { const [x, y] = point(22 + i * 16), side = i % 2 ? 1 : -1; return <path key={i} d={`M${x} ${y}l${side * 17} -12l${side * 8} -21l${side * 21} -10l${side * 16} -26l${side * 15} -8`} fill="none" stroke="var(--atmosphere-color)" strokeWidth="1" opacity=".75" />; })}
     </svg>;
   }
-  if (kind === "satin-flow") return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id={id}><stop stopColor="var(--atmosphere-background)" /><stop offset=".42" stopColor="var(--atmosphere-color)" /><stop offset=".62" stopColor="var(--atmosphere-accent)" /><stop offset=".78" stopColor="var(--atmosphere-color)" /><stop offset="1" stopColor="var(--atmosphere-background)" /></linearGradient></defs>
-    {Array.from({ length: Math.round(clamp(source.folds, 2, 12, 5)) }, (_, i) => <path key={i} d={`M${i * 160 - 200} -80C${i * 160 + 40} 70 ${i * 160 - 170} 250 ${i * 160 + 80} 560H${i * 160 + 260}C${i * 160 + 20} 240 ${i * 160 + 210} 80 ${i * 160 - 20} -80Z`} fill={`url(#${id})`} />)}
+  if (kind === "satin-flow") return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id={id}><stop stopColor="var(--atmosphere-background)" /><stop offset=".36" stopColor="var(--atmosphere-color)" stopOpacity=".6" /><stop offset=".58" stopColor="var(--atmosphere-color)" /><stop offset=".7" stopColor="var(--atmosphere-accent)" stopOpacity=".65" /><stop offset="1" stopColor="var(--atmosphere-background)" /></linearGradient></defs>
+    <g transform={`translate(400 240) rotate(${clamp(source.angle, -180, 180, -35)})`}>{Array.from({ length: 12 }, (_, i) => {
+      const width = 800 / clamp(source.folds, 2, 12, 5), x = (i - 6) * width, bend = clamp(source.drape, 0, 2, .8) * 70;
+      return <path key={i} d={`M${x} -650C${x + bend} -200 ${x - bend} 200 ${x} 650H${x + width}C${x + width - bend} 200 ${x + width + bend} -200 ${x + width} -650Z`} fill={`url(#${id})`} />;
+    })}</g>
   </svg>;
   if (kind === "contour-terrain") return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    {[[210, 160, 1, .8], [595, 315, .9, 1.4], [355, 450, 1.3, .7]].flatMap(([x, y, sx, sy], hill) => Array.from({ length: Math.round(clamp(source.levels, 6, 40, 18) / 3) }, (_, ring) => {
-      const radius = 24 + ring * 27;
-      const path = Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2, r = radius * (1 + .06 * Math.sin(a * 3 + seed * .1 + hill)); return `${i ? "L" : "M"}${(x + Math.cos(a) * r * sx).toFixed(2)} ${(y + Math.sin(a) * r * sy).toFixed(2)}`; }).join(" ") + "Z";
-      return <path key={`${hill}-${ring}`} d={path} fill="none" stroke={ring % 5 === 0 ? "var(--atmosphere-accent)" : "var(--atmosphere-color)"} strokeWidth={clamp(source.lineWidth, .5, 2.5, 1)} opacity=".75" />;
+    {[[210, 180, 250, 130], [620, 235, 300, 170], [250, 495, 520, 260]].flatMap(([x, y, size, elevation], hill) => Array.from({ length: Math.round(clamp(source.levels, 6, 40, 24)) }, (_, ring) => {
+      const progress = (ring + 1) / clamp(source.levels, 6, 40, 24), radius = size * progress;
+      const height = elevation * (1 - progress * progress) * clamp(source.elevation, .25, 2, 1);
+      const path = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2, r = radius * (1 + .09 * Math.sin(a * 3 + seed * .1 + hill) + .04 * Math.cos(a * 5)); return `${i ? "L" : "M"}${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r * .27 - height).toFixed(1)}`; }).join(" ") + "Z";
+      return <path key={`${hill}-${ring}`} d={path} fill="none" stroke={ring % 5 === 0 ? "var(--atmosphere-accent)" : "var(--atmosphere-color)"} strokeWidth={clamp(source.lineWidth, .5, 2.5, 1)} opacity={hill === 2 ? .9 : .5} />;
     }))}
   </svg>;
-  return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs><radialGradient id={id}><stop stopColor="var(--atmosphere-color)" stopOpacity=".65" /><stop offset=".8" stopColor="var(--atmosphere-color)" stopOpacity=".15" /><stop offset="1" stopColor="var(--atmosphere-background)" stopOpacity="0" /></radialGradient></defs>
-    <ellipse cx="400" cy="240" rx="330" ry="210" fill={`url(#${id})`} />
-    {Array.from({ length: Math.round(clamp(source.density, 4, 24, 10)) }, (_, i) => <g key={i} fill="none" opacity={.65 - i * .018}><ellipse cx="275" cy="230" rx={20 + i * 24} ry={15 + i * 18} stroke="var(--atmosphere-color)" strokeWidth="3" /><ellipse cx="525" cy="265" rx={15 + i * 24} ry={10 + i * 18} stroke="var(--atmosphere-accent)" strokeWidth="2" /></g>)}
-    <path d={Array.from({ length: 120 }, (_, i) => `M0 ${i * 4}H800`).join(" ")} stroke="var(--atmosphere-background)" strokeWidth="1.5" opacity={clamp(source.scanlines, 0, 1, .4)} />
+  const columns = Math.round(clamp(source.density, 4, 24, 10) * 5), rows = Math.round(columns * .6), bands = Array.from({ length: 7 }, () => "");
+  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) {
+    const x = (column / columns - .5) * 3.3 * 2.4, y = (row / rows - .5) * 2 * 2.4, t = seed * .17;
+    const v = .5 + (Math.sin(x * 3.1 + Math.sin(y * 2.2 + t) * 1.8 + t * .55) + Math.sin(y * 3.3 + Math.cos(x * 1.6 - t * .7) * 1.5) + Math.sin((x + y) * 2.1 - t * .8) * .6) * .19;
+    const band = Math.floor(Math.max(0, Math.min(.999, (v - .37) / .33)) * 7);
+    if (band) bands[band] += `M${(column * 800 / columns).toFixed(1)} ${(row * 480 / rows).toFixed(1)}h${(800 / columns + .2).toFixed(1)}v${(480 / rows + .2).toFixed(1)}h-${(800 / columns + .2).toFixed(1)}Z`;
+  }
+  return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="none" aria-hidden="true">
+    <defs><radialGradient id={id}><stop stopColor="var(--atmosphere-background)" stopOpacity="0" /><stop offset=".6" stopColor="var(--atmosphere-background)" stopOpacity="0" /><stop offset="1" stopColor="var(--atmosphere-background)" stopOpacity=".9" /></radialGradient></defs>
+    {bands.map((path, i) => <path key={i} d={path} fill={i > 4 ? "var(--atmosphere-color)" : "var(--atmosphere-accent)"} opacity={i / 7} />)}
+    <path d={Array.from({ length: 160 }, (_, i) => `M0 ${i * 3}H800`).join(" ")} stroke="var(--atmosphere-background)" strokeWidth="1.2" opacity={clamp(source.scanlines, 0, 1, .65)} />
+    <rect width="800" height="480" fill={`url(#${id})`} />
   </svg>;
 }

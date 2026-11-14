@@ -179,3 +179,12 @@ export * from "./components/ui/adaptive-input";
 export * from "./components/ui/checklist-card";
 export * from "./components/ui/focus-timer-card";
 export * from "./components/ui/poll-card";
+
+export * from "./components/ui/electric-bolt";
+export * from "./components/ui/satin-waves";
+export * from "./components/ui/contour-landscape";
+export * from "./components/ui/phosphor-screen";
+export * from "./components/ui/elastic-cards";
+export * from "./components/ui/layered-menu";
+export * from "./components/ui/wheel-select";
+export * from "./components/ui/expanding-gallery";

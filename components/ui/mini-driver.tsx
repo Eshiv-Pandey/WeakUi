@@ -35,7 +35,7 @@ export function MiniDriver({ size = 280, seed = "orangeui:driver", config, color
     motion.current.gesture = gesture; motion.current.until = motion.current.clock + 1800;
     if (host.current) host.current.dataset.gesture = gesture;
     // Replay just the gesture, preserving gaze, breathing and the SVG DOM.
-    if (gesture === "wave") host.current?.querySelector(".mini-driver-arm-wave")?.getAnimations?.().forEach((animation) => { animation.currentTime = 0; });
+    if (gesture === "wave") host.current?.querySelector(".mini-driver-arm-wave")?.getAnimations?.({ subtree: true }).forEach((animation) => { animation.currentTime = 0; });
     setReaction((count) => count + 1);
     setAnnouncement(gesture === "wave" ? reaction % 2 ? "The little driver waves again." : "The little driver waves hello." : "The little driver gives a thumbs up.");
     if (gesture === "wave") onWave?.();

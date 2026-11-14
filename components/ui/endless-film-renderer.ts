@@ -8,19 +8,19 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
   const THREE = await import('three');
   if (signal.aborted || !photos.length) return null;
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setClearColor(0x000000, 1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0x000000, 0); renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
-  camera.position.set(0, 45, 1060); camera.lookAt(0, 0, 0);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x9a9a9a, 2.5));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(43, 1, 1, 3200);
+  camera.position.set(0, 80, 1100); camera.lookAt(0, 0, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xaab4c2, 2.1));
   const key = new THREE.DirectionalLight(0xfff6e8, 1.35);
   key.position.set(-350, 480, 650); key.castShadow = true; key.shadow.mapSize.set(512, 512); key.shadow.radius = 4; key.shadow.blurSamples = 8;
   Object.assign(key.shadow.camera, { left: -800, right: 800, top: 650, bottom: -650, near: 1, far: 1800 });
   key.shadow.bias = -.0005; key.shadow.normalBias = 1.1; scene.add(key);
   const fill = new THREE.DirectionalLight(0xf3f7ff, .8); fill.position.set(500, -80, 700); scene.add(fill);
-  const groundGeometry = new THREE.PlaneGeometry(2400, 1600), groundMaterial = new THREE.ShadowMaterial({ opacity: .16 });
-  const ground = new THREE.Mesh(groundGeometry, groundMaterial); ground.position.z = -185; ground.receiveShadow = true; scene.add(ground);
+  const groundGeometry = new THREE.PlaneGeometry(2400, 1600), groundMaterial = new THREE.ShadowMaterial({ opacity: .16, depthWrite: false });
+  const ground = new THREE.Mesh(groundGeometry, groundMaterial); ground.position.z = -680; ground.receiveShadow = true; scene.add(ground);
   // Keep the authored 256-unit layout, but rasterize photographs and sprockets at display density.
   const atlas = document.createElement('canvas'), cellWidth = Math.min(640, Math.floor(renderer.capabilities.maxTextureSize / photos.length)), cellHeight = Math.round(cellWidth * 200 / 256), atlasScale = cellWidth / 256;
   atlas.width = cellWidth * photos.length; atlas.height = cellHeight;
@@ -37,7 +37,7 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
     context!.imageSmoothingEnabled = true; context!.imageSmoothingQuality = 'high';
     photos.forEach((photo, index) => {
       const x = index * 256, edge = context!.createLinearGradient(0, 0, 0, 200);
-      edge.addColorStop(0, '#c3a77b'); edge.addColorStop(.025, '#877252'); edge.addColorStop(.08, '#373129'); edge.addColorStop(.92, '#373129'); edge.addColorStop(.975, '#877252'); edge.addColorStop(1, '#c3a77b');
+      edge.addColorStop(0, '#817b73'); edge.addColorStop(.012, '#343230'); edge.addColorStop(.04, '#121315'); edge.addColorStop(.96, '#121315'); edge.addColorStop(.988, '#343230'); edge.addColorStop(1, '#817b73');
       context!.fillStyle = edge; context!.fillRect(x, 0, 256, 200);
       context!.fillStyle = photo.color ?? '#6a6655'; context!.fillRect(x + 15, 29, 226, 142);
       const image = images[index];
@@ -45,19 +45,21 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
         const crop = Math.min(image.naturalWidth / 226, image.naturalHeight / 142), width = 226 * crop, height = 142 * crop;
         context!.drawImage(image, (image.naturalWidth - width) / 2, (image.naturalHeight - height) / 2, width, height, x + 15, 29, 226, 142);
       }
-      context!.strokeStyle = index === selected ? '#f2d18e' : '#d3bb9270'; context!.lineWidth = index === selected ? 2 : 1; context!.strokeRect(x + 15, 29, 226, 142);
-      context!.font = '7px sans-serif'; context!.fillStyle = '#dac49b'; context!.fillText(String(index + 1).padStart(2, '0'), x + 2, 102);
+      context!.strokeStyle = index === selected ? '#e5d0a2' : '#89847b60'; context!.lineWidth = index === selected ? 1.5 : .75; context!.strokeRect(x + 15, 29, 226, 142);
+      context!.font = '7px sans-serif'; context!.fillStyle = '#c7ae81'; context!.fillText(String(index + 1).padStart(2, '0'), x + 2, 102);
       context!.globalCompositeOperation = 'destination-out';
       for (let hole = 0; hole < 8; hole++) for (const y of [9, 176]) { context!.beginPath(); context!.roundRect(x + hole * 32 + 11, y, 13, 15, 2.5); context!.fill(); }
       context!.globalCompositeOperation = 'source-over';
+      context!.strokeStyle = '#bab6b045'; context!.lineWidth = .65;
+      for (let hole = 0; hole < 8; hole++) for (const y of [9, 176]) { context!.beginPath(); context!.roundRect(x + hole * 32 + 11, y, 13, 15, 2.5); context!.stroke(); }
     });
     texture.needsUpdate = true;
     canvas.parentElement?.setAttribute('data-texture-size', `${atlas.width}x${atlas.height}`);
   }
   paintAtlas();
-  // A photographic print keeps its original color instead of being darkened by scene lighting.
-  const frontMaterial = new THREE.MeshBasicMaterial({ map: texture, color: 0xffffff, toneMapped: false, alphaTest: .45, side: THREE.FrontSide });
-  const backMaterial = new THREE.MeshStandardMaterial({ map: texture, color: 0x32271e, roughness: .62, alphaTest: .45, side: THREE.BackSide });
+  // A small emissive contribution preserves photograph detail on the shaded folds.
+  const frontMaterial = new THREE.MeshStandardMaterial({ map: texture, color: 0xffffff, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: .18, roughness: .48, metalness: .08, alphaTest: .45, side: THREE.FrontSide });
+  const backMaterial = new THREE.MeshStandardMaterial({ map: texture, color: 0xc3b9aa, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: .1, roughness: .65, alphaTest: .45, side: THREE.BackSide });
   const depthMaterial = new THREE.MeshDepthMaterial({ map: texture, alphaTest: .45, depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   const front = new THREE.Mesh(geometry, frontMaterial), back = new THREE.Mesh(geometry, backMaterial);
   front.castShadow = true; front.receiveShadow = true; front.customDepthMaterial = depthMaterial; back.castShadow = true; back.receiveShadow = true; back.customDepthMaterial = depthMaterial; scene.add(front, back);
@@ -67,7 +69,7 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
     for (let row = 0; row <= rows; row++) {
       const point = path.at(row / rows * path.length);
       for (let column = 0; column <= columns; column++) {
-        const offset = (column / columns - .5) * 184;
+        const offset = (column / columns - .5) * (isCompact ? 154 : 184);
         positions.push(point.x + point.nx * offset, point.y + point.ny * offset, point.z + point.nz * offset); uv.push(row / rows, column / columns);
         if (row < rows && column < columns) { const a = row * (columns + 1) + column, b = a + columns + 1; indices.push(a, b, a + 1, b, b + 1, a + 1); }
       }
@@ -84,7 +86,7 @@ export async function createEndlessFilmRenderer(canvas: HTMLCanvasElement, photo
     const bounds = canvas.getBoundingClientRect(), width = Math.max(1, bounds.width), height = Math.max(1, bounds.height), nextCompact = width < 480;
     if (compact !== nextCompact) { compact = nextCompact; rebuild(compact); }
     const pixelRatio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(2500000 / (width * height)));
-    renderer.setPixelRatio(pixelRatio); renderer.setSize(width, height, false); camera.aspect = width / height; camera.position.z = compact ? 1080 : 1060; camera.updateProjectionMatrix(); paint();
+    renderer.setPixelRatio(pixelRatio); renderer.setSize(width, height, false); camera.aspect = width / height; camera.position.z = compact ? 1140 : 1100; camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); paint();
   }
   const sizing = new ResizeObserver(resize); sizing.observe(canvas); const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   function lost(event: Event) { event.preventDefault(); available = false; canvas.parentElement?.setAttribute('data-renderer', 'fallback'); }

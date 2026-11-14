@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { readdirSync } from "node:fs";
 import path from "node:path";
+import { COMPONENT_RENAMES } from "./lib/component-aliases";
 
 // Keep downloadable source traces scoped to public library files.
 const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/orangeui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./THIRD_PARTY_NOTICES.md"];
@@ -28,6 +29,7 @@ const config: NextConfig = {
   ...(process.env.ORANGEUI_BUILD_WORKERS ? { experimental: { cpus: Math.max(1, Number(process.env.ORANGEUI_BUILD_WORKERS) || 2) } } : {}),
   poweredByHeader: false,
   redirects: async () => [
+    ...COMPONENT_RENAMES.map(({ previous, slug }) => ({ source: `/components/${previous}`, destination: `/components/${slug}`, permanent: true })),
     { source: "/components/accordion", destination: "/blocks/accordion-faq", permanent: true },
     { source: "/blocks/auth", destination: "/blocks/category/auth", permanent: true },
     { source: "/components/neon-sign-404", destination: "/blocks/neon-sign-404", permanent: true },

@@ -3,6 +3,7 @@ import { PAPER_CUT_COMPONENT } from "./paper-cut-component";
 import { MAP_ORB_COMPONENTS } from "./map-orb-components";
 import { ATMOSPHERE_COMPONENTS } from "./atmosphere-components";
 import { KINETIC_COMPONENTS } from "./kinetic-components";
+import { canonicalComponentSlug, componentNaming } from "./component-aliases";
 import { WALL_SWITCH_COMPONENT, ENDLESS_FILM_COMPONENT } from "./physical-components";
 import { SCENE_COMPONENTS } from "./scene-components";
 import { GITHUB_GRAPH_COMPONENT } from "./github-graph-component";
@@ -20,7 +21,7 @@ import { categoryForComponent, componentCategories, type ComponentCategory } fro
 export { componentCategories } from "./component-categories";
 export type { ComponentCategory } from "./component-categories";
 export type PropDoc = { name: string; type: string; defaultValue: string; description: string };
-export type ComponentDefinition = { slug: string; name: string; category: ComponentCategory; description: string; props: PropDoc[]; keyboard: string; usage: string; file: string; customizerPreview?: boolean; usageImports?: string[]; usageSetup?: string; collection?: Appearance; notes?: string[]; demo?: DemoStep[] };
+export type ComponentDefinition = { slug: string; name: string; displayName?: string; keywords?: readonly string[]; category: ComponentCategory; description: string; props: PropDoc[]; keyboard: string; usage: string; file: string; customizerPreview?: boolean; usageImports?: string[]; usageSetup?: string; collection?: Appearance; notes?: string[]; demo?: DemoStep[] };
 const componentDefinitions: ComponentDefinition[] = [
   {
     "slug": "button",
@@ -1229,13 +1230,13 @@ componentDefinitions.push(...MAP_ORB_COMPONENTS);
 componentDefinitions.push(...ATMOSPHERE_COMPONENTS);
 componentDefinitions.push(...KINETIC_COMPONENTS);
 componentDefinitions.push(WALL_SWITCH_COMPONENT, ENDLESS_FILM_COMPONENT, ...ADAPTIVE_COMPONENTS, GITHUB_GRAPH_COMPONENT, ...PORTFOLIO_COMPONENTS, ...CREATIVE_COMPONENTS, ...SHADER_COMPONENTS.filter((component) => component.slug !== "shader-canvas"), ...REFERENCE_COMPONENTS, STICKER_PACK_COMPONENT);
-export const components: ComponentDefinition[] = componentDefinitions.map((component) => ({ ...component, category: categoryForComponent(component) })).sort((a, b) => componentCategories.indexOf(a.category as typeof componentCategories[number]) - componentCategories.indexOf(b.category as typeof componentCategories[number]) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+export const components: ComponentDefinition[] = componentDefinitions.map((component) => ({ ...component, ...componentNaming(component.slug), category: categoryForComponent(component) })).sort((a, b) => componentCategories.indexOf(a.category as typeof componentCategories[number]) - componentCategories.indexOf(b.category as typeof componentCategories[number]) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 const legacyAccordion = components.find(component => component.slug === "accordion");
 if (legacyAccordion) components.splice(components.indexOf(legacyAccordion), 1);
 export function componentsInCollection(appearance: Appearance) { return components.filter((component) => !component.collection || component.collection === appearance); }
 // ShaderCanvas remains installable as the low-level engine behind the effects.
 // Its former showcase is now part of the single gradient playground.
-export function findComponent(slug: string) { return components.find((component) => component.slug === (slug === "live-orb" ? "emberling" : slug)) ?? (slug === "accordion" ? legacyAccordion : undefined) ?? SHADER_COMPONENTS.find((component) => component.slug === slug) ?? SCENE_COMPONENTS.find((component) => component.slug === slug); }
+export function findComponent(slug: string) { return components.find((component) => component.slug === (slug === "live-orb" ? "emberling" : canonicalComponentSlug(slug))) ?? (slug === "accordion" ? legacyAccordion : undefined) ?? SHADER_COMPONENTS.find((component) => component.slug === slug) ?? SCENE_COMPONENTS.find((component) => component.slug === slug); }
 export function componentUsage(component: ComponentDefinition, appearance: Appearance) {
   if (component.slug === "avatar-editor") return '"use client";\n\nimport { useState } from "react";\nimport { AvatarEditor } from "./components/ui/avatar-editor";\nimport { generateAvatarConfig } from "./lib/avatar/index";\n\nexport default function Example() {\n  const [config, setConfig] = useState(() => generateAvatarConfig("user-42"));\n  return <AvatarEditor appearance="' + appearance + '" seed="user-42" value={config} onChange={setConfig} />;\n}\n';
   const imports = [`import { ${component.name === "Toast" ? "Toast, ToastProvider" : component.name} } from "./${component.file.replace(/\.tsx$/, "")}";`];

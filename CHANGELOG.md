@@ -2,15 +2,16 @@
 
 ## Unreleased
 
-- Put setup before the four main offerings: Stickers, Morphing icons, Components and Blocks. Limit Essentials / Primitives to conventional components, add live sidebar hover previews and repair inspector and appearance-picker alignment.
+- Put Getting started, Installation and Setup guide before Components, Blocks, Morphing icons and Stickers. Use Primitives for conventional components, alphabetize entries within families, retain expanded groups across client-side navigation and preserve live hover previews and keyboard disclosures.
 - Add original geographic AgentMap and interactive ASCII GlyphOrb components, with editable previews and portable source.
-- Add original ArcField, SatinFlow, ContourTerrain and SignalLens backgrounds with editable palettes, bounded rendering and server-rendered fallback artwork.
-- Add SpringDeck photo selection, CascadeMenu navigation sheets, ChoiceDial options and ApertureGallery image panels, with controlled state, keyboard navigation and reduced motion.
-- Bring MiniDriver gestures in front of its helmet; refine FloatingDock motion, make PaperCut useful for content banners, improve EndlessFilm photo visibility, shorten FlipBoard transitions and blend profile-card covers into their content.
+- Rework the four original backgrounds as ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen, with reference-led geometry, editable palettes, bounded rendering and server-rendered fallbacks.
+- Rework the four interactions as ElasticCards, LayeredMenu, WheelSelect and ExpandingGallery, with overlapping photographs, staggered menu links, curved typography and rounded image panels. Preserve controlled state, keyboard navigation and reduced motion. Previous exports, URLs, registry names and search terms remain compatible.
+- Give FilmStrip individually tilted negative frames, braided cord and binder clips, plus large phone photographs. Shape EndlessFilm into a spatial loop with front and rear passes. Connect MiniDriver's gesture sleeve, cuff and upright palm and rotate waves around the wrist.
+- Refine FloatingDock motion, make PaperCut useful for content banners, shorten FlipBoard transitions and blend profile-card covers into their content.
 
 - Merge the stickers, morph icons and next-iteration branches into main, including newer local component refinements.
 - Align Shuffle's crossed-lane arrowheads with their diagonal exits while preserving the other morph icons.
-- Keep everyday controls in Essentials, with block categories and searchable setup anchors.
+- Keep everyday controls in Primitives, with block categories and searchable setup anchors.
 - Restore the newer Liquid Metal ribbons and Film Strip stage sizing; preserve uploaded photo proportions and the latest Mini Driver source.
 
 - Fill the workspace with component previews, including the complete BloomTrail, DraggableCards, BubbleWrap, PhotoGarland and LiquidMetal fields. Remove the inherited mobile preview offset and keep component controls clear of the view dock.

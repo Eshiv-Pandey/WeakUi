@@ -2,7 +2,8 @@
 @import "./creative-surface.css";
 @font-face { font-family: FilmCormorant; font-style: italic; font-weight: 500; font-display: swap; src: url('/fonts/film/cormorant-garamond-italic-latin.woff2') format('woff2'); }
 
-.creative-surface.endless-film { --film-paper: #000000; --film-ink: #f2eddd; position: relative; width: 100%; max-width: 900px; overflow: hidden; padding: 28px 24px 20px; border-radius: 16px; background: var(--film-paper); color: var(--film-ink); }
+.creative-surface.endless-film { --film-paper: #f5f3ef; --film-ink: #292622; position: relative; width: 100%; max-width: 900px; overflow: hidden; padding: 28px 24px 20px; border-radius: 16px; background: var(--film-paper); color: var(--film-ink); }
+.creative-surface.endless-film[data-theme="dark"] { --film-paper: #101114; --film-ink: #f2eddd; }
 .endless-film-heading { position: relative; z-index: 1; pointer-events: none; }
 .endless-film-heading h2 { margin: 0 0 8px; max-width: 20ch; font: italic 500 clamp(28px, 4vw, 44px)/1.12 FilmCormorant, serif; letter-spacing: -.025em; }
 .endless-film-heading p { margin: 0; font-size: 12px; color: color-mix(in srgb, var(--film-ink) 78%, var(--film-paper)); }
@@ -11,7 +12,7 @@
 .endless-film-ribbon { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .endless-film-fallback { position: absolute; inset: 0; box-sizing: border-box; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; overflow: hidden; pointer-events: none; }
 .endless-film-fallback-frame { position: relative; min-height: 0; padding: 18px 9px; overflow: hidden; background: #373129; border: 1px solid #877252; border-radius: 2px; }
-.endless-film-fallback-frame::before, .endless-film-fallback-frame::after { content: ''; position: absolute; left: 7px; right: 7px; height: 7px; background: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 18px); }
+.endless-film-fallback-frame::before, .endless-film-fallback-frame::after { content: ''; position: absolute; left: 7px; right: 7px; height: 7px; background: repeating-linear-gradient(90deg, var(--film-paper) 0 9px, transparent 9px 18px); }
 .endless-film-fallback-frame::before { top: 5px; }
 .endless-film-fallback-frame::after { bottom: 5px; }
 .endless-film-fallback-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }

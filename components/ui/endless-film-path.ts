@@ -1,14 +1,12 @@
 export const FILM_FRAME_SPACING = 236;
 export type FilmPoint = { x: number; y: number; z: number; distance: number; angle: number; nx: number; ny: number; nz: number };
 const knots = [
-  [-740, 300, -35], [-430, 220, -20], [-290, 20, 15], [-300, -150, 25],
-  [-100, -230, 40], [130, -70, 40], [310, 150, 0], [480, 180, -30],
-  [540, 20, -35], [530, -130, -20], [650, -190, 5], [810, -100, 10],
+  [540, 600, -360], [570, 310, -350], [400, 80, -400], [120, -90, -490],
+  [-190, -130, -420], [-420, -70, -180], [-440, 120, 50], [-300, 240, 180],
+  [0, 250, 240], [310, 150, 160], [430, -50, -160], [320, -165, -220],
+  [90, -230, -180], [-350, -310, -220], [-650, -390, -280],
 ] as const;
-const compactKnots = [
-  [-420, 290, -20], [-230, 230, -15], [-150, 100, 0], [-155, -60, 15],
-  [-80, -200, 30], [90, -215, 30], [210, -110, 10], [235, 80, -10], [410, 210, -30],
-] as const;
+const compactKnots = knots.map(([x, y, z]) => [x * .53, y * 1.08, z * .85] as const);
 
 /** A smooth, spatial film loop. Distance drives both photos and perforations. */
 export function createFilmPath(compact = false) {
@@ -26,11 +24,14 @@ export function createFilmPath(compact = false) {
     const before = position(Math.max(0, t - .002)), after = position(Math.min(extent, t + .002));
     const dx = after.x - before.x, dy = after.y - before.y, dz = after.z - before.z;
     const tangentLength = Math.hypot(dx, dy, dz) || 1, tx = dx / tangentLength, ty = dy / tangentLength, tz = dz / tangentLength;
-    const horizontal = Math.hypot(tx, ty) || 1, ax = -ty / horizontal, ay = tx / horizontal;
-    const bx = -tz * ay, by = tz * ax, bz = tx * ay - ty * ax;
+    // Project world-up onto the cross section. Unlike a screen-facing normal,
+    // this lets the film turn edge-on as it curls around the back of the loop.
+    const upLength = Math.hypot(-ty * tx, 1 - ty * ty, -ty * tz) || 1;
+    const ax = -ty * tx / upLength, ay = (1 - ty * ty) / upLength, az = -ty * tz / upLength;
+    const bx = ty * az - tz * ay, by = tz * ax - tx * az, bz = tx * ay - ty * ax;
     const progress = index / count;
-    const twist = Math.sin(progress * Math.PI * 3 - .3) * .08 + .1 * Math.exp(-Math.pow((progress - .67) / .16, 2));
-    const nx = ax * Math.cos(twist) + bx * Math.sin(twist), ny = ay * Math.cos(twist) + by * Math.sin(twist), nz = bz * Math.sin(twist);
+    const twist = Math.sin(progress * Math.PI * 2 - .7) * .24 + Math.sin(progress * Math.PI * 4) * .12;
+    const nx = ax * Math.cos(twist) + bx * Math.sin(twist), ny = ay * Math.cos(twist) + by * Math.sin(twist), nz = az * Math.cos(twist) + bz * Math.sin(twist);
     const previous = points.at(-1);
     if (previous) distance += Math.hypot(point.x - previous.x, point.y - previous.y, point.z - previous.z);
     points.push({ ...point, distance, nx, ny, nz, angle: Math.atan2(dy, dx) * 180 / Math.PI });

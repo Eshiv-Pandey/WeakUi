@@ -34,7 +34,7 @@ export function DocsPreviewLink({ slug, children }: { slug?: string; children: R
       <div className="component-thumbnail" inert>
         <div className="thumbnail-inner"><Suspense fallback={<div className="docs-preview-loading">Preparing preview...</div>}><ComponentDemo slug={component.slug} appearance={component.collection ?? appearance} thumbnail /></Suspense></div>
       </div>
-      <div className="docs-preview-caption"><strong>{component.name}</strong><span>{component.category}</span></div>
+      <div className="docs-preview-caption"><strong>{component.displayName ?? component.name}</strong><span>{component.category}</span></div>
     </HoverCard.Content></HoverCard.Portal>}
   </HoverCard.Root>;
 }

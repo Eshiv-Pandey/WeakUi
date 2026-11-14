@@ -4,7 +4,7 @@ Reusable React components, five distinct appearances, and a little personality. 
 
 The shared palette uses vivid orange, neutral light surfaces, and OLED black in dark mode. Illustrated StatCards and the purple GamerBoy display keep their own artwork colors.
 
-Start with the original sticker collection, forty morphing icons, reflective Liquid Metal ribbons and interactive typography. The docs sidebar leads with signature components and groups everyday controls under Essentials. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for the current navigation and integrated refinements.
+The docs sidebar starts with Getting started, Installation and the Setup guide, followed by Components, Blocks, Morphing icons and Stickers. Everyday controls live under Primitives; expressive components are grouped by purpose. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
 
 ## Run locally
 
@@ -34,7 +34,7 @@ Open `http://localhost:3000`. The main routes are:
 | `/components/flowing-grass` | Grass with editable wind, blades, colors and pointer interaction |
 | `/components/drifting-clouds` | Cumulus clouds with editable shape, sunlight and drift |
 | `/portfolio` | Portfolio artwork with a sample footer, animated truck and sticker socials together |
-| `/docs` | Signature collections, installation, source structure, appearances and theming |
+| `/docs` | Getting started, the four offerings, installation, appearances and theming |
 | `/api/components/[slug]?style=retro-os` | Download a component source ZIP |
 
 ## Project context
@@ -132,7 +132,9 @@ The docs header provides custom accent colors, readable palette tokens and Copy 
 | AI and chat | ChatMessage, PromptInput, ToolCallCard, AgentStatus, ThinkingIndicator, ModelPicker, Markdown, Emberling |
 | Shader scenes | ShaderCanvas, FlowingWater, FlowingGrass, DriftingClouds |
 
-There are 86 public catalogue components. Table already provides sorting and pagination. Form uses Zod validation; FileUpload selects local files and leaves uploading to the consuming app. AI components expose application-owned callbacks. The chat demo streams a fixed local response and makes no model request. Markdown supports GFM with safe URL handling and raw HTML omitted.
+There are 127 public catalogue components; the table above summarizes the core inventory. Table already provides sorting and pagination. Form uses Zod validation; FileUpload selects local files and leaves uploading to the consuming app. AI components expose application-owned callbacks. The chat demo streams a fixed local response and makes no model request. Markdown supports GFM with safe URL handling and raw HTML omitted.
+
+The latest reference backgrounds are ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen. ElasticCards, LayeredMenu, WheelSelect and ExpandingGallery cover photo selection, navigation, options and expanding image panels. FilmStrip and EndlessFilm provide two distinct photographic film compositions. Use the current exports for new code; previous names remain compatible through the repository's deprecated re-exports. [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md#component-names) lists the name mappings and saved-link behavior.
 
 ### Creative components
 

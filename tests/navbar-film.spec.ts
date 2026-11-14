@@ -48,7 +48,7 @@ for (const width of [320, 390, 900, 1440]) for (const theme of ["light", "dark"]
       }
       if (route.endsWith("film-strip")) {
         await expect(page.locator(".film-frame img").first()).toBeVisible();
-        const boxes = await page.locator(".film-frame img").evaluateAll(images => images.map(image => { const box = image.getBoundingClientRect(); return { width: box.width, height: box.height }; }));
+        const boxes = await page.locator(".film-frame img").evaluateAll(images => images.map(image => { return { width: (image as HTMLImageElement).clientWidth, height: (image as HTMLImageElement).clientHeight }; }));
         expect(new Set(boxes.map(box => `${box.width.toFixed(1)}x${box.height.toFixed(1)}`)).size).toBe(1);
         const overlap = await page.locator(".film-frame").evaluateAll(frames => frames.some((frame, index) => index > 0 && frame.getBoundingClientRect().top < frames[index - 1].getBoundingClientRect().bottom));
         expect(overlap).toBe(false);

@@ -75,9 +75,9 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
   }
   function selectView(nextView: View) { setView(nextView); setCopy(""); setFallback(""); }
   return <>
-    <div className="detail-heading sr-only"><h1>{component.name}</h1><p>{component.description}</p></div>
+    <div className="detail-heading sr-only"><h1>{component.displayName ?? component.name}</h1><p>{component.description}</p></div>
     <WorkbenchInspectorProvider value={inspector}>
-      <section className="component-workspace" aria-label={`${component.name} playground`}>
+      <section className="component-workspace" aria-label={`${component.displayName ?? component.name} playground`}>
         <div className="workspace-stage" data-preview-surface={surface} style={{ "--preview-scale": scale / 100 } as CSSProperties}>
           <div role="tabpanel" id="example-panel" aria-labelledby={`tab-${view}`} tabIndex={0} className="workspace-view">
             <div hidden={view !== "preview"} className={`detail-demo demo-${component.slug}`} data-testid="live-demo"><h2 className="sr-only">Live preview</h2><div className="detail-demo-content" data-main-preview={component.customizerPreview ? undefined : ""}><ComponentDemo key={previewKey} slug={component.slug} appearance={appearance} /></div></div>
@@ -94,7 +94,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
           </div>
         </div>
         <aside className="workspace-inspector" aria-label="Preview settings">
-          <header className="workspace-inspector-heading"><div><h2>{component.name}</h2><p>Make it your own.</p></div><button type="button" onClick={() => { setReset(reset + 1); setSurface("auto"); setScale(100); }} aria-label="Reset demo" title="Reset demo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6a5 5 0 1 1 0 4M3 2v4h4" /></svg></button><button type="button" onClick={() => copyText("code")} aria-label="Copy code" title="Copy example JSX"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M10 5V2H2v9h3" /></svg></button></header>
+          <header className="workspace-inspector-heading"><div><h2>{component.displayName ?? component.name}</h2><p>Make it your own.</p></div><button type="button" onClick={() => { setReset(reset + 1); setSurface("auto"); setScale(100); }} aria-label="Reset demo" title="Reset demo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6a5 5 0 1 1 0 4M3 2v4h4" /></svg></button><button type="button" onClick={() => copyText("code")} aria-label="Copy code" title="Copy example JSX"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M10 5V2H2v9h3" /></svg></button></header>
           <div className="workspace-inspector-switch" role="group" aria-label="Inspector view"><button type="button" aria-pressed={inspectorView === "edit"} onClick={() => setInspectorView("edit")}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v5m0 4v5M10 3v9m0 4v1m6-14v1m0 4v9M1 8h6m0 4h6m0-8h6"/></svg>Customize</button><button type="button" aria-pressed={inspectorView === "api"} onClick={() => setInspectorView("api")}><ViewIcon view="docs" />API reference</button></div>
           <div className="workspace-inspector-body">
             <div className="workspace-editor" hidden={inspectorView !== "edit"}>
@@ -110,7 +110,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
     </WorkbenchInspectorProvider>
     <p className="workspace-feedback" role="status">{copy}</p>
     {fallback && <label className="detail-copy-fallback">Text to copy<textarea readOnly value={fallback} rows={6} onFocus={(event) => event.currentTarget.select()} /></label>}
-    <div id="component-api" className="workspace-documentation-intro"><h2>{component.name}</h2><p>{component.description}</p></div>
+    <div id="component-api" className="workspace-documentation-intro"><h2>{component.displayName ?? component.name}</h2><p>{component.description}</p></div>
     <section className="detail-section">
       <div className="detail-section-title"><h2>Add to your project.</h2><Button asChild variant="secondary"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`orangeui-${component.slug}.zip`}>Download source</a></Button></div>
       <p>Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in an <code>orangeui/</code> folder so they stay together.</p>
@@ -118,12 +118,12 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
       <p>The ZIP is also available with an <code>Example.tsx</code> and editable source folders.</p>
       <Link className="text-link" href={href("/docs")}>Full installation and theming guide</Link>
     </section>
-    <section className="detail-section"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.name} properties`} tabIndex={0}><table className="props-table"><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
+    <section className="detail-section"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.displayName ?? component.name} properties`} tabIndex={0}><table className="props-table"><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
       { name: "appearance", type: APPEARANCE_VALUES.map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: component.collection ? "Host appearance metadata; this component retains the material of its " + APPEARANCES.find((item) => item.value === component.collection)!.label + " collection." : "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling." },
       { name: "className", type: "string", defaultValue: "Not set", description: "Extend the outer component styles." }, ...component.props,
     ].map((prop) => <tr key={prop.name}><th scope="row"><code>{prop.name}</code></th><td><code>{prop.type}</code><small>{prop.defaultValue}</small></td><td>{prop.description}</td></tr>)}</tbody></table></div></section>
     {!!component.notes?.length && <section className="component-notes"><h2>Using this component.</h2>{component.notes.map((note) => <p key={note}>{note}</p>)}</section>}
     <section className="keyboard-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><div><h2>At home on a keyboard.</h2><p>{component.keyboard}</p></div></section>
-    <nav className="component-pagination" aria-label="Adjacent components">{previous ? <Link href={href(`/components/${previous.slug}`)}><small>PREVIOUS</small>{previous.name}</Link> : <span />}{next ? <Link href={href(`/components/${next.slug}`)}><small>NEXT</small>{next.name}</Link> : <Link href={href("/components")}><small>BACK TO THE COLLECTION</small>All components</Link>}</nav>
+    <nav className="component-pagination" aria-label="Adjacent components">{previous ? <Link href={href(`/components/${previous.slug}`)}><small>PREVIOUS</small>{previous.displayName ?? previous.name}</Link> : <span />}{next ? <Link href={href(`/components/${next.slug}`)}><small>NEXT</small>{next.displayName ?? next.name}</Link> : <Link href={href("/components")}><small>BACK TO THE COLLECTION</small>All components</Link>}</nav>
   </>;
 }
