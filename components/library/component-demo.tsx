@@ -63,6 +63,7 @@ import { MorphIconsDemo } from "./morph-icons-demo";
 const FloatingDockDemo = lazy(() => import("./floating-dock-demo"));
 const AgentMapDemo = lazy(() => import("./agent-map-demo"));
 const GlyphOrbDemo = lazy(() => import("./glyph-orb-demo"));
+const MaskedHeadingDemo = lazy(() => import("./masked-heading-demo"));
 const AtmosphereDemo = lazy(() => import("./atmosphere-demos"));
 const ElasticCardsDemo = lazy(() => import("./kinetic-demos").then(module => ({ default: module.ElasticCardsDemo })));
 const LayeredMenuDemo = lazy(() => import("./kinetic-demos").then(module => ({ default: module.LayeredMenuDemo })));
@@ -123,6 +124,7 @@ export function ComponentDemo({ slug, appearance = "polished", thumbnail = false
   if (ATMOSPHERE_SLUGS.includes(slug as typeof ATMOSPHERE_SLUGS[number])) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing atmosphere...</div>}><AtmosphereDemo slug={slug as typeof ATMOSPHERE_SLUGS[number]} appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "agent-map") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing map...</div>}><AgentMapDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "glyph-orb") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing glyphs...</div>}><GlyphOrbDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
+  if (slug === "masked-heading") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing heading...</div>}><MaskedHeadingDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "floating-dock") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing dock...</div>}><FloatingDockDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "paper-cut") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing paper layers...</div>}><PaperCutDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (PORTFOLIO_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing portfolio preview...</div>}><PortfolioDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;

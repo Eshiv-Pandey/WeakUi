@@ -10,46 +10,62 @@ export async function createWallSwitchRenderer(canvas: HTMLCanvasElement, button
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.08;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-60, 60, 60, -60, .1, 500);
-  camera.position.set(8, 12, 200); camera.lookAt(0, 0, 4);
-  const plastic = new THREE.MeshStandardMaterial({ color: 0xe9e8e2, roughness: .48, metalness: 0 });
-  const rockerPlastic = new THREE.MeshStandardMaterial({ color: 0xf1f0ea, roughness: .43, metalness: 0 });
-  const recessMaterial = new THREE.MeshStandardMaterial({ color: 0x777770, roughness: .8 });
-  const marker = new THREE.LineBasicMaterial({ color: 0x85857e, transparent: true, opacity: .75 });
-  const indicatorMaterial = new THREE.MeshStandardMaterial({ color: 0xa9aaa1, roughness: .5, emissive: 0x000000 });
-  function slab(width: number, height: number, depth: number, radius: number, bevel: number, material: InstanceType<typeof THREE.MeshStandardMaterial>) {
+  camera.position.set(9, 14, 200); camera.lookAt(0, 0, 3);
+  const plastic = new THREE.MeshPhysicalMaterial({ color: 0xe9e6dd, roughness: .29, metalness: 0, clearcoat: .32, clearcoatRoughness: .24 });
+  const rockerPlastic = new THREE.MeshPhysicalMaterial({ color: 0xf4f1e8, roughness: .25, metalness: 0, clearcoat: .38, clearcoatRoughness: .2 });
+  const edgePlastic = new THREE.MeshStandardMaterial({ color: 0xbcb9af, roughness: .44 });
+  const recessMaterial = new THREE.MeshStandardMaterial({ color: 0x41413c, roughness: .82 });
+  const marker = new THREE.LineBasicMaterial({ color: 0x939087, transparent: true, opacity: .9 });
+  const indicatorMaterial = new THREE.MeshStandardMaterial({ color: 0x77786e, roughness: .26, emissive: 0x000000 });
+  function outline(width: number, height: number, radius: number) {
     const shape = new THREE.Shape(), x = -width / 2, y = -height / 2;
     shape.moveTo(x + radius, y); shape.lineTo(x + width - radius, y);
     shape.quadraticCurveTo(x + width, y, x + width, y + radius);
     shape.lineTo(x + width, y + height - radius); shape.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
     shape.lineTo(x + radius, y + height); shape.quadraticCurveTo(x, y + height, x, y + height - radius);
     shape.lineTo(x, y + radius); shape.quadraticCurveTo(x, y, x + radius, y);
-    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 5, curveSegments: 12, steps: 1 });
+    return shape;
+  }
+  function slab(width: number, height: number, depth: number, radius: number, bevel: number, material: InstanceType<typeof THREE.MeshStandardMaterial>, opening?: [number, number, number]) {
+    const shape = outline(width, height, radius);
+    if (opening) shape.holes.push(new THREE.Path(outline(...opening).getPoints(32).reverse()));
+    const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 8, curveSegments: 24, steps: 1 });
     const mesh = new THREE.Mesh(geometry, material); mesh.castShadow = true; mesh.receiveShadow = true;
     return mesh;
   }
-  const plate = slab(82, 82, 4, 3.4, 1.8, plastic); scene.add(plate);
-  const recess = slab(43, 66, .4, 1.8, .4, recessMaterial); recess.position.z = 6; scene.add(recess);
-  const hinge = new THREE.Group(); hinge.position.z = 8.9; scene.add(hinge);
-  const rocker = slab(39.5, 62, 2.8, 1.5, .8, rockerPlastic); hinge.add(rocker);
-  const upperMark = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 20, 3.7), new THREE.Vector3(0, 16, 3.7)]), marker); hinge.add(upperMark);
+  const backing = slab(80, 80, 1.2, 5, .5, edgePlastic); backing.position.z = -.8; scene.add(backing);
+  const plate = slab(81, 81, 3.7, 4.7, 1.3, plastic, [48, 67, 2.8]); scene.add(plate);
+  const recess = slab(48, 67, .8, 2.8, .15, recessMaterial); recess.position.z = 1; scene.add(recess);
+  const collar = slab(46.2, 65.2, .7, 2.3, .38, edgePlastic, [44.6, 63.6, 1.9]); collar.position.z = 2; scene.add(collar);
+  const hinge = new THREE.Group(); hinge.position.z = 3.65; scene.add(hinge);
+  const rocker = slab(41.8, 61, 2.6, 2.3, 1, rockerPlastic);
+  const crown = (y: number) => .85 * Math.max(0, 1 - (y / 31.5) ** 2);
+  const vertices = rocker.geometry.getAttribute("position");
+  for (let index = 0; index < vertices.count; index++) {
+    const z = vertices.getZ(index);
+    vertices.setZ(index, z + crown(vertices.getY(index)) * Math.min(1, Math.max(0, z / 3.6)));
+  }
+  vertices.needsUpdate = true; rocker.geometry.computeVertexNormals(); hinge.add(rocker);
+  const upperMark = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 19, 3.64 + crown(19)), new THREE.Vector3(0, 15.5, 3.64 + crown(15.5))]), marker); hinge.add(upperMark);
   const circle = new THREE.EllipseCurve(0, -19, 1.9, 1.9, 0, Math.PI * 2, false, 0);
-  const lowerMark = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle.getPoints(40).map(point => new THREE.Vector3(point.x, point.y, 3.7))), marker); hinge.add(lowerMark);
-  const indicator = new THREE.Mesh(new THREE.BoxGeometry(5.5, .8, .1), indicatorMaterial); indicator.position.set(0, 24, 3.7); hinge.add(indicator);
-  const wallShadow = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), new THREE.ShadowMaterial({ opacity: .22 })); wallShadow.position.z = -4.5; wallShadow.receiveShadow = true; scene.add(wallShadow);
-  const light = new THREE.DirectionalLight(0xfffbf1, 3.6); light.position.set(-85, 95, 90); light.castShadow = true;
-  light.shadow.mapSize.set(512, 512); light.shadow.camera.left = -70; light.shadow.camera.right = 70; light.shadow.camera.top = 70; light.shadow.camera.bottom = -70;
-  light.shadow.normalBias = .3; light.shadow.bias = -.0001; light.shadow.radius = 4; scene.add(light);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x777974, 1.3));
-  const fillLight = new THREE.DirectionalLight(0xe3e9ff, .7); fillLight.position.set(65, -15, 70); scene.add(fillLight);
+  const lowerMark = new THREE.Line(new THREE.BufferGeometry().setFromPoints(circle.getPoints(40).map(point => new THREE.Vector3(point.x, point.y, 3.64 + crown(point.y)))), marker); hinge.add(lowerMark);
+  const indicatorSocket = slab(6, 1.35, .08, .5, .12, recessMaterial); indicatorSocket.position.set(0, 24, 3.6 + crown(24)); hinge.add(indicatorSocket);
+  const indicator = slab(5.2, .65, .08, .3, .05, indicatorMaterial); indicator.position.set(0, 24, 3.76 + crown(24)); hinge.add(indicator);
+  const wallShadow = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.ShadowMaterial({ opacity: .17 })); wallShadow.position.z = -2.4; wallShadow.receiveShadow = true; scene.add(wallShadow);
+  const light = new THREE.DirectionalLight(0xfff9ec, 2.8); light.position.set(-90, 120, 200); light.castShadow = true;
+  light.shadow.mapSize.set(2048, 2048); light.shadow.camera.left = -54; light.shadow.camera.right = 54; light.shadow.camera.top = 54; light.shadow.camera.bottom = -54;
+  light.shadow.normalBias = .08; light.shadow.bias = -.00004; light.shadow.radius = 5; scene.add(light);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8f8b7e, 1.6));
+  const fillLight = new THREE.DirectionalLight(0xe1eaff, .55); fillLight.position.set(80, -20, 95); scene.add(fillLight);
   let destroyed = false, reduced = false, contextAvailable = true, target = 0, dirty = true;
   const checked = () => button.dataset.state === "checked";
   function synchronize() {
-    target = checked() ? -.135 : .135;
-    indicatorMaterial.color.set(checked() ? 0xc88b40 : 0xa9aaa1);
-    indicatorMaterial.emissive.set(checked() ? 0x432403 : 0x000000);
+    target = checked() ? -.095 : .095;
+    indicatorMaterial.color.set(checked() ? 0xe8ae5d : 0x77786e);
+    indicatorMaterial.emissive.set(checked() ? 0x9b4809 : 0x000000);
     if (reduced) hinge.rotation.x = target;
     dirty = true;
   }

@@ -52,7 +52,7 @@ function RetroDemo() {
 }
 function CameraDemo() {
   const [body, setBody] = useState("#a7cf59"), [mirror, setMirror] = useState(true), [volume, setVolume] = useState(0.35), [brand, setBrand] = useState("ORANGE"), [both, setBoth] = useState(true);
-  return <Panel preview={<RetroCamera layout={both ? "stacked" : "flip"} size="440px" bodyColor={body} mirror={mirror} brandText={brand} volume={volume} />}><Check label="Show both sides" value={both} onChange={setBoth} /><Color label="Body color" value={body} onChange={setBody} /><label>Brand text<input value={brand} onChange={(event) => setBrand(event.target.value)} /></label><Check label="Mirror front camera" value={mirror} onChange={setMirror} /><Range label="Shutter volume" value={volume} onChange={setVolume} /></Panel>;
+  return <Panel preview={<RetroCamera layout={both ? "stacked" : "flip"} size="340px" bodyColor={body} mirror={mirror} brandText={brand} volume={volume} />}><Check label="Show both sides" value={both} onChange={setBoth} /><Color label="Body color" value={body} onChange={setBody} /><label>Brand text<input value={brand} onChange={(event) => setBrand(event.target.value)} /></label><Check label="Mirror front camera" value={mirror} onChange={setMirror} /><Range label="Shutter volume" value={volume} onChange={setVolume} /></Panel>;
 }
 function KeychainDemo() {
   const [count, setCount] = useState(5), [gravity, setGravity] = useState(850), [damping, setDamping] = useState(0.96), [chain, setChain] = useState(6), [volume, setVolume] = useState(0.35), [user, setUser] = useState<KeychainCharm | null>(null);

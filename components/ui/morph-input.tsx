@@ -14,9 +14,7 @@ export function MorphInput({ label = "Find something good", placeholder = "Searc
   function close() { setOpen(false); trigger.current?.focus(); }
   return <div className={["creative-surface interaction-surface morph-input", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} data-open={open}>
     <label className="morph-input-label" htmlFor={id}>{label}</label>
-    <svg width="0" height="0" className="morph-defs" aria-hidden="true"><defs><filter id={`${id}-goo`} x="-25%" y="-75%" width="150%" height="250%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" /><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 18 -8" /></filter></defs></svg>
     <form className="morph-input-form" onSubmit={(event) => { event.preventDefault(); if (disabled || !text.trim()) return; onSubmit?.(text.trim()); setSubmitted(text.trim()); }} onKeyDown={(event) => { if (event.key === "Escape" && open) { event.preventDefault(); close(); } }}>
-      <span className="morph-input-fluid" style={{ filter: `url(#${id}-goo)` }} aria-hidden="true"><i /><i /></span>
       <button ref={trigger} type="button" className="morph-input-trigger" aria-label={open ? "Close search" : "Open search"} aria-expanded={open} aria-controls={`${id}-field`} disabled={disabled} onClick={() => { if (open) close(); else setOpen(true); }}><InteractionIcon name={open ? "close" : "search"} /></button>
       {open && <div className="morph-input-field" id={`${id}-field`}><input ref={input} id={id} type="search" value={text} placeholder={placeholder} disabled={disabled} autoComplete="off" onChange={(event) => { if (value === undefined) setLocal(event.target.value); onValueChange?.(event.target.value); }} /><button type="submit" aria-label="Submit search" disabled={disabled || !text.trim()}><InteractionIcon name="next" /></button></div>}
     </form>

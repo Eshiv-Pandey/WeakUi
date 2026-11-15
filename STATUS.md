@@ -1,5 +1,19 @@
 # oRangeUi status
 
+## Sidebar, interactions, text and avatar refinement
+
+November 15, 2026: the catalogue now includes 128 components. MaskedHeading adds a continuous local photograph or caller-provided video inside responsive lettering, with word reveals, pointer movement, drift, pause and readable media failure states. FlipBoard uses separate mechanical tiles, repeated character turns, hinge details and configurable timing and colors; default messages fit one row at the verified phone width, and manual advancement works while paused.
+
+FloatingDock follows the inspected Aceternity dimensions and spring behavior with different icons: 40-pixel circles expand toward 80 pixels with 16-pixel gaps, while phones use an accessible upward shortcut stack. LayeredMenu follows the inspected React Bits composition with a white drawer, warm colored sheets, staggered numbered links, a rolling Menu/Close label and social links. Controlled state, native navigation, fullscreen focus management and reduced motion remain supported.
+
+Components, Blocks, Morphing icons and Stickers use the requested purple 14-pixel semibold heading treatment, with readable light-theme color and keyboard focus. MorphInput has one continuous pill background and one field focus boundary. WallSwitch has an actual recessed opening, curved molded rocker, finer bevels, softer contact lighting and an updated CSS fallback.
+
+Generated avatar glyphs use independently animated pieces and distinct choreography. Male CharacterAvatar faces have different silhouettes, eyes, brows, noses and mouths, and the demo starts clean-shaven. Female artwork remains byte-identical across the existing 588-combination regression. Camera decals retain their original colors at full opacity, use inline vector artwork, and the camera preview is reduced to 340 pixels.
+
+Focused component tests, source lint, copy checks and the production build pass. The selected source batches compile and bundle 160 examples across five appearances plus 30 avatar utility entries; the corrected text batches were rechecked. The final browser confirmation covers nine component routes at 1440 and 390 pixels in both themes, plus sidebar checks, with no runtime errors, horizontal page overflow or interaction failures. Scoped desktop accessibility checks pass. Captures confirm visible masked lettering, unbroken default phone messages, distinct male face options and crisp camera decals. Private evidence is in `.impeccable/review/dock-menu-correction/confirmation/`. Physical-device performance and user visual acceptance have not been measured.
+
+Preview: `http://127.0.0.1:3170/components/masked-heading`. From `E:\CreativeCorner\OranGe Ui-main`, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
+
 ## Film spacing and Electric Bolt correction
 
 November 15, 2026: FilmStrip now sizes each hanging slot to the rotated frame's exact bounds and moves its clip with the frame's mounting point. The visible gap is consistently 14 pixels, replacing gaps that previously varied from about 17 to 140 pixels. Photo apertures remain uniform and the final frame remains reachable by keyboard and scrolling.

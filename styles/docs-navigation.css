@@ -3,14 +3,19 @@
 .docs-navigation li { margin: 0; padding: 0; }
 .docs-navigation .docs-nav-setup { margin-bottom: 12px; }
 .docs-navigation a { min-height: 36px; line-height: 1.45; }
-.docs-navigation .docs-nav-offerings a[data-section-active] { color: var(--primary-text); background: color-mix(in srgb, var(--primary) 8%, transparent); }
+.docs-navigation .docs-nav-offerings a[data-section-active] { color: var(--docs-offering-ink); background: transparent; }
 .docs-navigation .docs-nav-appearance { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
 .docs-navigation .docs-nav-group[data-active] > .docs-nav-disclosure { font-weight: 600; }
 .docs-navigation .docs-nav-group-links > ul, .docs-navigation .docs-nav-subgroup > ul { border-left: 1px solid var(--line); padding-left: 8px; }
 .docs-navigation .docs-nav-start { color: var(--ink); margin-bottom: 2px; font-size: 12px; }
-.docs-nav-offerings { margin: 12px 0; padding: 12px 0; border-block: 1px solid var(--line); }
-.docs-nav-offerings > ul { display: grid; gap: 2px; }
-.docs-navigation .docs-nav-offerings a { color: var(--ink); font-weight: 600; min-height: 38px; }
+.docs-nav-offerings { --docs-offering-ink: #7750a4; margin: 16px 0 18px; padding: 4px 0; }
+[data-theme="dark"] .docs-nav-offerings { --docs-offering-ink: #d8b4fe; }
+.docs-nav-offerings > ul { display: grid; gap: 0; }
+.docs-navigation .docs-nav-offerings a { position: relative; min-height: 44px; padding: 11.5px 10px; color: var(--docs-offering-ink); font-size: 14px; font-weight: 600; line-height: 21px; letter-spacing: -.5px; background: transparent; }
+.docs-navigation .docs-nav-offerings a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--docs-offering-ink) 9%, transparent); }
+.docs-navigation .docs-nav-offerings a[aria-current] { outline: none; background: transparent; }
+.docs-navigation .docs-nav-offerings a[data-section-active]::after { content: ""; width: 4px; height: 4px; position: absolute; right: 12px; top: calc(50% - 2px); border-radius: 50%; background: currentColor; }
+.docs-navigation .docs-nav-offerings a:focus-visible { outline: 2px solid var(--docs-offering-ink); outline-offset: 2px; }
 .docs-nav-collections { padding: 2px 0 10px; }
 .docs-nav-group { margin: 2px 0; }
 .docs-nav-disclosure { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 38px; padding: 8px 10px; text-align: left; border: 0; border-radius: 7px; color: var(--ink); background: transparent; font: inherit; font-size: 12px; line-height: 1.5; cursor: pointer; }

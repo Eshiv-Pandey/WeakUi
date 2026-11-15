@@ -49,13 +49,13 @@ test("photo cards separate on hover and remain keyboard selectable", async ({ pa
 test("the full screen layered menu restores focus and scrolling", async ({ page }) => {
   await page.goto("/components/layered-menu?style=polished");
   await page.getByRole("checkbox", { name: "Full screen menu", exact: true }).check();
-  const trigger = page.locator(".cascade-menu").getByRole("button", { name: "Explore", exact: true });
+  const trigger = page.locator(".cascade-menu").getByRole("button", { name: "Open menu", exact: true });
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: "Site navigation", exact: true });
   await expect(dialog).toBeVisible();
   await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
   await dialog.getByRole("button", { name: "Close menu", exact: true }).press("Shift+Tab");
-  await expect(dialog.getByRole("link", { name: "Contact", exact: true })).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "GitHub", exact: true })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

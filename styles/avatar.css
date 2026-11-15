@@ -156,26 +156,49 @@
   .avatar-editor-context > div { gap: 8px; }
   .avatar-character-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-/* A visible tilt and lift keep the generated glyph readable throughout. */
+/* Each silhouette has its own small choreography, with a settled pause between phrases. */
 .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-gradient-shift {
-  animation: avatar-gradient-ping-pong 4s cubic-bezier(.45, 0, .55, 1) infinite alternate;
+  animation: avatar-color-drift 9s ease-in-out infinite;
 }
 .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-motion {
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: avatar-glyph-ping-pong 2.4s cubic-bezier(.45, 0, .55, 1) infinite;
+  animation: avatar-glyph-lift 5.6s cubic-bezier(.22, 1, .36, 1) infinite;
 }
-@keyframes avatar-gradient-ping-pong {
-  from { opacity: 0; }
-  to { opacity: 1; }
+.ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-piece {
+  transform-box: fill-box; transform-origin: center;
+  animation: avatar-piece-breathe 5.6s cubic-bezier(.22, 1, .36, 1) var(--avatar-piece-delay, 0s) infinite;
 }
-@keyframes avatar-glyph-ping-pong {
-  0%, 100% { transform: translateY(3px) rotate(-12deg) scale(.94); }
-  45%, 55% { transform: translateY(-7px) rotate(12deg) scale(1.09); }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="stack"] .avatar-glyph-piece { animation-name: avatar-piece-stack; }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="flutter"] .avatar-glyph-piece { animation-name: avatar-piece-flutter; }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="flutter"] .avatar-glyph-piece:nth-child(even) { animation-name: avatar-piece-flutter-reverse; }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="drift"] .avatar-glyph-piece { animation-name: avatar-piece-drift; }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="orbit"] .avatar-glyph-piece { animation-name: avatar-piece-orbit; }
+.ui-avatar[data-generated-avatar][data-animate="true"] [data-choreography="orbit"] .avatar-glyph-piece:nth-child(even) { animation-direction: reverse; }
+.ui-avatar[data-generated-avatar][data-animate="true"] .avatar-light-motion { animation: avatar-light-breathe 5.6s ease-in-out infinite; }
+@keyframes avatar-color-drift { 0%, 100% { opacity: 0; } 45%, 60% { opacity: .7; } }
+@keyframes avatar-light-breathe { 0%, 65%, 100% { opacity: .65; } 24%, 40% { opacity: 1; } }
+@keyframes avatar-glyph-lift {
+  0%, 70%, 100% { transform: translateY(0) scale(.94); }
+  18% { transform: translateY(1px) scale(.93); }
+  36% { transform: translateY(-2px) scale(.94); }
+  52% { transform: translateY(0) scale(.94); }
+}
+@keyframes avatar-piece-breathe { 0%, 66%, 100% { transform: none; } 22% { transform: scale(.94, 1.05); } 40% { transform: scale(1.04, .97); } 54% { transform: none; } }
+@keyframes avatar-piece-stack { 0%, 60%, 100% { transform: none; } 18% { transform: translateY(1px) scale(1.04, .93); } 32% { transform: translateY(-3px); } 45% { transform: translateY(.7px) scale(1.02, .97); } }
+@keyframes avatar-piece-flutter { 0%, 65%, 100% { transform: none; } 20%, 38% { transform: rotate(-12deg) scaleX(.82); } 28%, 48% { transform: rotate(5deg) scaleX(1.03); } }
+@keyframes avatar-piece-flutter-reverse { 0%, 65%, 100% { transform: none; } 20%, 38% { transform: rotate(12deg) scaleX(.82); } 28%, 48% { transform: rotate(-5deg) scaleX(1.03); } }
+@keyframes avatar-piece-drift { 0%, 70%, 100% { transform: none; } 20% { transform: translate(-1.5px, 1px) rotate(-4deg); } 40% { transform: translate(2px, -1px) rotate(5deg); } 56% { transform: translate(-.5px, 0) rotate(-1deg); } }
+@keyframes avatar-piece-orbit { 0%, 12% { transform: rotate(0) scale(1); } 24% { transform: rotate(-8deg) scale(.94); } 52%, 100% { transform: rotate(360deg) scale(1); } }
+.ui-avatar[data-generated-avatar][data-appearance="pixel"] .avatar-glyph-piece { animation-timing-function: steps(12, end); }
+@media (prefers-reduced-motion: no-preference) {
+  .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-piece { will-change: transform; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-gradient-shift,
-  .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-motion {
+  .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-motion,
+  .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-glyph-piece,
+  .ui-avatar[data-generated-avatar][data-animate="true"] .avatar-light-motion {
     animation: none !important;
     transform: none;
   }

@@ -32,7 +32,7 @@ function MotionFields({ preview }: { preview: ReturnType<typeof usePreviewOption
 function portraitPreset(seed: string | number, gender: "male" | "female" = "male") {
   const config = generateCharacterConfig(seed, gender);
   const generated = normalizeCharacterConfig(config);
-  return seed === "orangeui:portrait" ? normalizeCharacterConfig({ ...generated, colors: CHARACTER_PALETTES[0].colors, parts: { ...generated.parts, hair: "swept", glasses: "round", outfit: "jacket", facialHair: gender === "male" ? "stubble" : "none" } }) : generated;
+  return seed === "orangeui:portrait" ? normalizeCharacterConfig({ ...generated, colors: CHARACTER_PALETTES[0].colors, parts: { ...generated.parts, hair: "swept", glasses: "round", outfit: "jacket", facialHair: "none" } }) : generated;
 }
 
 function helmetPreset(seed: string | number) {

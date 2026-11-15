@@ -19,6 +19,13 @@ const shapePaths: Record<AvatarShape, string> = {
 };
 const pixelPath = "M20 0H80V5H90V10H95V20H100V80H95V90H90V95H80V100H20V95H10V90H5V80H0V20H5V10H10V5H20Z";
 
+const glyphMotionFamilies: Record<string, string> = {
+  "pebble-stack": "stack", "moon-steps": "stack", canyon: "stack", terrace: "stack", "ribbon-step": "stack", "rain-cloud": "stack", "garden-cart": "stack", "twin-bells": "stack",
+  "little-moth": "flutter", "garden-beetle": "flutter", "three-petals": "flutter", "crescent-fern": "flutter", "split-pod": "flutter", "looped-leaf": "flutter",
+  "paper-comet": "drift", "drift-fish": "drift", "pocket-whale": "drift", "pebble-bird": "drift", "tide-knot": "drift",
+  "prism-lens": "orbit", "orbit-seed": "orbit", "folded-shell": "orbit", "compass-blocks": "orbit", archipelago: "orbit", "pinwheel-fold": "orbit", "helix-shell": "orbit",
+};
+
 function svgNamespace(id: string): string {
   // Encode underscores too, so escaped characters cannot collide with literal IDs.
   return `av-${Array.from(id).map((character) => /^[a-zA-Z0-9-]$/.test(character) ? character : `_${character.codePointAt(0)?.toString(16)}_`).join("")}`;
@@ -56,7 +63,7 @@ export function avatarSvgBody(value: AvatarConfig, id: string, options: AvatarRe
 
   // Even flat tiles retain the soft material highlight; depth controls elevation.
   definitions.push(`<radialGradient id="${namespace}-highlight" cx="${config.highlight}%" cy="0%" r="90%"><stop stop-color="#ffffff" stop-opacity="${config.pattern === "halo" ? "0.25" : config.depth === "flat" ? "0.1" : "0.14"}"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`);
-  layers.push(`<path d="${outline}" fill="url(#${namespace}-highlight)"/>`);
+  layers.push(`<path class="avatar-light-motion" d="${outline}" fill="url(#${namespace}-highlight)"/>`);
   if (config.depth !== "flat") {
     definitions.push(`<linearGradient id="${namespace}-depth" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="${config.depth === "raised" ? "0.14" : "0.07"}"/></linearGradient>`);
     layers.push(`<path d="${outline}" fill="url(#${namespace}-depth)"/>`);
@@ -81,7 +88,7 @@ export function avatarSvgBody(value: AvatarConfig, id: string, options: AvatarRe
   const inset = decimal((100 - config.glyphScale * 100) / 2);
   const scale = decimal(config.glyphScale * 100 / 64);
   const paths = pixel && "pixelPaths" in glyph ? glyph.pixelPaths as readonly string[] : glyph.paths;
-  layers.push(`<g class="avatar-glyph-motion"><g fill="${tone}" fill-rule="evenodd" transform="translate(${inset} ${inset}) scale(${scale})"${raised ? ` filter="url(#${namespace}-shadow)"` : ""}${pixel ? ' shape-rendering="crispEdges"' : ""}>${paths.map((path) => `<path d="${path}"/>`).join("")}</g></g>`);
+  layers.push(`<g class="avatar-glyph-motion" data-choreography="${glyphMotionFamilies[glyph.id] ?? "breathe"}"><g fill="${tone}" fill-rule="evenodd" transform="translate(${inset} ${inset}) scale(${scale})"${raised ? ` filter="url(#${namespace}-shadow)"` : ""}${pixel ? ' shape-rendering="crispEdges"' : ""}>${paths.map((path, index) => `<path class="avatar-glyph-piece" style="--avatar-piece-delay:${decimal(index * -.16)}s" d="${path}"/>`).join("")}</g></g>`);
 
   if (options.appearance === "neobrutalism") {
     layers.push(`<path d="${outline}" fill="none" stroke="#101015" stroke-width="5"/>`);

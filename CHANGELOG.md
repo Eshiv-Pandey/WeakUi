@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add MaskedHeading with continuous photo or video lettering, word reveals, pointer movement, media fallback and editable previews. Rebuild FlipBoard with individual mechanical tiles, cascading character turns, hinge details and responsive sizing.
+- Match FloatingDock's circular magnification and mobile shortcut stack to its reference, with different icons. Rework LayeredMenu's white drawer, colored sheets, rolling toggle, oversized links and social footer.
+- Style the four main sidebar links with the requested purple heading treatment. Give MorphInput one continuous pill and focus boundary, and give WallSwitch a recessed opening, curved rocker and finer material lighting.
+- Choreograph generated avatar glyph pieces independently. Distinguish male character faces through jaw, eye, brow, nose and mouth geometry, with a clean-shaven default. Restore original camera sticker colors, use crisp vector decals and reduce the camera preview to 340 pixels.
+
 - Tighten FilmStrip to a consistent 14-pixel gap using each rotated frame's actual bounds. Rebuild ElectricBolt with broader bends, a continuous white core, fuller ionized glow and attached flickering branches; bound sideways reach on narrow screens.
 
 - Bring AgentMap and AI/chat previews closer to the inspected Kobra references: overlay photo cards, compact route controls, collision-aware labels, asymmetric message bubbles, an inline model composer, source chips and restrained activity indicators. Preserve keyboard controls, exact draft submission and response-state announcements.

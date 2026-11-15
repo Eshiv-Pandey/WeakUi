@@ -122,6 +122,18 @@ describe("character identity and portable artwork", () => {
     }
   });
 
+  it("changes the face and eye anatomy independently of hair or a beard", () => {
+    const base = generateCharacterConfig("same-person", "female");
+    for (const face of CHARACTER_FACES) {
+      const portrait = (gender: "male" | "female") => parseSvg(characterToSvgString({ ...base, parts: { ...base.parts, face, gender, hair: "shaved", glasses: "none", facialHair: "none", earring: false } }));
+      const female = portrait("female"), male = portrait("male");
+      expect(male.querySelector('clipPath[id$="-face"] path')?.getAttribute("d")).not.toBe(female.querySelector('clipPath[id$="-face"] path')?.getAttribute("d"));
+      expect(male.querySelector('clipPath[id$="-eye-0"] path')?.getAttribute("d")).not.toBe(female.querySelector('clipPath[id$="-eye-0"] path')?.getAttribute("d"));
+      expect(male.querySelector(".character-face-detail")?.innerHTML).not.toBe(female.querySelector(".character-face-detail")?.innerHTML);
+      expect(male.querySelector(".character-facial-hair")).toBeNull();
+    }
+  });
+
   it("encodes arbitrary namespaces without collisions or leaking ID markup", () => {
     const config = generateCharacterConfig("namespace");
     const ids: string[] = [];

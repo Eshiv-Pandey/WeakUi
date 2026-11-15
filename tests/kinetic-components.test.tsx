@@ -45,14 +45,14 @@ describe("original kinetic components", () => {
   });
   it("opens native navigation, closes on Escape and restores focus", async () => {
     const user = userEvent.setup(); render(<CascadeMenu items={links} />);
-    const trigger = screen.getByRole("button", { name: "Explore" }); trigger.focus(); await user.click(trigger);
+    const trigger = screen.getByRole("button", { name: "Open menu" }); trigger.focus(); await user.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true"); expect(screen.getByRole("button", { name: "Close menu" })).toHaveFocus();
     await user.keyboard("{Escape}"); expect(trigger).toHaveAttribute("aria-expanded", "false"); expect(trigger).toHaveFocus();
   });
   it("traps full-screen focus and restores pre-existing page overflow", async () => {
     document.body.style.overflow = "clip";
     const user = userEvent.setup(), { unmount } = render(<CascadeMenu items={links} fullScreen />);
-    await user.click(screen.getByRole("button", { name: "Explore" }));
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
     const dialog = screen.getByRole("dialog", { name: "Site navigation" }); expect(document.body.style.overflow).toBe("hidden");
     const close = within(dialog).getByRole("button", { name: "Close menu" });
     await user.keyboard("{Shift>}{Tab}{/Shift}"); expect(within(dialog).getByRole("link", { name: "About" })).toHaveFocus();
@@ -63,7 +63,7 @@ describe("original kinetic components", () => {
     const close = vi.fn(), navigate = vi.fn(); render(<CascadeMenu items={links} open onOpenChange={close} onNavigate={navigate} />);
     fireEvent.click(screen.getByRole("link", { name: "Work" }));
     expect(close).toHaveBeenCalledWith(false); expect(navigate).toHaveBeenCalledWith(links[0]);
-    expect(screen.getByRole("button", { name: "Explore" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
   });
   it("skips disabled dial options and supports typeahead and boundary keys", () => {
     const change = vi.fn(); render(<ChoiceDial options={choices} onValueChange={change} />);

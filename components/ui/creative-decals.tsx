@@ -53,7 +53,9 @@ export function DecalLayer({ stickers, onChange, editable = false }: { stickers:
           if (event.key === "+" || event.key === "=" || event.key === "-") { event.preventDefault(); update(sticker.id, { size: clamp(sticker.size + (event.key === "-" ? -1 : 1), 6, 38) }); }
           if (event.key === "Delete" || event.key === "Backspace") { event.preventDefault(); onChange?.(stickers.filter((item) => item.id !== sticker.id)); }
         }}>
-        <img src={stickerSource(sticker)} alt="" draggable={false} />
+        {sticker.kind === "image" && sticker.src
+          ? <img src={sticker.src} alt="" draggable={false} />
+          : <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: artwork[sticker.kind === "image" ? "star" : sticker.kind] }} />}
         {editable && <span className="creative-decal-resize" data-resize="" aria-hidden="true" />}
       </button>
     </div>)}

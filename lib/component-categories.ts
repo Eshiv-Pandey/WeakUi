@@ -10,7 +10,7 @@ export type ComponentCategory = LibraryCategory | "Forms & actions" | "Navigatio
 
 const groups: Partial<Record<LibraryCategory, readonly string[]>> = {
   "Buttons & actions": ["button", "toggle", "toggle-group", "split-button", "copy-button", "icon-button", "halo-button"],
-  "Typography": ["flip-board", "cipher-text", "wiggle-text", "hindi-text", "hinglish-text"],
+  "Typography": ["masked-heading", "flip-board", "cipher-text", "wiggle-text", "hindi-text", "hinglish-text"],
   "Navigation": ["tabs", "accordion", "breadcrumb", "navigation-menu", "menubar", "dropdown-menu", "context-menu", "pagination", "sidebar", "command", "floating-dock", "stepper", "carousel"],
   "Avatars & characters": ["avatar", "avatar-group", "avatar-editor", "character-avatar", "mascot-avatar", "human-avatar", "emberling", "gamer-boy", "mini-driver"],
   "Audio & media": ["audio-orb", "wave-player", "vinyl-player", "island-player", "glass-player", "neon-pill-player", "cassette-player", "music-player", "video-player"],

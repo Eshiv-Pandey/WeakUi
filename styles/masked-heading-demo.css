@@ -1,0 +1,6 @@
+@import "./creative-demos.css";
+.masked-heading-stage { display: grid; place-items: center; width: 100%; min-height: 430px; padding: clamp(18px, 4vw, 48px); container-type: inline-size; }
+.masked-heading-stage .masked-heading { font-size: clamp(32px, 12.5cqw, 96px); }
+.masked-heading-thumbnail { min-height: 230px; padding: 16px; }
+.masked-heading-thumbnail .masked-heading { font-size: clamp(28px, 12cqw, 48px); }
+@media (max-width: 480px) { .masked-heading-stage { min-height: 320px; padding: 16px 8px; } }

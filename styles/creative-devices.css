@@ -1,8 +1,8 @@
 .creative-decals { position: absolute; inset: 0; pointer-events: none; }
-.creative-decal { position: absolute; aspect-ratio: 1; pointer-events: auto; filter: drop-shadow(1px 2px 0 #fff) drop-shadow(-1px -1px 0 #fff) drop-shadow(1px 3px 1px #0003); }
+.creative-decal { position: absolute; aspect-ratio: 1; pointer-events: auto; filter: drop-shadow(0 1px .5px #0003); }
 .creative-decal-grab { position: relative; border: 0; padding: 0; background: transparent; width: 100%; height: 100%; touch-action: none; }
-.creative-decal-grab:disabled { opacity: 1; cursor: default; }
-.creative-decal-grab img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+.creative-surface .creative-decal-grab:disabled { opacity: 1; cursor: default; }
+.creative-decal-grab :is(img,svg) { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; overflow: visible; }
 .creative-decal-resize { position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; border-radius: 2px; background: #fff; border: 1px solid #5c478e; cursor: nwse-resize; }
 .creative-sticker-editor { margin: 14px auto 0; max-width: 300px; }
 .creative-sticker-add { width: 38px; height: 38px; padding: 4px; }
@@ -54,8 +54,8 @@
 .retro-camera-back { display: grid; grid-template-columns:minmax(0,1fr) 72px; grid-template-rows:minmax(0,1fr) 12px; gap:8px 12px; min-height:188px; }
 .retro-camera-front { transform: rotateY(180deg); }
 .retro-camera-stage[data-layout="stacked"] { aspect-ratio: auto; }
-.retro-camera-stage[data-layout="stacked"] .retro-camera-rotator { display: flex; flex-direction: column; gap: 24px; height: auto; transform: none; }
-.retro-camera-stage[data-layout="stacked"] .retro-camera-side { position: relative; width: 100%; aspect-ratio: 1.65; transform: none; }
+.retro-camera-stage[data-layout="stacked"] .retro-camera-rotator { display: flex; flex-direction: column; gap: 20px; height: auto; transform: none; transform-style: flat; }
+.retro-camera-stage[data-layout="stacked"] .retro-camera-side { position: relative; width: 100%; aspect-ratio: 1.65; transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
 .retro-camera-stage[data-layout="stacked"] .retro-camera-front { order: -1; }
 .retro-camera-stage[data-layout="stacked"] .retro-camera-screen { height: 100%; }
 .retro-camera-stage[data-layout="stacked"] .retro-camera-back { padding-bottom: 12px; }
