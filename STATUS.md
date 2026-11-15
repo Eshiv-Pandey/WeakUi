@@ -1,5 +1,13 @@
 # oRangeUi status
 
+## Film spacing and Electric Bolt correction
+
+November 15, 2026: FilmStrip now sizes each hanging slot to the rotated frame's exact bounds and moves its clip with the frame's mounting point. The visible gap is consistently 14 pixels, replacing gaps that previously varied from about 17 to 140 pixels. Photo apertures remain uniform and the final frame remains reachable by keyboard and scrolling.
+
+ElectricBolt uses a broad seven-octave discharge field without the additional distortion that produced busy contour islands. A clear white core, fuller blue ionized glow and attached flickering leaders bring its appearance closer to the current React Bits Lightning preview. Pointer attraction is local to the pointer, click strikes brighten the channel, and narrow screens bound horizontal displacement. The implementation continues to use the existing shader lifecycle, render budget, reduced-motion frame and fallback.
+
+The scoped checks cover 37 component cases and 40 compiling/bundling source examples across all five appearances. Desktop, 390-pixel and 320-pixel captures in both themes verify equal photo sizes, 14-pixel gaps, keyboard selection, no page overflow or runtime errors, and changing/paused shader pixels. The final production build and source checks pass. The refreshed preview runs at `http://127.0.0.1:3170/components/electric-bolt`.
+
 ## Film, shader and AI/chat follow-up
 
 November 15, 2026: the requested follow-up is implemented on `main`. AgentMap belongs to AI & chat and uses photo cards inside the map, a compact route pill, separate marker hit targets, collision-aware labels and a dark geographic palette. Its demo includes three licensed London place photographs with credits. Route choice, selection, reordering, pan, zoom, expansion and keyboard focus restoration remain available.

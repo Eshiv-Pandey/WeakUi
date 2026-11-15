@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tighten FilmStrip to a consistent 14-pixel gap using each rotated frame's actual bounds. Rebuild ElectricBolt with broader bends, a continuous white core, fuller ionized glow and attached flickering branches; bound sideways reach on narrow screens.
+
 - Bring AgentMap and AI/chat previews closer to the inspected Kobra references: overlay photo cards, compact route controls, collision-aware labels, asymmetric message bubbles, an inline model composer, source chips and restrained activity indicators. Preserve keyboard controls, exact draft submission and response-state announcements.
 - Correct EndlessFilm camera framing and transported ribbon cross sections, separate equal-size FilmStrip frames, and redraw MiniDriver's shoulder, bent sleeve and thumbs-up.
 - Rebuild ElectricBolt's turbulent discharge and PhosphorScreen's quantized plasma, phosphor mask, scanlines, bloom and afterglow against the React Bits references.

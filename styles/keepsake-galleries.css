@@ -64,10 +64,10 @@
 .film-strip { --film-surface: #f5f2ed; display: grid; grid-template-columns: minmax(280px, 1.25fr) 1fr; align-items: center; width: 100%; max-width: 760px; padding: 0 24px 0 8px; border-radius: var(--ix-radius); background: var(--film-surface); color: #34312d; }
 .film-strip[data-theme="dark"] { --film-surface: #292623; color: #f4eee0; }
 .film-strip-scroll { height: 590px; overflow-y: auto; overflow-x: hidden; container-type: inline-size; scroll-snap-type: y proximity; scrollbar-width: thin; scrollbar-color: #91816b transparent; }
-.film-strip-line { --film-frame-width: min(210px, calc(100cqw - 124px)); position: relative; padding: 20px 26px 24px 86px; display: grid; justify-items: start; align-content: start; gap: 20px; min-height: 100%; }
+.film-strip-line { --film-frame-width: min(210px, calc(100cqw - 124px)); --film-frame-height: calc((var(--film-frame-width) - 14px) * .75 + 40px); position: relative; padding: 20px 26px 24px 86px; display: grid; justify-items: start; align-content: start; gap: 14px; min-height: 100%; }
 .film-strip-line::before { content: ""; position: absolute; left: 84px; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(145deg, #574331 0 2px, #b39169 2px 4px, #76563c 4px 6px); box-shadow: 2px 0 3px #0002; }
-.film-hanging-frame { position: relative; width: var(--film-frame-width); height: calc(var(--film-frame-width) * 1.1 + 58px); scroll-snap-align: center; scroll-margin-block: 20px; }
-.film-frame { position: absolute; top: 50%; left: 0; display: block; box-sizing: border-box; width: 100%; padding: 20px 7px; border: 0; border-radius: 0; background: #101112; color: #c8b184; box-shadow: 3px 5px 4px -1px #0004; cursor: pointer; transform-origin: 0 50%; transform: translateY(-50%) rotate(var(--film-rotation)); transition: filter 180ms ease; }
+.film-hanging-frame { --film-mount-y: calc(50% - var(--film-frame-width) * var(--film-sin) / 2); position: relative; width: var(--film-frame-width); height: calc(var(--film-frame-width) * var(--film-abs-sin) + var(--film-frame-height) * var(--film-cos)); scroll-snap-align: center; scroll-margin-block: 20px; }
+.film-frame { position: absolute; top: var(--film-mount-y); left: 0; display: block; box-sizing: border-box; width: 100%; padding: 20px 7px; border: 0; border-radius: 0; background: #101112; color: #c8b184; box-shadow: 3px 5px 4px -1px #0004; cursor: pointer; transform-origin: 0 50%; transform: translateY(-50%) rotate(var(--film-rotation)); transition: filter 180ms ease; }
 .film-frame::before, .film-frame::after { content: ""; position: absolute; left: 7px; right: 7px; height: 10px; background: repeating-linear-gradient(90deg, var(--film-surface) 0 8px, transparent 8px 20px); }
 .film-frame::before { top: 5px; }
 .film-frame::after { bottom: 5px; }
@@ -75,7 +75,7 @@
 .film-frame[aria-pressed="true"] .film-index { color: #fff4dc; }
 .film-frame:hover { filter: brightness(1.08); }
 .film-frame:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
-.film-clip { position: absolute; top: calc(50% - 28px); left: -37px; width: 52px; height: 57px; z-index: 2; pointer-events: none; filter: drop-shadow(2px 3px 1px #0004); }
+.film-clip { position: absolute; top: calc(var(--film-mount-y) - 28px); left: -37px; width: 52px; height: 57px; z-index: 2; pointer-events: none; filter: drop-shadow(2px 3px 1px #0004); }
 .film-index { position: absolute; right: 5px; bottom: 2px; font: 5px/1 var(--font-mono); }
 .film-strip-caption { padding: 24px 6px 24px 22px; }
 .film-strip-caption h2 { max-width: 9ch; margin: 0 0 28px; font: italic clamp(28px, 3vw, 43px)/1.08 Georgia, serif; letter-spacing: -.025em; }

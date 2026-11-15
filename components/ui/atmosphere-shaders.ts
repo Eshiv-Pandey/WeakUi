@@ -9,7 +9,7 @@ const shared = (primary: string, accent: string, background: string) => ({
   uSpeed: number("speed", 0, 2, .3), uSeed: number("seed", 0, 1000, 7),
 });
 
-/** An implicit discharge contour in a warped two-dimensional gradient field. */
+/** A broad discharge field with a hot channel, ionized glow and attached leaders. */
 export const arcFieldShader: ShaderModule = {
   id: "arc-field", kind: "source", defaults: {}, renderBudget: { maxPixels: 480_000, maxFps: 30 },
   uniforms: { ...shared("#4d6bff", "#eff5ff", "#120f17"), uSpread: number("spread", .2, 2, 1), uGlow: number("glow", 0, 2, 1), uBranches: number("branches", 0, 6, 3) },
@@ -17,47 +17,66 @@ export const arcFieldShader: ShaderModule = {
 uniform float uSpread; uniform float uGlow; uniform float uBranches;
 vec2 gradient(vec2 cell) {
   float angle=hash21(mod(cell,289.0)+uSeed)*6.2831853;
-  return vec2(cos(angle),sin(angle));
+  float magnitude=.35+.55*hash21(cell+vec2(71.0,19.0));
+  return vec2(cos(angle),sin(angle))*magnitude;
 }
 float dischargeNoise(vec2 p) {
   vec2 cell=floor(p),f=fract(p),s=f*f*f*(f*(f*6.0-15.0)+10.0);
   return mix(mix(dot(gradient(cell),f),dot(gradient(cell+vec2(1,0)),f-vec2(1,0)),s.x),
     mix(dot(gradient(cell+vec2(0,1)),f-vec2(0,1)),dot(gradient(cell+1.0),f-1.0),s.x),s.y);
 }
-float dischargeField(vec2 p, float estimate) {
-  float n=0.0,amp=.56;
+float dischargeField(vec2 p) {
+  float n=0.0,amp=.5;
   for(int i=0;i<7;i++) {
-    // Coarse octaves are sufficient far from the hot channel.
-    if(i>3 && estimate>.14) break;
-    n+=dischargeNoise(p)*amp; p=p*2.02+vec2(13.7,8.3); amp*=.51;
+    n+=dischargeNoise(p)*amp; p=p*2.0+vec2(13.7,8.3); amp*=.5;
   }
   return n;
 }
+float ionGlow(float distance,float radius) {
+  float r=distance/max(radius,.0001);
+  return exp(-r*.20)/((r+.10)*(1.0+r*r*.07));
+}
+float hotChannel(float distance,float width,float pixel) {
+  return 1.0-smoothstep(max(0.0,width-pixel),width+pixel,distance);
+}
 void main() {
-  vec2 uv=vUv,p=(uv-.5)*vec2(uCssSize.x/max(uCssSize.y,1.0),1.0);
-  float t=uTime*uSpeed*1.8,strike=0.0; vec2 impact=vec2(.5);
+  vec2 metric=vec2(uCssSize.x/max(uCssSize.y,1.0),1.0);
+  vec2 p=(vUv-.5)*2.0*metric,pointer=(uPointer-.5)*2.0*metric;
+  float t=uTime*uSpeed*2.65,strike=0.0; vec2 impact=vec2(.5);
   for(int i=0;i<8;i++) {
     float pulse=exp(-max(0.0,uTime-uRipples[i].z)*4.0)*uRipples[i].w;
     if(pulse>strike) {strike=pulse;impact=uRipples[i].xy;}
   }
-  p.x-=(impact.x-.5)*strike*uCssSize.x/max(uCssSize.y,1.0);
-  p.x-=(uPointer.x-.5)*uPointerActive*.42*sin(uv.y*3.14159);
-  vec2 domain=p*5.6+vec2(t*.21,-t*.34);
-  vec2 warp=vec2(dischargeNoise(domain*.63+7.1),dischargeNoise(domain*.63+31.0));
-  float coarse=p.x+uSpread*.65*dischargeField(domain+warp*1.3,1.0);
-  float signedDistance=p.x+uSpread*.65*dischargeField(domain+warp*1.3,abs(coarse));
-  float distance=abs(signedDistance),aa=max(fwidth(signedDistance)*.75,.00065);
-  float core=1.0-smoothstep(0.0,aa*1.35,distance);
-  float glow=.004/(distance+.004);
-  float cloud=.25+.75*pow(.5+.5*dischargeNoise(domain*3.8+warp*2.0),2.0);
-  float corona=pow(glow,.85)*cloud*uGlow*(1.0-smoothstep(.12,.35,distance));
-  float split=abs(signedDistance+.075*dischargeNoise(domain*2.2+19.0));
-  float branches=(1.0-smoothstep(aa*.3,aa,split))*smoothstep(.008,.04,distance)
-    *(1.0-smoothstep(.055,.12,distance))*clamp(uBranches/6.0,0.0,1.0);
-  float flicker=.90+.10*sin(t*28.0+dischargeNoise(vec2(t*6.0,7.0))*4.0);
-  vec3 energy=uColor*corona*3.2+uAccent*(core+branches*.6)*5.0;
-  vec3 emission=1.0-exp(-energy*flicker*(1.0+strike*.6));
-  fragColor=vec4(uBackground+emission*(1.0-uBackground),1.0);
+  p.x-=clamp(pointer.x,-.55,.55)*uPointerActive*uWarpEnabled*.55*exp(-pow(p.y-pointer.y,2.0)/.20);
+  p.x-=(impact.x-.5)*2.0*metric.x*strike*exp(-pow(vUv.y-impact.y,2.0)*5.0);
+  // Broad low-frequency bends carry progressively finer crackling edges.
+  // A second domain warp would turn this into disconnected contour islands.
+  vec2 domain=p+vec2(1.6+t);
+  float spread=uSpread*min(1.0,metric.x/.85);
+  float field=p.x+2.0*spread*dischargeField(domain),distance=abs(field);
+  float pixel=1.2/max(uResolution.y,1.0),radius=.074*max(uGlow,.015);
+  float energy=ionGlow(distance,radius)*uGlow;
+  float core=hotChannel(distance,.0032,pixel);
+  for(int branch=0;branch<6;branch++) {
+    if(float(branch)>=uBranches) break;
+    float key=float(branch)+uSeed*.17;
+    float start=mix(-.7,.9,hash21(vec2(key,3.0))),span=mix(.25,.65,hash21(vec2(key,8.0)));
+    float along=(start-p.y)/span;
+    if(along<=0.0 || along>=1.0) continue;
+    float side=hash21(vec2(key,13.0))>.5?1.0:-1.0;
+    float fork=field-side*along*span*.7-dischargeNoise(domain*3.0+key)*along*.07;
+    float cycle=fract(t*.38+hash21(vec2(key,21.0)));
+    float shown=smoothstep(.0,.04,cycle)*(1.0-smoothstep(.24,.43,cycle));
+    float taper=pow(1.0-along,1.6)*smoothstep(0.0,.12,along)*max(shown,strike);
+    energy+=ionGlow(abs(fork),radius*.35)*taper*uGlow;
+    core+=hotChannel(abs(fork),.0016,pixel)*taper*.7;
+  }
+  float flicker=.88+.12*sin(t*19.0)*sin(t*31.0+1.7);
+  float exposure=energy*.60*flicker*(1.0+strike*.8);
+  vec3 emission=1.0-exp(-uColor*exposure);
+  float white=clamp(core+smoothstep(4.5,12.0,exposure)*.5,0.0,1.0);
+  vec3 illuminated=mix(uBackground+emission*(1.0-uBackground),uAccent,white);
+  fragColor=vec4(illuminated,1.0);
 }`,
 };
 
