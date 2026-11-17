@@ -1,7 +1,7 @@
 @import "./library-base.css";
 @import "./portfolio-tokens.css";
 @import "./portfolio-fonts.css";
-.portfolio-scope { box-sizing: border-box; min-width: 0; max-width: 100%; font-family: "oRange Geist", sans-serif; font-size: 16px; line-height: 1.5; }
+.portfolio-scope { box-sizing: border-box; min-width: 0; max-width: 100%; font-family: "WeakUi Geist", sans-serif; font-size: 16px; line-height: 1.5; }
 .portfolio-scope *, .portfolio-scope *::before, .portfolio-scope *::after { box-sizing: border-box; }
 .portfolio-scope :focus-visible { outline: 2px solid var(--portfolio-desi-teal); outline-offset: 4px; box-shadow: none; }
 .portfolio-scope button { font: inherit; cursor: pointer; }

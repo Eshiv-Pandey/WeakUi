@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Pixelify_Sans } from "next/font/google";
 import { ThemeAccent } from "../components/library/theme-accent";
+import { SiteAnalytics } from "../components/library/site-analytics";
 import { siteUrl } from "../lib/site-url";
 import "../styles/globals.css";
 
@@ -17,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="dark" className={`${body.variable} ${display.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: 'try{var previousPrefix="orangeui";var savedKeys=Object.keys(localStorage);for(var key of savedKeys){if(key.startsWith(previousPrefix)){var migratedKey="weakui"+key.slice(previousPrefix.length);if(localStorage.getItem(migratedKey)===null){localStorage.setItem(migratedKey,localStorage.getItem(key))}}}}catch{}try{var palette=localStorage.getItem("weakui-palette");document.documentElement.dataset.theme=palette==="light"?"light":"dark"}catch{}' }} /></head><body><ThemeAccent />{children}</body></html>;
+  return <html lang="en" data-theme="dark" className={`${body.variable} ${display.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: 'try{var previousPrefix="orangeui";var savedKeys=Object.keys(localStorage);for(var key of savedKeys){if(key.startsWith(previousPrefix)){var migratedKey="weakui"+key.slice(previousPrefix.length);if(localStorage.getItem(migratedKey)===null){localStorage.setItem(migratedKey,localStorage.getItem(key))}}}}catch{}try{var palette=localStorage.getItem("weakui-palette");document.documentElement.dataset.theme=palette==="light"?"light":"dark"}catch{}' }} /></head><body><ThemeAccent /><SiteAnalytics />{children}</body></html>;
 }

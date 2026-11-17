@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { ArrowLeft, ArrowUpRight, Code2, Download, Eye, MessageSquare, Monitor, RotateCcw, SlidersHorizontal, Smartphone, Tablet } from "lucide-react";
 import { type BlockCategory, type BlockDefinition } from "../../lib/blocks";
 import { blockAgentPrompt } from "../../lib/block-prompt";
+import { captureUsage } from "../../lib/analytics-client";
 import { BlockDemo } from "./block-demo";
 import { BlockCopyButton } from "./block-copy-button";
 import { Popover } from "../ui/popover";
@@ -71,11 +72,12 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
     fallbackRef.current?.select();
   }, [fallback]);
 
-  async function copyText(text: string, label: string) {
+  async function copyText(text: string, label: string, format: "source" | "agent-prompt" | "registry") {
     try {
       await navigator.clipboard.writeText(text);
       setCopyStatus(`${label} copied.`);
       setFallback(undefined);
+      captureUsage(format === "registry" ? "install_command_copied" : "code_copied", { offering: "blocks", slug: block.slug, appearance: "polished", format });
       return true;
     } catch {
       setCopyStatus("Clipboard access is unavailable. Copy the selected text below.");
@@ -85,6 +87,7 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
   }
 
   function changeView(next: "preview" | "code") {
+    if (next === "code" && view !== "code") captureUsage("source_opened", { offering: "blocks", slug: block.slug, appearance: "polished", format: "source" });
     setView(next);
     setCopyStatus("");
     setFallback(undefined);
@@ -119,8 +122,8 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
           </Popover>
         </div>
         <div className="bc-workbench-actions">
-          <BlockCopyButton className="bc-action bc-prompt-action" onCopy={() => copyText(blockAgentPrompt(block, origin), `${block.name} agent prompt`)} label="Prompt" icon={<MessageSquare size={15} aria-hidden="true" />} aria-label={`Copy ${block.name} prompt for your agent`} title="Copy prompt for your coding agent" />
-          <BlockCopyButton className="bc-action" onCopy={() => copyText(install, `${block.name} install command`)} label="Install command" iconOnly aria-label={`Copy ${block.name} install command`} title="Copy install command" />
+          <BlockCopyButton className="bc-action bc-prompt-action" onCopy={() => copyText(blockAgentPrompt(block, origin), `${block.name} agent prompt`, "agent-prompt")} label="Prompt" icon={<MessageSquare size={15} aria-hidden="true" />} aria-label={`Copy ${block.name} prompt for your agent`} title="Copy prompt for your coding agent" />
+          <BlockCopyButton className="bc-action" onCopy={() => copyText(install, `${block.name} install command`, "registry")} label="Install command" iconOnly aria-label={`Copy ${block.name} install command`} title="Copy install command" />
           <a className="bc-action" href={`/preview/blocks/${block.slug}`} target="_blank" rel="noreferrer" aria-label={`Open ${block.name} full preview in a new tab`} title="Open full preview"><ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
       </div>
@@ -140,7 +143,7 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
         </div> : !files ? <div className="bc-source-state"><p role="status">Loading {block.name} source files...</p></div> : <>
           <div className="bc-source-toolbar">
             <div className="bc-file-picker"><label htmlFor={`${controlId}-source-file`}>Source file</label><select id={`${controlId}-source-file`} aria-label={`${block.name} source file`} value={selectedFile} onChange={event => setFile(event.target.value)}>{Object.keys(files).sort().map(name => <option key={name} value={name}>{name}</option>)}</select></div>
-            <div className="bc-source-actions"><BlockCopyButton className="bc-action" onCopy={() => copyText(files[selectedFile], `${block.name} source file`)} label="Copy file" aria-label={`Copy ${block.name} ${selectedFile}`} /><a className="bc-action" href={`/api/blocks/${block.slug}`} download aria-label={`Download ${block.name} source ZIP`}><Download size={15} aria-hidden="true" />ZIP</a></div>
+            <div className="bc-source-actions"><BlockCopyButton className="bc-action" onCopy={() => copyText(files[selectedFile], `${block.name} source file`, "source")} label="Copy file" aria-label={`Copy ${block.name} ${selectedFile}`} /><a className="bc-action" href={`/api/blocks/${block.slug}`} download aria-label={`Download ${block.name} source ZIP`}><Download size={15} aria-hidden="true" />ZIP</a></div>
           </div>
           <pre className="bc-source-code" tabIndex={0} role="region" aria-label={`${block.name} ${selectedFile} source`}><code>{files[selectedFile]}</code></pre>
           <p className="bc-source-note">This is the complete source file. The ZIP also includes binary assets and their notices.</p>

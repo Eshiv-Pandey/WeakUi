@@ -3,6 +3,7 @@ import { findComponent } from "../../../lib/components";
 import { componentRegistryItem } from "../../../lib/component-registry";
 import { findBlock } from "../../../lib/blocks";
 import { blockRegistryItem } from "../../../lib/block-source";
+import { captureServerResponse } from "../../../lib/analytics-server";
 
 export const runtime = "nodejs";
 
@@ -15,7 +16,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
     if (!block) return Response.json({ error: "Block not found" }, { status: 404 });
     const style = new URL(request.url).searchParams.get("style");
     if (style && style !== "polished") return Response.json({ error: "Blocks support the Polished collection" }, { status: 400 });
-    try { return Response.json(await blockRegistryItem(block), { headers: { "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*" } }); }
+    try {
+      const response = Response.json(await blockRegistryItem(block), { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*" } });
+      captureServerResponse(request, "registry_item_fetched", { offering: "blocks", slug: block.slug, appearance: "polished", format: "registry" });
+      return response;
+    }
     catch { return Response.json({ error: "Registry item unavailable" }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
   }
   const component = findComponent(name.replace(/\.json$/, ""));
@@ -24,7 +29,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
   if (!isAppearance(style)) return Response.json({ error: "Unknown appearance" }, { status: 400 });
   try {
     const item = await componentRegistryItem(component, style);
-    return Response.json(item, { headers: { "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*" } });
+    const response = Response.json(item, { headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Access-Control-Allow-Origin": "*" } });
+    captureServerResponse(request, "registry_item_fetched", { offering: "components", slug: component.slug, appearance: style, format: "registry" });
+    return response;
   } catch {
     return Response.json({ error: "Registry item unavailable" }, { status: 500, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
   }

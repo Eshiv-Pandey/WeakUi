@@ -1,5 +1,6 @@
 import { findBlock } from "../../../../lib/blocks";
 import { blockSource, blockZip } from "../../../../lib/block-source";
+import { captureServerResponse } from "../../../../lib/analytics-server";
 export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const block = findBlock((await params).slug);
@@ -13,6 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       const files = Object.fromEntries(Object.entries(bundle.files).filter(([name]) => /\.(?:tsx?|css|md|txt)$/.test(name) || name === "LICENSE").map(([name, bytes]) => [name, Buffer.from(bytes).toString("utf8")]));
       return Response.json({ files }, { headers });
     }
-    return new Response(new Uint8Array(await blockZip(block)), { headers: { ...headers, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="weakui-block-${block.slug}.zip"` } });
+    const response = new Response(new Uint8Array(await blockZip(block)), { headers: { ...headers, "Cache-Control": "no-store", "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="weakui-block-${block.slug}.zip"` } });
+    captureServerResponse(request, "source_zip_downloaded", { offering: "blocks", slug: block.slug, appearance: "polished", format: "zip" });
+    return response;
   } catch { return Response.json({ error: "Source unavailable" }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
 }

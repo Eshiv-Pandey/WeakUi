@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { componentUsage, components, type ComponentDefinition } from "../../lib/components";
+import { captureUsage } from "../../lib/analytics-client";
 import { APPEARANCES, APPEARANCE_VALUES } from "../ui/appearance";
 import { Button } from "../ui/button";
 import { ComponentDemo } from "./component-demo";
@@ -70,10 +71,17 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
   }
   async function copyText(kind: "code" | "prompt" | "install") {
     const text = kind === "install" ? install : kind === "code" ? code : `Use the WeakUi ${component.name} component in my React 19 and TypeScript project.\n\n${component.description}\n\nInstall it with:\n${install}\n\nUse appearance="${appearance}" and support light and dark palettes. Keep the component's keyboard behavior: ${component.keyboard}\n\nStart with this example and connect its callbacks to my application:\n\n${usage}\n\nRead ${origin}/components/${component.slug}?style=${appearance} for prop documentation.`;
-    try { await navigator.clipboard.writeText(text); setCopy(kind === "prompt" ? "Prompt copied to clipboard." : kind === "install" ? "Install command copied." : "Copied to clipboard."); setFallback(""); }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopy(kind === "prompt" ? "Prompt copied to clipboard." : kind === "install" ? "Install command copied." : "Copied to clipboard."); setFallback("");
+      captureUsage(kind === "install" ? "install_command_copied" : "code_copied", { offering: "components", slug: component.slug, appearance, format: kind === "install" ? "registry" : kind === "prompt" ? "agent-prompt" : view === "source" ? "source" : "usage" });
+    }
     catch { setFallback(text); setCopy("Copy unavailable. Select and copy the text below."); }
   }
-  function selectView(nextView: View) { setView(nextView); setCopy(""); setFallback(""); }
+  function selectView(nextView: View) {
+    if (nextView === "source" && view !== "source") captureUsage("source_opened", { offering: "components", slug: component.slug, appearance, format: "source" });
+    setView(nextView); setCopy(""); setFallback("");
+  }
   return <>
     <div className="detail-heading sr-only"><h1>{component.displayName ?? component.name}</h1><p>{component.description}</p></div>
     <WorkbenchInspectorProvider value={inspector}>

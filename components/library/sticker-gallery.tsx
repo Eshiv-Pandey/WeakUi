@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { STICKER_PACKAGE_DOWNLOAD, STICKER_PACKAGE_INSTALL } from "../../lib/sticker-package";
+import { captureUsage } from "../../lib/analytics-client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, Search, X, ArrowUpRight, SlidersHorizontal, MousePointer2, LayoutGrid, RotateCcw } from "lucide-react";
 import { Sticker, STICKERS, STICKER_CATEGORIES, getSticker, stickerSvg, type StickerName, type StickerCategory } from "../ui/sticker-pack";
@@ -42,8 +43,11 @@ export function StickerGallery() {
   }, []);
   const filtered = STICKERS.filter(sticker => (category === "All" || sticker.category === category) && `${sticker.title} ${sticker.name} ${sticker.tags} ${sticker.category}`.toLowerCase().includes(normalized)).sort((a,b) => Number(b.category === "Everyday") - Number(a.category === "Everyday"));
   function update(patch: Partial<StickerOptions>) { setOptions(previous => ({ ...previous, ...patch })); setCopied(""); }
-  async function copy(text: string, label: string) {
-    try { await navigator.clipboard.writeText(text); setCopied(label); setStatus(`${label} copied.`); }
+  async function copy(text: string, label: string, format: "react" | "npm" | "registry" = "react") {
+    try {
+      await navigator.clipboard.writeText(text); setCopied(label); setStatus(`${label} copied.`);
+      captureUsage(format === "react" ? "code_copied" : "install_command_copied", { offering: "stickers", slug: format === "react" ? selected : "sticker-pack", format, finish: options.finish });
+    }
     catch { setCopied(""); setStatus("Clipboard access is unavailable. Download the React component instead."); }
   }
   async function png() {
@@ -56,6 +60,7 @@ export function StickerGallery() {
       context.drawImage(image, 0, 0); const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("Image export failed");
       downloadBlob(blob, `${selected}-${options.finish}.png`); setStatus(`${current.title} PNG downloaded.`);
+      captureUsage("sticker_exported", { offering: "stickers", slug: selected, format: "png", finish: options.finish });
     } catch { setStatus("PNG export failed. Download the SVG instead."); }
     finally { URL.revokeObjectURL(svgUrl); setExporting(false); }
   }
@@ -68,8 +73,8 @@ export function StickerGallery() {
   }
   function closePreview() { setPreviewOpen(false); requestAnimationFrame(() => selectedControl.current?.focus()); }
   function closePlayground() { setView("browse"); requestAnimationFrame(() => playgroundControl.current?.focus()); }
-  function reactDownload() { downloadBlob(new Blob([`${stickerReactCode(selected, options)}\n`], { type: "text/plain" }), `${selected}-sticker.tsx`); setStatus(`${current.title} React code downloaded.`); }
-  const svgDownload = () => { downloadBlob(new Blob([stickerSvg(selected, options.size, options.finish)], { type: "image/svg+xml" }), `${selected}-${options.finish}.svg`); setStatus(`${current.title} SVG downloaded.`); };
+  function reactDownload() { downloadBlob(new Blob([`${stickerReactCode(selected, options)}\n`], { type: "text/plain" }), `${selected}-sticker.tsx`); setStatus(`${current.title} React code downloaded.`); captureUsage("sticker_exported", { offering: "stickers", slug: selected, format: "react", finish: options.finish }); }
+  const svgDownload = () => { downloadBlob(new Blob([stickerSvg(selected, options.size, options.finish)], { type: "image/svg+xml" }), `${selected}-${options.finish}.svg`); setStatus(`${current.title} SVG downloaded.`); captureUsage("sticker_exported", { offering: "stickers", slug: selected, format: "svg", finish: options.finish }); };
   return <div className="sticker-gallery">
     <header className="sticker-gallery-intro">
       <div><h1 onPointerEnter={() => setTitleActive(true)} onPointerLeave={() => setTitleActive(false)}>A little sticker. <span>A lot of <WiggleText className="sticker-title-wiggle" strength={.9} speed={160} paused={!titleActive}>character.</WiggleText></span></h1><p>{STICKERS.length} originals. Sharp or playful. Make them yours.</p><a className="sticker-source-link" href="/api/stickers" download="weakui-stickers.zip"><Download size={14} aria-hidden="true" /> All SVGs</a></div>
@@ -89,7 +94,7 @@ export function StickerGallery() {
         </div></aside></div>
     </div>
     <StickerPlayground name={selected} finish={options.finish} options={options} expanded={view === "playground"} onClose={closePlayground} />
-    <section className="sticker-install" aria-label="Install the sticker package"><div><h2>Take them with you.</h2><p>A React package with TypeScript types and standalone CSS. MIT licensed. No Next.js or Tailwind required.</p><a className="sticker-package-download" href={STICKER_PACKAGE_DOWNLOAD} download>Download npm package <Download size={14} aria-hidden="true" /></a></div><div><div className="sticker-install-command"><code>{install}</code><button type="button" aria-label="Copy sticker installation command" onClick={() => copy(install, "Installation")}>{copied === "Installation" ? <Check size={16} /> : <Copy size={16} />}</button></div><p>Import from <code>weakui-stickers</code> and include <code>weakui-stickers/styles.css</code>.</p><details className="sticker-registry-install"><summary>Prefer to own the source?</summary><div className="sticker-install-command"><code>{registryInstall}</code><button type="button" aria-label="Copy source installation command" onClick={() => copy(registryInstall, "Source installation")}><Copy size={16} /></button></div><p><a href="/api/components/sticker-pack?style=polished" download>Download React source ZIP</a></p></details></div></section>
+    <section className="sticker-install" aria-label="Install the sticker package"><div><h2>Take them with you.</h2><p>A React package with TypeScript types and standalone CSS. MIT licensed. No Next.js or Tailwind required.</p><a className="sticker-package-download" href={STICKER_PACKAGE_DOWNLOAD} download>Download npm package <Download size={14} aria-hidden="true" /></a></div><div><div className="sticker-install-command"><code>{install}</code><button type="button" aria-label="Copy sticker installation command" onClick={() => copy(install, "Installation", "npm")}>{copied === "Installation" ? <Check size={16} /> : <Copy size={16} />}</button></div><p>Import from <code>weakui-stickers</code> and include <code>weakui-stickers/styles.css</code>.</p><details className="sticker-registry-install"><summary>Prefer to own the source?</summary><div className="sticker-install-command"><code>{registryInstall}</code><button type="button" aria-label="Copy source installation command" onClick={() => copy(registryInstall, "Source installation", "registry")}><Copy size={16} /></button></div><p><a href="/api/components/sticker-pack?style=polished" download>Download React source ZIP</a></p></details></div></section>
     {editorOpen && <StickerEditorDialog name={selected} options={options} onChange={setOptions} onClose={() => setEditorOpen(false)} onPlayground={() => { setEditorOpen(false); setView("playground"); }} />}
   </div>;
 }

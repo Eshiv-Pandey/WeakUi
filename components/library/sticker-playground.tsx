@@ -6,6 +6,7 @@ import { Sticker, STICKERS, getSticker, type StickerName, type StickerFinish } f
 import { StickerBackgroundControl, StickerControls } from "./sticker-controls";
 import { boundStickerPlacement, moveStickerLayer, stickerCanvasCaptionColor, stickerCanvasIsDark, STICKER_CANVAS_BACKGROUNDS, STICKER_SCENE_HEIGHT, STICKER_SCENE_WIDTH, stickerSceneHtml, stickerSceneJson, stickerSceneReact, type StickerPlacement, type StickerScene } from "../../lib/sticker-scene";
 import { DEFAULT_STICKER_OPTIONS, type StickerOptions } from "../../lib/sticker-options";
+import { captureUsage } from "../../lib/analytics-client";
 import "../../styles/sticker-playground.css";
 
 export type StickerPlaygroundProps = { name: StickerName; finish: StickerFinish; options?: StickerOptions; expanded?: boolean; onClose?: () => void };
@@ -212,12 +213,16 @@ export function StickerPlayground({ name, finish, options = DEFAULT_STICKER_OPTI
     if (!cancelled && active.target) reorder(active.id, active.target.id, active.target.after); setDropTarget(null);
   }
   async function copyCode() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setStatus(`${format} code copied.`); }
+    try {
+      await navigator.clipboard.writeText(code); setCopied(true); setStatus(`${format} code copied.`);
+      captureUsage("code_copied", { offering: "stickers", slug: "canvas", format: format === "React" ? "react" : format === "HTML" ? "html" : "json", item_count: scene.placements.length });
+    }
     catch { setCopied(false); setStatus("Clipboard access is unavailable. Download the code instead."); }
   }
   function downloadCode() {
     const extension = format === "React" ? "tsx" : format === "HTML" ? "html" : "json";
     saveFile(code, `my-sticker-canvas.${extension}`, format === "HTML" ? "text/html;charset=utf-8" : format === "JSON" ? "application/json" : "text/plain;charset=utf-8"); setStatus(`${format} canvas downloaded.`);
+    captureUsage("sticker_exported", { offering: "stickers", slug: "canvas", format: format === "React" ? "react" : format === "HTML" ? "html" : "json", item_count: scene.placements.length });
   }
   function chooseFormat(next: typeof format) { setFormat(next); setCopied(false); }
   function formatKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {

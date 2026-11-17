@@ -2,9 +2,9 @@
 @import "./appearances.css";
 @import "./select-controls.css";
 
-@font-face { font-family: "oRange Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/geist-latin.woff2") format("woff2"); }
-@font-face { font-family: "oRange Pixel"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/pixelify-sans-latin.woff2") format("woff2"); }
-:root { --font-body: "oRange Geist"; --font-display: "oRange Pixel"; --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+@font-face { font-family: "WeakUi Geist"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/geist-latin.woff2") format("woff2"); }
+@font-face { font-family: "WeakUi Pixel"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("/fonts/pixelify-sans-latin.woff2") format("woff2"); }
+:root { --font-body: "WeakUi Geist"; --font-display: "WeakUi Pixel"; --font-mono: "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 :where(.ui, .pixel-button, .pixel-field, .stat-card), :where(.ui, .pixel-button, .pixel-field, .stat-card) * { box-sizing: border-box; }
 .ui { --ui-font: var(--font-body), Arial, sans-serif; color: var(--ink); font-family: var(--ui-font); font-size: 14px; line-height: 1.5; }
 .ui button, .ui input, .ui textarea, .ui select { font: inherit; }

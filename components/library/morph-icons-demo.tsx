@@ -1,5 +1,7 @@
 "use client";
 
+import { captureUsage } from "../../lib/analytics-client";
+
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent, type FocusEvent } from "react";
 import type { Appearance } from "../ui/appearance";
 import { CreativeWorkbench } from "../ui/creative-editor-slot";
@@ -92,7 +94,7 @@ export function MorphIconsDemo({ appearance, thumbnail = false }: { appearance: 
   }
   const reactCode = `import { MorphIcon } from "./weakui/components/ui/morphing-icons";\n\n<MorphIcon\n  name="${selected}"\n  active={${active}}\n  size={${size}}\n  strokeWidth={${stroke}}\n  duration={${duration}}\n/>`;
   async function copyReact() {
-    try { await navigator.clipboard.writeText(reactCode); setFeedback("React code copied."); setCopyFallback(""); }
+    try { await navigator.clipboard.writeText(reactCode); setFeedback("React code copied."); setCopyFallback(""); captureUsage("code_copied", { offering: "components", slug: "morphing-icons", appearance, format: "react" }); }
     catch { setCopyFallback(reactCode); setFeedback("Select and copy the code below."); }
   }
   function downloadSvg() {

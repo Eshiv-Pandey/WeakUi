@@ -9,7 +9,7 @@ import { components } from "../lib/components";
 import { componentFiles, componentZip } from "../lib/source-bundle";
 import { APPEARANCE_VALUES } from "../components/ui/appearance";
 
-const reportDirectory = path.join(process.cwd(), "out/download-validation");
+const reportDirectory = path.resolve(process.env.WEAKUI_SOURCE_VALIDATION_DIR ?? path.join(process.cwd(), "out/download-validation"));
 let directory: string;
 const componentBatchSize = 4;
 const compilerBatchSize = 25;
@@ -107,7 +107,7 @@ for (const batch of batches) it(`downloads, typechecks and bundles ${batch.map((
 }, 300_000);
 
 it("follows a local directory entry and keeps dependency traversal inside permitted source folders", async () => {
-  const reportDirectory = path.join(process.cwd(), "out/download-validation");
+  const reportDirectory = path.resolve(process.env.WEAKUI_SOURCE_VALIDATION_DIR ?? path.join(process.cwd(), "out/download-validation"));
   await mkdir(reportDirectory, { recursive: true });
   const directory = await mkdtemp(path.join(reportDirectory, "resolver-"));
   const fixture = {

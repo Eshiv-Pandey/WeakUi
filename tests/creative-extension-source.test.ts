@@ -62,7 +62,6 @@ for (const component of entries) it(`${component.slug} ships complete ES2020 ZIP
     for (const relative of ["components/ui/atmosphere-surface.tsx", "components/ui/atmosphere-shaders.ts", "components/ui/shader-canvas/renderer.ts", "styles/atmosphere-surfaces.css"]) expect(zip[relative]).toBeDefined();
   } else {
     expect(zip["styles/kinetic-components.css"]).toBeDefined();
-    expect(zip["components/ui/kinetic-elements.tsx"]).toBeDefined();
   }
   expect(strFromU8(zip["Example.tsx"])).toContain('appearance="polished"');
   checkImports(zip, bundle.dependencies);

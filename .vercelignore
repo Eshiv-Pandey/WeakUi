@@ -1,0 +1,28 @@
+# Development dependencies, generated builds, local checks and reference inputs.
+.git
+.vercel
+node_modules
+.next
+.impeccable
+out
+coverage
+test-results
+playwright-report
+references
+docs/screenshots
+tests
+playwright*.config.ts
+vitest.config.ts
+.storybook
+packages/stickers
+*.tsbuildinfo
+*.log
+
+# Local working rules and account configuration stay on the owner's machine.
+AGENTS.md
+USER_INSTRUCTIONS.md
+CONTRIBUTION_RULES.md
+.env*
+!.env.example
+.npmrc
+.pypirc

@@ -5,6 +5,7 @@ import { ArrowUpRight, Check, Copy, Download, RotateCcw, X } from "lucide-react"
 import { Sticker, getSticker, type StickerName } from "../ui/sticker-pack";
 import { StickerBackgroundControl, StickerControls } from "./sticker-controls";
 import { DEFAULT_STICKER_OPTIONS, stickerMotionExtent, stickerReactCode, type StickerOptions } from "../../lib/sticker-options";
+import { captureUsage } from "../../lib/analytics-client";
 import "../../styles/sticker-editor.css";
 
 export type StickerEditorDialogProps = {
@@ -54,7 +55,7 @@ export function StickerEditorDialog({ name, options, onChange, onClose, onPlaygr
   function close() { dialog.current?.close(); }
   function reset() { onChange({ ...DEFAULT_STICKER_OPTIONS }); setBackground("#f3f0eb"); setCopied(false); setStatus("Settings reset."); }
   async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setStatus("React code copied."); }
+    try { await navigator.clipboard.writeText(code); setCopied(true); setStatus("React code copied."); captureUsage("code_copied", { offering: "stickers", slug: name, format: "react", finish: options.finish }); }
     catch { setCopied(false); setStatus("Clipboard unavailable. Download the component to copy its source."); }
   }
   function download() {
@@ -65,6 +66,7 @@ export function StickerEditorDialog({ name, options, onChange, onClose, onPlaygr
     const revoke = URL.revokeObjectURL.bind(URL);
     setTimeout(() => revoke(url), 1000);
     setStatus("React component downloaded.");
+    captureUsage("sticker_exported", { offering: "stickers", slug: name, format: "react", finish: options.finish });
   }
 
   return <dialog ref={dialog} className="sticker-editor" aria-labelledby={`${id}-title`}

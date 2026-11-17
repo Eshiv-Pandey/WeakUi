@@ -24,7 +24,7 @@ export type CustomStampProps = {
   editable?: boolean; onChange?: (config: StampConfig) => void; showEditor?: boolean; config?: StampConfig;
   postmark?: boolean; sheet?: boolean; background?: string; theme?: CreativeTheme; appearance?: Appearance; className?: string;
 };
-const fontFamily = { sans: "oRange Geist, sans-serif", serif: "Georgia, serif", mono: "Consolas, monospace" };
+const fontFamily = { sans: "WeakUi Geist, sans-serif", serif: "Georgia, serif", mono: "Consolas, monospace" };
 export const DEFAULT_STAMP: StampConfig = {
   image: CITRUS_ART, title: "CITRUS CLUB", subtitle: "A LITTLE SUNSHINE", value: "50", year: "2026", country: "INDIA",
   colors: { background: "#fffdf3", border: "#fffef9", text: "#294d3b" }, font: "sans", perforation: "round", imagePosition: { x: 0, y: 0 }, imageZoom: 1, postmark: false,
@@ -55,7 +55,7 @@ export function CustomStamp({ image = DEFAULT_STAMP.image, title = DEFAULT_STAMP
     if (!svg.current) return;
     setMessage("Preparing your stamp...");
     try {
-      const markup = await standaloneCreativeSvg(svg.current, { signal: controller.current?.signal, fonts: current.font === "sans" ? [{ family: "oRange Geist", url: "/fonts/geist-latin.woff2" }] : [] });
+      const markup = await standaloneCreativeSvg(svg.current, { signal: controller.current?.signal, fonts: current.font === "sans" ? [{ family: "WeakUi Geist", url: "/fonts/geist-latin.woff2" }] : [] });
       const width = isSheet ? 992 : 480, height = isSheet ? 1472 : 720;
       const blob = kind === "svg" ? new Blob([markup], { type: "image/svg+xml" }) : await creativeSvgPng(markup, width, height);
       if (controller.current?.signal.aborted) return;

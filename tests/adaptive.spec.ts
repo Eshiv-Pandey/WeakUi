@@ -43,7 +43,7 @@ test("all appearances remain usable without horizontal overflow", async ({ page 
     await expect(card).toHaveAttribute("data-appearance", appearance);
     await expect(card).toHaveCSS("border-radius", appearance === "polished" ? "14px" : appearance === "neobrutalism" ? "6px" : "0px");
     const font = await card.evaluate(el => getComputedStyle(el).fontFamily);
-    if (appearance === "pixel") expect(font).toMatch(/oRange Pixel|Pixelify/i);
+    if (appearance === "pixel") expect(font).toMatch(/WeakUi Pixel|Pixelify/i);
     if (appearance === "terminal") expect(font).toContain("monospace");
   }
 });
