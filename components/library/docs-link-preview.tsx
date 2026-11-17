@@ -3,6 +3,7 @@
 import { HoverCard } from "radix-ui";
 import { createContext, lazy, Suspense, useContext, useState, useSyncExternalStore, type Dispatch, type SetStateAction, type ReactElement, type ReactNode } from "react";
 import { findComponent } from "../../lib/components";
+import { isPrimitiveComponent } from "../../lib/component-presentation";
 import { useLibrary } from "./library-shell";
 
 const ComponentDemo = lazy(() => import("./component-demo").then(module => ({ default: module.ComponentDemo })));
@@ -25,7 +26,7 @@ export function DocsPreviewLink({ slug, children }: { slug?: string; children: R
   const { enabled, active, setActive } = useContext(Preview);
   const { appearance } = useLibrary();
   const component = slug ? findComponent(slug) : undefined;
-  if (!component || !enabled) return children;
+  if (!component || isPrimitiveComponent(component) || !enabled) return children;
   const open = active === component.slug;
   const change = (next: boolean) => setActive(previous => next ? component.slug : previous === component.slug ? "" : previous);
   return <HoverCard.Root open={open} onOpenChange={change} openDelay={260} closeDelay={100}>

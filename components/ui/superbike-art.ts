@@ -16,6 +16,12 @@ export function bikeRiderArmPath(tuck = 0): string {
   return `M${coordinate(338 + t * 34)} ${coordinate(75 + t * 16)}Q${coordinate(368 + t * 22)} ${coordinate(118 + t * 3)} 434 106`;
 }
 
+/** The suit stripe follows the articulated back instead of floating over it. */
+export function bikeRiderSuitPath(tuck = 0): string {
+  const t = tuckValue(tuck);
+  return `M279 109Q${coordinate(292 + t * 20)} ${coordinate(83 + t * 10)} ${coordinate(320 + t * 34)} ${coordinate(64 + t * 16)}`;
+}
+
 /** Original fully faired side view with separate fork, rear shock and rider joints. */
 export function superbikeSvgBody(input: VehicleConfig, id: string, options: VehicleRenderOptions = {}): string {
   const config = normalizeVehicleConfig(input), ns = vehicleNamespace(id), p = vehiclePaint(config, options), effects = vehicleEffects(config, ns, "bike", options);
@@ -30,7 +36,7 @@ export function superbikeSvgBody(input: VehicleConfig, id: string, options: Vehi
   const rearShock = `<g class="bike-rear-shock"><path d="M265 111L280 164" stroke="${p.ink}" stroke-width="8"/><path d="M259 116L277 119L262 126L279 131L266 137L283 144L271 151" stroke="${p.accent}" stroke-width="5" fill="none" stroke-linejoin="round"/><path d="M277 151L281 165" stroke="${p.rim}" stroke-width="5"/></g>`;
   const forkLower = `<g class="bike-fork-lower"><path d="M460 123L480 160" stroke="${p.ink}" stroke-width="10"/><path d="M460 123L480 160" stroke="${p.rim}" stroke-width="6"/><path d="M468 132L476 148" stroke="${p.stripe}" stroke-width="2"/><circle cx="480" cy="160" r="7" fill="${p.ink}" stroke="${p.rim}" stroke-width="2"/></g>`;
   const rider = `<g class="bike-rider"><path d="M273 105Q309 111 332 140L307 181L331 187L328 196L298 192L290 182L307 143L269 131Z" fill="${p.dark}" stroke="${p.ink}" stroke-width="${outline}"/><path d="M281 118L316 140L298 180" stroke="${p.accent}" stroke-width="7" fill="none"/><path d="M302 180L330 184L344 184L348 192L325 197L297 192Z" fill="${p.ink}" stroke="${p.ink}" stroke-width="2"/><path d="M304 187L333 191" stroke="${p.stripe}" stroke-width="3"/>
-    <path d="M202 91L233 102L254 105" stroke="#62717a" stroke-width="1.2" fill="none"/><path class="bike-rider-torso" d="${bikeRiderTorsoPath()}" fill="${p.dark}" stroke="${p.ink}" stroke-width="${outline}"/>
+    <path d="M202 91L233 102L254 105" stroke="#62717a" stroke-width="1.2" fill="none"/><path class="bike-rider-torso" d="${bikeRiderTorsoPath()}" fill="${p.dark}" stroke="${p.ink}" stroke-width="${outline}"/><path class="bike-rider-torso-accent" d="${bikeRiderSuitPath()}" fill="none" stroke="${p.accent}" stroke-width="6" stroke-linecap="round"/>
     <g class="bike-rider-head"><path d="M342 72L367 72L360 87L346 94L330 81Z" fill="${p.accent}"/><g transform="translate(0 30)"><path d="M337 30C336 15 344 7 358 8C375 7 385 18 387 33L379 48L350 48L339 40Z" fill="${p.stripe}" stroke="${p.ink}" stroke-width="${outline}"/><path d="M341 20Q360 12 380 24L383 29L343 28Z" fill="${p.accent}"/><path d="M358 28L386 29L382 37L358 36Z" fill="#2c5968" stroke="${p.ink}" stroke-width="1.5"/><path d="M344 38L353 45L373 44" stroke="${p.base}" stroke-width="3" fill="none"/><path d="M347 13L354 11" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/></g></g>
     <path class="bike-rider-arm-outline" d="${bikeRiderArmPath()}" stroke="${p.ink}" stroke-width="16" stroke-linecap="round" fill="none"/><path class="bike-rider-arm" d="${bikeRiderArmPath()}" stroke="${p.base}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M428 101L440 100L444 107L433 111Z" fill="${p.accent}" stroke="${p.ink}" stroke-width="2"/>
   </g>`;
@@ -45,7 +51,7 @@ export function superbikeSvgBody(input: VehicleConfig, id: string, options: Vehi
     <path d="${fairing}" fill="${fill}" stroke="${p.ink}" stroke-width="${outline}" stroke-linejoin="round"/><g clip-path="url(#${ns}-fairing)">${pattern}<path d="M299 175L340 185L409 181L395 214H291L276 198Z" fill="${p.accent}"/><path d="M320 184L400 199L394 209L302 201Z" fill="${p.stripe}"/><path d="M337 104L372 89L436 96L455 89" stroke="${p.light}" stroke-width="2" fill="none"/><path d="M397 72L425 85L486 87" stroke="${p.stripe}" stroke-width="5" fill="none"/><path d="M303 129L325 136L327 154L306 169L282 177" fill="none" stroke="${p.dark}" stroke-width="3"/></g>
     <path d="M447 95L488 88L480 98L447 104Z" fill="${p.stripe}" stroke="${p.ink}" stroke-width="1"/><path d="M437 125L453 116L444 135L428 146Z" fill="#101820"/><path d="M434 133L446 125M433 136L443 132" stroke="#8ca2af" stroke-width="1.1"/>
     <path d="M335 116L351 105L381 107L368 121L342 130Z" fill="${p.dark}" stroke="${p.ink}" stroke-width="1"/><path d="M341 119L363 111M341 123L361 115" stroke="#111827" stroke-width="2"/>
-    <path d="M347 135L391 126L405 141L390 159L346 164L337 151Z" fill="${p.stripe}" stroke="${p.ink}" stroke-width="1.3"/><text x="370" y="153" text-anchor="middle" fill="#152039" font-family="sans-serif" font-size="24" font-style="italic" font-weight="900" transform="rotate(-9 370 153)">${config.number}</text>
+    <path d="M347 135L391 126L405 141L390 159L346 164L337 151Z" fill="${p.stripe}" stroke="${p.ink}" stroke-width="1.3"/><text x="370" y="153" text-anchor="middle" fill="${p.numberInk}" font-family="sans-serif" font-size="24" font-style="italic" font-weight="900" transform="rotate(-9 370 153)">${config.number}</text>
     <path d="M354 173L388 168M351 178L379 174" stroke="${p.stripe}" stroke-width="2.2"/><path d="M414 157L425 146M409 168L420 157M404 179L415 168" stroke="${p.ink}" stroke-width="2.6" stroke-linecap="round"/>
     <path d="M291 193L300 188L308 192L306 202Z" fill="#a3b1b8" stroke="${p.ink}" stroke-width="1"/><path d="M283 174L296 167L302 169" stroke="#d1dcdf" stroke-width="3" fill="none"/>
     <g fill="#e8eeee" stroke="#314654" stroke-width=".7">${[[315,126],[352,103],[400,85],[474,84],[398,178],[313,202],[430,140],[278,83]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8"/><path d="M${x-1} ${y}h2" stroke-width=".5"/>`).join("")}</g>

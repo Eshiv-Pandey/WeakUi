@@ -17,7 +17,7 @@ import { ThinkingIndicator } from "../ui/thinking-indicator";
 import { Markdown } from "../ui/markdown";
 import "../../styles/ai-demos.css";
 
-export const AI_DEMO_SLUGS = ["chat-message", "prompt-input", "tool-call-card", "agent-status", "thinking-indicator", "model-picker", "markdown"] as const;
+export { AI_DEMO_SLUGS } from "../../lib/demo-groups";
 const demoModels: ModelOption[] = [
   { value: "swift", label: "Swift", provider: "Example provider", description: "A quick reply for everyday tasks.", tags: ["Fast", "Writing"] },
   { value: "reason", label: "Reason", provider: "Local", description: "Take time to compare the details.", tags: ["Research", "Code"] },

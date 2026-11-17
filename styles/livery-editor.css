@@ -3,7 +3,20 @@
 .livery-editor { grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr); }
 .livery-editor .artwork-customizer-artwork { min-height: 250px; }
 .livery-speed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.livery-editor .artwork-customizer-artwork > .motorsport-vehicle { max-height: none; }
+.livery-drive-controls { display: grid; gap: 12px; width: min(100%, 380px); margin-inline: auto; text-align: left; }
+.livery-drive-status { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13px; }
+.livery-drive-status > span { font-weight: 600; }
+.livery-drive-status output { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.livery-drive-presets { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.livery-drive-presets button { min-height: 40px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: background 160ms ease-out, color 160ms ease-out; }
+.livery-drive-presets button:hover { color: var(--ink); background: var(--surface-soft); }
+.livery-drive-presets button[aria-pressed="true"] { color: var(--surface); background: var(--ink); font-weight: 600; }
+.livery-drive-presets button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.livery-drive-controls p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.livery-drive-controls kbd { padding: 1px 3px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); font-size: 11px; }
 @media (max-width: 700px) {
   .livery-editor { grid-template-columns: minmax(0, 1fr); }
   .livery-editor .artwork-customizer-artwork { min-height: 160px; }
 }
+@media (prefers-reduced-motion: reduce) { .livery-drive-presets button { transition: none; } }

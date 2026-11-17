@@ -54,6 +54,13 @@
 .header-appearance[hidden] { display: none; }
 .header-appearance select { appearance: none; width: 126px; min-height: 40px; border: 1px solid var(--line); border-radius: 7px; padding: 8px 30px 8px 12px; font: 12px/1.5 var(--font-body), sans-serif; background: var(--surface); background-image: none; color: var(--ink); cursor: pointer; }
 .header-appearance select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.header-authored-design { display: inline-flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 11px; text-decoration: none; white-space: nowrap; }
+.header-authored-design svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.header-authored-design:hover { color: var(--ink); background: var(--surface-soft); }
+.header-authored-design:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.library-shell[data-sidebar="collapsed"] .header-authored-design { display: none; }
+.workspace-appearance-note { margin: 0 0 18px; padding: 12px; border-radius: 8px; background: var(--surface-soft); color: var(--muted); font-size: 12px; line-height: 1.7; }
+.workspace-appearance-note a { display: inline-block; color: var(--primary-text); margin-top: 4px; text-underline-offset: 3px; }
 @media (max-width: 480px) { .header-appearance select { width: 112px; padding-left: 9px; font-size: 11px; } .library-mobile-brand .wordmark > span { display: none; } }
 
 @media (min-width: 801px) and (max-width: 1100px) {

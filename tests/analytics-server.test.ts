@@ -9,6 +9,7 @@ vi.mock("../lib/blocks", () => ({ findBlock: (slug: string) => slug === "sample-
 vi.mock("../lib/block-source", () => ({ blockZip: background.zip, blockRegistryItem: background.registry }));
 
 beforeEach(() => {
+  vi.resetModules();
   background.callbacks.length = 0;
   background.after.mockImplementation(callback => background.callbacks.push(callback));
   background.zip.mockReset().mockResolvedValue(new Uint8Array([80, 75, 3, 4]));
@@ -40,16 +41,17 @@ describe("aggregate successful source responses", () => {
 
   it("tracks component and block registry responses as source requests with independent aggregate IDs", async () => {
     const { GET } = await import("../app/r/[name]/route");
-    for (const name of ["button.json", "block-sample-hero.json"]) {
+    for (const name of ["button.json", "block-sample-hero.json", "button.json"]) {
       const response = await GET(new Request(`https://weakui.vercel.app/r/${name}`), { params: Promise.resolve({ name }) });
       expect(response.status).toBe(200); expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
     }
-    expect(background.callbacks).toHaveLength(2);
+    expect(background.registry).toHaveBeenCalledTimes(2);
+    expect(background.callbacks).toHaveLength(3);
     for (const callback of background.callbacks) await callback();
     const events = vi.mocked(fetch).mock.calls.map(([, options]) => JSON.parse(options?.body as string));
-    expect(events.map(event => event.event)).toEqual(["registry_item_fetched", "registry_item_fetched"]);
-    expect(events.map(event => event.properties.offering)).toEqual(["components", "blocks"]);
-    expect(events[0].properties.distinct_id).not.toBe(events[1].properties.distinct_id);
+    expect(events.map(event => event.event)).toEqual(["registry_item_fetched", "registry_item_fetched", "registry_item_fetched"]);
+    expect(events.map(event => event.properties.offering)).toEqual(["components", "blocks", "components"]);
+    expect(new Set(events.map(event => event.properties.distinct_id)).size).toBe(3);
   });
 
   it("does not record missing, invalid or failed source responses", async () => {

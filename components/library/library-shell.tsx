@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, Suspense, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { findComponent } from "../../lib/components";
+import { componentAppearanceScope } from "../../lib/component-presentation";
 import { DocsNavigation } from "./docs-navigation";
 import { APPEARANCES, isAppearance, parseAppearance, type Appearance } from "../ui/appearance";
 import { Button } from "../ui/button";
@@ -20,7 +21,7 @@ import "../../styles/library-workspace.css";
 
 const { version } = packageInfo;
 
-const AppearanceContext = createContext<{ appearance: Appearance; href: (path: string) => string }>({ appearance: "polished", href: (path) => path });
+const AppearanceContext = createContext<{ appearance: Appearance; href: (path: string) => string; chooseAppearance: (appearance: Appearance) => void }>({ appearance: "polished", href: (path) => path, chooseAppearance: () => {} });
 export const useLibrary = () => useContext(AppearanceContext);
 function subscribe(callback: () => void) { window.addEventListener("weakui-appearance", callback); return () => window.removeEventListener("weakui-appearance", callback); }
 function storedAppearance(): Appearance { try { return parseAppearance(localStorage.getItem("weakui-appearance")); } catch { return "polished"; } }
@@ -47,6 +48,9 @@ export function LibraryShell({ children }: { children: ReactNode }) {
   const stored = useSyncExternalStore(subscribe, storedAppearance, () => "polished" as Appearance);
   const collapsed = useSyncExternalStore(subscribeSidebar, storedSidebar, () => false);
   const appearance = (pathname.startsWith("/blocks") || pathname.startsWith("/stickers")) ? "polished" : isAppearance(requested) ? requested : stored;
+  const currentComponent = pathname.startsWith("/components/") ? findComponent(pathname.split("/").at(-1) || "") : undefined;
+  const authoredDesign = currentComponent && componentAppearanceScope(currentComponent) === "authored";
+  const hideAppearance = pathname.startsWith("/blocks") || pathname.startsWith("/stickers");
   const [menu, setMenu] = useState(false), [localCollapsed, setLocalCollapsed] = useState<boolean>();
   const isCollapsed = localCollapsed ?? collapsed;
   const href = (path: string) => {
@@ -58,14 +62,17 @@ export function LibraryShell({ children }: { children: ReactNode }) {
     return destination.pathname + destination.search + destination.hash;
   };
   function choose(next: Appearance) {
+    setRequested(next);
     try { localStorage.setItem("weakui-appearance", next); window.dispatchEvent(new Event("weakui-appearance")); } catch { /* Direct URLs also preserve appearance. */ }
-    router.replace(`${pathname}?style=${next}`, { scroll: false });
+    const destination = new URL(window.location.href);
+    destination.searchParams.set("style", next);
+    router.replace(destination.pathname + destination.search + destination.hash, { scroll: false });
   }
   function toggleSidebar() {
     setLocalCollapsed(!isCollapsed);
     try { localStorage.setItem("weakui-sidebar", isCollapsed ? "expanded" : "collapsed"); window.dispatchEvent(new Event("weakui-sidebar")); } catch { /* The mounted control works without storage. */ }
   }
-  return <AppearanceContext.Provider value={{ appearance, href }}><div className="library-shell library-navigation-shell" data-sidebar={isCollapsed ? "collapsed" : "expanded"} onClickCapture={(event) => {
+  return <AppearanceContext.Provider value={{ appearance, href, chooseAppearance: choose }}><div className="library-shell library-navigation-shell" data-sidebar={isCollapsed ? "collapsed" : "expanded"} onClickCapture={(event) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
     if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
@@ -85,7 +92,9 @@ export function LibraryShell({ children }: { children: ReactNode }) {
       <div className="library-sidebar-footer"><a href="https://github.com/Eshiv-Pandey/WeakUi" aria-label="WeakUi on GitHub">GitHub</a><Link href="/docs#version">v{version}</Link></div>
     </aside>
     <div className="library-content-column">
-      <header className="library-header"><div className="library-mobile-brand"><Brand /></div><nav aria-label="Main navigation"><Link href={href("/components")} aria-current={pathname.startsWith("/components") && pathname !== "/components/morphing-icons" ? "page" : undefined}>Components</Link><Link href="/blocks" aria-current={pathname.startsWith("/blocks") ? "page" : undefined}>Blocks</Link><Link href={href("/components/morphing-icons")} aria-current={pathname === "/components/morphing-icons" ? "page" : undefined}>Morphing icons</Link><Link href="/stickers" aria-current={pathname.startsWith("/stickers") ? "page" : undefined}>Stickers</Link><Link href={href("/docs")} aria-current={pathname === "/docs" ? "page" : undefined}>Docs</Link></nav><div className="library-header-actions"><div className="library-mobile-search"><CommandSearch /></div><label className="header-appearance" hidden={pathname.startsWith("/blocks") || pathname.startsWith("/stickers")}><span className="sr-only">Component appearance</span><select value={appearance} onChange={(event) => choose(parseAppearance(event.target.value))}>{APPEARANCES.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label><ThemeTools appearance={appearance} /><ThemeToggle /><div className="library-mobile-menu"><Sheet open={menu} onOpenChange={setMenu} side="left" trigger={<Button variant="secondary" aria-label="Open documentation navigation"><PanelIcon /></Button>} title="WeakUi navigation"><DocsNavigation close={() => setMenu(false)} /></Sheet></div></div></header>
+      <header className="library-header"><div className="library-mobile-brand"><Brand /></div><nav aria-label="Main navigation"><Link href={href("/components")} aria-current={pathname.startsWith("/components") && pathname !== "/components/morphing-icons" ? "page" : undefined}>Components</Link><Link href="/blocks" aria-current={pathname.startsWith("/blocks") ? "page" : undefined}>Blocks</Link><Link href={href("/components/morphing-icons")} aria-current={pathname === "/components/morphing-icons" ? "page" : undefined}>Morphing icons</Link><Link href="/stickers" aria-current={pathname.startsWith("/stickers") ? "page" : undefined}>Stickers</Link><Link href={href("/docs")} aria-current={pathname === "/docs" ? "page" : undefined}>Docs</Link></nav><div className="library-header-actions"><div className="library-mobile-search"><CommandSearch /></div>
+        {authoredDesign ? <Link className="header-authored-design" href={href("/components#ui-styles")} title="This component has its own design. Explore styles for UI controls.">About UI styles<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" /></svg></Link> : <label className="header-appearance" hidden={hideAppearance}><span className="sr-only">Component appearance</span><select value={appearance} onChange={event => choose(parseAppearance(event.target.value))}>{APPEARANCES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>}
+        <ThemeTools appearance={appearance} /><ThemeToggle /><div className="library-mobile-menu"><Sheet open={menu} onOpenChange={setMenu} side="left" trigger={<Button variant="secondary" aria-label="Open documentation navigation"><PanelIcon /></Button>} title="WeakUi navigation"><DocsNavigation close={() => setMenu(false)} /></Sheet></div></div></header>
       <div className="library-layout"><main id="library-main" className="library-main">{children}<footer className="library-footer"><span>A pixel soul. A polished finish.</span><Link href="/">Back to the little orange</Link></footer></main></div>
     </div>
   </div></AppearanceContext.Provider>;

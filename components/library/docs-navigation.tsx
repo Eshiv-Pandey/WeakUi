@@ -10,6 +10,7 @@ import { DocsPreviewLink, DocsPreviewProvider } from "./docs-link-preview";
 import { DocsInstallationLabel, DocsOfferingIcon } from "./docs-navigation-motion";
 import { SidebarTreeLines } from "./sidebar-tree-lines";
 import { useLibrary } from "./library-shell";
+import { IntentLink } from "./intent-link";
 import "../../styles/docs-navigation.css";
 
 const subscribeHash = (notify: () => void) => {
@@ -41,7 +42,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   function navigationLink(entry: DocsNavigationEntry, offering = false) {
     const active = pathname === entry.href;
     const within = offering && (entry.id === "components" ? pathname.startsWith("/components") && pathname !== "/components/morphing-icons" : entry.id === "blocks" ? showingBlocks : active);
-    return <li key={entry.id} data-tree-item={!offering || undefined}><DocsPreviewLink slug={entry.slug}><Link prefetch={false} href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{offering && <DocsOfferingIcon offering={entry.id} />}<span>{entry.label}</span></Link></DocsPreviewLink></li>;
+    return <li key={entry.id} data-tree-item={!offering || undefined}><DocsPreviewLink slug={entry.slug}><IntentLink href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{offering && <DocsOfferingIcon offering={entry.id} />}<span>{entry.label}</span></IntentLink></DocsPreviewLink></li>;
   }
   function disclosure(key: string, label: string, count: number, active: boolean, children: ReactNode, installation = false) {
     const manual = expanded[key];
@@ -70,7 +71,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
     {!!offerings.length && <div className="docs-nav-offerings" role="group" aria-label="Main offerings"><ul>{offerings.map(entry => navigationLink(entry, true))}</ul></div>}
     {showingBlocks && <BlockSectionNav query={query} pathname={pathname} close={close} />}
     <ul className="docs-nav-collections" aria-label="Component families">{groups.map(group => disclosure(group.id, group.label, group.entries.length, group.entries.some(entry => pathname === entry.href), group.id === "primitives" ? docsPrimitiveSections(group.entries).map(section => <div className="docs-nav-subgroup" key={section.id}><p>{section.label}</p><ul>{section.entries.map(entry => navigationLink(entry))}</ul></div>) : <ul>{group.entries.map(entry => navigationLink(entry))}</ul>))}</ul>
-    {!!collections.length && <ul className="docs-nav-appearance">{disclosure("collections", "Appearances", collections.length, pathname === "/components" && appearance !== "polished", <ul>{collections.map(item => <li key={item.value} data-tree-item><Link prefetch={false} href={`/components?style=${item.value}`} onClick={close} aria-current={pathname === "/components" && appearance === item.value ? "true" : undefined}>{item.label}</Link></li>)}</ul>)}</ul>}
+    {!!collections.length && <ul className="docs-nav-appearance">{disclosure("collections", "UI styles", collections.length, pathname === "/components" && appearance !== "polished", <ul>{collections.map(item => <li key={item.value} data-tree-item><Link prefetch={false} href={`/components?style=${item.value}#ui-styles`} onClick={close} aria-current={pathname === "/components" && appearance === item.value ? "true" : undefined}>{item.label}</Link></li>)}</ul>)}</ul>}
     {searching && <p className="docs-nav-results" role="status">{resultCount ? `${resultCount} matching links` : "No matching links. Try a component name."}</p>}
   </nav></DocsPreviewProvider>;
 }

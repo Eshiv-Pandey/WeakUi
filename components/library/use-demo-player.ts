@@ -4,9 +4,9 @@ import { copyCanvasFrame } from "../ui/canvas-frame";
 
 export type DemoStep = { t: number; action: "move" | "hover" | "click" | "leave"; to?: "center" | string | { x: number; y: number } };
 export const DEFAULT_DEMO: DemoStep[] = [{ t: 0, action: "move", to: "center" }, { t: 800, action: "hover" }, { t: 1800, action: "click" }, { t: 3000, action: "leave" }];
-type Player = { visible: boolean; human: number; reduced: boolean; update: (active: boolean) => void };
+type Player = { visible: boolean; human: number; reduced: boolean; intentOnly: boolean; intent: boolean; update: (active: boolean) => void };
 const players = new Set<Player>();
-function balance() { const active = [...players].filter(p => p.visible && (p.human || !p.reduced) && !document.hidden).sort((a, b) => b.human - a.human).slice(0, 6); players.forEach(p => p.update(active.includes(p))); }
+function balance() { const active = [...players].filter(p => p.visible && (p.intentOnly ? p.intent && !p.reduced : p.human || !p.reduced) && !document.hidden).sort((a, b) => b.human - a.human).slice(0, 6); players.forEach(p => p.update(active.includes(p))); }
 // Synthetic events do not set :hover. Mirror existing rules, without changing components.
 const copiedRules = new Set<string>(), scannedSheets = new WeakSet<CSSStyleSheet>();
 function hoverRules() {
@@ -19,13 +19,14 @@ function hoverRules() {
   for (const sheet of Array.from(document.styleSheets)) if (sheet !== style.sheet && !scannedSheets.has(sheet)) { try { copy(sheet.cssRules); scannedSheets.add(sheet); } catch { /* Cross-origin styles are intentionally inaccessible. */ } }
 }
 
-export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false) {
+export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false, { intentOnly = false, eager = false }: { intentOnly?: boolean; eager?: boolean } = {}) {
   const root = useRef<HTMLDivElement>(null), live = useRef<HTMLDivElement>(null), still = useRef<HTMLDivElement>(null), cursor = useRef<HTMLSpanElement>(null);
-  const [mounted, setMounted] = useState(false);
+  const [mounted, setMounted] = useState(eager);
   useEffect(() => {
-    const node = root.current!, surface = node.closest(".component-tile") ?? node, media = matchMedia("(prefers-reduced-motion: reduce)");
+    const node = root.current!, surface = node.closest<HTMLElement>(".component-tile") ?? node, media = matchMedia("(prefers-reduced-motion: reduce)");
     let running = false, primed = false, destroyed = false, emitting = false, frame = 0, capture = 0, elapsed = 0, previous = 0, index = 0, humanTimer = 0, freezeTimer = 0;
     let target: Element | null = null, destination: DemoStep["to"] = "center", x = -18, y = 20, tx = 0, ty = 0;
+    let hovered = false, focused = surface.contains(document.activeElement);
     const emit = (el: Element, type: string, px = x, py = y) => { const box = node.getBoundingClientRect(); emitting = true; try { el.dispatchEvent(new PointerEvent(type, { bubbles: !["pointerenter", "pointerleave"].includes(type), cancelable: true, pointerId: 47, pointerType: "mouse", isPrimary: true, clientX: box.left + px, clientY: box.top + py, buttons: type === "pointerdown" ? 1 : 0 })); } finally { emitting = false; } };
     const leave = () => { if (target) { emit(target, "pointerout"); emit(target, "pointerleave"); } node.querySelectorAll("[data-preview-hover]").forEach(el => el.removeAttribute("data-preview-hover")); target = null; };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; previous = 0; elapsed = 0; index = 0; leave(); cursor.current?.getAnimations({ subtree: true }).forEach(a => a.cancel()); node.dataset.cursor = "false"; };
@@ -44,7 +45,7 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false) {
       return el ?? (document.elementFromPoint?.(box.left + tx, box.top + ty) && live.current?.contains(document.elementFromPoint(box.left + tx, box.top + ty)) ? document.elementFromPoint(box.left + tx, box.top + ty) : live.current);
     };
     const tick = (now: number) => {
-      if (!running || player.reduced || player.human || autonomous || !live.current) return;
+      if (!running || player.reduced || (!intentOnly && player.human) || autonomous || !live.current) return;
       elapsed += previous ? Math.min(now - previous, 50) : 0; previous = now;
       while (index < demo.length && elapsed >= demo[index].t) {
         const step = demo[index++]; destination = step.to ?? destination; const next = locate();
@@ -59,19 +60,26 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false) {
       if (elapsed > (demo.at(-1)?.t ?? 3000) + 1100) { elapsed = 0; index = 0; x = -18; y = 20; hoverRules(); }
       frame = requestAnimationFrame(tick);
     };
-    const player: Player = { visible: false, human: 0, reduced: media.matches, update(active) {
+    const player: Player = { visible: false, human: 0, reduced: media.matches, intentOnly, intent: focused, update(active) {
       const changed = active !== running; running = active; node.dataset.playing = String(active && !player.reduced); node.dataset.motion = active && !player.reduced ? "running" : "paused";
-      if (active || player.visible && !primed) { clearTimeout(freezeTimer); freezeTimer = 0; setMounted(true); }
-      if (!active) { stop(); if (!freezeTimer) freezeTimer = window.setTimeout(() => { freezeTimer = 0; if (document.hidden) freeze(); else capture = requestAnimationFrame(freeze); }, primed ? 0 : 180); }
-      else if ((changed || !frame) && !player.reduced && !player.human && !autonomous) { hoverRules(); frame = requestAnimationFrame(tick); }
+      node.dataset.motionControl = active && !player.reduced ? "running" : "paused";
+      if (active || (player.visible || eager) && !primed) { clearTimeout(freezeTimer); freezeTimer = 0; setMounted(true); }
+      if (!active) { stop(); if ((!intentOnly || !primed || changed) && !freezeTimer) freezeTimer = window.setTimeout(() => { freezeTimer = 0; if (document.hidden) freeze(); else capture = requestAnimationFrame(freeze); }, primed ? 0 : intentOnly ? 120 : 180); }
+      else if ((changed || !frame) && !player.reduced && (intentOnly || !player.human) && !autonomous) { hoverRules(); frame = requestAnimationFrame(tick); }
     } };
     const resume = () => { if (node.contains(document.activeElement)) { humanTimer = window.setTimeout(resume, 2000); return; } player.human = 0; balance(); };
     const human = (event: Event) => { if (!event.isTrusted || emitting) return; stop(); clearTimeout(humanTimer); player.human = performance.now() || 1; balance(); humanTimer = window.setTimeout(resume, 2000); };
+    const intent = () => { if (emitting) return; player.intent = hovered || focused; player.human = player.intent ? performance.now() || 1 : 0; balance(); };
+    const enter = () => { hovered = true; intent(); }, exit = () => { hovered = false; intent(); };
+    const focus = () => { focused = true; intent(); }, blur = (event: FocusEvent) => { focused = event.relatedTarget instanceof Node && surface.contains(event.relatedTarget); intent(); };
     const visibility = () => balance(), preference = () => { player.reduced = media.matches; balance(); };
     const content = new MutationObserver(() => { if (!running && live.current?.firstChild && !live.current.querySelector("[data-preview-pending]")) { clearTimeout(freezeTimer); freezeTimer = window.setTimeout(() => { freezeTimer = 0; capture = requestAnimationFrame(freeze); }, 100); } }); content.observe(node, { childList: true, subtree: true });
     players.add(player); const observer = new IntersectionObserver(([entry]) => { player.visible = entry.isIntersecting; balance(); }, { threshold: .08 }); observer.observe(node);
-    surface.addEventListener("pointermove", human); surface.addEventListener("pointerdown", human); surface.addEventListener("focusin", human); document.addEventListener("visibilitychange", visibility); media.addEventListener("change", preference);
-    return () => { destroyed = true; stop(); cancelAnimationFrame(capture); clearTimeout(humanTimer); clearTimeout(freezeTimer); observer.disconnect(); content.disconnect(); players.delete(player); balance(); surface.removeEventListener("pointermove", human); surface.removeEventListener("pointerdown", human); surface.removeEventListener("focusin", human); document.removeEventListener("visibilitychange", visibility); media.removeEventListener("change", preference); };
-  }, [demo, autonomous]);
+    if (intentOnly) { surface.addEventListener("pointerenter", enter); surface.addEventListener("pointerleave", exit); surface.addEventListener("focusin", focus); surface.addEventListener("focusout", blur); }
+    else { surface.addEventListener("pointermove", human); surface.addEventListener("pointerdown", human); surface.addEventListener("focusin", human); }
+    document.addEventListener("visibilitychange", visibility); media.addEventListener("change", preference);
+    if (intentOnly && eager) balance();
+    return () => { destroyed = true; stop(); cancelAnimationFrame(capture); clearTimeout(humanTimer); clearTimeout(freezeTimer); observer.disconnect(); content.disconnect(); players.delete(player); balance(); surface.removeEventListener("pointermove", human); surface.removeEventListener("pointerdown", human); surface.removeEventListener("focusin", human); surface.removeEventListener("pointerenter", enter); surface.removeEventListener("pointerleave", exit); surface.removeEventListener("focusin", focus); surface.removeEventListener("focusout", blur); document.removeEventListener("visibilitychange", visibility); media.removeEventListener("change", preference); };
+  }, [demo, autonomous, intentOnly, eager]);
   return { root, live, still, cursor, mounted };
 }

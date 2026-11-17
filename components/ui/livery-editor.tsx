@@ -33,13 +33,13 @@ export function LiveryEditor({ value, onChange, seed = "weakui:motorsport", vehi
   const [speed, setSpeed] = useState(() => Number.isFinite(defaultSpeed) ? Math.max(0, Math.min(1, defaultSpeed)) : .45);
   const [lean, setLean] = useState(0);
   const [wheelie, setWheelie] = useState(false);
-  const [rider, setRider] = useState(false);
-  const [track, setTrack] = useState(vehicle !== "bike");
+  const [rider, setRider] = useState(true);
+  const [track, setTrack] = useState(true);
   const [theme, setTheme] = useState<"auto" | "light" | "dark">("auto");
   const kind = vehicle ?? selectedVehicle;
   const sceneTheme = theme === "auto" ? undefined : theme;
-  return <ArtworkCustomizer value={value} onChange={onChange} seed={String(seed)} normalizeConfig={normalizeVehicleConfig} generateConfig={generateVehicleConfig} appearance={appearance} className={`livery-editor${className ? ` ${className}` : ""}`} filename={kind === "car" ? "open-wheel-car" : "superbike"} exportWidth={640} label="Customize your livery" previewCaption="Click the vehicle to drive. W / Up accelerates, S / Down brakes, A D / Left Right steer. Escape releases control."
-    renderPreview={(config, style) => kind === "car" ? <OpenWheelCar config={config} seed={seed} speed={speed} track={track} theme={sceneTheme} appearance={style} /> : <Superbike rider={rider} config={config} seed={seed} speed={speed} lean={lean} wheelie={wheelie} track={track} theme={sceneTheme} appearance={style} />}
+  return <ArtworkCustomizer value={value} onChange={onChange} seed={String(seed)} normalizeConfig={normalizeVehicleConfig} generateConfig={generateVehicleConfig} appearance={appearance} className={`livery-editor${className ? ` ${className}` : ""}`} filename={kind === "car" ? "open-wheel-car" : "superbike"} exportWidth={640} label="Customize your livery" previewCaption={<div className="livery-drive-controls"><div className="livery-drive-status"><span>Drive the {kind === "car" ? "car" : "bike"}</span><output>Target speed {Math.round(speed * 100)}%</output></div><div className="livery-drive-presets" role="group" aria-label="Quick driving controls">{([{ label: "Park", value: 0 }, { label: "Cruise", value: .45 }, { label: "Full throttle", value: 1 }] as const).map((preset) => <button key={preset.label} type="button" aria-pressed={speed === preset.value} onClick={() => setSpeed(preset.value)}>{preset.label}</button>)}</div><p>Click the vehicle, then use <kbd>WASD</kbd> or arrow keys. <kbd>Esc</kbd> releases control.</p></div>}
+    renderPreview={(config, style) => kind === "car" ? <OpenWheelCar size={800} config={config} seed={seed} speed={speed} track={track} theme={sceneTheme} appearance={style} /> : <Superbike size={800} rider={rider} config={config} seed={seed} speed={speed} lean={lean} wheelie={wheelie} track={track} theme={sceneTheme} appearance={style} />}
     configToSvg={(config, options) => (kind === "car" ? openWheelCarToSvgString : superbikeToSvgString)(config, 640, { ...options, track, rider, theme: theme === "auto" ? pageTheme() : theme })}
     tabs={[
       { id: "design", label: "Design", render: ({ value: current, update }) => <>

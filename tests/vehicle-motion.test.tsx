@@ -275,6 +275,7 @@ describe("vehicle React motion lifecycle", () => {
     const previousVelocity = Number(svg.style.getPropertyValue("--vehicle-velocity"));
     expect(previousTravel).toBeGreaterThan(0);
     expect(onRender).toHaveBeenCalledTimes(initialRenders);
+    expect(svg.style.getPropertyValue("--motion-clock")).toBe("");
     const secondFrame = vi.fn();
     view.rerender(<Vehicle speed={0.1} lean={1} kind="bike" onRender={onRender} onFrame={secondFrame} />);
     const rendersAfterInput = onRender.mock.calls.length;
@@ -305,6 +306,21 @@ describe("vehicle React motion lifecycle", () => {
     expect(svg.getAttribute("style")).toBe(beforeHidden);
     act(() => { browser.visibility(true); browser.frame(300000); });
     expect(svg.getAttribute("style")).toBe(beforeHidden);
+  });
+
+  it("leaves parked SVG styles untouched while still responding to focused driving keys", () => {
+    render(<Vehicle speed={0} keyboardControls />);
+    const svg = screen.getByRole("img");
+    act(() => { browser.intersection(true); browser.frame(0); browser.frame(16); });
+    const writes = vi.spyOn(svg.style, "setProperty");
+    act(() => { for (let time = 32; time <= 320; time += 16) browser.frame(time); });
+    expect(writes).not.toHaveBeenCalled();
+    act(() => svg.focus());
+    fireEvent.keyDown(svg, { key: "w" });
+    act(() => { for (let time = 336; time <= 800; time += 16) browser.frame(time); });
+    expect(writes).toHaveBeenCalled();
+    expect(Number(svg.style.getPropertyValue("--vehicle-velocity"))).toBeGreaterThan(0);
+    expect(svg.style.getPropertyValue("--motion-clock")).toBe("");
   });
 
   it("keeps a neutral static pose under reduced motion including prop updates", () => {

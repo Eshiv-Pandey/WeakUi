@@ -3,10 +3,11 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 async function openVehicle(page: Page, slug: "open-wheel-car" | "superbike") {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`/components/${slug}?style=polished`);
-  const editor = page.getByTestId("live-demo").getByRole("region", { name: "Customize your livery", exact: true });
-  await expect(editor).toBeVisible();
+  const artwork = page.getByTestId("live-demo").getByRole("region", { name: "Customize your livery", exact: true });
+  const editor = page.getByRole("complementary", { name: "Preview settings", exact: true });
+  await expect(artwork).toBeVisible();
   await editor.getByRole("tab", { name: "Motion", exact: true }).click();
-  const svg = editor.locator(".artwork-customizer-artwork svg.motorsport-vehicle").first();
+  const svg = artwork.locator(".artwork-customizer-artwork svg.motorsport-vehicle").first();
   await expect(svg).toHaveAttribute("data-motion", "running");
   await editor.getByRole("button", { name: "Brake to stop", exact: true }).click();
   await expect.poll(() => svg.evaluate((element) => parseFloat((element as SVGSVGElement).style.getPropertyValue("--vehicle-speed")))).toBeLessThan(.005);

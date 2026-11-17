@@ -85,6 +85,16 @@ describe("original vehicle artwork", () => {
     expect(svg).toContain('class="vehicle-wheel');
   });
 
+  it("keeps race numbers readable on both light and dark edited number plates", () => {
+    const config = generateVehicleConfig("number-plate");
+    for (const render of [openWheelCarToSvgString, superbikeToSvgString]) {
+      for (const [stripe, ink] of [["#000000", "#ffffff"], ["#ffffff", "#000000"]]) {
+        const document = new DOMParser().parseFromString(render({ ...config, livery: { ...config.livery, stripe } }), "image/svg+xml");
+        expect(document.querySelector("text")?.getAttribute("fill")).toBe(ink);
+      }
+    }
+  });
+
   it("isolates definitions and uses static reduced-motion images when mounted", () => {
     const { container } = render(<><OpenWheelCar speed={1} /><Superbike speed={1} wheelie /></>);
     const ids = [...container.querySelectorAll("[id]")].map((node) => node.id);
@@ -125,5 +135,22 @@ describe("articulated joint updates", () => {
     expect(svg.querySelector(".bike-rider-torso")!.getAttribute("d")).toBe(bikeRiderTorsoPath(1));
     expect(svg.querySelector(".bike-rider-arm")!.getAttribute("d")).toBe(bikeRiderArmPath(1));
     expect(svg.querySelector(".bike-rear-shock")!.getAttribute("transform")).toContain("scale(1 0.7143)");
+  });
+
+  it("refreshes joint references after a livery replaces the SVG body", () => {
+    const { container } = render(<><OpenWheelCar speed={0} /><Superbike speed={0} /></>);
+    const frame = { ...getVehicleMotionFrame(createVehicleMotion()), pitch: -4, bodyY: 3, riderTuck: 1, rearSquat: 8 };
+    for (const [index, update, selector] of [[0, updateCarJoints, ".car-front-upper-link"], [1, updateBikeJoints, ".bike-rider-torso"]] as const) {
+      const svg = container.querySelectorAll("svg")[index];
+      const original = svg.querySelector(selector)!;
+      const settled = svg.innerHTML;
+      update(svg, frame);
+      const articulated = original.getAttribute("d");
+      svg.innerHTML = settled;
+      const replacement = svg.querySelector(selector)!;
+      expect(replacement).not.toBe(original);
+      update(svg, frame);
+      expect(replacement.getAttribute("d")).toBe(articulated);
+    }
   });
 });

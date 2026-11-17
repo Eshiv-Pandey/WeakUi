@@ -10,6 +10,8 @@ export type MotionFrame = { time: number; delta: number };
 export type MotionCallbacks = {
   onFrame?: (frame: MotionFrame) => void;
   onStatus?: (status: MotionStatus, time: number) => void;
+  /** Disable the inherited CSS clock when a renderer only uses frame callbacks. */
+  publishClock?: boolean;
 };
 
 /** One observed, visibility-aware frame loop. Importing this module is SSR-safe. */
@@ -21,6 +23,7 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
   const previousStatus = element.getAttribute("data-motion");
   const previousClock = element.style.getPropertyValue("--motion-clock");
   const previousClockPriority = element.style.getPropertyPriority("--motion-clock");
+  const publishClock = callbacks.publishClock !== false;
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   let onScreen = typeof window.IntersectionObserver !== "function";
   let status: MotionStatus | undefined;
@@ -42,14 +45,19 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
     const delta = previousTime === null ? 0 : Math.min(50, Math.max(0, now - previousTime));
     previousTime = now;
     clock += delta;
-    element.style.setProperty("--motion-clock", (clock / 1000).toFixed(3));
+    if (publishClock) element.style.setProperty("--motion-clock", (clock / 1000).toFixed(3));
     callbacks.onFrame?.({ time: clock, delta });
     if (!destroyed && status === "running") frame = window!.requestAnimationFrame(tick);
   }
 
   function synchronize() {
     if (destroyed) return;
-    const next: MotionStatus = media.matches ? "reduced" : onScreen && document.visibilityState !== "hidden" ? "running" : "paused";
+    // Host playback is an input. Ignore this element's own data-motion output.
+    let allowed = true;
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+      if (parent.getAttribute("data-motion-control") === "paused") { allowed = false; break; }
+    }
+    const next: MotionStatus = media.matches ? "reduced" : allowed && onScreen && document.visibilityState !== "hidden" ? "running" : "paused";
     if (next !== "running") cancel();
     if (status !== next) {
       status = next;
@@ -64,9 +72,13 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
     synchronize();
   }) : null;
   observer?.observe(element);
+  const playback = typeof window.MutationObserver === "function" ? new window.MutationObserver(synchronize) : null;
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    playback?.observe(parent, { attributes: true, attributeFilter: ["data-motion-control"] });
+  }
   document.addEventListener("visibilitychange", synchronize);
   media.addEventListener("change", synchronize);
-  element.style.setProperty("--motion-clock", "0.000");
+  if (publishClock) element.style.setProperty("--motion-clock", "0.000");
   synchronize();
 
   return {
@@ -75,12 +87,15 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
       destroyed = true;
       cancel();
       observer?.disconnect();
+      playback?.disconnect();
       document.removeEventListener("visibilitychange", synchronize);
       media.removeEventListener("change", synchronize);
       if (previousStatus === null) element.removeAttribute("data-motion");
       else element.setAttribute("data-motion", previousStatus);
-      if (previousClock) element.style.setProperty("--motion-clock", previousClock, previousClockPriority);
-      else element.style.removeProperty("--motion-clock");
+      if (publishClock) {
+        if (previousClock) element.style.setProperty("--motion-clock", previousClock, previousClockPriority);
+        else element.style.removeProperty("--motion-clock");
+      }
     },
   };
 }
@@ -88,6 +103,7 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
 /** Callbacks stay current without restarting the clock or triggering React renders. */
 export function useMotionActivity<T extends MotionElement>(ref: RefObject<T | null>, callbacks: MotionCallbacks = {}) {
   const latest = useRef(callbacks);
+  const publishClock = callbacks.publishClock !== false;
   useEffect(() => { latest.current = callbacks; }, [callbacks]);
   useEffect(() => {
     const element = ref.current;
@@ -95,7 +111,8 @@ export function useMotionActivity<T extends MotionElement>(ref: RefObject<T | nu
     const activity = createMotionActivity(element, {
       onFrame: (frame) => latest.current.onFrame?.(frame),
       onStatus: (status, time) => latest.current.onStatus?.(status, time),
+      publishClock,
     });
     return () => activity.destroy();
-  }, [ref]);
+  }, [ref, publishClock]);
 }

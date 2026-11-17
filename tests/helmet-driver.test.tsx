@@ -155,6 +155,26 @@ describe("helmet and driver interaction", () => {
     expect(screen.getByRole("button", { name: "Resume animation" })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("replays a repeated thumbs up without replacing the configured artwork", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<MiniDriver showControls autoGestures={false} />);
+    const svg = container.querySelector(".mini-driver-svg");
+    const thumb = container.querySelector(".mini-driver-arm-thumb")!;
+    const armAnimation = { currentTime: 720 }, wristAnimation = { currentTime: 460 };
+    const animations = vi.fn(() => [armAnimation, wristAnimation]);
+    Object.defineProperty(thumb, "getAnimations", { configurable: true, value: animations });
+    await user.click(screen.getByRole("button", { name: "Thumbs up" }));
+    expect(armAnimation.currentTime).toBe(0);
+    expect(wristAnimation.currentTime).toBe(0);
+    armAnimation.currentTime = 1100; wristAnimation.currentTime = 1100;
+    await user.click(screen.getByRole("button", { name: "Thumbs up" }));
+    expect(armAnimation.currentTime).toBe(0);
+    expect(wristAnimation.currentTime).toBe(0);
+    expect(animations).toHaveBeenLastCalledWith({ subtree: true });
+    expect(container.querySelector(".mini-driver-svg")).toBe(svg);
+    expect(container.querySelector(".mini-driver")).toHaveAttribute("data-gesture", "thumbs-up");
+  });
+
   it("respects reduced motion and exposes a static image when interactivity is disabled", () => {
     vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
     const { container } = render(<><Helmet interactive={false} blink={false} /><MiniDriver interactive={false} /></>);

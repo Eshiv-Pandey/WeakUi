@@ -31,26 +31,43 @@
 .race-start-lights[data-appearance="retro-os"] .race-start-housing { border: 3px solid; border-color: #dedcdf #77727b #77727b #dedcdf; border-radius: 0; box-shadow: none; }
 .race-start-lights[data-appearance="terminal"] .race-start-housing { border: 1px solid var(--muted); box-shadow: none; }
 
-.race-progress { width: 100%; min-width: 0; color: var(--ink); --race-vehicle-width: 84px; }
+.race-progress { width: 100%; min-width: 0; color: var(--ink); --race-vehicle-width: 112px; }
 .race-progress .race-progress-label { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; font-size: 14px; line-height: 1.6; font-weight: 600; }
 .race-progress .race-progress-label > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .race-progress .race-progress-label > span:last-child { font-variant-numeric: tabular-nums; }
 .race-progress .race-progress-label > span + span { flex: none; color: var(--muted); }
-.race-progress .race-progress-stage { position: relative; height: 76px; width: 100%; min-width: 0; overflow: clip; }
-.race-progress .race-progress-track { position: absolute; bottom: 9px; left: calc(var(--race-vehicle-width) / 2); right: calc(var(--race-vehicle-width) / 2); height: 11px; border: 1px solid var(--muted); border-radius: 8px; background: var(--surface-soft); }
-.race-progress .race-progress-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--race-base); transform: scaleX(var(--race-progress)); transform-origin: left center; transition: transform 420ms cubic-bezier(.16, 1, .3, 1); }
-.race-progress .race-progress-start, .race-progress .race-progress-finish { position: absolute; top: -5px; width: 3px; height: 19px; background: var(--ink); }
+.race-progress .race-progress-stage { position: relative; height: 108px; width: 100%; min-width: 0; overflow: clip; }
+.race-progress .race-progress-track { position: absolute; bottom: 24px; left: calc(var(--race-vehicle-width) / 2); right: calc(var(--race-vehicle-width) / 2); height: 20px; border: 1px solid #647780; border-radius: 3px; background: #263640; }
+.race-progress .race-progress-track::after { content: ""; position: absolute; inset: 9px 8px auto; height: 2px; background: repeating-linear-gradient(to right, #d9e6eb 0 12px, transparent 12px 28px); opacity: .6; }
+.race-progress .race-progress-fill { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--race-base); opacity: .65; transform: scaleX(var(--race-progress)); transform-origin: left center; transition: transform 520ms cubic-bezier(.16, 1, .3, 1); }
+.race-progress .race-progress-start, .race-progress .race-progress-finish { position: absolute; top: -4px; width: 3px; height: 28px; background: var(--ink); }
 .race-progress .race-progress-start { left: -1px; }
-.race-progress .race-progress-finish { right: -1px; width: 8px; background: repeating-conic-gradient(var(--ink) 0% 25%, var(--surface) 0% 50%) 0 0 / 8px 8px; }
-.race-progress .race-progress-vehicle { position: absolute; left: 0; bottom: 19px; display: block; width: calc(100% - var(--race-vehicle-width)); height: 48px; transform: translateX(var(--race-percent)); transition: transform 420ms cubic-bezier(.16, 1, .3, 1); }
+.race-progress .race-progress-finish { top: -29px; right: -1px; width: 2px; height: 50px; }
+.race-progress .race-progress-finish::after { content: ""; position: absolute; top: 0; left: 2px; width: 22px; height: 16px; background: repeating-conic-gradient(#172329 0% 25%, #f4fbff 0% 50%) 0 0 / 8px 8px; transform-origin: left top; transition: transform 240ms ease-out; }
+.race-progress .race-progress-vehicle { position: absolute; left: 0; bottom: 42px; display: block; width: calc(100% - var(--race-vehicle-width)); height: 56px; transform: translateX(var(--race-percent)); transition: transform 520ms cubic-bezier(.16, 1, .3, 1); }
 .race-progress .race-progress-vehicle-art { display: grid; align-items: end; justify-items: center; width: var(--race-vehicle-width); height: 100%; }
-.race-progress .race-progress-icon, .race-progress .race-progress-vehicle-art > svg { display: block; width: 100%; height: auto; max-height: 48px; overflow: visible; }
-.race-progress[data-motion="paused"] .race-progress-fill, .race-progress[data-motion="paused"] .race-progress-vehicle, .race-progress[data-motion="reduced"] .race-progress-fill, .race-progress[data-motion="reduced"] .race-progress-vehicle { transition: none; }
+.race-progress .race-progress-icon, .race-progress .race-progress-vehicle-art > svg { display: block; width: 100%; height: auto; max-height: 56px; overflow: visible; }
+.race-progress .race-progress-start-label, .race-progress .race-progress-finish-label { position: absolute; bottom: 0; font-size: 11px; line-height: 1.5; color: var(--muted); }
+.race-progress .race-progress-start-label { left: calc(var(--race-vehicle-width) / 2); }
+.race-progress .race-progress-finish-label { right: calc(var(--race-vehicle-width) / 2); }
+.race-progress[data-complete="true"] .race-progress-finish-label { color: var(--ink); font-weight: 600; }
+.race-progress[data-complete="true"] .race-progress-finish::after { transform: rotate(-8deg); }
+.race-progress[data-motion="paused"] .race-progress-fill, .race-progress[data-motion="paused"] .race-progress-vehicle, .race-progress[data-motion="paused"] .race-progress-finish::after, .race-progress[data-motion="reduced"] .race-progress-fill, .race-progress[data-motion="reduced"] .race-progress-vehicle, .race-progress[data-motion="reduced"] .race-progress-finish::after { transition: none; }
 .race-progress[data-appearance="pixel"] .race-progress-track, .race-progress[data-appearance="terminal"] .race-progress-track { border-radius: 0; }
 .race-progress[data-appearance="pixel"] .race-progress-icon { shape-rendering: crispEdges; }
 .race-progress[data-appearance="pixel"] .race-progress-fill, .race-progress[data-appearance="pixel"] .race-progress-vehicle { transition-timing-function: steps(8, end); }
 .race-progress[data-appearance="neobrutalism"] .race-progress-track { height: 14px; border: 2px solid var(--ink); border-radius: 2px; box-shadow: 3px 3px 0 var(--shadow-color); }
 .race-progress[data-appearance="retro-os"] .race-progress-track { border-radius: 0; border: 2px solid; border-color: #77727b #dedcdf #dedcdf #77727b; }
 .race-progress[data-appearance="terminal"] .race-progress-track { height: 8px; border-style: dashed; }
-@media (max-width: 420px) { .race-progress { --race-vehicle-width: 68px; } }
+.race-progress[data-appearance="neobrutalism"] .race-progress-vehicle { bottom: 36px; }
+.race-progress[data-appearance="terminal"] .race-progress-vehicle { bottom: 30px; }
+.race-progress-demo { display: grid; gap: 22px; width: min(100%, 640px); }
+.race-progress-demo-caption { max-width: 48ch; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.race-progress-demo-settings { display: grid; gap: 20px; padding: 20px; min-width: 0; }
+.race-progress-demo-milestones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.race-progress-demo-milestones button { min-width: 0; min-height: 40px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: var(--surface); font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; transition: color 160ms ease-out, background 160ms ease-out; }
+.race-progress-demo-milestones button:hover { color: var(--ink); background: var(--surface-soft); }
+.race-progress-demo-milestones button[aria-pressed="true"] { color: var(--surface); background: var(--ink); border-color: var(--ink); }
+.race-progress-demo-milestones button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 420px) { .race-progress { --race-vehicle-width: 88px; } }
 @media (prefers-reduced-motion: reduce) { .race-start-lights *, .race-progress * { transition: none !important; animation: none !important; } }

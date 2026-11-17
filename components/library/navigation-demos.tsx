@@ -15,7 +15,7 @@ import { CodeBlock } from "../ui/code-block";
 import type { NavigationLinkRenderer, NavigationSection } from "../ui/navigation-shared";
 import "../../styles/navigation-demos.css";
 
-export const NAVIGATION_DEMO_SLUGS = ["navigation-menu", "navbar", "sidebar", "context-menu", "hover-card", "scroll-area", "carousel", "code-block"] as const;
+export { NAVIGATION_DEMO_SLUGS } from "../../lib/demo-groups";
 const links = [
   { value: "overview", label: "Overview", href: "#preview-overview", description: "Your workspace at a glance." },
   { value: "activity", label: "Activity", href: "#preview-activity", description: "The latest project updates." },

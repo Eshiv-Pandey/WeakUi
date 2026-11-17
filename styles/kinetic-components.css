@@ -25,7 +25,9 @@
 .spring-deck-navigation { display: flex; align-items: center; gap: 6px; flex: none; }
 .spring-deck-navigation > span { margin-right: 6px; color: var(--kinetic-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 
-.cascade-menu { position: relative; min-height: 280px; max-width: 960px; overflow: hidden; border-radius: 14px; color: #f4f0ec; background: #161419; isolation: isolate; container-type: inline-size; }
+.cascade-menu.creative-surface { --cascade-canvas-ink: #f4f0ec; --cascade-canvas-muted: #c0b6b1; --creative-ink: var(--cascade-canvas-ink); --creative-muted: var(--cascade-canvas-muted); }
+.cascade-menu { position: relative; min-height: 280px; max-width: 960px; overflow: hidden; border-radius: 14px; color: var(--cascade-canvas-ink); background: #161419; isolation: isolate; container-type: inline-size; }
+.cascade-menu-closed-header, .cascade-menu-content { color: var(--cascade-canvas-ink); }
 .cascade-menu-header { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 24px 32px; min-height: 96px; font-size: 23px; font-weight: 550; letter-spacing: -.03em; }
 .cascade-menu-trigger { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; border: 0; background: transparent; color: inherit; padding: 0; font-size: 16px; font-weight: 500; line-height: 1; letter-spacing: 0; cursor: pointer; }
 .cascade-menu-toggle-label { display: block; height: 1em; overflow: hidden; }
@@ -35,7 +37,7 @@
 .cascade-menu-drawer[data-open="true"] .cascade-menu-toggle-icon { transform: rotate(45deg); }
 .cascade-menu[data-open="true"] > .cascade-menu-closed-header { visibility: hidden; }
 .cascade-menu-content { position: relative; min-height: 180px; padding: 20px 32px; }
-.cascade-menu-drawer { --kinetic-paper: #fff; --kinetic-ink: #111; --kinetic-muted: #69635e; --kinetic-line: #d9d2ca; --cascade-highlight: color-mix(in srgb, var(--kinetic-accent) 70%, #542109); position: absolute; inset: 0; z-index: 4; color: var(--kinetic-ink); font: 16px/1.45 var(--font-body), sans-serif; visibility: hidden; pointer-events: none; transition: visibility 0s 620ms; }
+.cascade-menu-drawer { --kinetic-paper: #fff; --kinetic-ink: #111; --kinetic-muted: #69635e; --kinetic-line: #d9d2ca; --creative-ink: var(--kinetic-ink); --creative-muted: var(--kinetic-muted); --creative-paper: var(--kinetic-paper); --cascade-highlight: color-mix(in srgb, var(--kinetic-accent) 70%, #542109); position: absolute; inset: 0; z-index: 4; color: var(--kinetic-ink); font: 16px/1.45 var(--font-body), sans-serif; visibility: hidden; pointer-events: none; transition: visibility 0s 620ms; }
 .cascade-menu-drawer, .cascade-menu-drawer * { box-sizing: border-box; }
 .cascade-menu-drawer[data-fullscreen="true"] { position: fixed; z-index: 100; overflow: hidden; }
 .cascade-menu-drawer[data-open="true"] { visibility: visible; pointer-events: auto; transition-delay: 0s; }

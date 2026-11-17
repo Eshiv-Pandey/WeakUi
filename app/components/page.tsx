@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { components } from "../../lib/components";
 import { Catalogue } from "../../components/library/catalogue";
 const title = "Components | WeakUi";
-const description = `Explore ${components.length} React components in five appearances, with original generated avatars.`;
+const description = `Explore ${components.length} React components, original motorsport artwork, animated characters, visual effects and UI controls with five styles.`;
 export const metadata: Metadata = {
   title,
   description,

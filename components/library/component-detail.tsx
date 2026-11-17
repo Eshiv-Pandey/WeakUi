@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { componentUsage, components, type ComponentDefinition } from "../../lib/components";
+import { componentAppearanceScope } from "../../lib/component-presentation";
 import { captureUsage } from "../../lib/analytics-client";
-import { APPEARANCES, APPEARANCE_VALUES } from "../ui/appearance";
+import { APPEARANCE_VALUES } from "../ui/appearance";
 import { Button } from "../ui/button";
 import { ComponentDemo } from "./component-demo";
 import { useLibrary } from "./library-shell";
@@ -22,6 +23,7 @@ function ViewIcon({ view }: { view: View | "docs" }) {
 export function ComponentDetail({ component, source }: { component: ComponentDefinition; source: string }) {
   const { appearance: hostAppearance, href } = useLibrary();
   const appearance = component.collection ?? hostAppearance;
+  const appearanceScope = componentAppearanceScope(component);
   const [view, setView] = useState<View>("preview");
   const [reset, setReset] = useState(0);
   const [copy, setCopy] = useState("");
@@ -33,7 +35,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
   const resetEntryScroll = useRef(true);
   // Shader appearances update live. Remounting here recompiles the GPU programs
   // and discards edits when the URL's appearance finishes loading.
-  const previewKey = ["shader-canvas", "flowing-water", "flowing-grass", "drifting-clouds"].includes(component.slug) ? reset : `${appearance}-${reset}`;
+  const previewKey = appearanceScope === "authored" || ["shader-canvas", "flowing-water", "flowing-grass", "drifting-clouds"].includes(component.slug) ? reset : `${appearance}-${reset}`;
   const origin = useSyncExternalStore(subscribeOrigin, () => window.location.origin, () => "http://localhost:3000");
   const index = components.findIndex((entry) => entry.slug === component.slug);
   const previous = components[index - 1], next = components[index + 1];
@@ -106,6 +108,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
           <div className="workspace-inspector-switch" role="group" aria-label="Inspector view"><button type="button" aria-pressed={inspectorView === "edit"} onClick={() => setInspectorView("edit")}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v5m0 4v5M10 3v9m0 4v1m6-14v1m0 4v9M1 8h6m0 4h6m0-8h6"/></svg>Customize</button><button type="button" aria-pressed={inspectorView === "api"} onClick={() => setInspectorView("api")}><ViewIcon view="docs" />API reference</button></div>
           <div className="workspace-inspector-body">
             <div className="workspace-editor" hidden={inspectorView !== "edit"}>
+              {appearanceScope === "authored" && <p className="workspace-appearance-note">This component has its own visual design. Use its controls to change colors, details and behavior. <Link href={href("/components#ui-styles")}>Explore styles for UI controls</Link></p>}
               <div ref={setInspector} className="workspace-controls ui" data-appearance={appearance} />
               <details className="workspace-stage-settings"><summary>Canvas settings<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div><div className="workspace-surface-picker"><span>Background</span><div role="group" aria-label="Preview background">{(["auto", "light", "dark"] as const).map((tone) => <button type="button" key={tone} data-tone={tone} aria-pressed={surface === tone} onClick={() => setSurface(tone)}><i aria-hidden="true" />{tone[0].toUpperCase() + tone.slice(1)}</button>)}</div></div>{!component.customizerPreview && <EditorRange label="Preview size" value={scale} min={50} max={150} step={5} onChange={setScale} formatValue={(value) => `${value}%`} />}</div></details>
               <div className="workspace-demo-instructions"><p>{component.description}</p><p>Try it on the canvas. Open API reference for the props you can use in your project.</p><a href="#component-api" onClick={readDocumentation}>Read the component guide</a></div>
@@ -127,7 +130,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
       <Link className="text-link" href={href("/docs")}>Full installation and theming guide</Link>
     </section>
     <section className="detail-section"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.displayName ?? component.name} properties`} tabIndex={0}><table className="props-table"><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
-      { name: "appearance", type: APPEARANCE_VALUES.map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: component.collection ? "Host appearance metadata; this component retains the material of its " + APPEARANCES.find((item) => item.value === component.collection)!.label + " collection." : "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling." },
+      { name: "appearance", type: APPEARANCE_VALUES.map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: appearanceScope === "authored" ? "Host appearance metadata. This component retains its visual design; use its dedicated color, material and behavior props to customize it." : "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling for this component." },
       { name: "className", type: "string", defaultValue: "Not set", description: "Extend the outer component styles." }, ...component.props,
     ].map((prop) => <tr key={prop.name}><th scope="row"><code>{prop.name}</code></th><td><code>{prop.type}</code><small>{prop.defaultValue}</small></td><td>{prop.description}</td></tr>)}</tbody></table></div></section>
     {!!component.notes?.length && <section className="component-notes"><h2>Using this component.</h2>{component.notes.map((note) => <p key={note}>{note}</p>)}</section>}

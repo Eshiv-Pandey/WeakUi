@@ -51,15 +51,16 @@ export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
         <p>Components import their own CSS. No Tailwind setup is required. For Next.js, import the example into a page; components with interaction already declare <code>&quot;use client&quot;</code>.</p>
       </section>
       <section id="appearances">
-        <h2>Choose an appearance.</h2>
-        <p>Core controls support five independent appearances. Many creative components are authored for a particular collection; check the component page for its supported appearance. Apply the same appearance to nested controls for a consistent composition.</p>
+        <h2>Choose a UI style.</h2>
+        <p>Core controls support five independent styles. Choose UI styles in the sidebar to compare their shapes, type and depth. Components marked Custom design keep their authored artwork; use their own editor to change colors and details. Apply the same appearance to nested controls for a consistent composition.</p>
+        <Link className="text-link" prefetch={false} href={href("/components#ui-styles")}>Compare all five UI styles</Link>
         <ul>{APPEARANCES.map(item => <li key={item.value}><code>appearance=&quot;{item.value}&quot;</code>: {item.description}</li>)}</ul>
         <pre className="install-command" tabIndex={0}><code>{'<Button appearance="neobrutalism">Make it bold</Button>\n<Button appearance="retro-os">Open a window</Button>\n<Button appearance="terminal">Run your idea</Button>'}</code></pre>
         <p>Appearance changes the control&apos;s geometry, typography and depth. Light and dark palettes are separate choices.</p>
       </section>
       <section id="theming">
         <h2>Two palettes. One foundation.</h2>
-        <p>Use the Theme control in the docs header to choose an accent and copy readable light/dark CSS. Use the appearance picker for collection styling, and Ctrl+K or Command+K to find components, blocks and setup sections.</p>
+        <p>Use the Theme control in the docs header to choose an accent and copy readable light/dark CSS. Use UI styles for supported controls, and Ctrl+K or Command+K to find components, blocks and setup sections.</p>
         <p>Set <code>data-theme=&quot;light&quot;</code> or <code>data-theme=&quot;dark&quot;</code> on the HTML element. Without an explicit choice, the CSS follows the system palette. Put the theme on HTML so menus, dialogs and other portalled content inherit it too.</p>
         <pre className="install-command" tabIndex={0}><code>{'document.documentElement.dataset.theme = "dark";\n\n/* Override tokens after the component styles. */\n:root {\n  --primary: #ff6a00;\n  --primary-hover: #ff851a;\n  --on-primary: #171717;\n}\n[data-theme="dark"] {\n  --cream: #000000;\n  --surface: #0a0a0a;\n  --surface-soft: #171717;\n}'}</code></pre>
         <p>The dark workspace uses black with neutral gray surfaces and orange accents. Component artwork can carry its own palette.</p>

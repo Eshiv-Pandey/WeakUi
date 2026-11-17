@@ -38,10 +38,11 @@ async function frames(svg: Locator, count = 40): Promise<Telemetry[]> {
 async function openVehicle(page: Page, vehicle: typeof vehicles[number]) {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(`/components/${vehicle.slug}?style=polished`);
-  const editor = page.getByTestId(ui.demo).getByRole("region", { name: ui.editor, exact: true });
-  await expect(editor).toBeVisible();
+  const artwork = page.getByTestId(ui.demo).getByRole("region", { name: ui.editor, exact: true });
+  const editor = page.getByRole("complementary", { name: "Preview settings", exact: true });
+  await expect(artwork).toBeVisible();
   await editor.getByRole("tab", { name: ui.motionTab, exact: true }).click();
-  const svg = editor.locator(`.artwork-customizer-artwork ${vehicle.host}`);
+  const svg = artwork.locator(`.artwork-customizer-artwork ${vehicle.host}`);
   await svg.scrollIntoViewIfNeeded();
   await expect(svg).toHaveAttribute("data-motion", "running");
   await expect.poll(async () => (await telemetry(svg)).velocity, { timeout: 20_000 }).toBeGreaterThan(0);
@@ -195,8 +196,9 @@ test("race start lights: offscreen time does not advance the countdown", async (
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/components/race-start-lights?style=polished");
   const demo = page.getByTestId(ui.demo), lights = demo.locator(".race-start-lights");
-  await demo.getByRole("slider", { name: ui.interval, exact: true }).press("End");
-  await expect(demo.getByRole("slider", { name: ui.interval, exact: true })).toHaveValue("1500");
+  const inspector = page.getByRole("complementary", { name: "Preview settings", exact: true });
+  await inspector.getByRole("slider", { name: ui.interval, exact: true }).press("End");
+  await expect(inspector.getByRole("slider", { name: ui.interval, exact: true })).toHaveValue("1500");
   await activate(demo, ui.start);
   await lights.scrollIntoViewIfNeeded();
   await expect(lights.locator('[data-lit="true"]')).toHaveCount(1);
@@ -213,11 +215,12 @@ test("race progress: keyboard endpoints preserve values and keep both vehicles i
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/components/race-progress?style=polished");
   const demo = page.getByTestId(ui.demo);
-  const slider = demo.getByRole("slider", { name: ui.progress, exact: true });
+  const inspector = page.getByRole("complementary", { name: "Preview settings", exact: true });
+  const slider = inspector.getByRole("slider", { name: ui.progress, exact: true });
   const progress = demo.getByRole("progressbar", { name: ui.progressName, exact: true });
   await expect(progress).toHaveAttribute("aria-valuenow", "42");
   for (const vehicle of ["car", "bike"]) {
-    await demo.getByRole("combobox", { name: ui.progressVehicle, exact: true }).selectOption(vehicle);
+    await inspector.getByRole("combobox", { name: ui.progressVehicle, exact: true }).selectOption(vehicle);
     await expect(demo.locator(".race-progress-vehicle")).toHaveAttribute("data-vehicle", vehicle);
     for (const [key, value] of [["Home", 0], ["End", 100]] as const) {
       await slider.press(key);
@@ -231,9 +234,9 @@ test("race progress: keyboard endpoints preserve values and keep both vehicles i
       expect(bounds.end).toBeGreaterThanOrEqual(-1);
     }
   }
-  await expect(demo.getByRole("button", { name: ui.advance, exact: true })).toBeDisabled();
-  await activate(demo, ui.startAgain);
+  await expect(inspector.getByRole("button", { name: ui.advance, exact: true })).toBeDisabled();
+  await activate(inspector, ui.startAgain);
   await expect(progress).toHaveAttribute("aria-valuenow", "0");
-  await activate(demo, ui.advance);
+  await activate(inspector, ui.advance);
   await expect(progress).toHaveAttribute("aria-valuenow", "20");
 });

@@ -30,6 +30,12 @@ export function vehicleColor(value: unknown, fallback: string): string {
 export function vehicleMix(first: string, second: string, amount: number): string {
   return `#${[1, 3, 5].map((offset) => Math.round(Number.parseInt(first.slice(offset, offset + 2), 16) * (1 - amount) + Number.parseInt(second.slice(offset, offset + 2), 16) * amount).toString(16).padStart(2, "0")).join("")}`;
 }
+/** Keep race numbers readable when an editor changes the number-plate paint. */
+function numberInk(paint: string): string {
+  const channels = [1, 3, 5].map((offset) => Number.parseInt(paint.slice(offset, offset + 2), 16) / 255).map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+  const luminance = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+  return luminance > .179 ? "#000000" : "#ffffff";
+}
 export function vehicleNamespace(value: string): string {
   return `vehicle-${Array.from(String(value)).map((character) => /^[a-z\d-]$/i.test(character) ? character : `_${character.codePointAt(0)!.toString(16)}_`).join("")}`;
 }
@@ -55,7 +61,7 @@ export function vehiclePaint(config: VehicleConfig, options: VehicleRenderOption
   const portable = options.portable, darkTheme = options.theme === "dark";
   const color = (name: string, fallback: string) => portable ? fallback : `var(--vehicle-${name}, ${fallback})`;
   const base = color("base", config.livery.base), accent = color("accent", config.livery.accent), stripe = color("stripe", config.livery.stripe);
-  return { color, base, accent, stripe, ink: color("outline", "#203039"), dark: color("body-shadow", vehicleMix(config.livery.base, "#112b36", .5)), light: color("body-highlight", vehicleMix(config.livery.base, "#f8f3db", .45)), tire: color("tire", "#20252a"), rim: color("rim", "#8a9da4"), tireMark: color("tire-mark", TIRE_COLORS[config.tireCompound]), sky: color("sky", darkTheme ? "#18222b" : "#edf1ec"), distant: color("distant", darkTheme ? "#293943" : "#cbd9d4"), barrier: color("barrier", darkTheme ? "#3d4c52" : "#a6b7b4"), road: color("road", darkTheme ? "#273138" : "#d0d7d3"), marking: color("marking", darkTheme ? "#78908f" : "#f5f5e9") };
+  return { color, base, accent, stripe, numberInk: color("number-ink", numberInk(config.livery.stripe)), ink: color("outline", "#203039"), dark: color("body-shadow", vehicleMix(config.livery.base, "#112b36", .5)), light: color("body-highlight", vehicleMix(config.livery.base, "#f8f3db", .45)), tire: color("tire", "#20252a"), rim: color("rim", "#8a9da4"), tireMark: color("tire-mark", TIRE_COLORS[config.tireCompound]), sky: color("sky", darkTheme ? "#18222b" : "#edf1ec"), distant: color("distant", darkTheme ? "#293943" : "#cbd9d4"), barrier: color("barrier", darkTheme ? "#3d4c52" : "#a6b7b4"), road: color("road", darkTheme ? "#273138" : "#d0d7d3"), marking: color("marking", darkTheme ? "#78908f" : "#f5f5e9") };
 }
 
 export function vehicleScene(config: VehicleConfig, ns: string, options: VehicleRenderOptions): string {

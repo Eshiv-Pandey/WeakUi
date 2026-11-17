@@ -1,5 +1,15 @@
 # WeakUi status
 
+## Motorsport and catalogue iteration
+
+18 November 2026: Superbike and OpenWheelCar have larger previews, clearer rider and cockpit details, readable race numbers and direct Park, Cruise and Full throttle controls. RaceProgress has a roadway, a larger vehicle, start and finish markers, and inspector controls. MiniDriver has an attached, readable glove and thumb, articulated gestures and planted boots; Pause preserves the current gesture. LayeredMenu keeps readable canvas and drawer colors in both host palettes.
+
+The catalogue introduces distinctive artwork first and retains all 128 entries when a UI style changes. All 47 UI foundations use static previews. A live five-style comparison explains which controls and layouts change; authored artwork retains its customizer. Catalogue animation requires hover or keyboard focus and pauses offscreen, in hidden documents and with reduced motion. Component and sidebar detail destinations prefetch on intent.
+
+Demo families and full artwork editors load on demand. Vehicle renderers memoize artwork, cache joints and avoid unchanged CSS writes. Getting started is static, and production source transports reuse concurrent work within a 12 MB cache while development rereads edited files. The catalogue's captured JavaScript falls from 1,881 KB to 1,007 KB decoded, or from 601 KB to 317 KB encoded. Repeated local car ZIP requests fall from 39-52 ms to 6 ms. These are local lab measurements; no Vercel cold-start or field Core Web Vitals result is claimed.
+
+Webpack build `4TFVc3LTnjuG0c0cQvUMU`, TypeScript, lint, copy, standalone bundle and exact-build source-trace checks pass. Fresh affected runs cover 105 distinct unit cases, 60 compiled and bundled appearance examples, and 22 focused browser cases. Twelve desktop/mobile surface observations report no page errors or horizontal overflow. One pre-existing lint warning remains. Older verification sections retain their original dates and build identifiers.
+
 ## Current production verification
 
 17 November 2026: Next.js 16.4.6 production builds use Webpack so the deployed ZIP and registry routes retain their complete runtime files. The production dependency audit reports zero vulnerabilities. Full and affected unit runs cover 838 distinct cases; 51 portable checks compile and bundle all 128 components, 640 appearance examples and 30 avatar utilities.

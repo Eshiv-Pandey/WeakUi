@@ -27,15 +27,18 @@ export function MiniDriver({ size = 280, seed = "weakui:driver", config, colors,
     state.clock += delta;
     if (state.clock >= state.until) {
       const phase = state.clock % 14000;
-      state.gesture = autoGestures && phase > 2600 && phase < 4400 ? "wave" : autoGestures && phase > 8500 && phase < 10400 ? "thumbs-up" : "idle";
+      state.gesture = autoGestures && phase > 2600 && phase < 5200 ? "wave" : autoGestures && phase > 8500 && phase < 11200 ? "thumbs-up" : "idle";
     }
-    if (host.current) host.current.dataset.gesture = state.gesture;
+    if (host.current) {
+      if (host.current.dataset.gesture !== state.gesture) host.current.dataset.gesture = state.gesture;
+      if (host.current.dataset.staticGesture === "true") host.current.dataset.staticGesture = "false";
+    }
   } });
   function greet(gesture: "wave" | "thumbs-up") {
-    motion.current.gesture = gesture; motion.current.until = motion.current.clock + 1800;
-    if (host.current) host.current.dataset.gesture = gesture;
+    motion.current.gesture = gesture; motion.current.until = motion.current.clock + 2600;
+    if (host.current) { host.current.dataset.gesture = gesture; host.current.dataset.staticGesture = String(isPaused); }
     // Replay just the gesture, preserving gaze, breathing and the SVG DOM.
-    if (gesture === "wave") host.current?.querySelector(".mini-driver-arm-wave")?.getAnimations?.({ subtree: true }).forEach((animation) => { animation.currentTime = 0; });
+    host.current?.querySelector(gesture === "wave" ? ".mini-driver-arm-wave" : ".mini-driver-arm-thumb")?.getAnimations?.({ subtree: true }).forEach((animation) => { animation.currentTime = 0; });
     setReaction((count) => count + 1);
     setAnnouncement(gesture === "wave" ? reaction % 2 ? "The little driver waves again." : "The little driver waves hello." : "The little driver gives a thumbs up.");
     if (gesture === "wave") onWave?.();
@@ -44,7 +47,7 @@ export function MiniDriver({ size = 280, seed = "weakui:driver", config, colors,
   const current = normalizeMiniDriverConfig({ ...base, colors: { ...base.colors, ...colors }, parts: { ...base.parts, ...parts }, helmet: helmet ? normalizeHelmetConfig({ ...base.helmet, ...helmet, colors: { ...base.helmet.colors, ...helmet.colors }, parts: { ...base.helmet.parts, ...helmet.parts } }) : base.helmet });
   const pixels = artworkDimension(size, 280), name = `${label.trim() || "Miniature motorsport driver"}, number ${current.helmet.number}`;
   const artwork = <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" width={pixels * .75} height={pixels} aria-hidden="true" focusable="false" shapeRendering={appearance === "pixel" ? "crispEdges" : undefined} className={`mini-driver-svg${reaction ? " mini-driver-reacted" : ""}`} dangerouslySetInnerHTML={{ __html: miniDriverSvgBody(current, `driver-${id}`, { appearance }) }} />;
-  return <span ref={host} className={uiClass("mini-driver", className)} data-appearance={appearance} data-motion="paused" data-paused={isPaused} data-gesture="idle" style={{ "--driver-size": `${pixels}px` } as CSSProperties}>
+  return <span ref={host} className={uiClass("mini-driver", className)} data-appearance={appearance} data-motion="paused" data-paused={isPaused} data-gesture="idle" data-static-gesture="false" style={{ "--driver-size": `${pixels}px` } as CSSProperties}>
     {interactive ? <button className="mini-driver-button" type="button" aria-label={`${name}: wave hello`} onClick={() => greet("wave")}>{artwork}</button> : <span role="img" aria-label={name} className="mini-driver-image">{artwork}</span>}
     {interactive && showControls && <span className="mini-driver-controls"><button type="button" onClick={() => greet("thumbs-up")}>Thumbs up</button><button type="button" aria-pressed={isPaused} onClick={() => { if (paused === undefined) setLocalPaused(!isPaused); onPausedChange?.(!isPaused); }}>{isPaused ? "Resume" : "Pause"} animation</button></span>}
     {interactive && <span className="sr-only" role="status">{announcement}</span>}

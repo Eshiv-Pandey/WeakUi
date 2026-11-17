@@ -1,5 +1,6 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PreviewCard } from "../components/library/preview-card";
 import { copyCanvasFrame, registerCanvasFrame } from "../components/ui/canvas-frame";
@@ -20,6 +21,67 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("live catalogue previews", () => {
+  it("renders an eager paused frame before hydration, then plays only while the tile link has focus", async () => {
+    const dispose = vi.fn(), click = vi.fn();
+    function Example() { useEffect(() => dispose, []); return <svg viewBox="0 0 20 20" onClick={click}><path d="M2 10h16" /></svg>; }
+    const markup = renderToString(<PreviewCard label="Race car" eager intentOnly autonomous interactive={false}><Example /></PreviewCard>);
+    expect(markup).toContain("<svg viewBox");
+    expect(markup).toContain('data-playing="false"');
+    expect(markup).toContain('data-motion="paused"');
+    expect(markup).toContain('data-motion-control="paused"');
+    const { container } = render(<article className="component-tile"><PreviewCard label="Race car" eager intentOnly autonomous interactive={false}><Example /></PreviewCard><a href="#car-preview">Open car</a></article>);
+    const preview = container.querySelector(".demo-preview")!;
+    expect(preview.querySelector(".thumbnail-inner svg")).not.toBeNull();
+    act(() => visible(0));
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(preview).toHaveAttribute("data-playing", "false");
+    expect(preview.querySelector(".preview-still svg")).not.toBeNull();
+    expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
+    expect(dispose).toHaveBeenCalledOnce();
+    const link = screen.getByRole("link", { name: "Open car" });
+    act(() => link.focus());
+    expect(preview).toHaveAttribute("data-playing", "true");
+    expect(preview).toHaveAttribute("data-motion-control", "running");
+    expect(preview).toHaveAttribute("data-cursor", "false");
+    expect(preview.querySelector(".thumbnail-inner svg")).not.toBeNull();
+    act(() => link.blur());
+    await act(async () => vi.advanceTimersByTime(100));
+    expect(preview).toHaveAttribute("data-playing", "false");
+    expect(preview).toHaveAttribute("data-motion-control", "paused");
+    expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
+    expect(dispose).toHaveBeenCalledTimes(2);
+    expect(click).not.toHaveBeenCalled();
+  });
+  it("starts intent-only motion on hover, pauses offscreen and on a hidden tab, and respects reduced motion", async () => {
+    const { container } = render(<article className="component-tile"><PreviewCard label="Bike" intentOnly autonomous><svg viewBox="0 0 20 20" /></PreviewCard></article>);
+    const tile = container.querySelector(".component-tile")!, preview = container.querySelector(".demo-preview")!;
+    act(() => visible(0));
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(preview).toHaveAttribute("data-playing", "false");
+    fireEvent.pointerEnter(tile);
+    expect(preview).toHaveAttribute("data-playing", "true");
+    expect(preview).toHaveAttribute("data-cursor", "false");
+    act(() => visible(0, false));
+    await act(async () => vi.advanceTimersByTime(100));
+    expect(preview).toHaveAttribute("data-playing", "false");
+    act(() => visible(0));
+    expect(preview).toHaveAttribute("data-playing", "true");
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    await act(async () => vi.advanceTimersByTime(100));
+    expect(preview).toHaveAttribute("data-playing", "false");
+    fireEvent.pointerLeave(tile);
+    expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
+    cleanup();
+    hidden.mockRestore();
+    reduced = true;
+    const quiet = render(<article className="component-tile"><PreviewCard label="Quiet bike" intentOnly eager autonomous><svg viewBox="0 0 20 20" /></PreviewCard></article>);
+    act(() => visible(1));
+    fireEvent.pointerEnter(quiet.container.querySelector(".component-tile")!);
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(quiet.container.querySelector(".demo-preview")).toHaveAttribute("data-playing", "false");
+    expect(quiet.container.querySelector(".preview-still svg")).not.toBeNull();
+  });
   it("lazy mounts, runs actual component handlers, then releases the live subtree offscreen", async () => {
     const dispose = vi.fn(), enter = vi.fn();
     function Example() { const [on, setOn] = useState(false); useEffect(() => dispose, []); return <button onPointerEnter={enter} onClick={() => setOn(!on)} aria-pressed={on}>Toggle preview</button>; }

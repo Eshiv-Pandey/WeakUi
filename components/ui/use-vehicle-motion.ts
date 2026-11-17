@@ -11,8 +11,12 @@ export type UseVehicleMotionOptions = VehicleMotionInput & VehicleMotionOptions 
   onFrame?: (frame: VehicleMotionFrame) => void;
 };
 
-function publish(element: MotionElement, frame: VehicleMotionFrame, onFrame?: UseVehicleMotionOptions["onFrame"]) {
-  for (const [name, value] of Object.entries(vehicleMotionStyles(frame))) element.style.setProperty(name, value);
+function publish(element: MotionElement, frame: VehicleMotionFrame, previous: Record<string, string>, onFrame?: UseVehicleMotionOptions["onFrame"]) {
+  for (const [name, value] of Object.entries(vehicleMotionStyles(frame))) {
+    if (previous[name] === value) continue;
+    element.style.setProperty(name, value);
+    previous[name] = value;
+  }
   onFrame?.(frame);
 }
 
@@ -21,6 +25,7 @@ export function useVehicleMotion<T extends MotionElement>(ref: RefObject<T | nul
   const state = useRef(createVehicleMotion());
   const latest = useRef(options);
   const status = useRef<MotionStatus>("paused");
+  const published = useRef<Record<string, string>>({});
   const keyboard = useRef({ keys: new Set<string>(), speed: undefined as number | undefined, steering: 0 });
 
   useEffect(() => {
@@ -56,12 +61,14 @@ export function useVehicleMotion<T extends MotionElement>(ref: RefObject<T | nul
     const names = [...Object.keys(vehicleMotionStyles(getVehicleMotionFrame(createVehicleMotion()))), "--vehicle-steering"];
     const previous = names.map((name) => ({ name, value: element.style.getPropertyValue(name), priority: element.style.getPropertyPriority(name) }));
     state.current = createVehicleMotion();
-    publish(element, getVehicleMotionFrame(state.current, latest.current), latest.current.onFrame);
+    published.current = {};
+    publish(element, getVehicleMotionFrame(state.current, latest.current), published.current, latest.current.onFrame);
     return () => {
       for (const { name, value, priority } of previous) {
         if (value) element.style.setProperty(name, value, priority);
         else element.style.removeProperty(name);
       }
+      published.current = {};
     };
   }, [ref]);
 
@@ -69,13 +76,14 @@ export function useVehicleMotion<T extends MotionElement>(ref: RefObject<T | nul
     latest.current = options;
     if (status.current === "reduced" && ref.current) {
       state.current = restVehicleMotion(state.current);
-      publish(ref.current, getVehicleMotionFrame(state.current, options), options.onFrame);
+      publish(ref.current, getVehicleMotionFrame(state.current, options), published.current, options.onFrame);
     }
   }, [options, ref]);
 
   useEffect(() => { keyboard.current.speed = undefined; }, [options.speed]);
 
   useMotionActivity(ref, {
+    publishClock: false,
     onFrame: ({ delta }) => {
       const element = ref.current;
       if (!element) return;
@@ -85,16 +93,17 @@ export function useVehicleMotion<T extends MotionElement>(ref: RefObject<T | nul
       const speed = keys.has("down") ? 0 : keys.has("up") ? 1 : controls.speed ?? latest.current.speed;
       const input = { ...latest.current, speed, lean: steering || latest.current.lean };
       state.current = stepVehicleMotion(state.current, input, delta, latest.current);
-      element.style.setProperty("--vehicle-steering", controls.steering.toFixed(5));
-      publish(element, getVehicleMotionFrame(state.current, latest.current), latest.current.onFrame);
+      const steeringValue = controls.steering.toFixed(5);
+      if (published.current["--vehicle-steering"] !== steeringValue) { element.style.setProperty("--vehicle-steering", steeringValue); published.current["--vehicle-steering"] = steeringValue; }
+      publish(element, getVehicleMotionFrame(state.current, latest.current), published.current, latest.current.onFrame);
     },
     onStatus: (next) => {
       status.current = next;
       if (next !== "running") { keyboard.current.keys.clear(); keyboard.current.speed = undefined; ref.current?.removeAttribute("data-driving"); }
       if (next === "reduced" && ref.current) {
-        keyboard.current.steering = 0; ref.current.style.setProperty("--vehicle-steering", "0");
+        keyboard.current.steering = 0; ref.current.style.setProperty("--vehicle-steering", "0"); published.current["--vehicle-steering"] = "0";
         state.current = restVehicleMotion(state.current);
-        publish(ref.current, getVehicleMotionFrame(state.current, latest.current), latest.current.onFrame);
+        publish(ref.current, getVehicleMotionFrame(state.current, latest.current), published.current, latest.current.onFrame);
       }
     },
   });

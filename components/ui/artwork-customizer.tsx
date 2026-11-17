@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { uiClass, type Appearance, type AppearanceProps } from "./appearance";
 import { Button } from "./button";
 import { WorkbenchInspector } from "./workbench-inspector";
@@ -36,9 +36,9 @@ export function ArtworkCustomizer<T extends object>({ value, onChange, normalize
   const [showConfig, setShowConfig] = useState(false);
   const [exporting, setExporting] = useState<"svg" | "png" | null>(null);
   const randomIndex = useRef(0);
-  const current = normalizeConfig(value);
+  const current = useMemo(() => normalizeConfig(value), [normalizeConfig, value]);
   const activeTab = tabs.find((tab) => tab.id === selectedTab) ?? tabs[0];
-  const json = stableConfigJson(current);
+  const json = useMemo(() => stableConfigJson(current), [current]);
   const replace = (next: T) => onChange(normalizeConfig(next));
   const context: CustomizerContext<T> = { value: current, appearance, replace, update: (patch) => replace({ ...current, ...patch }) };
 

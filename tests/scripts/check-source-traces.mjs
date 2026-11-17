@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -18,7 +18,9 @@ for (const route of routes) {
   ];
   assert(runtimeChunks.length > 0, `${route} has no parsed runtime chunk references`);
   for (const chunk of runtimeChunks) assert(files.includes(chunk), `${route} omits required runtime chunk ${chunk}`);
-  const source = files.filter((file) => !file.startsWith("node_modules/") && !file.startsWith(".next/"));
+  // NFT records a local dependency junction itself alongside its package files.
+  const dependencyLink = files.includes("node_modules") && (await lstat("node_modules")).isSymbolicLink();
+  const source = files.filter((file) => !(dependencyLink && file === "node_modules") && !file.startsWith("node_modules/") && !file.startsWith(".next/"));
   assert(!source.some((file) => /^(?:out\/|references\/|\.git\/|\.env)/.test(file)), "Private or verification files must not enter route traces");
   const unexpected = source.filter((file) => !/^(?:components\/ui\/|lib\/avatar\/|styles\/|public\/fonts\/|public\/art\/(?:footer|sections)\/|public\/audio\/weakui\/|public\/photos\/keepsakes\/)/.test(file) && !["lib/utils.ts", "LICENSE", "THIRD_PARTY_NOTICES.md", "package.json", "public/portfolio/NOTICE.md", "public/portfolio/truck-art.webp"].includes(file));
   assert.equal(unexpected.length, 0, `Unexpected source files in ${route}: ${unexpected.join(", ")}`);
