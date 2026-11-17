@@ -1,5 +1,5 @@
 ---
-name: "oRangeUi"
+name: "WeakUi"
 description: "A pixel identity, expressive component artwork, and a precise neutral workspace."
 colors:
   primary: "#ff6a00"
@@ -218,13 +218,13 @@ components:
     padding: "11px 23px"
 ---
 
-# Design System: oRangeUi
+# Design System: WeakUi
 
 ## Overview
 
 **Creative North Star: "A pixel soul. A polished finish."**
 
-oRangeUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
+WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
 
 The landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.
 
@@ -299,7 +299,7 @@ At widths up to 800px, the stage sits above the inspector and the navigation mov
 
 FrostedGlass owns the container that reflows its optional side actions below the pane. This layout travels with the installed component and responds to the space available inside an embed, independently of the library workspace.
 
-The landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the same source crop, while portrait views retain the full image height. A real photographed orange with its photographic citrus leaf occupies the former red sun's position, with the original birds in front at fixed body positions. Top-center navigation and the lower-left orange UI title keep the exact tagline "Components with a little more warmth." At widths up to 700px, the heading and tagline retain their stack below the focal image area. The landing has no separate Get Started action, divider, bottom copy, footer or visible pause control. Preserve the retained responsive geometry without imposing its composition on library pages. See [the landing surface brief](.impeccable/surfaces/app-page-tsx.md) and [the playground surface brief](.impeccable/surfaces/components-library-component-detail-tsx.md).
+The landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the same source crop, while portrait views retain the full image height. A real photographed orange with its photographic citrus leaf occupies the former red sun's position, with the original birds in front at fixed body positions. Top-center navigation and the lower-left WeakUi title keep the exact tagline "Components with a little more warmth." At widths up to 700px, the heading and tagline retain their stack below the focal image area. The landing has no separate Get Started action, divider, bottom copy, footer or visible pause control. Preserve the retained responsive geometry without imposing its composition on library pages. See [the landing surface brief](.impeccable/surfaces/app-page-tsx.md) and [the playground surface brief](.impeccable/surfaces/components-library-component-detail-tsx.md).
 
 PortfolioBanner is absolute within a positioned parent that reserves the same height. The source component default is 22vh; the homepage composition at `/portfolio` uses 26vh. PortfolioFooter follows its host width, with explicit host inset configuration for optional full bleed. Container queries provide two link columns by default, three at a footer width of 680px, and a fourth contact column at 1240px. Below 1240px, Connect With Me spans the row with centered contact content and wrapped social stickers. Tiles are 44px on phones and 48px from 640px. The monument band keeps a minimum height (64px) so the mobile truck fits its scene.
 
@@ -371,7 +371,7 @@ The public gradient editor is GrainGradient. ShaderCanvas remains an installable
 
 ### Landscape and nature surfaces
 
-Use the mounted forest painting and its registered masks for the landscape. Keep the photographed orange and its photographic citrus leaf still while clouds advect within the sky and tree crowns sway above rooted trunks. The thirteen original painted birds retain their positions and fixed body strips; only their outer wings bend, with a slow rhythm tied to the existing wind gusts and individual phase offsets. Their extracted ink atlas uses one instanced draw on the existing scene clock, while the static painting retains the original birds for the CSS fallback. The optional flower channel and sparkle particles are disabled for this scene. The existing double-speed weather remains; the scene's color and motion values are local rendering choices. Navigation, the orange UI heading and the exact tagline remain HTML. The landing has no visible pause control; the renderer responds automatically to reduced motion and visibility, restores zero wing offset for reduced motion, and keeps the composited painting available as a static fallback. A skip link becomes visible on keyboard focus. `/classic` preserves the earlier library landing. [LANDING_SCENE.md](LANDING_SCENE.md) and [asset provenance](public/landing/README.md) record the runtime, original bird pigments, public-domain orange photograph and CC0 leaf photograph.
+Use the mounted forest painting and its registered masks for the landscape. Keep the photographed orange and its photographic citrus leaf still while clouds advect within the sky and tree crowns sway above rooted trunks. The thirteen original painted birds retain their positions and fixed body strips; only their outer wings bend, with a slow rhythm tied to the existing wind gusts and individual phase offsets. Their extracted ink atlas uses one instanced draw on the existing scene clock, while the static painting retains the original birds for the CSS fallback. The optional flower channel and sparkle particles are disabled for this scene. The existing double-speed weather remains; the scene's color and motion values are local rendering choices. Navigation, the WeakUi heading and the exact tagline remain HTML. The landing has no visible pause control; the renderer responds automatically to reduced motion and visibility, restores zero wing offset for reduced motion, and keeps the composited painting available as a static fallback. A skip link becomes visible on keyboard focus. `/classic` preserves the earlier library landing. [LANDING_SCENE.md](LANDING_SCENE.md) and [asset provenance](public/landing/README.md) record the runtime, original bird pigments, public-domain orange photograph and CC0 leaf photograph.
 
 SeasonTree uses layered foliage and a continuous, tapered branching form on a transparent canvas, so the chosen preview surface remains visible around the artwork. FlowingGrass uses fine, overlapping rooted blades, sunlight, optional flowers, directional wind and local interaction. DriftingClouds uses bounded cloud volume with lit edges and interior shadow. Their material, color controls and appearance APIs belong to the component examples, while the inspector remains consistent. Keep static presentation and motion preferences part of the component contract.
 
@@ -415,7 +415,7 @@ WavePlayer uses a wide photographic cover, pale blue controls in light mode and 
 
 ### Do:
 
-- **Do** retain the oRangeUi name and existing orange pixel logo.
+- **Do** retain the WeakUi name and existing orange pixel logo.
 - **Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.
 - **Do** preserve the owner's forest landing composition, keep the photographed orange and leaf still, and limit bird motion to slow wingbeats around fixed body positions.
 - **Do** keep all five component appearances available without turning them into palette choices.
@@ -493,7 +493,7 @@ This scoped extension adds 14 Polished blocks, bringing the catalogue to 75. Eac
 
 DotStats uses ink (#121513), yellow (#f5ff75) and violet (#a294ef) for a hundred-dot percentage panel; PulseStats uses emerald (#286c59), lime (#deff86), violet (#a997fa) and dark chart tiles. PosterStats combines cream (#f2eddb), lime (#daff74), pink (#edaacf) and orange (#ffb268) with ink edges and offset shadows. Its measurements retain tight display tracking while descriptive captions use normal body tracking. PosterAnnouncement places lime paper (#ddff73) on pink (#edadd5); ReminderAnnouncement uses a cream card (#f9fbef), blue label and rotated backing over a licensed photograph. SceneAnnouncement keeps its taped cobalt card (#303cdd) and lime copy (#eaff75) steady over independently cycling photographic backgrounds.
 
-EditorialContact uses cream (#f1f0da) on ink (#20201e), original stickers and oversized italic lettering. ChannelContact uses ruled cream (#f8f6ee) with original art. SignalContact pairs violet (#b5a4ff), lime (#ddff73) and ink (#17181a); PosterContact combines violet (#e4adf0), a cream form (#f4f2de), lime action and local offset shadows. CollageTeam translates its presentation reference to cream profiles on pink (#e7abea); FlipTeam translates its presentation mosaic to cream (#f3f3d9), violet (#dfacf1) role tiles and original artwork. CharacterTeam replaces game characters with original oRangeUi illustrated profiles on cream, amber (#ffbf42) and coral (#ff6d59). The center Fold character retains its artwork and amber card, with a pale circular ground (#f9e8bc). PosterTeam uses lime (#daff75), violet (#d1b1ff) and pink (#f0adcf) photographic cards with ink edges and offset shadows. These materials remain block-local.
+EditorialContact uses cream (#f1f0da) on ink (#20201e), original stickers and oversized italic lettering. ChannelContact uses ruled cream (#f8f6ee) with original art. SignalContact pairs violet (#b5a4ff), lime (#ddff73) and ink (#17181a); PosterContact combines violet (#e4adf0), a cream form (#f4f2de), lime action and local offset shadows. CollageTeam translates its presentation reference to cream profiles on pink (#e7abea); FlipTeam translates its presentation mosaic to cream (#f3f3d9), violet (#dfacf1) role tiles and original artwork. CharacterTeam replaces game characters with original WeakUi illustrated profiles on cream, amber (#ffbf42) and coral (#ff6d59). The center Fold character retains its artwork and amber card, with a pale circular ground (#f9e8bc). PosterTeam uses lime (#daff75), violet (#d1b1ff) and pink (#f0adcf) photographic cards with ink edges and offset shadows. These materials remain block-local.
 
 Headings reuse Section Display, the licensed Bricolage Grotesque alias, with the existing body family for ordinary copy. Contact Editorial is a scoped CSS alias for Cormorant Garamond italic, declared at weight 400 for EditorialContact's heading and large address. It reuses the existing film subset at public/fonts/film/cormorant-garamond-italic-latin.woff2, documented at weight 500 in public/fonts/film/NOTICE.md. Keep that notice and OFL-cormorant-garamond.txt, carrying SIL OFL 1.1, with distributed fonts. The alias and oversized serif role do not establish a global type ramp.
 

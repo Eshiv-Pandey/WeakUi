@@ -7,7 +7,7 @@ const photo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1500" 
 test.beforeAll(() => mkdir(evidence, { recursive: true }).then(() => {}));
 async function open(page: Page, slug: string, width: number, theme: string, motion = "reduce") {
   await page.setViewportSize({ width, height: width === 1536 ? 781 : 1000 });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.emulateMedia({ reducedMotion: motion as "reduce" | "no-preference" });
   await page.goto(`/components/${slug}?style=polished`);
   await expect(page.getByTestId("live-demo")).toBeVisible();

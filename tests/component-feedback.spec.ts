@@ -16,7 +16,7 @@ async function open(page: Page, slug: string) {
 for (const width of [1440, 390]) for (const theme of ["light", "dark"] as const) test(`feedback surfaces fill their stage at ${width} in ${theme}`, async ({ page }) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+  await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
   const errors: string[] = [], observations = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await mkdir(captures, { recursive: true });
@@ -267,7 +267,7 @@ test("garland adds photographs without collisions between rows", async ({ page }
 });
 
 test("sheet spacing and neutral focus remain usable", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("orangeui-accent", "#e11d48"));
+  await page.addInitScript(() => localStorage.setItem("weakui-accent", "#e11d48"));
   await open(page, "sheet");
   await page.getByRole("button", { name: "Workspace preferences" }).click();
   const panel = page.getByRole("dialog");

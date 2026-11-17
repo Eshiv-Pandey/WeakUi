@@ -149,11 +149,11 @@ test("every form registry response preserves the namespace, selected appearance 
     const response = await request.get(`/r/${slug}.json?style=${appearance}`); expect(response.status(), slug).toBe(200);
     const item = await response.json() as ComponentRegistryItem;
     expect(item.type).toBe("registry:item"); expect(item.meta.appearance).toBe(appearance);
-    expect(item.files.every((file) => file.target.startsWith("~/orangeui/") && !file.target.includes("..") && file.type === "registry:file")).toBe(true);
+    expect(item.files.every((file) => file.target.startsWith("~/weakui/") && !file.target.includes("..") && file.type === "registry:file")).toBe(true);
     expect(item.files.some((file) => file.path.endsWith(".woff2"))).toBe(false);
-    expect(item.files.find((file) => file.path === `orangeui/examples/${slug}.tsx`)?.content).toContain(`appearance="${appearance}"`);
-    expect(item.files.find((file) => file.path === "orangeui/styles/library-base.css")?.content).toContain("data:font/woff2;base64,");
-    expect(item.files.find((file) => file.path === "orangeui/licenses/OFL-Geist.txt")?.content).toContain("SIL OPEN FONT LICENSE");
+    expect(item.files.find((file) => file.path === `weakui/examples/${slug}.tsx`)?.content).toContain(`appearance="${appearance}"`);
+    expect(item.files.find((file) => file.path === "weakui/styles/library-base.css")?.content).toContain("data:font/woff2;base64,");
+    expect(item.files.find((file) => file.path === "weakui/licenses/OFL-Geist.txt")?.content).toContain("SIL OPEN FONT LICENSE");
     if (slug === "form") expect(item.dependencies).toContain("zod");
     if (slug === "combobox" || slug === "date-picker") expect(item.dependencies).toContain("radix-ui");
   }

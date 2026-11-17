@@ -5,7 +5,7 @@ const evidence = ".impeccable/review/github-graph/after";
 test.beforeAll(() => mkdir(evidence, { recursive: true }).then(() => {}));
 async function open(page: Page, width = 1440, theme = "light", reduced = true) {
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
   await page.goto("/components/github-graph");
   await expect(page.getByTestId("live-demo").getByRole("grid")).toBeVisible();

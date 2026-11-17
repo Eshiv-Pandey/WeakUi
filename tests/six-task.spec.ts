@@ -11,7 +11,7 @@ test.beforeAll(async () => { await mkdir(artifacts, { recursive: true }); });
 for (const width of [1440, 390]) test(`landscape catalogue entry and licensing work at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("orange UI");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("WeakUi");
   await expect(page.locator(".reference-background canvas")).toHaveCount(1);
   await expect(page.getByRole("link", { name: "Get Started", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Components", exact: true })).toHaveAttribute("href", "/components");
@@ -24,7 +24,7 @@ for (const width of [1440, 390]) test(`landscape catalogue entry and licensing w
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.screenshot({ path: `${artifacts}/pricing-${width}.png`, fullPage: true });
-  await page.getByRole("link", { name: "Back to orange UI", exact: true }).click();
+  await page.getByRole("link", { name: "Back to WeakUi", exact: true }).click();
   await expect(page.getByRole("link", { name: "Components", exact: true })).toBeVisible();
 });
 

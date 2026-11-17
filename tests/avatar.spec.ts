@@ -132,7 +132,7 @@ test("SVG and PNG downloads contain the current avatar and the PNG decodes into 
   const svgDownload = page.waitForEvent("download");
   await demo.getByRole("link", { name: "Export SVG", exact: true }).click();
   const svgFile = await svgDownload;
-  expect(svgFile.suggestedFilename()).toBe("orangeui-avatar.svg");
+  expect(svgFile.suggestedFilename()).toBe("weakui-avatar.svg");
   const svg = await readFile((await svgFile.path())!, "utf8");
   expect(svg).toBe(avatarToSvgString(config, 256, { appearance: "neobrutalism" }));
   await svgFile.saveAs("out/avatar/browser/download.svg");
@@ -140,7 +140,7 @@ test("SVG and PNG downloads contain the current avatar and the PNG decodes into 
   const pngDownload = page.waitForEvent("download");
   await demo.getByRole("button", { name: "Export PNG", exact: true }).click();
   const pngFile = await pngDownload;
-  expect(pngFile.suggestedFilename()).toBe("orangeui-avatar.png");
+  expect(pngFile.suggestedFilename()).toBe("weakui-avatar.png");
   const png = await readFile((await pngFile.path())!);
   expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   const decoded = await page.evaluate(async ({ base64, svgText }) => {
@@ -207,7 +207,7 @@ for (const appearance of APPEARANCE_VALUES) for (const theme of ["light", "dark"
   test(`${appearance} editor and overlapping group work at mobile width in ${theme}`, async ({ page }) => {
     const width = theme === "light" ? 360 : 390;
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+    await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
     const demo = await openAvatar(page, "avatar-editor", appearance);
     const editor = demo.getByRole("region", { name: "Customize your avatar" });
     await expect(editor).toHaveAttribute("data-appearance", appearance);

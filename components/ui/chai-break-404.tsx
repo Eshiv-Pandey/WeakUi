@@ -200,7 +200,7 @@ export function ChaiPour({ speed = 1, grain = .035, interactive = true, sound = 
 function useMotionActivityAudioCleanup(audio: RefObject<AudioContext | null>) { useEffect(() => () => { void audio.current?.close().catch(() => {}); audio.current = null; }, [audio]); }
 
 export type ChaiBreak404Props = Omit<ChaiPourProps, "fullscreen"> & { reportHref?: string; homeHref?: string; appearance?: Appearance; };
-export function ChaiBreak404({ reportHref = "https://github.com/Eshiv-Pandey/OranGe-Ui/issues", homeHref = "/", appearance, className, style, ...scene }: ChaiBreak404Props) {
+export function ChaiBreak404({ reportHref = "https://github.com/Eshiv-Pandey/WeakUi/issues", homeHref = "/", appearance, className, style, ...scene }: ChaiBreak404Props) {
   const id = useId().replace(/:/g, "");
   return <main className={cn("chai-recovery", className)} style={style} data-appearance={appearance}>
     <svg className="chai-recovery-grain" aria-hidden="true" width="100%" height="100%"><filter id={`${id}-page-grain`}><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter={`url(#${id}-page-grain)`} opacity={Math.max(0, Math.min(.15, scene.grain ?? .035))} /></svg>

@@ -78,12 +78,12 @@ it("ships complete, portable geometry and motion through both ZIP and registry",
   expectResolvedImports(files);
 
   const registry = await componentRegistryItem(component, "polished");
-  expect(registry.name).toBe("orangeui-morphing-icons");
-  expect(registry.meta.source).toBe(`orangeui/${coreFiles[0]}`);
-  for (const file of coreFiles) expect(registry.files.some(item => item.target === `~/orangeui/${file}`), file).toBe(true);
-  const example = registry.files.find(file => file.path === "orangeui/examples/morphing-icons.tsx")!;
+  expect(registry.name).toBe("weakui-morphing-icons");
+  expect(registry.meta.source).toBe(`weakui/${coreFiles[0]}`);
+  for (const file of coreFiles) expect(registry.files.some(item => item.target === `~/weakui/${file}`), file).toBe(true);
+  const example = registry.files.find(file => file.path === "weakui/examples/morphing-icons.tsx")!;
   expect(example.content).toContain('from "../components/ui/morphing-icons"');
   expect(example.content).toContain("active={favorite}");
-  expectResolvedImports(Object.fromEntries(registry.files.map(file => [file.path.replace(/^orangeui\//, ""), file.content])));
+  expectResolvedImports(Object.fromEntries(registry.files.map(file => [file.path.replace(/^weakui\//, ""), file.content])));
   expect(registry.dependencies).not.toContain("next");
 });

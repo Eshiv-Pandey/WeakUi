@@ -37,5 +37,5 @@ export function accentTokens(value: string, dark: boolean) {
 export function themeCss(accent: string, appearance: Appearance) {
   const block = (selector: string, dark: boolean) => `${selector} {\n${Object.entries(accentTokens(accent, dark)).map(([name, value]) => `  ${name}: ${value};`).join("\n")}\n}`;
   const systemDark = block(':root:not([data-theme="light"])', true).split("\n").map((line) => `  ${line}`).join("\n");
-  return `/* oRangeUi: set appearance="${appearance}" on your components. */\n${block(':root, [data-theme="light"], :root[data-theme="light"]', false)}\n\n@media (prefers-color-scheme: dark) {\n${systemDark}\n}\n\n${block('[data-theme="dark"], :root[data-theme="dark"]', true)}\n`;
+  return `/* WeakUi: set appearance="${appearance}" on your components. */\n${block(':root, [data-theme="light"], :root[data-theme="light"]', false)}\n\n@media (prefers-color-scheme: dark) {\n${systemDark}\n}\n\n${block('[data-theme="dark"], :root[data-theme="dark"]', true)}\n`;
 }

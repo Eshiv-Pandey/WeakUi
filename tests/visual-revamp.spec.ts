@@ -15,7 +15,7 @@ async function open(page: Page, slug: string) {
 for (const viewport of [{ width: 1440, height: 900, name: "desktop", theme: "dark" }, { width: 390, height: 844, name: "mobile", theme: "dark" }, { width: 1536, height: 778, name: "user-1536", theme: "dark" }, { width: 1440, height: 900, name: "desktop-light", theme: "light" }, { width: 390, height: 844, name: "mobile-light", theme: "light" }]) {
   test(`reference-led components remain visible at ${viewport.name}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.addInitScript((theme) => localStorage.setItem("orangeui-palette", theme), viewport.theme);
+    await page.addInitScript((theme) => localStorage.setItem("weakui-palette", theme), viewport.theme);
     await mkdir(evidence, { recursive: true });
     const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
     for (const slug of slugs) {

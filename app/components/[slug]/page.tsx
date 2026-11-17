@@ -8,12 +8,12 @@ export const dynamicParams = false;
 export function generateStaticParams() { return components.map(({ slug }) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const component = findComponent((await params).slug);
-  const socialTitle = `${component?.name ?? "Components"} | oRangeUi`;
+  const socialTitle = `${component?.name ?? "Components"} | WeakUi`;
   return {
-    title: `${component?.name ?? "Component not found"} | oRangeUi`,
+    title: `${component?.name ?? "Component not found"} | WeakUi`,
     description: component?.description,
     alternates: component ? { canonical: `/components/${component.slug}` } : undefined,
-    openGraph: { type: "website", siteName: "oRangeUi", title: socialTitle, description: component?.description, images: ["/opengraph-image"] },
+    openGraph: { type: "website", siteName: "WeakUi", title: socialTitle, description: component?.description, images: ["/opengraph-image"] },
     twitter: { card: "summary_large_image", title: socialTitle, description: component?.description, images: ["/opengraph-image"] },
   };
 }

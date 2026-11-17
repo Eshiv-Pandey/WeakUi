@@ -6,7 +6,7 @@ const slugs = ["adaptive-input", "checklist-card", "focus-timer-card", "poll-car
 test.beforeAll(() => mkdir(evidence, { recursive: true }).then(() => {}));
 async function open(page: Page, slug = "adaptive-input", width = 1440, theme = "light", appearance = "polished") {
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.goto(`/components/${slug}?style=${appearance}`);
   await expect(page.getByTestId("live-demo").locator(".adaptive-demo-art .adaptive-card")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
@@ -60,13 +60,13 @@ test("recipes are absent from public detail, download and registry routes", asyn
     expect(source.headers()["content-type"]).toBe("application/zip");
     const registry = await request.get(`/r/${slug}.json?style=polished`);
     expect(registry.status()).toBe(200);
-    expect((await registry.json()).name).toBe("orangeui-" + slug);
+    expect((await registry.json()).name).toBe("weakui-" + slug);
   }
 });
 
 for (const width of [390, 1440]) for (const theme of ["light", "dark"]) test(`curated discovery and experimental placement at ${width}px in ${theme}`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.goto("/components?style=polished");
   await expect(page.locator(".library-heading")).toContainText("112 React components and 1 experiment.");
   await expect(page.locator(".component-grid > article")).toHaveCount(componentsInCollection("polished").length);

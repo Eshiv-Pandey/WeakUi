@@ -22,7 +22,7 @@ npx shadcn@latest add http://localhost:3000/r/animated-truck
 npx shadcn@latest add http://localhost:3000/r/sticker-social-icons
 ```
 
-Use the site origin hosting your copy of oRangeUi if it differs. Registry installations keep files under `orangeui/`, retain component-scoped CSS, and embed font and image bytes in their consuming files. No Tailwind configuration, Next image remote pattern, root alias, or separate asset copy is needed. Permit `data:` image and font sources if your Content Security Policy restricts them.
+Use the site origin hosting your copy of WeakUi if it differs. Registry installations keep files under `weakui/`, retain component-scoped CSS, and embed font and image bytes in their consuming files. No Tailwind configuration, Next image remote pattern, root alias, or separate asset copy is needed. Permit `data:` image and font sources if your Content Security Policy restricts them.
 
 Source ZIP installation preserves normal asset paths. Copy `components/`, `styles/`, and any `lib/` directory beside `Example.tsx`, and merge the included `public/` tree into your public directory. Keep the artwork credit and OFL font notices. The external packages are included in each ZIP's installation instructions. The extracted tree requires React 19, Three.js, react-icons, lucide-react, framer-motion and the existing radix-ui package according to which component is installed. It has no Next-specific runtime imports.
 

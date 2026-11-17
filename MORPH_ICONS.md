@@ -12,7 +12,7 @@ Use the install command shown on the component page. For a local catalogue runni
 npx shadcn@latest add "http://localhost:3000/r/morphing-icons.json?style=polished"
 ```
 
-Replace the origin with the running or hosted catalogue. The existing shadcn-compatible registry installs editable source in the project-root `orangeui/` namespace, including an example at `orangeui/examples/morphing-icons.tsx`.
+Replace the origin with the running or hosted catalogue. The existing shadcn-compatible registry installs editable source in the project-root `weakui/` namespace, including an example at `weakui/examples/morphing-icons.tsx`.
 
 The page also offers a complete source ZIP through `/api/components/morphing-icons?style=polished`. Keep the included files and license notices together. Adjust relative imports to match the location of your application file.
 
@@ -20,7 +20,7 @@ The page also offers a complete source ZIP through `/api/components/morphing-ico
 "use client";
 
 import { useState } from "react";
-import { HeartMorphIcon } from "./orangeui/components/ui/morphing-icons";
+import { HeartMorphIcon } from "./weakui/components/ui/morphing-icons";
 
 export function FavoriteButton() {
   const [favorite, setFavorite] = useState(false);
@@ -41,7 +41,7 @@ export function FavoriteButton() {
 The generic export is useful when the icon is chosen dynamically:
 
 ```tsx
-import { MorphIcon, type MorphIconName } from "./orangeui/components/ui/morphing-icons";
+import { MorphIcon, type MorphIconName } from "./weakui/components/ui/morphing-icons";
 
 const name: MorphIconName = "play-pause";
 

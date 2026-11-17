@@ -341,7 +341,7 @@ const componentDefinitions: ComponentDefinition[] = [
       }
     ],
     "keyboard": "Enter or Space toggles a heading. Arrow keys, Home, and End navigate headings.",
-    "usage": "<Accordion appearance=\"polished\" type=\"single\" collapsible items={[{ value: \"license\", title: \"Can I use this commercially?\", content: \"Yes. oRangeUi is MIT licensed.\" }, { value: \"styles\", title: \"Can I mix appearances?\", content: \"Each component has its own appearance prop.\" }]} />",
+    "usage": "<Accordion appearance=\"polished\" type=\"single\" collapsible items={[{ value: \"license\", title: \"Can I use this commercially?\", content: \"Yes. WeakUi is MIT licensed.\" }, { value: \"styles\", title: \"Can I mix appearances?\", content: \"Each component has its own appearance prop.\" }]} />",
     "file": "components/ui/accordion.tsx"
   },
   {
@@ -771,7 +771,7 @@ const componentDefinitions: ComponentDefinition[] = [
       {
         "name": "seed",
         "type": "string",
-        "defaultValue": "name or orangeui:guest",
+        "defaultValue": "name or weakui:guest",
         "description": "A stable user ID or handle produces the same avatar everywhere."
       },
       {
@@ -872,7 +872,7 @@ const componentDefinitions: ComponentDefinition[] = [
       {
         "name": "seed",
         "type": "string",
-        "defaultValue": "orangeui:guest",
+        "defaultValue": "weakui:guest",
         "description": "The identity used by Reset to default."
       },
       {
@@ -1049,7 +1049,7 @@ const componentDefinitions: ComponentDefinition[] = [
     "category": "Play",
     "description": "Eight original SVG companions with curious eyes and expressive chat states.",
     "props": [
-      { "name": "seed", "type": "string | number", "defaultValue": "orangeui:character", "description": "Generates the same identity and gaze schedule from a stable value." },
+      { "name": "seed", "type": "string | number", "defaultValue": "weakui:character", "description": "Generates the same identity and gaze schedule from a stable value." },
       { "name": "size", "type": "number", "defaultValue": "128", "description": "Square size in CSS pixels, from 16 to 2048." },
       { "name": "state", "type": "idle | thinking | talking | error", "defaultValue": "idle", "description": "Sets the expression and accessible chat state." },
       { "name": "mascot", "type": "MascotKind", "defaultValue": "Generated from seed", "description": "Choose any of the eight original creatures." },
@@ -1064,7 +1064,7 @@ const componentDefinitions: ComponentDefinition[] = [
     "slug": "character-avatar", "name": "CharacterAvatar", "category": "Play", "customizerPreview": true,
     "description": "An original illustrated portrait with curious eyes and layered movement.",
     "props": [
-      { "name": "seed / config", "type": "string | number / CharacterConfig", "defaultValue": "orangeui:portrait", "description": "Stable identity. A supplied versioned config takes priority over the seed." },
+      { "name": "seed / config", "type": "string | number / CharacterConfig", "defaultValue": "weakui:portrait", "description": "Stable identity. A supplied versioned config takes priority over the seed." },
       { "name": "size", "type": "number", "defaultValue": "240", "description": "Square size in CSS pixels, clamped from 16 to 2048." },
       { "name": "colors", "type": "Partial<CharacterColors>", "defaultValue": "Generated", "description": "Skin, hair, outfit, accent, background, backgroundEnd, eye and frame. CSS variables use the --character- prefix." },
       { "name": "parts", "type": "Partial<CharacterParts>", "defaultValue": "Generated", "description": "Separate male and female identity presets, facial hair, hair, glasses, outfit, face, background accents and earrings. Facial hair is rendered only for male identities. Legacy version 1 configs without gender or facialHair normalize to female and none." },
@@ -1078,7 +1078,7 @@ const componentDefinitions: ComponentDefinition[] = [
     "slug": "helmet", "name": "Helmet", "category": "Play", "customizerPreview": true,
     "description": "An original motorsport helmet with layered turns and a working visor.",
     "props": [
-      { "name": "seed / config", "type": "string | number / HelmetConfig", "defaultValue": "orangeui:helmet", "description": "Deterministic colors, finish and fictional number. Saved config takes precedence." },
+      { "name": "seed / config", "type": "string | number / HelmetConfig", "defaultValue": "weakui:helmet", "description": "Deterministic colors, finish and fictional number. Saved config takes precedence." },
       { "name": "size", "type": "number", "defaultValue": "240", "description": "Square size in CSS pixels, from 24 to 2048." },
       { "name": "colors / parts", "type": "Partial<HelmetColors> / Partial<HelmetParts>", "defaultValue": "Generated", "description": "Shell, stripe, stripeAlt, visor, trim and eye colors; pattern, finish, vents and visorOpen. Theme variables use --helmet-." },
       { "name": "visorColor / stripeColors", "type": "string / readonly [string, string?]", "defaultValue": "From config", "description": "Convenient overrides for the visor and two stripe colors." },
@@ -1097,7 +1097,7 @@ const componentDefinitions: ComponentDefinition[] = [
       { name: "autoGestures", type: "boolean", defaultValue: "true", description: "Alternates relaxed hands, a wave and a thumbs up while visible. Reduced motion retains a settled pose." },
       { name: "paused / onPausedChange", type: "boolean / callback", defaultValue: "false", description: "Freeze and resume gestures, blinking and gaze. A supplied paused prop is controlled." },
       { name: "showControls", type: "boolean", defaultValue: "false", description: "Show the Thumbs up and Pause animation buttons below the driver. Clicking the driver waves hello." },
-      { "name": "seed / config", "type": "string | number / MiniDriverConfig", "defaultValue": "orangeui:driver", "description": "Stable suit and nested helmet identity, with saved configuration taking priority." },
+      { "name": "seed / config", "type": "string | number / MiniDriverConfig", "defaultValue": "weakui:driver", "description": "Stable suit and nested helmet identity, with saved configuration taking priority." },
       { "name": "size", "type": "number", "defaultValue": "280", "description": "Full-body height in CSS pixels. Width is three quarters of the height." },
       { "name": "colors / parts", "type": "Partial<MiniDriverColors> / Partial<MiniDriverParts>", "defaultValue": "Generated", "description": "Suit, panels, gloves, boots and zip colors; suit panels, boot shape and belt. CSS variables use --driver-." },
       { "name": "helmet", "type": "Partial helmet number, colors and parts", "defaultValue": "From config", "description": "Set the front-facing helmet number, paint, visor position and finish. The separate Helmet component retains its side profile." },
@@ -1137,7 +1137,7 @@ const componentDefinitions: ComponentDefinition[] = [
     props: [
       { name: "keyboardControls", type: "boolean", defaultValue: "true", description: "Focus the vehicle for WASD or arrow controls. W / Up accelerates, S / Down brakes, A D / Left Right steer. Escape releases control." },
       { name: "speed", type: "number, 0..1", defaultValue: "0.45", description: "Target velocity. Bounded acceleration and braking drive spring pitch, suspension and wheel rotation." },
-      { name: "seed / config", type: "string | number / VehicleConfig", defaultValue: "orangeui:open-wheel", description: "Stable sponsor-free livery and fictional number. Saved configuration takes precedence." },
+      { name: "seed / config", type: "string | number / VehicleConfig", defaultValue: "weakui:open-wheel", description: "Stable sponsor-free livery and fictional number. Saved configuration takes precedence." },
       { name: "livery / number / tireCompound", type: "Partial<VehicleLivery> / string | number / soft | medium | hard | wet", defaultValue: "Generated", description: "Override base, accent, stripe, pattern, short number and tire markings." },
       { name: "size / track / theme", type: "number / boolean / light | dark", defaultValue: "640 / true / follows page", description: "Width in CSS pixels, optional track and scene palette. The 640:260 ratio is preserved. CSS colors use --vehicle-." }
     ],
@@ -1152,7 +1152,7 @@ const componentDefinitions: ComponentDefinition[] = [
       { name: "speed / lean", type: "number, 0..1 / number, -1..1", defaultValue: "0.4 / 0", description: "Target speed and projected corner lean, up to 24 degrees. Wheel travel follows speed, with blur at high velocity." },
       { name: "wheelie", type: "boolean", defaultValue: "false", description: "Allows one brief front lift when accelerating from a complete stop." },
       { name: "rider", type: "boolean", defaultValue: "true", description: "Show the animated rider or expose the full bike silhouette." },
-      { name: "seed / config / livery", type: "string | number / VehicleConfig / Partial<VehicleLivery>", defaultValue: "orangeui:superbike", description: "Stable colors and parts with explicit overrides for base, accent, stripe and pattern." },
+      { name: "seed / config / livery", type: "string | number / VehicleConfig / Partial<VehicleLivery>", defaultValue: "weakui:superbike", description: "Stable colors and parts with explicit overrides for base, accent, stripe and pattern." },
       { name: "number / tireCompound", type: "string | number / soft | medium | hard | wet", defaultValue: "Generated", description: "Fictional one-to-three-digit identity and tire markings." },
       { name: "size / track / theme", type: "number / boolean / light | dark", defaultValue: "640 / true / follows page", description: "Responsive width, optional track, and scene palette. CSS colors use --vehicle-." }
     ],

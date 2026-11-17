@@ -21,7 +21,7 @@ def fetch(url: str, target: Path):
 
 
 def recordings():
-    folder = ROOT / "public/audio/orangeui"
+    folder = ROOT / "public/audio/weakui"
     folder.mkdir(parents=True, exist_ok=True)
     sample_rate, duration = 22050, 24
     palettes = {
@@ -61,7 +61,7 @@ def recordings():
         print("Generated", name, "24s original PCM recording", flush=True)
     (folder / "LICENSE.txt").write_text(
         "Orange sessions: Sunroom, Blue hour, Pocket garden\n"
-        "Original synthesized recordings created for oRangeUi, 2026.\n"
+        "Original synthesized recordings created for WeakUi, 2026.\n"
         "The authors dedicate these recordings to the public domain under CC0 1.0.\n"
         "You may use, modify and distribute them, including commercially, without attribution.\n"
         "No third-party recording, melody, sample or reference artwork was used.\n"

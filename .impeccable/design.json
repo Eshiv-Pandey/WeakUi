@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-11-05T16:18:23.083Z",
-  "title": "Design System: oRangeUi",
+  "title": "Design System: WeakUi",
   "extensions": {
     "colorMeta": {
       "primary": {
@@ -805,7 +805,7 @@
       "kind": "nav",
       "refersTo": "landing-navigation",
       "description": "Reference-scoped glass navigation over the scenic ground.",
-      "html": "<div class=\"ds-landscape\"><nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"/docs\">Docs</a><a href=\"/components\">Components</a><a href=\"/\" class=\"ds-logo\" aria-label=\"oRangeUi home\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" shape-rendering=\"crispEdges\"><path fill=\"#242b20\" d=\"M12 2h8v4h6v4h4v16h-4v4H6v-4H2V10h4V6h6z\" /><path fill=\"var(--primary)\" d=\"M8 8h16v4h4v12h-4v4H8v-4H4V12h4z\" /><path fill=\"var(--grass-mid)\" d=\"M16 0h12v4H16zM12 4h8v4h-8z\" /><path fill=\"#242b20\" d=\"M10 14h4v6h-4zM20 14h4v6h-4zM14 22h6v2h-6z\" /></svg></a><a href=\"/pricing\">Pricing</a><a href=\"https://github.com/Eshiv-Pandey/OranGe-Ui\">GitHub</a></nav></div>",
+      "html": "<div class=\"ds-landscape\"><nav class=\"ds-nav\" aria-label=\"Main navigation\"><a href=\"/docs\">Docs</a><a href=\"/components\">Components</a><a href=\"/\" class=\"ds-logo\" aria-label=\"WeakUi home\"><svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" shape-rendering=\"crispEdges\"><path fill=\"#242b20\" d=\"M12 2h8v4h6v4h4v16h-4v4H6v-4H2V10h4V6h6z\" /><path fill=\"var(--primary)\" d=\"M8 8h16v4h4v12h-4v4H8v-4H4V12h4z\" /><path fill=\"var(--grass-mid)\" d=\"M16 0h12v4H16zM12 4h8v4h-8z\" /><path fill=\"#242b20\" d=\"M10 14h4v6h-4zM20 14h4v6h-4zM14 22h6v2h-6z\" /></svg></a><a href=\"/pricing\">Pricing</a><a href=\"https://github.com/Eshiv-Pandey/WeakUi\">GitHub</a></nav></div>",
       "css": ".ds-landscape{padding:18px;background:#36536d;font-family:var(--font-body),sans-serif;font-weight:400}.ds-nav { display: grid; grid-template-columns: 1fr 1.25fr 36px 1.25fr 1fr; align-items: center; justify-content: center; justify-items: center; width: 474px; gap: 18px; min-height: 56px; padding: 8px 24px; border: 1px solid rgb(221 237 249 / .3); border-bottom-color: rgb(221 237 249 / .14); border-radius: 999px; background: rgb(189 210 226 / .045); backdrop-filter: blur(16px); }.ds-nav a { position: relative; display: inline-flex; align-items: center; min-height: 36px; color: #f1f2f7; font-size: 14px; line-height: 1; text-decoration: none; white-space: nowrap; text-underline-offset: 5px; border-radius: 4px; transition: color 160ms ease, background-color 160ms ease; }.ds-nav a:hover, .ds-nav a[aria-current='page'] { color: #fff; text-decoration: underline; text-decoration-color: rgb(255 255 255 / .65); }.ds-nav .ds-logo { --primary: #ff8337; --grass-mid: #bed184; min-width: 36px; justify-content: center; }.ds-logo svg { width: 29px; height: 29px; }.ds-nav a:focus-visible { outline: 2px solid #e2f5f6; outline-offset: 5px; box-shadow: 0 0 0 2px #244b61; }@media (prefers-reduced-motion: reduce) { .ds-landscape * { transition: none; } }"
     },
     {
@@ -819,7 +819,7 @@
   ],
   "narrative": {
     "northStar": "A pixel soul. A polished finish.",
-    "overview": "oRangeUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\n\nThe landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.\n\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
+    "overview": "WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\n\nThe landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.\n\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
     "keyCharacteristics": [
       "Orange pixel branding alongside readable interface typography.",
       "Neutral light and dark workspaces with a separate appearance choice.",
@@ -870,7 +870,7 @@
       }
     ],
     "dos": [
-      "**Do** retain the oRangeUi name and existing orange pixel logo.",
+      "**Do** retain the WeakUi name and existing orange pixel logo.",
       "**Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.",
       "**Do** preserve the owner's forest landing composition, keep the photographed orange and leaf still, and limit bird motion to slow wingbeats around fixed body positions.",
       "**Do** keep all five component appearances available without turning them into palette choices.",

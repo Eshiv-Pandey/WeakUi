@@ -32,16 +32,16 @@ it("retains the ZIP layout and binary fonts while registry payloads embed fonts 
     expect(strFromU8(zipped["styles/library-base.css"])).toContain("/fonts/geist-latin.woff2");
     const item = await componentRegistryItem(component, "terminal");
     expect(item.type).toBe("registry:item"); expect(item.meta.appearance).toBe("terminal");
-    expect(item.files.every((file) => file.type === "registry:file" && file.target.startsWith("~/orangeui/") && !file.target.includes(".."))).toBe(true);
+    expect(item.files.every((file) => file.type === "registry:file" && file.target.startsWith("~/weakui/") && !file.target.includes(".."))).toBe(true);
     expect(item.files.some((file) => file.path.endsWith(".woff2"))).toBe(false);
-    const base = item.files.find((file) => file.path === "orangeui/styles/library-base.css")!;
+    const base = item.files.find((file) => file.path === "weakui/styles/library-base.css")!;
     expect(base.content).not.toContain("/fonts/"); expect(base.content.match(/data:font\/woff2;base64,/g)).toHaveLength(2);
     expect(base.content).toContain(Buffer.from(font).toString("base64")); expect(base.content).toContain('@import "./tokens.css"');
-    const example = item.files.find((file) => file.path === "orangeui/examples/fixture.tsx")!;
+    const example = item.files.find((file) => file.path === "weakui/examples/fixture.tsx")!;
     expect(example.content).toContain('from "../components/ui/fixture"'); expect(example.content).toContain('appearance="terminal"');
-    expect(item.files.find((file) => file.path === "orangeui/licenses/orangeui-LICENSE.txt")?.content).toContain("Complete source MIT license");
-    expect(item.files.find((file) => file.path === "orangeui/licenses/OFL-Geist.txt")?.content).toBe("Complete OFL Geist notice\nCopyright fixture\n");
-    expect(item.docs).toContain('./orangeui/components/ui/fixture');
+    expect(item.files.find((file) => file.path === "weakui/licenses/weakui-LICENSE.txt")?.content).toContain("Complete source MIT license");
+    expect(item.files.find((file) => file.path === "weakui/licenses/OFL-Geist.txt")?.content).toBe("Complete OFL Geist notice\nCopyright fixture\n");
+    expect(item.docs).toContain('./weakui/components/ui/fixture');
     const schema = JSON.parse(await readFile(fileURLToPath(new URL("./fixtures/registry-item.schema.json", import.meta.url)), "utf8"));
     const ajv = new Ajv({ allErrors: true });
     // Ajv 6 registers HTTP; the official registry schema references HTTPS.
@@ -61,7 +61,7 @@ it("carries the full borrowed shader notice through transitive bundles and regis
     const files = await componentFiles(component, "polished"); expect(strFromU8(files["THIRD_PARTY_NOTICES.md"])).toBe(notice);
     expect(strFromU8(files["README.md"])).toContain("including its attribution and complete MIT permission notice");
     const registry = await componentRegistryItem(component, "polished");
-    expect(registry.files.find((file) => file.target === "~/orangeui/licenses/THIRD_PARTY_NOTICES.md")?.content).toBe(notice);
+    expect(registry.files.find((file) => file.target === "~/weakui/licenses/THIRD_PARTY_NOTICES.md")?.content).toBe(notice);
   });
 });
 
@@ -82,7 +82,7 @@ it("includes the adapted fire shader's license in both download formats", async 
     expect(strFromU8(files["THIRD_PARTY_NOTICES.md"])).toBe(notice);
     expect(strFromU8(files["README.md"])).toContain("This bundle includes Shader Anime Fire.");
     const registry = await componentRegistryItem(component, "polished");
-    expect(registry.files.find((file) => file.target === "~/orangeui/licenses/THIRD_PARTY_NOTICES.md")?.content).toBe(notice);
+    expect(registry.files.find((file) => file.target === "~/weakui/licenses/THIRD_PARTY_NOTICES.md")?.content).toBe(notice);
   });
 });
 

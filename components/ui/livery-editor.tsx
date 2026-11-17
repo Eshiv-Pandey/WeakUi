@@ -28,7 +28,7 @@ function pageTheme(): "light" | "dark" {
 }
 
 /** Controlled identity with independent local motion and scene preferences. */
-export function LiveryEditor({ value, onChange, seed = "orangeui:motorsport", vehicle, defaultSpeed = .45, appearance = "polished", className }: LiveryEditorProps) {
+export function LiveryEditor({ value, onChange, seed = "weakui:motorsport", vehicle, defaultSpeed = .45, appearance = "polished", className }: LiveryEditorProps) {
   const [selectedVehicle, setSelectedVehicle] = useState<"car" | "bike">("car");
   const [speed, setSpeed] = useState(() => Number.isFinite(defaultSpeed) ? Math.max(0, Math.min(1, defaultSpeed)) : .45);
   const [lean, setLean] = useState(0);

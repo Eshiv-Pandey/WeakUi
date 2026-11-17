@@ -31,7 +31,7 @@ for (const theme of ["light", "dark"] as const) for (const appearance of APPEARA
   const collection = componentsInCollection(appearance);
   test(`all ${collection.length} components render with accessible ${appearance} styling in ${theme}`, async ({ page }) => {
     test.setTimeout(300_000); await page.setViewportSize({ width: 1440, height: 1100 });
-    await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+    await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
     const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
     const observations = [];
     await mkdir(`out/library/${appearance}-${theme}`, { recursive: true });
@@ -89,7 +89,7 @@ for (const width of [1440, 768, 390, 360]) test(`catalogue search and category f
 
 for (const theme of ["light", "dark"] as const) for (const appearance of APPEARANCE_VALUES) test(`${appearance} controls, overlays, menus and feedback work by keyboard in ${theme}`, async ({ page }) => {
   test.setTimeout(180_000); await page.setViewportSize({ width: 1280, height: 1000 });
-  await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+  await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
   let demo = await open(page, "button", appearance); await demo.getByRole("button", { name: "Save a little joy" }).press("Enter"); await expect(demo.getByRole("button", { name: "Saved!" })).toHaveAttribute("aria-pressed", "true");
   demo = await open(page, "input", appearance); await demo.getByRole("button", { name: "Try validation" }).click(); await expect(demo.getByRole("alert")).toHaveText("Enter a valid email address."); await demo.getByRole("textbox").fill("hello@example.com"); await demo.getByRole("button", { name: "Try validation" }).click(); await expect(demo.getByRole("status")).toHaveText("Looks good. Ready to go!");
   demo = await open(page, "textarea", appearance); await demo.getByRole("textbox").fill("A little idea"); await demo.getByRole("button", { name: "Save draft" }).click(); await expect(demo.getByRole("status")).toContainText("Draft saved");
@@ -154,7 +154,7 @@ test("usage, source, clipboard, every source download, and documentation links",
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download source" }).click();
   const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe("orangeui-dialog.zip");
+  expect(download.suggestedFilename()).toBe("weakui-dialog.zip");
   const downloadedFiles = unzipSync(await readFile((await download.path())!));
   expect(strFromU8(downloadedFiles["Example.tsx"])).toContain('appearance="pixel"');
   await page.getByRole("navigation", { name: "Adjacent components" }).getByRole("link", { name: /NEXT.*Sheet/ }).click();
@@ -197,7 +197,7 @@ test("code examples scroll with the keyboard on narrow screens", async ({ page }
 for (const width of [360, 768]) for (const theme of ["light", "dark"] as const) test(`all component details fit at ${width}px in ${theme}`, async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width, height: 1000 });
-  await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+  await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
   const observations = [];
   const folder = `out/library/responsive-${width}-${theme}`;
   await mkdir(folder, { recursive: true });
@@ -219,7 +219,7 @@ for (const width of [360, 768]) for (const theme of ["light", "dark"] as const) 
 });
 
 test("breadcrumb preview navigation preserves a directly linked pixel appearance", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("orangeui-appearance", "polished"));
+  await page.addInitScript(() => localStorage.setItem("weakui-appearance", "polished"));
   const demo = await open(page, "breadcrumb", "pixel");
   await demo.getByRole("link", { name: "Components", exact: true }).press("Enter");
   await expect(page).toHaveURL(/\/components\?style=pixel$/);
@@ -247,7 +247,7 @@ for (const width of [1440, 360]) test.describe(`GamerBoy at ${width}px`, () => {
   test.use({ viewport: { width, height: 1000 }, hasTouch: width === 360 });
   for (const theme of ["light", "dark"] as const) for (const appearance of APPEARANCE_VALUES) {
     test(`GamerBoy lifecycle with ${width === 360 ? "touch" : "keyboard"} in ${appearance} ${theme}`, async ({ page }) => {
-      await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+      await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
       const demo = await open(page, "gamer-boy", appearance);
       const device = demo.getByRole("group", { name: "Interactive handheld console" });
       const board = demo.locator(".console-board");
@@ -312,7 +312,7 @@ test.describe("mobile overlays", () => {
   for (const theme of ["light", "dark"] as const) for (const appearance of APPEARANCE_VALUES) {
     test(`mobile overlays remain usable and accessible in ${appearance} ${theme}`, async ({ page }) => {
       test.setTimeout(120_000);
-      await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+      await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
       const folder = `out/library/mobile-overlays-${appearance}-${theme}`;
       await mkdir(folder, { recursive: true });
       const observations: { name: string; controls: Awaited<ReturnType<typeof visibleSurfaceControls>>; violations: unknown[]; overflow: boolean; auditScope: string; excludedRules: string[] }[] = [];
@@ -419,7 +419,7 @@ for (const item of APPEARANCES) test(`${item.label} selection persists through l
   const picker = page.getByRole("group", { name: "Component appearance", exact: true });
   await picker.getByRole("button", { name: item.label, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`style=${item.value}$`));
-  expect(await page.evaluate(() => localStorage.getItem("orangeui-appearance"))).toBe(item.value);
+  expect(await page.evaluate(() => localStorage.getItem("weakui-appearance"))).toBe(item.value);
   await page.locator(".tile-avatar").getByRole("link", { name: "Avatar", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/avatar\\?style=${item.value}$`));
   await page.reload();
@@ -436,7 +436,7 @@ for (const item of APPEARANCES) test(`${item.label} selection persists through l
 });
 
 test("dark website surfaces are OLED neutral with vivid orange accents", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("orangeui-palette", "dark"));
+  await page.addInitScript(() => localStorage.setItem("weakui-palette", "dark"));
   for (const route of ["/", "/components", "/components/button", "/docs"]) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

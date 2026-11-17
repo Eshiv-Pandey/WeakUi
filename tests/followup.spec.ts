@@ -35,7 +35,7 @@ test("mobile keeps search and component navigation reachable", async ({ page }) 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/components/season-tree", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: "Open component navigation menu" }).click();
-  const menu = page.getByRole("dialog", { name: "oRangeUi components" });
+  const menu = page.getByRole("dialog", { name: "WeakUi components" });
   await menu.getByRole("searchbox", { name: "Search navigation" }).fill("anime");
   await menu.getByRole("link", { name: "AnimeFire", exact: true }).click();
   await expect(menu).toBeHidden();

@@ -9,10 +9,10 @@ export type ComponentRegistryItem = {
   $schema: "https://ui.shadcn.com/schema/registry-item.json";
   name: string; type: "registry:item"; title: string; description: string;
   dependencies: string[]; devDependencies: string[]; files: RegistryFile[];
-  docs: string; meta: { appearance: Appearance; namespace: "orangeui"; source: string; example: string };
+  docs: string; meta: { appearance: Appearance; namespace: "weakui"; source: string; example: string };
 };
 
-const registryRoot = "~/orangeui";
+const registryRoot = "~/weakui";
 
 /** Registry payloads are text-only, so fonts are embedded only in this transport. */
 export function registryBaseCss(css: string, files: Readonly<Record<string, Uint8Array>>): string {
@@ -60,9 +60,9 @@ function destination(source: string, slug: string): string | undefined {
   if (source === "public/photos/keepsakes/NOTICE.md") return "licenses/KEEPSAKE_PHOTOS.md";
   if (source === "public/photos/keepsakes/TESTIMONIAL_PHOTOS.md") return "licenses/TESTIMONIAL_PHOTOS.md";
   if (source.startsWith("public/fonts/desi/")) return source.endsWith("README.md") ? "licenses/DISPLAY_FONT_CREDITS.md" : "licenses/" + source.split("/").at(-1);
-  if (source.startsWith("public/audio/orangeui/")) return "licenses/Orange-sessions-" + source.split("/").at(-1);
+  if (source.startsWith("public/audio/weakui/")) return "licenses/Orange-sessions-" + source.split("/").at(-1);
   if (source === "Example.tsx") return `examples/${slug}.tsx`;
-  if (source === "LICENSE") return "licenses/orangeui-LICENSE.txt";
+  if (source === "LICENSE") return "licenses/weakui-LICENSE.txt";
   if (source === "THIRD_PARTY_NOTICES.md") return "licenses/THIRD_PARTY_NOTICES.md";
   if (source === "public/fonts/OFL-Geist.txt") return "licenses/OFL-Geist.txt";
   if (source === "public/fonts/OFL-PixelifySans.txt") return "licenses/OFL-PixelifySans.txt";
@@ -81,13 +81,13 @@ export async function componentRegistryItem(component: ComponentDefinition, appe
     if (source.endsWith(".css") && /url\(["']?\/fonts\//.test(content)) content = registryBaseCss(content, bundle.files);
     if (/\.(?:tsx?|css)$/.test(source)) content = registryAssetSource(content, bundle.files);
     if (source === "Example.tsx") content = relocateSource(content, source, relative);
-    files.push({ path: `orangeui/${relative}`, type: "registry:file", target: `${registryRoot}/${relative}`, content });
+    files.push({ path: `weakui/${relative}`, type: "registry:file", target: `${registryRoot}/${relative}`, content });
   }
-  const hasNotice = Boolean(bundle.files["THIRD_PARTY_NOTICES.md"]), example = `orangeui/examples/${component.slug}.tsx`;
+  const hasNotice = Boolean(bundle.files["THIRD_PARTY_NOTICES.md"]), example = `weakui/examples/${component.slug}.tsx`;
   return {
-    $schema: "https://ui.shadcn.com/schema/registry-item.json", name: `orangeui-${component.slug}`, type: "registry:item", title: component.name, description: component.description,
+    $schema: "https://ui.shadcn.com/schema/registry-item.json", name: `weakui-${component.slug}`, type: "registry:item", title: component.name, description: component.description,
     dependencies: bundle.dependencies, devDependencies: bundle.devDependencies, files,
-    meta: { appearance, namespace: "orangeui", source: `orangeui/${component.file}`, example },
-    docs: `Installed in the project-root orangeui/ namespace. Keep its components/, styles/, and lib/ folders together. Consumer component aliases do not relocate these files.\n\nFrom a file at the project root, import { ${component.name} } from "./orangeui/${component.file.replace(/\.tsx?$/, "")}". For other locations use the corresponding relative path. The working ${appearance} example is ${example}. ${component.collection ? `This creative component belongs to the ${component.collection} collection.` : `Pass appearance="${appearance}" to use the selected appearance; the component continues to support all five appearances.`}\n\nCSS is imported by the components. Font data is embedded in the component styles and image exporters; sample audio is embedded in the playlist. No public asset copy or Tailwind configuration is needed. If your Content Security Policy restricts fonts, permit data: in font-src or extract the fonts and update those URLs. Set data-theme="light" or data-theme="dark" on the HTML element to theme portal content as well.\n\nKeep licenses/orangeui-LICENSE.txt and the supplied OFL font notices with redistributed source.${bundle.files["components/ui/creative-playlist.ts"] ? " Keep the Orange sessions CC0 notices with redistributed recordings." : ""}${hasNotice ? " The included third-party components require licenses/THIRD_PARTY_NOTICES.md with their attribution and complete MIT notice." : ""}`,
+    meta: { appearance, namespace: "weakui", source: `weakui/${component.file}`, example },
+    docs: `Installed in the project-root weakui/ namespace. Keep its components/, styles/, and lib/ folders together. Consumer component aliases do not relocate these files.\n\nFrom a file at the project root, import { ${component.name} } from "./weakui/${component.file.replace(/\.tsx?$/, "")}". For other locations use the corresponding relative path. The working ${appearance} example is ${example}. ${component.collection ? `This creative component belongs to the ${component.collection} collection.` : `Pass appearance="${appearance}" to use the selected appearance; the component continues to support all five appearances.`}\n\nCSS is imported by the components. Font data is embedded in the component styles and image exporters; sample audio is embedded in the playlist. No public asset copy or Tailwind configuration is needed. If your Content Security Policy restricts fonts, permit data: in font-src or extract the fonts and update those URLs. Set data-theme="light" or data-theme="dark" on the HTML element to theme portal content as well.\n\nKeep licenses/weakui-LICENSE.txt and the supplied OFL font notices with redistributed source.${bundle.files["components/ui/creative-playlist.ts"] ? " Keep the Orange sessions CC0 notices with redistributed recordings." : ""}${hasNotice ? " The included third-party components require licenses/THIRD_PARTY_NOTICES.md with their attribution and complete MIT notice." : ""}`,
   };
 }

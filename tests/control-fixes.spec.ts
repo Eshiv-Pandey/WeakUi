@@ -37,7 +37,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
   test(`controls fit ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const slug of ["custom-stamp", "fluid-color-picker", "halo-button", "helmet"]) {
       await page.goto(`/components/${slug}`);

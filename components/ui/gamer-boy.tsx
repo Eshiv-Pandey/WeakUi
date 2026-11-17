@@ -35,7 +35,7 @@ export function GamerBoy({ appearance = "polished", className, label = "Interact
         <button type="button" className="console-play" aria-label={active ? "Pause console demo" : "Play console demo"} aria-pressed={active} onClick={() => dispatch({ type: "play" })}><span className="pixel-type">{active ? "PAUSE" : "PLAY"}</span></button>
         <div className="console-buttons">{directions.map((direction) => <button type="button" key={direction} className={`console-button console-button--${direction}`} aria-label={`Console ${direction}`} disabled={!active} onClick={() => dispatch({ type: "move", direction })}><span className="pixel-type">{direction === "down" ? <>DO<wbr />WN</> : direction.toUpperCase()}</span></button>)}</div>
       </div>
-      <div className="handheld-bottom"><span>oRangeUi <span aria-hidden="true">✳</span></span><button type="button" className="console-reset" onClick={() => dispatch({ type: "reset" })}>Reset game <span aria-hidden="true">↺</span></button></div>
+      <div className="handheld-bottom"><span>WeakUi <span aria-hidden="true">✳</span></span><button type="button" className="console-reset" onClick={() => dispatch({ type: "reset" })}>Reset game <span aria-hidden="true">↺</span></button></div>
     </div>
     <p id={hintId} className="console-hint">Collect four stars. Use the buttons, arrow keys or WASD.<br />Press Play to begin. Escape resets.</p>
   </div>;

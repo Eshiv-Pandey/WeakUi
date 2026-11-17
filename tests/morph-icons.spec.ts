@@ -139,7 +139,7 @@ test("both themes fit desktop and mobile, with accessible controls and valid cap
     await page.setViewportSize({ width, height });
     for (const theme of ["light", "dark"]) {
       await open(page);
-      await page.evaluate(theme => { localStorage.setItem("orangeui-palette", theme); document.documentElement.dataset.theme = theme; }, theme);
+      await page.evaluate(theme => { localStorage.setItem("weakui-palette", theme); document.documentElement.dataset.theme = theme; }, theme);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.evaluate(() => window.scrollTo(0, 0));
       const geometry = await page.evaluate(() => {

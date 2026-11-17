@@ -124,8 +124,8 @@ describe("sticker editor", () => {
     fireEvent.click(screen.getByRole("button", { name: "Download React component" }));
     const blob = vi.mocked(URL.createObjectURL).mock.calls[0][0] as Blob;
     const source = await new Promise<string>(resolve => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.readAsText(blob); });
-    expect(source).toContain('import { Sticker } from "orangeui-stickers"');
-    expect(source).toContain('import "orangeui-stickers/styles.css"');
+    expect(source).toContain('import { Sticker } from "weakui-stickers"');
+    expect(source).toContain('import "weakui-stickers/styles.css"');
     expect(source).toContain("export default function CustomSticker()");
     expect(source).toContain('name="essential-heart"');
     expect(source).toContain("size={180}");

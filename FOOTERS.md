@@ -50,7 +50,7 @@ Preview: `http://127.0.0.1:3140/blocks/category/footer`.
 node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3140
 ```
 
-For a memory-constrained build, set `$env:ORANGEUI_BUILD_WORKERS = '2'` before `npm run build`.
+For a memory-constrained build, set `$env:WEAKUI_BUILD_WORKERS = '2'` before `npm run build`.
 
 ## Footer and dropdown polish, 12 November 2026
 

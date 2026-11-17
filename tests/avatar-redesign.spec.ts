@@ -102,7 +102,7 @@ const visualCases = [
 for (const { viewport, appearance, theme } of visualCases) {
   test(`redesigned editor ${viewport.width}x${viewport.height} ${appearance} ${theme}`, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
-    await page.addInitScript((value) => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript((value) => localStorage.setItem("weakui-palette", value), theme);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const editor = await openEditor(page, appearance);
@@ -197,7 +197,7 @@ test("copy config and SVG/PNG downloads preserve custom colors and the settled p
   const svgEvent = page.waitForEvent("download"); await svgLink.click();
   const svgDownload = await svgEvent;
   const svg = await readFile((await svgDownload.path())!, "utf8");
-  expect(svgDownload.suggestedFilename()).toBe("orangeui-avatar.svg");
+  expect(svgDownload.suggestedFilename()).toBe("weakui-avatar.svg");
   const svgState = await page.evaluate((markup) => {
     const document = new DOMParser().parseFromString(markup, "image/svg+xml");
     return {
@@ -213,7 +213,7 @@ test("copy config and SVG/PNG downloads preserve custom colors and the settled p
   const pngEvent = page.waitForEvent("download"); await editor.getByRole("button", { name: "Export PNG", exact: true }).click();
   const pngDownload = await pngEvent;
   const png = await readFile((await pngDownload.path())!);
-  expect(pngDownload.suggestedFilename()).toBe("orangeui-avatar.png");
+  expect(pngDownload.suggestedFilename()).toBe("weakui-avatar.png");
   expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   const decoded = await decodeExport(page, png, svg, previewSvg);
   expect(decoded.width).toBe(256); expect(decoded.height).toBe(256);

@@ -1,6 +1,6 @@
 import { STICKER_CONTOURS } from "./sticker-contours";
 
-/** Original oRangeUi artwork. All coordinates and marks are authored for this pack. */
+/** Original WeakUi artwork. All coordinates and marks are authored for this pack. */
 const ink = "#171717";
 const p = (d: string, fill: string, stroke = ink, width = 2.5) => `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const c = (x: number, y: number, r: number, fill: string, stroke = ink, width = 2.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
@@ -237,7 +237,7 @@ export type StickerDefinition = typeof STICKER_ARTWORK[number];
 export const STICKERS: readonly StickerDefinition[] = STICKER_ARTWORK;
 export function getSticker(name: StickerName): StickerDefinition {
   const result = STICKERS.find((sticker) => sticker.name === name);
-  if (!result) throw new RangeError(`Unknown oRangeUi sticker: ${name}`);
+  if (!result) throw new RangeError(`Unknown WeakUi sticker: ${name}`);
   return result;
 }
 // Sharp is an enamel-like edition: tighter white trim, precise navy contours,

@@ -78,7 +78,7 @@ function GlyphAvatarEditor({ value, onChange, seed = DEFAULT_AVATAR_SEED, appear
       const blob = await avatarToPng(current, 256, { appearance });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url; link.download = "orangeui-avatar.png"; link.click();
+      link.href = url; link.download = "weakui-avatar.png"; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setFeedback("PNG exported at 256 px.");
     } catch { setFeedback("PNG export failed. Try exporting SVG instead."); }
@@ -144,7 +144,7 @@ function GlyphAvatarEditor({ value, onChange, seed = DEFAULT_AVATAR_SEED, appear
       <Button appearance={appearance} onClick={() => { onChange(normalizeAvatarConfig({ ...generateAvatarConfig(`${seed}:${JSON.stringify(current)}:shuffle`), shape: current.shape })); setFeedback("A new combination, ready to make yours."); }}>Randomize avatar</Button>
       <Button appearance={appearance} variant="secondary" onClick={() => { onChange(generateAvatarConfig(seed)); setAnimate(false); setFeedback("Avatar reset."); }}>Reset to default</Button>
       <Button appearance={appearance} variant="secondary" onClick={copyConfig}>Copy config</Button>
-      <Button appearance={appearance} variant="secondary" asChild><a href={avatarToDataUrl(current, 256, { appearance })} download="orangeui-avatar.svg">Export SVG</a></Button>
+      <Button appearance={appearance} variant="secondary" asChild><a href={avatarToDataUrl(current, 256, { appearance })} download="weakui-avatar.svg">Export SVG</a></Button>
       <Button appearance={appearance} variant="secondary" onClick={exportPng}>Export PNG</Button>
       <p className="ui-help">Exports use the settled frame.</p>
       <p className="ui-help" role="status">{feedback}</p>

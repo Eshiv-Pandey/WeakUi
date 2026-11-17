@@ -25,7 +25,7 @@ export const SCENE_COMPONENTS: ComponentDefinition[] = [
     description: "A symmetric blue pavilion surrounded by three neighboring buildings and automatically flying birds.", file: "components/ui/pavilion-footer.tsx", usage: '<PavilionFooter title={"A little wonder.\\nA place to return."} />',
     keyboard: "Tab follows navigation and reaches Light the pavilion. Enter or Space toggles the light. Birds fly automatically with no flight control. Back to top scrolls to the beginning and focuses the heading. Reduced motion rests the birds and pointer parallax; the light switch remains usable.",
     props: [
-      { name: "title / brand / linkGroups", type: "string / ReactNode / readonly PavilionFooterLinkGroup[]", defaultValue: "Library copy / oRangeUi / library links", description: "Your heading, home wordmark and titled groups of label/href links." },
+      { name: "title / brand / linkGroups", type: "string / ReactNode / readonly PavilionFooterLinkGroup[]", defaultValue: "Library copy / WeakUi / library links", description: "Your heading, home wordmark and titled groups of label/href links." },
       { name: "pixelated / interactive / defaultLit", type: "boolean / boolean / boolean", defaultValue: "false / true / false", description: "Stepped pavilion geometry and pixel lettering; scene interaction; initial lamp state." }, motion,
     ], notes: ["Use --pavilion-sky, --pavilion-blue, --pavilion-mid, --pavilion-detail and --pavilion-moon for custom colors. The pavilion, ornaments and bird silhouettes are original SVG geometry inspired by the supplied blue architecture reference."],
   },

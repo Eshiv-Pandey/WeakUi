@@ -31,7 +31,7 @@ function random(state: PointerGazeState) {
   return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
 }
 
-export function createPointerGaze(seed: string | number = "orangeui:gaze", clock = 0): PointerGazeState {
+export function createPointerGaze(seed: string | number = "weakui:gaze", clock = 0): PointerGazeState {
   const state: PointerGazeState = {
     seed: String(seed), randomState: hashSeed(String(seed)), clock,
     pointerAt: -Infinity, pointer: { x: 0, y: 0 }, glance: { x: 0, y: 0 }, look: { x: 0, y: 0 },

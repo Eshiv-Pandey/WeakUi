@@ -1,13 +1,13 @@
-# oRangeUi stickers
+# WeakUi stickers
 
 Original SVG stickers for React 18 and 19. Includes a playful collection, a sharper finish and everyday symbols, with no Next.js, Tailwind, font, network or image dependency. The runtime peer dependency is React.
 
 ## Installation
 
-Install from npm:
+Install the versioned package:
 
 ```sh
-npm install orangeui-stickers@0.1.2
+npm install https://raw.githubusercontent.com/Eshiv-Pandey/WeakUi/main/public/downloads/weakui-stickers-0.1.2.tgz
 ```
 
 You can also download the versioned package from the sticker gallery, or pack this repository and install its tarball:
@@ -16,14 +16,14 @@ You can also download the versioned package from the sticker gallery, or pack th
 cd packages/stickers
 npm pack
 # In your application's folder, install the resulting tarball by its path:
-npm install /path/to/orangeui-stickers-0.1.2.tgz
+npm install /path/to/weakui-stickers-0.1.2.tgz
 ```
 
 Import the package stylesheet once in your application's CSS entry point. In Next.js, use your root layout; in Vite, use your main entry point.
 
 ```tsx
-import { Sticker, OrbitSnailSticker } from "orangeui-stickers";
-import "orangeui-stickers/styles.css";
+import { Sticker, OrbitSnailSticker } from "weakui-stickers";
+import "weakui-stickers/styles.css";
 
 export function Favorites() {
   return (
@@ -63,7 +63,7 @@ Both finishes share precise painted silhouettes, with black outlines and white d
 The package also exports the named sticker components, `STICKERS`, `STICKER_CATEGORIES`, `STICKER_FINISHES`, `getSticker` and `stickerSvg`.
 
 ```ts
-import { STICKERS, stickerSvg } from "orangeui-stickers";
+import { STICKERS, stickerSvg } from "weakui-stickers";
 
 const names = STICKERS.map(sticker => sticker.name);
 const svg = stickerSvg("orbit-snail", 512, "sharp");
@@ -86,7 +86,7 @@ The build reads the canonical sticker component, artwork and CSS from the reposi
 
 ## Publication
 
-The package name is `orangeui-stickers`. Check the registry name and log in to the intended npm account before publishing:
+The package name is `weakui-stickers`. Check the registry name and log in to the intended npm account before publishing:
 
 ```sh
 npm whoami
@@ -95,6 +95,6 @@ npm run test:package
 npm publish --access public
 ```
 
-Publication requires npm authentication and permission to create or update the package. `npm install orangeui-stickers` only works after a successful publication. Local tarball installation works before that step.
+Publication requires npm authentication and permission to create or update the package. `npm install weakui-stickers` only works after a successful publication. Local tarball installation works before that step.
 
-MIT license. Copyright 2026 Eshiv Pandey. All artwork was authored for oRangeUi.
+MIT license. Copyright 2026 Eshiv Pandey. All artwork was authored for WeakUi.

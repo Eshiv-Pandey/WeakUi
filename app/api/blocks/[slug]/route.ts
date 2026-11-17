@@ -13,6 +13,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
       const files = Object.fromEntries(Object.entries(bundle.files).filter(([name]) => /\.(?:tsx?|css|md|txt)$/.test(name) || name === "LICENSE").map(([name, bytes]) => [name, Buffer.from(bytes).toString("utf8")]));
       return Response.json({ files }, { headers });
     }
-    return new Response(new Uint8Array(await blockZip(block)), { headers: { ...headers, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="orangeui-block-${block.slug}.zip"` } });
+    return new Response(new Uint8Array(await blockZip(block)), { headers: { ...headers, "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="weakui-block-${block.slug}.zip"` } });
   } catch { return Response.json({ error: "Source unavailable" }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
 }

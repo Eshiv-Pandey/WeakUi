@@ -24,26 +24,84 @@ async function expectDestination(page: Page, path: string, appearance?: string, 
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("orangeui-appearance", "polished");
-    localStorage.setItem("orangeui-sidebar", "expanded");
+    localStorage.setItem("weakui-appearance", "polished");
+    localStorage.setItem("weakui-sidebar", "expanded");
   });
 });
 
-test("setup leads the four offerings and ordinary primitives start collapsed", async ({ page }) => {
+test("one Installation entry leads the four offerings and primitives start collapsed", async ({ page }) => {
   await page.goto("/docs?style=polished");
   const navigation = desktopNavigation(page);
   await expect(navigation).toBeVisible();
   const offerings = navigation.getByRole("group", { name: "Main offerings", exact: true });
   await expect(offerings.getByRole("link")).toHaveText(["Components", "Blocks", "Morphing icons", "Stickers"]);
-  const destinations = await navigation.locator(".docs-nav-setup > li > a, .docs-nav-offerings a").evaluateAll(links => links
+  await expect(navigation.getByRole("link", { name: "Installation", exact: true })).toHaveCount(1);
+  await expect(navigation.getByText("Setup guide", { exact: true })).toHaveCount(0);
+  const destinations = await navigation.locator(".docs-nav-start, .docs-nav-installation-link, .docs-nav-offerings a").evaluateAll(links => links
     .map(link => new URL((link as HTMLAnchorElement).href).pathname));
   expect(destinations.slice(0, 6)).toEqual([
     "/docs", "/docs", "/components", "/blocks", "/components/morphing-icons", "/stickers",
   ]);
   const order = await navigation.evaluate(element => [...element.children].map(child => child.textContent));
-  expect(order[0]).toContain("Setup guide");
+  expect(order[0]).toContain("Installation");
   await expect(navigation.getByRole("button", { name: /^Primitives/ })).toHaveAttribute("aria-expanded", "false");
   await expect(navigation.getByRole("link", { name: "Button", exact: true, includeHidden: true })).toBeHidden();
+});
+
+test("Installation links to setup and keeps its guide sections reachable", async ({ page }) => {
+  await page.goto("/docs?style=polished");
+  const navigation = desktopNavigation(page);
+  await navigation.getByRole("link", { name: "Installation", exact: true }).click();
+  await expectDestination(page, "/docs", "polished", "#installation");
+  const toggle = navigation.getByRole("button", { name: "Collapse installation sections", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const theming = navigation.getByRole("link", { name: "Theming", exact: true });
+  await theming.click();
+  await expectDestination(page, "/docs", "polished", "#theming");
+  await expect(theming).toHaveAttribute("aria-current", "location");
+  await theming.press("Escape");
+  await expect(navigation.getByRole("button", { name: "Expand installation sections", exact: true })).toBeFocused();
+  await expect(theming).toBeHidden();
+});
+
+test("all four offering icons morph repeatedly and respect reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs?style=polished");
+  const navigation = desktopNavigation(page), icons = navigation.locator(".docs-nav-offerings [data-morph-icon]");
+  await expect(icons).toHaveCount(4);
+  const names = await icons.evaluateAll(elements => elements.map(element => element.getAttribute("data-morph-icon")));
+  expect(names).toEqual(["layout", "folder", "repeat", "star"]);
+  for (const icon of await icons.all()) {
+    await expect(icon).toHaveAttribute("aria-hidden", "true");
+    const colors = await icon.evaluate(element => [getComputedStyle(element).color, getComputedStyle(element.closest("a")!).color]);
+    expect(colors[0]).toBe(colors[1]);
+  }
+  const icon = icons.first(), glyph = icon.locator("path").first();
+  const initial = await glyph.getAttribute("d");
+  await expect.poll(() => glyph.getAttribute("d")).not.toBe(initial);
+  await expect(icon).toHaveAttribute("data-state", "active");
+  await expect(icon).toHaveAttribute("data-state", "idle");
+  await expect(icon).toHaveAttribute("data-state", "active");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(navigation.locator(".docs-nav-offering-icon[data-motion='reduced']")).toHaveCount(4);
+  const still = await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  await page.waitForTimeout(1600);
+  expect(await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(still);
+});
+
+test("the rebrand preserves saved preferences and newer WeakUi values take precedence", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem("weakui-appearance");
+    localStorage.setItem("orangeui-appearance", "retro-os");
+    localStorage.setItem("orangeui-palette", "light");
+    localStorage.setItem("weakui-palette", "dark");
+    localStorage.setItem("orangeui:palettes:test", '[{"name":"Saved","colors":["#123456"]}]');
+  });
+  await page.goto("/docs");
+  await expect(page.locator(".header-appearance select")).toHaveValue("retro-os");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await page.evaluate(() => localStorage.getItem("weakui:palettes:test"))).toBe('[{"name":"Saved","colors":["#123456"]}]');
+  await expect(page.getByRole("link", { name: "WeakUi home", exact: true }).first()).toBeVisible();
 });
 
 test("Primitives can be expanded and collapsed with the keyboard", async ({ page }) => {
@@ -155,7 +213,7 @@ test("setup links retain appearance and native anchors retain the complete docs 
   await page.goto("/components/button?style=neobrutalism");
   await expect(page.getByRole("combobox", { name: "Component appearance", exact: true })).toHaveValue("neobrutalism");
   let navigation = desktopNavigation(page);
-  await navigation.getByRole("button", { name: /^Setup guide/ }).click();
+  await navigation.getByRole("button", { name: "Expand installation sections", exact: true }).click();
   const installation = navigation.getByRole("link", { name: "Installation", exact: true });
   await expect(installation).toHaveAttribute("href", "/docs?style=neobrutalism#installation");
   await installation.click();
@@ -191,7 +249,7 @@ test("mobile navigation closes on route selection and restores focus after keybo
   await page.goto("/docs?style=polished");
   const trigger = page.getByRole("button", { name: "Open documentation navigation", exact: true });
   await trigger.click();
-  const sheet = page.getByRole("dialog", { name: "oRangeUi navigation", exact: true });
+  const sheet = page.getByRole("dialog", { name: "WeakUi navigation", exact: true });
   await expect(sheet).toBeVisible();
   const navigation = sheet.getByRole("navigation", { name: "Component navigation", exact: true });
   const primitives = navigation.getByRole("button", { name: /^Primitives/ });
@@ -215,7 +273,7 @@ test("mobile navigation closes on route selection and restores focus after keybo
 for (const width of [320, 390, 1440]) for (const theme of ["light", "dark"] as const) {
   test(`docs navigation fits ${width}px in the ${theme} palette`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.addInitScript(palette => localStorage.setItem("orangeui-palette", palette), theme);
+    await page.addInitScript(palette => localStorage.setItem("weakui-palette", palette), theme);
     for (const route of ["/docs?style=polished", "/components/button?style=polished", "/stickers", "/blocks"]) {
       await page.goto(route);
       await expect(page.locator("#library-main")).toBeVisible();
@@ -228,7 +286,7 @@ for (const width of [320, 390, 1440]) for (const theme of ["light", "dark"] as c
       expect(size.page, `${route} must not overflow at ${width}px in ${theme}`).toBeLessThanOrEqual(size.viewport + 1);
       if (width < 768) {
         await page.getByRole("button", { name: "Open documentation navigation", exact: true }).click();
-        const sheet = page.getByRole("dialog", { name: "oRangeUi navigation", exact: true });
+        const sheet = page.getByRole("dialog", { name: "WeakUi navigation", exact: true });
         await expect(sheet).toBeVisible();
         const bounds = await sheet.evaluate(element => {
           const rect = element.getBoundingClientRect();

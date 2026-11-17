@@ -48,7 +48,7 @@ for (const component of CREATIVE_COMPONENTS) it("ships portable dependencies and
   if (bundle.files["components/ui/creative-playlist.ts"]) {
     for (const file of CREATIVE_AUDIO_ASSETS) expect(bundle.files[file]).toBeDefined();
     expect(strFromU8(bundle.files[CREATIVE_AUDIO_ASSETS[0]].slice(0, 4))).toBe("RIFF");
-    expect(strFromU8(bundle.files["public/audio/orangeui/LICENSE.txt"])).toContain("CC0 1.0");
+    expect(strFromU8(bundle.files["public/audio/weakui/LICENSE.txt"])).toContain("CC0 1.0");
   }
   if (bundle.files["components/ui/styled-text.tsx"]) {
     for (const file of CREATIVE_FONT_ASSETS) expect(bundle.files[file]).toBeDefined();
@@ -83,7 +83,7 @@ it("embeds original sample audio and carries its full CC0 legal text in player r
   const component = CREATIVE_COMPONENTS.find(({ slug }) => slug === "island-player")!, item = await componentRegistryItem(component, "polished");
   const source = item.files.find(({ path }) => path.endsWith("creative-playlist.ts"))!.content;
   expect(source.match(/data:audio\/wav;base64/g)).toHaveLength(3);
-  expect(/\bsrc:\s*["']\/audio\/orangeui\//.test(source)).toBe(false);
+  expect(/\bsrc:\s*["']\/audio\/weakui\//.test(source)).toBe(false);
   expect(item.files.some(({ path, content }) => path.endsWith("Orange-sessions-CC0-1.0.txt") && content.includes("Public License Fallback"))).toBe(true);
-  expect(await readFile("public/audio/orangeui/sunroom.wav")).toHaveLength(24 * 22050 * 2 + 44);
+  expect(await readFile("public/audio/weakui/sunroom.wav")).toHaveLength(24 * 22050 * 2 + 44);
 }, 30_000);

@@ -27,7 +27,7 @@ const normalizeLines = (value: string) => value.replace(/\r\n/g, "\n");
 for (const viewport of viewports) for (const appearance of appearances) for (const theme of ["light", "dark"] as const) {
   test(`motorsport surfaces ${viewport.width}x${viewport.height} ${appearance} ${theme}`, async ({ page }, info) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript((value) => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript((value) => localStorage.setItem("weakui-palette", value), theme);
     const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
     for (const surface of surfaces) {
       const demo = await openPage(page, surface.slug, appearance);
@@ -138,7 +138,7 @@ async function captureExport(page: Page, editor: Locator, filename: string, stem
 }
 
 for (const kind of ["car", "bike", "helmet"] as const) for (const appearance of appearances) test(`${kind} editor portable exports ${appearance}`, async ({ page }, info) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); await page.addInitScript(() => localStorage.setItem("orangeui-palette", "dark"));
+  await page.emulateMedia({ reducedMotion: "reduce" }); await page.addInitScript(() => localStorage.setItem("weakui-palette", "dark"));
   const helmet = kind === "helmet", editor = editorIn(await openPage(page, helmet ? "helmet" : kind === "bike" ? "superbike" : "open-wheel-car", appearance), helmet);
   if (helmet) await editor.getByRole("checkbox", { name: "Visor open", exact: true }).check();
   await editor.getByRole("tab", { name: "Colors", exact: true }).click();

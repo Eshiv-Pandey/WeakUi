@@ -35,7 +35,7 @@ export function vehicleNamespace(value: string): string {
 }
 export function vehicleSize(value: number, fallback = 640): number { return Number.isFinite(value) ? Math.max(80, Math.min(2560, Math.round(value))) : fallback; }
 
-export function generateVehicleConfig(seed: string | number = "orangeui:motorsport"): VehicleConfig {
+export function generateVehicleConfig(seed: string | number = "weakui:motorsport"): VehicleConfig {
   const hash = vehicleSeed(seed), palette = VEHICLE_PALETTES[hash % VEHICLE_PALETTES.length];
   return { version: 1, livery: { base: palette.base, accent: palette.accent, stripe: palette.stripe, pattern: LIVERY_PATTERNS[(hash >>> 5) % LIVERY_PATTERNS.length] }, number: String(200 + hash % 700), tireCompound: TIRE_COMPOUNDS[(hash >>> 9) % TIRE_COMPOUNDS.length] };
 }

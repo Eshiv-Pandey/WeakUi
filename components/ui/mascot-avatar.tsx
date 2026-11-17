@@ -20,7 +20,7 @@ export type MascotAvatarProps = AppearanceProps & {
 };
 
 /** A small original SVG companion, with local reactions and no stored user data. */
-export function MascotAvatar({ seed = "orangeui:character", size = 128, state = "idle", colors, mascot, config, interactive = true, blink = true, appearance = "polished", className, "aria-label": ariaLabel }: MascotAvatarProps) {
+export function MascotAvatar({ seed = "weakui:character", size = 128, state = "idle", colors, mascot, config, interactive = true, blink = true, appearance = "polished", className, "aria-label": ariaLabel }: MascotAvatarProps) {
   const id = useId();
   const host = useRef<HTMLSpanElement>(null);
   const [reaction, setReaction] = useState(0);

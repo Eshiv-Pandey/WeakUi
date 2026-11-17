@@ -1,10 +1,20 @@
-# oRangeUi status
+# WeakUi status
+
+## WeakUi branding and sidebar
+
+17 November 2026: WeakUi is the sole project name across the site, metadata, source exports, registry namespace, artwork downloads and project documents. The GitHub repository is now `Eshiv-Pandey/WeakUi`. The standalone `weakui-stickers@0.1.2` package is published on npm; isolated registry and local tarball installations passed with matching exact SHA-512 integrity. Existing saved preferences migrate to the new keys, and legacy audio and gallery download addresses redirect to the renamed assets.
+
+Installation is one green major heading with a passing wave and a separate disclosure for its guide sections. The four offerings have purple icons that morph repeatedly while visible, respect reduced motion and pause when hidden. Component and block trees use continuous spines with smoothly rounded branches.
+
+The final production build `SBCgnSNbDEziv5rUDVz5O`, 63 selected unit tests, all 30 documentation browser checks, scoped lint, copy checks, bundle checks and deployment source-trace checks passed. Desktop and phone captures in both themes have no horizontal overflow or page errors. The light-theme wave has at least 4.84:1 contrast against the sidebar. The existing Next.js security advisory and MorphIcon ES2020 portable-source issue remain on the launch checklist.
+
+Preview: `http://127.0.0.1:3000`. Run `npm.cmd run start -- --hostname 127.0.0.1 --port 3000` after building.
 
 ## Launch checklist and owner analytics
 
 17 November 2026: [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) consolidates the remaining release work and adds the owner's analytics request. The proposed launch approach uses PostHog's private dashboard for traffic, popular pages, source copies, installation-command copies, ZIP downloads and registry requests. An authenticated in-site admin analytics page remains an optional follow-up. Analytics status: planned.
 
-The main consolidation passed the production build, type checking, copy checks, 63 selected unit tests, nine production browser smoke checks, bundle checks and deployment source-trace checks. Current preview: `http://127.0.0.1:3000`, from the original `E:\CreativeCorner\OranGe Ui` folder on main. Historical sections below retain their original dates and preview addresses.
+The main consolidation passed the production build, type checking, copy checks, 63 selected unit tests, nine production browser smoke checks, bundle checks and deployment source-trace checks. Current preview: `http://127.0.0.1:3000`, from the original project checkout on main. Historical sections below retain their original dates and preview addresses.
 
 ## Sidebar, interactions, text and avatar refinement
 
@@ -18,7 +28,7 @@ Generated avatar glyphs use independently animated pieces and distinct choreogra
 
 Focused component tests, source lint, copy checks and the production build pass. The selected source batches compile and bundle 160 examples across five appearances plus 30 avatar utility entries; the corrected text batches were rechecked. The final browser confirmation covers nine component routes at 1440 and 390 pixels in both themes, plus sidebar checks, with no runtime errors, horizontal page overflow or interaction failures. Scoped desktop accessibility checks pass. Captures confirm visible masked lettering, unbroken default phone messages, distinct male face options and crisp camera decals. Private evidence is in `.impeccable/review/dock-menu-correction/confirmation/`. Physical-device performance and user visual acceptance have not been measured.
 
-Preview: `http://127.0.0.1:3170/components/masked-heading`. From `E:\CreativeCorner\OranGe Ui-main`, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
+Preview: `http://127.0.0.1:3170/components/masked-heading`. From the main worktree, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
 
 ## Film spacing and Electric Bolt correction
 
@@ -38,7 +48,7 @@ ElectricBolt now uses a turbulent gradient-noise discharge with a bright core, c
 
 The confirmation matrix covers 52 renders across 13 components, desktop and phone widths, and both themes, with no runtime errors, interaction failures or horizontal page overflow. Map labels do not collide in those captures; map and composer interactions pass. Shader pixels change during animation and freeze on pause. Film frames have at least 16 pixels of vertical separation, and all projected EndlessFilm bounds remain inside the viewport. Focused component/source checks, lint, copy checks and the production build pass. The whole-catalogue portable-source run retains one unrelated Morphing Icons failure because its existing `replaceAll` usage conflicts with that test's ES2020 compiler target; it is not counted as passing. Physical-device performance and exact pixel parity with animated third-party references have not been established. Local evidence is under `.impeccable/review/component-followup/`.
 
-Preview: `http://127.0.0.1:3170/components/agent-map`. From `E:\CreativeCorner\OranGe Ui-main`, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
+Preview: `http://127.0.0.1:3170/components/agent-map`. From the main worktree, run `npm run start -- --hostname 127.0.0.1 --port 3170` after building.
 
 ## Reference component refresh and documentation navigation
 
@@ -72,7 +82,7 @@ Implemented and verified on 11 November 2026 on `feat/next-iteration`.
 - NeonNotFound and ChaiBreak404 now belong to Not Found, and PavilionFooter belongs to Footer. Legacy component links redirect to their block pages. Narrow embedded Neon layouts use portable container rules.
 - PaperCut adds original contour geometry, visible paper shadows, demand-driven pointer parallax, keyboard perspective, reduced motion and a complete source/registry bundle at `/components/paper-cut`.
 - Production build, TypeScript, scoped lint and copy checks pass. All 31 focused unit/source checks pass; the 25 Auth/Blocks checks were refreshed after the correction batch. All 37 standalone block examples compile. The 18 Auth/category, five existing Blocks and two PaperCut browser tests pass, covering state, keyboard focus, palettes, source downloads, accessibility and desktop/mobile layouts. A separate staged snapshot also passes TypeScript and five source checks.
-- The 50-sticker work has its own pushed `feat/stickers-50` branch and worktree at `E:\CreativeCorner\OranGe Ui-stickers`, with `STICKERS_PLAN.md` for the separate session.
+- The 50-sticker work has its own pushed `feat/stickers-50` branch and stickers worktree, with `STICKERS_PLAN.md` for the separate session.
 
 The Auth preview is `http://127.0.0.1:3140/blocks/category/auth`. Auth verification and independent design-review receipts are local under `out/iteration/auth-expansion/`; PaperCut captures are under `.impeccable/review/paper-cut/`. `BLOCKS.md`, `BLOCKS_PLAN.md` and `PAPER_CUT.md` record the delivered scope. The independent reviewer scored the single material correction resolved and returned ship at the reviewed scope.
 

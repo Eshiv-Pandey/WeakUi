@@ -138,7 +138,7 @@ async function otpGeometry(demo: Locator) {
 
 async function captureGroup(page: Page, info: TestInfo, group: readonly ComponentDefinition[], viewport: typeof viewports[number], appearance: Appearance, theme: "light" | "dark", fullInventory: boolean) {
   await page.setViewportSize(viewport);
-  await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+  await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
   const folder = `${evidence}/viewports/${viewport.width}x${viewport.height}/${appearance}-${theme}`;
   await mkdir(folder, { recursive: true });
   const errors: string[] = [];
@@ -209,7 +209,7 @@ for (const appearance of APPEARANCE_VALUES) for (const theme of ["light", "dark"
 
 for (const viewport of viewports) for (const route of ["/", "/components", "/docs"] as const) test(`launch public ${route} ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
   await page.setViewportSize(viewport);
-  await page.addInitScript(() => localStorage.setItem("orangeui-palette", "light"));
+  await page.addInitScript(() => localStorage.setItem("weakui-palette", "light"));
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const response = await page.goto(route);
@@ -330,7 +330,7 @@ for (const viewport of [viewports[0], viewports[3]]) test(`launch global theme a
     if (await theme.getAttribute("aria-pressed") !== String(palette === "dark")) await theme.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", palette);
     await expect(theme).toHaveAttribute("aria-pressed", String(palette === "dark"));
-    expect(await page.evaluate(() => localStorage.getItem("orangeui-accent"))).toBe("#777777");
+    expect(await page.evaluate(() => localStorage.getItem("weakui-accent"))).toBe("#777777");
     expect(await audit(page)).toEqual([]);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", palette);

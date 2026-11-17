@@ -100,7 +100,7 @@ async function decodeExports(page: Page, png: Buffer, svg: string, settled: stri
 for (const viewport of viewports) for (const appearance of appearances) for (const theme of ["light", "dark"] as const) {
   test(`customizers ${viewport.width}x${viewport.height} ${appearance} ${theme}`, async ({ page }, info) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript((value) => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript((value) => localStorage.setItem("weakui-palette", value), theme);
     const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
     for (const artwork of artworks) {
     const editor = await openCustomizer(page, artwork, appearance);

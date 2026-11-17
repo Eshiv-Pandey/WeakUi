@@ -86,7 +86,7 @@ for (const width of [1366, 390]) test(`fire and clouds stay live, bounded and re
       await expect(page.getByRole("button", { name: "Sound on, mute fire sound" })).toHaveAttribute("aria-pressed", "true");
       await page.getByRole("button", { name: "Sound on, mute fire sound" }).click();
     }
-    if (process.env.ORANGEUI_CAPTURE !== "0") await page.screenshot({ path: `${evidence}/final-${slug}-${width}.png` });
+    if (process.env.WEAKUI_CAPTURE !== "0") await page.screenshot({ path: `${evidence}/final-${slug}-${width}.png` });
 
     await page.emulateMedia({ reducedMotion: "reduce" });
     const still = await pixels(root, kind);

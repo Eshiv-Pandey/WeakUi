@@ -1,4 +1,4 @@
-# Original oRangeUi blocks
+# Original WeakUi blocks
 
 Baseline status: the original 30-block implementation completed verification, finish-review corrections and design documentation on 11 November 2026. The expansion now includes five Auth layouts, seven Footer layouts and category collections.
 

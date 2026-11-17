@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const evidence = process.env.DOCS_EVIDENCE_DIR ?? "P:/codex-tmp/orangeui-main/docs-navigation";
+const evidence = process.env.DOCS_EVIDENCE_DIR ?? "P:/codex-tmp/weakui-main/docs-navigation";
 
 // The caller starts the verified production build before running this suite.
 export default defineConfig({

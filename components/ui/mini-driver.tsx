@@ -16,7 +16,7 @@ export type MiniDriverProps = AppearanceProps & {
   autoGestures?: boolean; paused?: boolean; onPausedChange?: (paused: boolean) => void; showControls?: boolean;
 };
 
-export function MiniDriver({ size = 280, seed = "orangeui:driver", config, colors, parts, helmet, interactive = true, blink = true, onWave, autoGestures = true, paused, onPausedChange, showControls = false, appearance = "polished", className, "aria-label": label = "Miniature motorsport driver" }: MiniDriverProps) {
+export function MiniDriver({ size = 280, seed = "weakui:driver", config, colors, parts, helmet, interactive = true, blink = true, onWave, autoGestures = true, paused, onPausedChange, showControls = false, appearance = "polished", className, "aria-label": label = "Miniature motorsport driver" }: MiniDriverProps) {
   const id = useId(), host = useRef<HTMLSpanElement>(null);
   const [reaction, setReaction] = useState(0);
   const [localPaused, setLocalPaused] = useState(false), isPaused = paused ?? localPaused;

@@ -6,7 +6,7 @@ for (const width of [320,390,768,1440]) for (const theme of ["light","dark"]) {
   test(`portfolio composition at ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[]=[]; page.on("pageerror",error=>errors.push(error.message));
     await page.setViewportSize({ width,height:1000 });
-    await page.addInitScript(value=>localStorage.setItem("orangeui-palette",value),theme);
+    await page.addInitScript(value=>localStorage.setItem("weakui-palette",value),theme);
     await page.goto("/portfolio");
     await expect(page.locator(".portfolio-footer")).toBeVisible();
     await expect(page.locator(".portfolio-banner")).toHaveAttribute("data-theme",theme);
@@ -94,7 +94,7 @@ test("touch restarts the visible truck and keeps its journey running", async({br
 });
 for(const width of [320,390,768,1440]) for(const theme of ["light","dark"]) test(`standalone footer and truck at ${width}px in ${theme}`,async({page})=>{
   await page.setViewportSize({width,height:1000});
-  await page.addInitScript(value=>localStorage.setItem("orangeui-palette",value),theme);
+  await page.addInitScript(value=>localStorage.setItem("weakui-palette",value),theme);
   for(const slug of ["portfolio-footer","animated-truck"]) {
     await page.goto(`/components/${slug}`);
     const live=page.getByTestId("live-demo"), truck=live.locator(".portfolio-truck"), image=truck.locator("img");
@@ -161,7 +161,7 @@ test("player artwork, played-only progress, crystal audio and character interact
 for(const width of [320,390,768,1440]) for(const theme of ["light","dark"]) test(`revised artwork at ${width}px in ${theme}`,async({page})=>{
   const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
   await page.setViewportSize({width,height:1000});await page.emulateMedia({reducedMotion:"reduce"});
-  await page.addInitScript(value=>localStorage.setItem("orangeui-palette",value),theme);
+  await page.addInitScript(value=>localStorage.setItem("weakui-palette",value),theme);
   for(const slug of ["wave-player","vinyl-player","audio-orb","emberling","helmet","liquid-metal"]){
     await page.goto(`/components/${slug}`);await expect(page.locator("[data-main-preview]")).toBeVisible();
     if(slug==="liquid-metal" || slug==="audio-orb") await expect(page.locator(".shader-canvas").first()).toHaveAttribute("data-renderer","webgl2");

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { STICKER_PACKAGE_DOWNLOAD, STICKER_PACKAGE_INSTALL } from "../../lib/sticker-package";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, Search, X, ArrowUpRight, SlidersHorizontal, MousePointer2, LayoutGrid, RotateCcw } from "lucide-react";
 import { Sticker, STICKERS, STICKER_CATEGORIES, getSticker, stickerSvg, type StickerName, type StickerCategory } from "../ui/sticker-pack";
@@ -19,7 +20,7 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 export function StickerGallery() {
   const origin = useSyncExternalStore(subscribeOrigin, () => window.location.origin, () => "http://localhost:3000");
-  const install = "npm install orangeui-stickers@0.1.2";
+  const install = STICKER_PACKAGE_INSTALL;
   const registryInstall = `npx shadcn@latest add "${origin}/r/sticker-pack.json?style=polished"`;
   const inspector = useRef<HTMLElement>(null), selectedControl = useRef<HTMLButtonElement | null>(null), playgroundControl = useRef<HTMLButtonElement>(null);
   const previewBoard = useRef<HTMLButtonElement>(null);
@@ -71,7 +72,7 @@ export function StickerGallery() {
   const svgDownload = () => { downloadBlob(new Blob([stickerSvg(selected, options.size, options.finish)], { type: "image/svg+xml" }), `${selected}-${options.finish}.svg`); setStatus(`${current.title} SVG downloaded.`); };
   return <div className="sticker-gallery">
     <header className="sticker-gallery-intro">
-      <div><h1 onPointerEnter={() => setTitleActive(true)} onPointerLeave={() => setTitleActive(false)}>A little sticker. <span>A lot of <WiggleText className="sticker-title-wiggle" strength={.9} speed={160} paused={!titleActive}>character.</WiggleText></span></h1><p>{STICKERS.length} originals. Sharp or playful. Make them yours.</p><a className="sticker-source-link" href="/api/stickers" download="orangeui-stickers.zip"><Download size={14} aria-hidden="true" /> All SVGs</a></div>
+      <div><h1 onPointerEnter={() => setTitleActive(true)} onPointerLeave={() => setTitleActive(false)}>A little sticker. <span>A lot of <WiggleText className="sticker-title-wiggle" strength={.9} speed={160} paused={!titleActive}>character.</WiggleText></span></h1><p>{STICKERS.length} originals. Sharp or playful. Make them yours.</p><a className="sticker-source-link" href="/api/stickers" download="weakui-stickers.zip"><Download size={14} aria-hidden="true" /> All SVGs</a></div>
       <div className="sticker-fan" aria-label="Try the featured stickers">{featured.map((name, i) => <Sticker key={name} name={name} size={76} rotate={[-17, 9, -5, 14, -10][i]} finish={options.finish} interactive />)}</div>
     </header>
     <div className="sticker-workspace-bar"><div className="sticker-view-tabs" role="group" aria-label="Sticker workspace"><span className="sticker-collection-label"><LayoutGrid size={15} aria-hidden="true" /> Collection <span>{STICKERS.length}</span></span><button ref={playgroundControl} type="button" className="sticker-open-playground" onClick={() => setView("playground")}><MousePointer2 size={15} aria-hidden="true" /> Playground <ArrowUpRight size={14} aria-hidden="true" /></button></div><div className="sticker-finish-choice" role="group" aria-label="Artwork finish">{(["sharp", "playful"] as const).map(finish => <button type="button" key={finish} aria-pressed={options.finish === finish} onClick={() => update({ finish })}>{finish === "sharp" ? "Sharp" : "Playful"}</button>)}</div></div>
@@ -88,7 +89,7 @@ export function StickerGallery() {
         </div></aside></div>
     </div>
     <StickerPlayground name={selected} finish={options.finish} options={options} expanded={view === "playground"} onClose={closePlayground} />
-    <section className="sticker-install" aria-label="Install the sticker package"><div><h2>Take them with you.</h2><p>A real npm package, with React components, TypeScript types, and standalone CSS. MIT licensed. No Next.js or Tailwind required.</p><a className="sticker-package-download" href="/downloads/orangeui-stickers-0.1.2.tgz" download>Download npm package <Download size={14} aria-hidden="true" /></a></div><div><div className="sticker-install-command"><code>{install}</code><button type="button" aria-label="Copy sticker installation command" onClick={() => copy(install, "Installation")}>{copied === "Installation" ? <Check size={16} /> : <Copy size={16} />}</button></div><p>Install from npm. Import from <code>orangeui-stickers</code> and include <code>orangeui-stickers/styles.css</code>.</p><details className="sticker-registry-install"><summary>Prefer to own the source?</summary><div className="sticker-install-command"><code>{registryInstall}</code><button type="button" aria-label="Copy source installation command" onClick={() => copy(registryInstall, "Source installation")}><Copy size={16} /></button></div><p><a href="/api/components/sticker-pack?style=polished" download>Download React source ZIP</a></p></details></div></section>
+    <section className="sticker-install" aria-label="Install the sticker package"><div><h2>Take them with you.</h2><p>A React package with TypeScript types and standalone CSS. MIT licensed. No Next.js or Tailwind required.</p><a className="sticker-package-download" href={STICKER_PACKAGE_DOWNLOAD} download>Download npm package <Download size={14} aria-hidden="true" /></a></div><div><div className="sticker-install-command"><code>{install}</code><button type="button" aria-label="Copy sticker installation command" onClick={() => copy(install, "Installation")}>{copied === "Installation" ? <Check size={16} /> : <Copy size={16} />}</button></div><p>Import from <code>weakui-stickers</code> and include <code>weakui-stickers/styles.css</code>.</p><details className="sticker-registry-install"><summary>Prefer to own the source?</summary><div className="sticker-install-command"><code>{registryInstall}</code><button type="button" aria-label="Copy source installation command" onClick={() => copy(registryInstall, "Source installation")}><Copy size={16} /></button></div><p><a href="/api/components/sticker-pack?style=polished" download>Download React source ZIP</a></p></details></div></section>
     {editorOpen && <StickerEditorDialog name={selected} options={options} onChange={setOptions} onClose={() => setEditorOpen(false)} onPlayground={() => { setEditorOpen(false); setView("playground"); }} />}
   </div>;
 }

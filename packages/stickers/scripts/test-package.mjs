@@ -77,7 +77,7 @@ const motion: StickerMotion = "wiggle";
 export const example = <Sticker name={name} finish={finish} motion={motion} duration={700} intensity={1.2} shadow interactive />;
 export const named = <OrbitSnailSticker size={96} rotate={-8} />;
 // @ts-expect-error Unknown artwork is rejected by the package's name union.
-export const invalid = <Sticker name="not-an-orangeui-sticker" />;
+export const invalid = <Sticker name="not-an-weakui-sticker" />;
 `);
 const options = {
   strict: true, skipLibCheck: true, noEmit: true, esModuleInterop: true,

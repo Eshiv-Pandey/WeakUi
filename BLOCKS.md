@@ -1,6 +1,6 @@
 # Original page blocks
 
-oRangeUi includes 42 original blocks across 28 categories, including two composed templates. Start at `/blocks`, choose a category, and compare its working examples at `/blocks/category/<slug>`. Every entry has a live preview, typed prop documentation, source-file browsing, a complete ZIP and a shadcn-compatible registry command.
+WeakUi includes 42 original blocks across 28 categories, including two composed templates. Start at `/blocks`, choose a category, and compare its working examples at `/blocks/category/<slug>`. Every entry has a live preview, typed prop documentation, source-file browsing, a complete ZIP and a shadcn-compatible registry command.
 
 Auth has five distinct layouts and Footer has seven. Other categories have one to three examples; five layouts per category have not been completed.
 
@@ -98,7 +98,7 @@ The existing recovery pages and pavilion footer now appear under Blocks, retaini
 
 ## Installation and integration
 
-Copy the installation command from a block page. It uses `/r/block-<slug>.json` and installs into the project-root `orangeui/` namespace. Keep its folders together. The example and all local dependencies are included. Registry installation embeds fonts, artwork and sample photographs as data URLs; retain the included licenses and allow the corresponding `font-src` and `img-src` data URLs in a restricted CSP.
+Copy the installation command from a block page. It uses `/r/block-<slug>.json` and installs into the project-root `weakui/` namespace. Keep its folders together. The example and all local dependencies are included. Registry installation embeds fonts, artwork and sample photographs as data URLs; retain the included licenses and allow the corresponding `font-src` and `img-src` data URLs in a restricted CSP.
 
 ZIP downloads at `/api/blocks/<slug>` include original React/TypeScript source, imported styles, local dependencies, fonts, demonstration photographs, an example and a README. Merge the included `public/` directory into your application. The CSS imports are included; Tailwind is not required. Read text files through `/api/blocks/<slug>?format=source`.
 
@@ -114,7 +114,7 @@ The category shell inherits the existing Geist typography, orange actions, seman
 
 Auth-specific materials, footer typography and artwork, and the moved scene palettes remain scoped to their examples. These additions preserve the shared palette, type ramp, appearance rules and design-system documents. Footer artwork and font notices are documented in [FOOTERS.md](FOOTERS.md).
 
-Efferd and the current Watermelon UI site at `https://ui.watermelon.sh/` informed the section coverage and discovery flow. Public Pinterest previews informed spacing and workspace hierarchy. Their source, components, copy and artwork were not used. The compositions and demonstration content were authored for oRangeUi.
+Efferd and the current Watermelon UI site at `https://ui.watermelon.sh/` informed the section coverage and discovery flow. Public Pinterest previews informed spacing and workspace hierarchy. Their source, components, copy and artwork were not used. The compositions and demonstration content were authored for WeakUi.
 
 ## Verification
 

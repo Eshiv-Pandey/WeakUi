@@ -9,7 +9,7 @@ const sharedProps: ComponentDefinition["props"] = [
   { name: "theme / appearance / label / className", type: "CreativeTheme / Appearance / string / string", defaultValue: "auto / polished / Component name / Not set", description: "Library presentation, accessible image description and an additional outer class. Material colors stay independent of page theme." },
 ];
 const notes = [
-  "Original geometry and GLSL authored for oRangeUi. Public React Bits previews informed the effect categories; no React Bits implementation or asset is included.",
+  "Original geometry and GLSL authored for WeakUi. Public React Bits previews informed the effect categories; no React Bits implementation or asset is included.",
   "Uses the local ShaderCanvas lifecycle: one frame loop per surface, bounded render resolution, offscreen and hidden-tab suspension, reduced-motion still frames, context-loss fallback and cleanup on unmount.",
   "Static original SVG fallback artwork is server-rendered and remains usable without JavaScript or WebGL. Foreground content is ordinary React markup, never captured in the shader.",
 ];

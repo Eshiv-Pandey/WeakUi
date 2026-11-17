@@ -12,7 +12,7 @@ React developers exploring, customizing and installing reusable interface compon
 
 ## Product Purpose
 
-oRangeUi is a React and TypeScript component library with working demonstrations, editable artwork, visual effects, accessible controls and downloadable source. Visitors can try components, change their settings and bring the source into a project.
+WeakUi is a React and TypeScript component library with working demonstrations, editable artwork, visual effects, accessible controls and downloadable source. Visitors can try components, change their settings and bring the source into a project.
 
 ## Capabilities and Constraints
 
@@ -24,7 +24,7 @@ oRangeUi is a React and TypeScript component library with working demonstrations
 
 ## Brand Commitments
 
-Keep the oRangeUi name and existing orange pixel logo. The owner approved the supplied landscape reference for the new landing page, a floating glass playground dock, and a clearer editor with its own visual identity. Preserve the previous landing as a working fallback.
+Keep the WeakUi name and existing orange pixel logo. The owner approved the supplied landscape reference for the new landing page, a floating glass playground dock, and a clearer editor with its own visual identity. Preserve the previous landing as a working fallback.
 
 ## Evidence on Hand
 

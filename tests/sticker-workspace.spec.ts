@@ -205,7 +205,7 @@ test("one capture batch: compact clean surfaces in both themes and short phones"
   const accessibility: unknown[] = [], errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
   for (const theme of ["light", "dark"]) for (const [width, height] of [[1536,772], [1440,900], [390,844], [320,780], [320,568]]) {
     const prefix = `${width}-${height}-${theme}`; await page.setViewportSize({ width, height });
-    await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     await page.goto("/stickers"); await expect(page.locator(".sticker-card")).toHaveCount(70); await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     if (width === 320 && height === 568) await withinViewport(page.locator(".sticker-card").first(), page);

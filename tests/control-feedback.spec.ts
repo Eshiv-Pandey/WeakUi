@@ -15,7 +15,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
   test(`controls and toast clear the dock at ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     for (const slug of slugs) {
       await page.goto(`/components/${slug}`);
       const live = page.getByTestId("live-demo"); await expect(live).toBeVisible();

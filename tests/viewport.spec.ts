@@ -17,7 +17,7 @@ for (const viewport of viewports) for (const appearance of APPEARANCE_VALUES) fo
     test.setTimeout(Math.max(180_000, checkedComponents.length * 15_000));
     const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
     await page.setViewportSize(viewport);
-    await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+    await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
     const folder = `out/iteration/viewports/${viewport.width}x${viewport.height}/${appearance}-${theme}`;
     await mkdir(folder, { recursive: true });
     const errors: string[] = [];

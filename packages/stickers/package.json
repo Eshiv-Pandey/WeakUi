@@ -1,5 +1,5 @@
 {
-  "name": "orangeui-stickers",
+  "name": "weakui-stickers",
   "version": "0.1.2",
   "description": "Original colorful SVG stickers for React, with sharp and playful finishes and configurable click motion.",
   "license": "MIT",
@@ -37,11 +37,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Eshiv-Pandey/OranGe-Ui.git",
+    "url": "git+https://github.com/Eshiv-Pandey/WeakUi.git",
     "directory": "packages/stickers"
   },
-  "homepage": "https://github.com/Eshiv-Pandey/OranGe-Ui/tree/feat/stickers-50/packages/stickers",
-  "keywords": ["react", "stickers", "svg", "motion", "typescript", "orangeui"],
+  "homepage": "https://github.com/Eshiv-Pandey/WeakUi/tree/main/packages/stickers",
+  "keywords": ["react", "stickers", "svg", "motion", "typescript", "weakui"],
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"

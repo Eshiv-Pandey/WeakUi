@@ -19,7 +19,7 @@ from PIL import Image, PngImagePlugin
 
 def provenance(path, description):
     return (
-        'Origin: Owner-supplied landscape reference for orange UI, 1 November 2026.\n'
+        'Origin: Owner-supplied landscape reference for WeakUi, 1 November 2026.\n'
         'Source dimensions: 1199 x 805. Original artwork rights remain with its owner.\n'
         'No image generation service was used.\n'
         f'Asset: {path.name}\nProcessing: {description}\n'

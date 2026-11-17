@@ -13,15 +13,15 @@ describe("portable sticker playground exports", () => {
     const result = ts.transpileModule(source, { fileName: "MyStickerCanvas.tsx", compilerOptions: { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext }, reportDiagnostics: true });
     expect(parsed.statements.length).toBeGreaterThan(2);
     expect(result.diagnostics?.filter(diagnostic => diagnostic.category === ts.DiagnosticCategory.Error)).toEqual([]);
-    expect(source).toContain('from "orangeui-stickers"');
-    expect(source).toContain('import "orangeui-stickers/styles.css"');
+    expect(source).toContain('from "weakui-stickers"');
+    expect(source).toContain('import "weakui-stickers/styles.css"');
     expect(source).toContain('height = "100dvh"');
     expect(source).toContain('height?: CSSProperties["height"]');
     expect(source).not.toContain('aspectRatio:');
     expect(source).toContain('left: "32.5%", top: "44%", width: "20%"');
     expect(source).toContain('motion="wiggle" duration={900} intensity={1.5} shadow={false} interactive');
     expect(source.indexOf('name="woven-heart"')).toBeLessThan(source.indexOf('name="side-b-vinyl"'));
-    expect(source).not.toMatch(/next\/|\.\/orangeui|(?:NaN|Infinity)/);
+    expect(source).not.toMatch(/next\/|\.\/weakui|(?:NaN|Infinity)/);
   });
 
   it("creates a dependency-free HTML document with the same SVGs and click settings", () => {

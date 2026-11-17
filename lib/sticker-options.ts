@@ -13,5 +13,5 @@ export function stickerMotionExtent(options: StickerOptions): number {
   }));
 }
 export function stickerReactCode(name: StickerName, options: StickerOptions) {
-  return `import { Sticker } from "orangeui-stickers";\nimport "orangeui-stickers/styles.css";\n\n<Sticker\n  name="${name}"\n  finish="${options.finish}"\n  size={${options.size}}\n  rotate={${options.rotate}}\n  motion="${options.motion}"\n  duration={${options.duration}}\n  intensity={${options.intensity}}\n  shadow={${options.shadow}}\n  interactive\n/>`;
+  return `import { Sticker } from "weakui-stickers";\nimport "weakui-stickers/styles.css";\n\n<Sticker\n  name="${name}"\n  finish="${options.finish}"\n  size={${options.size}}\n  rotate={${options.rotate}}\n  motion="${options.motion}"\n  duration={${options.duration}}\n  intensity={${options.intensity}}\n  shadow={${options.shadow}}\n  interactive\n/>`;
 }

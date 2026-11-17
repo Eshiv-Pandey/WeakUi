@@ -52,12 +52,12 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
     const frame = requestAnimationFrame(() => { if (resetEntryScroll.current && !window.location.hash) toTop(); });
     window.addEventListener("pageshow", enter);
     window.addEventListener("popstate", restore);
-    window.addEventListener("orangeui:open-playground", enter);
+    window.addEventListener("weakui:open-playground", enter);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pageshow", enter);
       window.removeEventListener("popstate", restore);
-      window.removeEventListener("orangeui:open-playground", enter);
+      window.removeEventListener("weakui:open-playground", enter);
       history.scrollRestoration = previousRestoration;
     };
   }, [component.slug]);
@@ -69,7 +69,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
     document.getElementById("component-api")?.scrollIntoView({ block: "start", behavior: "instant" });
   }
   async function copyText(kind: "code" | "prompt" | "install") {
-    const text = kind === "install" ? install : kind === "code" ? code : `Use the oRangeUi ${component.name} component in my React 19 and TypeScript project.\n\n${component.description}\n\nInstall it with:\n${install}\n\nUse appearance="${appearance}" and support light and dark palettes. Keep the component's keyboard behavior: ${component.keyboard}\n\nStart with this example and connect its callbacks to my application:\n\n${usage}\n\nRead ${origin}/components/${component.slug}?style=${appearance} for prop documentation.`;
+    const text = kind === "install" ? install : kind === "code" ? code : `Use the WeakUi ${component.name} component in my React 19 and TypeScript project.\n\n${component.description}\n\nInstall it with:\n${install}\n\nUse appearance="${appearance}" and support light and dark palettes. Keep the component's keyboard behavior: ${component.keyboard}\n\nStart with this example and connect its callbacks to my application:\n\n${usage}\n\nRead ${origin}/components/${component.slug}?style=${appearance} for prop documentation.`;
     try { await navigator.clipboard.writeText(text); setCopy(kind === "prompt" ? "Prompt copied to clipboard." : kind === "install" ? "Install command copied." : "Copied to clipboard."); setFallback(""); }
     catch { setFallback(text); setCopy("Copy unavailable. Select and copy the text below."); }
   }
@@ -104,7 +104,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
             </div>
             <div className="workspace-default-properties" hidden={inspectorView !== "api"}><p>{component.description}</p><dl>{component.props.map((prop) => <div key={prop.name}><dt><code>{prop.name}</code><span>{prop.defaultValue}</span></dt><dd>{prop.description}</dd></div>)}</dl><a href="#component-api" onClick={readDocumentation} className="workspace-try-hint">Full props and installation guide</a></div>
           </div>
-          <footer className="workspace-install"><div><h2>Install</h2><span>npm</span></div><button type="button" className="workspace-install-command" onClick={() => copyText("install")} aria-label={`Copy install command: ${install}`}><code>{install}</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M10 5V2H2v9h3" /></svg></button><div className="workspace-install-links"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`orangeui-${component.slug}.zip`}>Download source</a><button type="button" onClick={() => copyText("prompt")}>Copy prompt</button></div></footer>
+          <footer className="workspace-install"><div><h2>Install</h2><span>npm</span></div><button type="button" className="workspace-install-command" onClick={() => copyText("install")} aria-label={`Copy install command: ${install}`}><code>{install}</code><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M10 5V2H2v9h3" /></svg></button><div className="workspace-install-links"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}>Download source</a><button type="button" onClick={() => copyText("prompt")}>Copy prompt</button></div></footer>
         </aside>
       </section>
     </WorkbenchInspectorProvider>
@@ -112,8 +112,8 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
     {fallback && <label className="detail-copy-fallback">Text to copy<textarea readOnly value={fallback} rows={6} onFocus={(event) => event.currentTarget.select()} /></label>}
     <div id="component-api" className="workspace-documentation-intro"><h2>{component.displayName ?? component.name}</h2><p>{component.description}</p></div>
     <section className="detail-section">
-      <div className="detail-section-title"><h2>Add to your project.</h2><Button asChild variant="secondary"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`orangeui-${component.slug}.zip`}>Download source</a></Button></div>
-      <p>Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in an <code>orangeui/</code> folder so they stay together.</p>
+      <div className="detail-section-title"><h2>Add to your project.</h2><Button asChild variant="secondary"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}>Download source</a></Button></div>
+      <p>Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in an <code>weakui/</code> folder so they stay together.</p>
       <pre className="install-command" tabIndex={0}><code>{install}</code></pre><Button variant="secondary" appearance={appearance} onClick={() => copyText("install")}>Copy install command</Button>
       <p>The ZIP is also available with an <code>Example.tsx</code> and editable source folders.</p>
       <Link className="text-link" href={href("/docs")}>Full installation and theming guide</Link>

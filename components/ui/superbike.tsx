@@ -14,7 +14,7 @@ export type SuperbikeProps = AppearanceProps & {
   track?: boolean; rider?: boolean; theme?: "light" | "dark"; "aria-label"?: string; keyboardControls?: boolean;
 };
 
-export function Superbike({ size = 640, seed = "orangeui:superbike", config, livery, number, tireCompound, speed = .4, lean = 0, wheelie = false, track = true, rider = true, theme, keyboardControls = true, appearance = "polished", className, "aria-label": label }: SuperbikeProps) {
+export function Superbike({ size = 640, seed = "weakui:superbike", config, livery, number, tireCompound, speed = .4, lean = 0, wheelie = false, track = true, rider = true, theme, keyboardControls = true, appearance = "polished", className, "aria-label": label }: SuperbikeProps) {
   const id = useId(), ref = useRef<SVGSVGElement>(null);
   const base = config ? normalizeVehicleConfig(config) : generateVehicleConfig(seed);
   const value = normalizeVehicleConfig({ ...base, livery: { ...base.livery, ...livery }, number: number ?? base.number, tireCompound: tireCompound ?? base.tireCompound });

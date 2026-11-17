@@ -90,7 +90,7 @@ export function MorphIconsDemo({ appearance, thumbnail = false }: { appearance: 
     setStates(previous => ({ ...previous, [selected]: value }));
     setFeedback(""); setCopyFallback("");
   }
-  const reactCode = `import { MorphIcon } from "./orangeui/components/ui/morphing-icons";\n\n<MorphIcon\n  name="${selected}"\n  active={${active}}\n  size={${size}}\n  strokeWidth={${stroke}}\n  duration={${duration}}\n/>`;
+  const reactCode = `import { MorphIcon } from "./weakui/components/ui/morphing-icons";\n\n<MorphIcon\n  name="${selected}"\n  active={${active}}\n  size={${size}}\n  strokeWidth={${stroke}}\n  duration={${duration}}\n/>`;
   async function copyReact() {
     try { await navigator.clipboard.writeText(reactCode); setFeedback("React code copied."); setCopyFallback(""); }
     catch { setCopyFallback(reactCode); setFeedback("Select and copy the code below."); }

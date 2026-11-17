@@ -15,7 +15,7 @@ export type AvatarCharactersProps = AppearanceProps & {
 const colorLabels: Record<keyof MascotColors, string> = { body: "Body", accent: "Accent", background: "Background start", backgroundEnd: "Background end", eye: "Eyes" };
 
 /** Character identity is separate from transient chat state and pointer motion. */
-export function AvatarCharacters({ value, onChange, seed = "orangeui:character", appearance = "polished", className }: AvatarCharactersProps) {
+export function AvatarCharacters({ value, onChange, seed = "weakui:character", appearance = "polished", className }: AvatarCharactersProps) {
   const id = useId();
   const [state, setState] = useState<MascotState>("idle");
   const [interactive, setInteractive] = useState(true);
@@ -32,7 +32,7 @@ export function AvatarCharacters({ value, onChange, seed = "orangeui:character",
     try {
       const source = svg();
       const blob = format === "svg" ? new Blob([source], { type: "image/svg+xml" }) : await svgToPng(source, { width: 256 });
-      downloadArtwork(blob, `orangeui-character.${format}`);
+      downloadArtwork(blob, `weakui-character.${format}`);
       setFeedback(`${format.toUpperCase()} exported at 256 px.`);
     } catch { setFeedback(`Could not export ${format.toUpperCase()}. Try again or use SVG.`); }
   }

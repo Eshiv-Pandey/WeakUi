@@ -4,7 +4,7 @@
 
 Six Pinterest references and ten interaction patterns join the existing library. The current Avatar, AvatarGroup, AvatarEditor, CharacterAvatar and MascotAvatar remain unchanged. Human avatars receive a separate navigation category. The verified starting catalogue contains 85 entries; the earlier status prose says 86.
 
-| Request | oRangeUi component | Interaction and material |
+| Request | WeakUi component | Interaction and material |
 | --- | --- | --- |
 | [Flower playground](https://in.pinterest.com/pin/675188169180449251/) | BloomTrail | Small colored flowers follow a pointer on a paper surface. Keyboard planting and clearing. |
 | [Human avatar reference](https://in.pinterest.com/pin/667799451037833042/) | HumanAvatar | Original black-ink sticker portraits with editable hair, expression, skin, glasses and accent. No reference characters are reproduced. |

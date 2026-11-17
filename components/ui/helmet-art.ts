@@ -45,7 +45,7 @@ export function artworkDimension(size: number, fallback: number): number {
 }
 
 /** Deterministic fictional helmet identity. No reference designs, marks or names. */
-export function generateHelmetConfig(seed: string | number = "orangeui:helmet"): HelmetConfig {
+export function generateHelmetConfig(seed: string | number = "weakui:helmet"): HelmetConfig {
   const hash = motorsportSeed(seed);
   return { version: 1, number: String(200 + hash % 700), colors: { ...HELMET_PALETTES[hash % HELMET_PALETTES.length].colors }, parts: { pattern: HELMET_PATTERNS[(hash >>> 5) % 3], finish: HELMET_FINISHES[(hash >>> 9) % 3], vents: true, visorOpen: false } };
 }

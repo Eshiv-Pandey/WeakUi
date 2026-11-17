@@ -42,7 +42,7 @@ it("ships portable source, scoped styles and typed docs for every public appeara
       for (const card of ADAPTIVE_CARD_SPECS) {
         const file = "components/ui/" + card.slug + ".tsx";
         expect(zip[file], file + " remains a combined input dependency").toBeDefined();
-        expect(registry.files.some(item => item.path === "orangeui/" + file)).toBe(true);
+        expect(registry.files.some(item => item.path === "weakui/" + file)).toBe(true);
       }
     }
   }

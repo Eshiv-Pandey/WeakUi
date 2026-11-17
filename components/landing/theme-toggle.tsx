@@ -22,6 +22,6 @@ export function ThemeToggle() {
   return <Button variant="ghost" className="theme-toggle" aria-label="Dark mode" aria-pressed={dark} onClick={() => {
     const theme = dark ? "light" : "dark";
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("orangeui-palette", theme); } catch { /* Storage can be unavailable in private browsing. */ }
+    try { localStorage.setItem("weakui-palette", theme); } catch { /* Storage can be unavailable in private browsing. */ }
   }}><Icon name={dark ? "moon" : "sun"} /></Button>;
 }

@@ -1,4 +1,4 @@
-# oRangeUi revamp direction
+# WeakUi revamp direction
 
 Status: implemented and verified, 26 October 2026. The original analysis and design direction from 25 October are retained below. See `STATUS.md` for the completion evidence and final screenshots.
 

@@ -2,7 +2,7 @@
 
 Status: complete and verified, 31 October 2026. This is the eight-task follow-up after the earlier 17-component rework.
 
-1. Move the oRangeUi logo, collapse control and Search docs into a fixed sidebar header. Scroll navigation independently, retain a compact collapsed rail and provide mobile navigation.
+1. Move the WeakUi logo, collapse control and Search docs into a fixed sidebar header. Scroll navigation independently, retain a compact collapsed rail and provide mobile navigation.
 2. Make AnimeFire discoverable, configurable and visually appropriate in all five appearances, including source downloads.
 3. Give SeasonTree the same five-appearance support without losing seasons, wind, falling leaves or pause.
 4. Redraw Superbike as a detailed side-on racing motorcycle following the two supplied references, without their branding. Preserve editable livery, motion and exports.
@@ -11,7 +11,7 @@ Status: complete and verified, 31 October 2026. This is the eight-task follow-up
 7. Add punchier palettes to the bike, car, helmet, mascots and related artwork while retaining custom colors.
 8. Expand CharacterAvatar variety and improve facial, hair and clothing definition with punchier colors.
 
-The five supplied images are available locally and remain private reference material. Preserve the established oRangeUi identity and all existing public APIs unless an additive API is needed.
+The five supplied images are available locally and remain private reference material. Preserve the established WeakUi identity and all existing public APIs unless an additive API is needed.
 
 Verification must include behavior and export checks for changed components, all five appearances for the tree and fire, desktop/mobile sidebar behavior, keyboard and reduced-motion behavior, visual comparison against the references, source portability, lint, TypeScript and a production build. Record exact results here and in STATUS.md, then commit and ordinarily push verified changes.
 

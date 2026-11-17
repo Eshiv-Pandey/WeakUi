@@ -14,7 +14,7 @@ export type OpenWheelCarProps = AppearanceProps & {
   theme?: "light" | "dark"; "aria-label"?: string; keyboardControls?: boolean;
 };
 
-export function OpenWheelCar({ size = 640, seed = "orangeui:open-wheel", config, livery, number, tireCompound, speed = .45, track = true, theme, keyboardControls = true, appearance = "polished", className, "aria-label": label = "Open-wheel car on a scrolling track" }: OpenWheelCarProps) {
+export function OpenWheelCar({ size = 640, seed = "weakui:open-wheel", config, livery, number, tireCompound, speed = .45, track = true, theme, keyboardControls = true, appearance = "polished", className, "aria-label": label = "Open-wheel car on a scrolling track" }: OpenWheelCarProps) {
   const id = useId(), ref = useRef<SVGSVGElement>(null);
   const base = config ? normalizeVehicleConfig(config) : generateVehicleConfig(seed);
   const value = normalizeVehicleConfig({ ...base, livery: { ...base.livery, ...livery }, number: number ?? base.number, tireCompound: tireCompound ?? base.tireCompound });

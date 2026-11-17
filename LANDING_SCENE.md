@@ -1,6 +1,6 @@
 ﻿# Forest landing scene
 
-The homepage uses the owner's forest painting with a real orange replacing the red sun. HTML navigation, the `orange UI` heading and `Components with a little more warmth.` tagline retain their layout. `/classic` preserves the earlier library landing. No visible pause control or Get Started action appears on `/`.
+The homepage uses the owner's forest painting with a real orange replacing the red sun. HTML navigation, the `WeakUi` heading and `Components with a little more warmth.` tagline retain their layout. `/classic` preserves the earlier library landing. No visible pause control or Get Started action appears on `/`.
 
 ## Implementation
 

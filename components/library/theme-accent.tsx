@@ -4,19 +4,19 @@ import { useEffect, useSyncExternalStore } from "react";
 import { accentTokens, DEFAULT_ACCENT, normalizeAccent } from "../../lib/theme";
 
 let temporaryAccent: string | undefined;
-function readAccent() { if (temporaryAccent) return temporaryAccent; try { return normalizeAccent(localStorage.getItem("orangeui-accent")); } catch { return DEFAULT_ACCENT; } }
+function readAccent() { if (temporaryAccent) return temporaryAccent; try { return normalizeAccent(localStorage.getItem("weakui-accent")); } catch { return DEFAULT_ACCENT; } }
 function subscribe(notify: () => void) {
-  const storage = (event: StorageEvent) => { if (event.key && event.key !== "orangeui-accent") return; temporaryAccent = undefined; notify(); };
-  window.addEventListener("orange-accent", notify); window.addEventListener("storage", storage);
-  return () => { window.removeEventListener("orange-accent", notify); window.removeEventListener("storage", storage); };
+  const storage = (event: StorageEvent) => { if (event.key && event.key !== "weakui-accent") return; temporaryAccent = undefined; notify(); };
+  window.addEventListener("weakui-accent", notify); window.addEventListener("storage", storage);
+  return () => { window.removeEventListener("weakui-accent", notify); window.removeEventListener("storage", storage); };
 }
 export function useAccent() { return useSyncExternalStore(subscribe, readAccent, () => DEFAULT_ACCENT); }
 export function setAccent(value: string) {
   const accent = normalizeAccent(value);
   let saved = true;
-  try { localStorage.setItem("orangeui-accent", accent); temporaryAccent = undefined; }
+  try { localStorage.setItem("weakui-accent", accent); temporaryAccent = undefined; }
   catch { temporaryAccent = accent; saved = false; }
-  window.dispatchEvent(new Event("orange-accent"));
+  window.dispatchEvent(new Event("weakui-accent"));
   return saved;
 }
 

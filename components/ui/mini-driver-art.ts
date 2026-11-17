@@ -9,7 +9,7 @@ export type MiniDriverParts = { suit: typeof DRIVER_SUITS[number]; boots: typeof
 export type MiniDriverConfig = { version: 1; helmet: HelmetConfig; colors: MiniDriverColors; parts: MiniDriverParts };
 export type MiniDriverRenderOptions = { appearance?: Appearance; portable?: boolean };
 
-export function generateMiniDriverConfig(seed: string | number = "orangeui:driver"): MiniDriverConfig {
+export function generateMiniDriverConfig(seed: string | number = "weakui:driver"): MiniDriverConfig {
   const hash = motorsportSeed(seed), helmet = generateHelmetConfig(`${seed}:helmet`);
   return { version: 1, helmet, colors: { suit: helmet.colors.stripe, panels: helmet.colors.shell, gloves: helmet.colors.stripeAlt, boots: helmet.colors.trim, zip: helmet.colors.stripeAlt }, parts: { suit: DRIVER_SUITS[(hash >>> 3) % 3], boots: DRIVER_BOOTS[(hash >>> 7) % 2], belt: true } };
 }

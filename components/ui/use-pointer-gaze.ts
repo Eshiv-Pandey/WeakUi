@@ -7,7 +7,7 @@ import { useMotionActivity, type MotionElement, type MotionStatus, type MotionFr
 export type { PointerGazeOptions } from "./pointer-gaze";
 
 /** Shared pointer gaze with no per-frame React state or renders. */
-export function usePointerGaze<T extends MotionElement>(ref: RefObject<T | null>, { seed = "orangeui:gaze", interactive = true, blink = true, paused = false, onFrame }: PointerGazeOptions & { paused?: boolean; onFrame?: (frame: MotionFrame) => void } = {}) {
+export function usePointerGaze<T extends MotionElement>(ref: RefObject<T | null>, { seed = "weakui:gaze", interactive = true, blink = true, paused = false, onFrame }: PointerGazeOptions & { paused?: boolean; onFrame?: (frame: MotionFrame) => void } = {}) {
   const state = useRef(createPointerGaze(seed));
   const options = useRef({ interactive, blink, paused });
   const status = useRef<MotionStatus>("paused");

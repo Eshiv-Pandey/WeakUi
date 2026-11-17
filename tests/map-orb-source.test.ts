@@ -33,7 +33,7 @@ for (const slug of ["agent-map", "glyph-orb"]) it(`${slug} installs portable com
   const files = Object.fromEntries(registry.files.map(file => [file.target.replace(/^~\//, ""), file.content]));
   expect(registry.files.some(file => file.target.endsWith(`styles/${slug}.css`))).toBe(true);
   for (const file of registry.files) expect(file.content).not.toMatch(/from ["']@\//);
-  await compile(files, path.join(evidence, slug, "registry"), `orangeui/examples/${slug}.tsx`);
+  await compile(files, path.join(evidence, slug, "registry"), `weakui/examples/${slug}.tsx`);
   if (slug === "agent-map") {
     expect(bundle.dependencies).toContain("lucide-react");
     expect(strFromU8(bundle.files[component.file])).toContain("© OpenStreetMap contributors");

@@ -7,6 +7,7 @@ import { DOC_SECTIONS, OFFERING_LINKS, docsPrimitiveSections, docsNavigationGrou
 import { APPEARANCES } from "../ui/appearance";
 import { BlockSectionNav } from "./block-section-nav";
 import { DocsPreviewLink, DocsPreviewProvider } from "./docs-link-preview";
+import { DocsInstallationLabel, DocsOfferingIcon } from "./docs-navigation-motion";
 import { useLibrary } from "./library-shell";
 import "../../styles/docs-navigation.css";
 
@@ -25,7 +26,7 @@ const readExpansion = () => navigationExpansion;
 const serverExpansion = () => initialExpansion;
 export type DocsNavigationProps = { close?: () => void; query?: string };
 
-/** Setup, the four offerings, then component families in the same tree on every device. */
+/** Installation, the four offerings, then component families on every device. */
 export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   const pathname = usePathname(), hash = useSyncExternalStore(subscribeHash, readHash, () => "");
   const { href, appearance } = useLibrary(), id = useId();
@@ -33,36 +34,36 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   const searching = !!query.trim(), showingBlocks = pathname.startsWith("/blocks");
   const offerings = OFFERING_LINKS.filter(entry => matchesDocsEntry(entry, query));
   const groups = docsNavigationGroups.map(group => ({ ...group, entries: group.entries.filter(entry => matchesDocsEntry(entry, query)) })).filter(group => group.entries.length);
-  const setup = DOC_SECTIONS.filter(section => section.id !== "installation" && matchesDocsEntry({ ...section, href: `/docs#${section.id}`, description: "Getting started and setup" }, query));
+  const setup = DOC_SECTIONS.filter(section => section.id !== "installation" && matchesDocsEntry({ ...section, href: `/docs#${section.id}`, description: "Installation and getting started" }, query));
   const collections = APPEARANCES.filter(item => `${item.label} ${item.description} appearance`.toLowerCase().includes(query.toLowerCase().trim()));
 
   function navigationLink(entry: DocsNavigationEntry, offering = false) {
     const active = pathname === entry.href;
     const within = offering && (entry.id === "components" ? pathname.startsWith("/components") && pathname !== "/components/morphing-icons" : entry.id === "blocks" ? showingBlocks : active);
-    return <li key={entry.id}><DocsPreviewLink slug={entry.slug}><Link prefetch={false} href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{entry.label}</Link></DocsPreviewLink></li>;
+    return <li key={entry.id}><DocsPreviewLink slug={entry.slug}><Link prefetch={false} href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{offering && <DocsOfferingIcon offering={entry.id} />}<span>{entry.label}</span></Link></DocsPreviewLink></li>;
   }
-  function disclosure(key: string, label: string, count: number, active: boolean, children: ReactNode) {
+  function disclosure(key: string, label: string, count: number, active: boolean, children: ReactNode, installation = false) {
     const manual = expanded[key];
     const open = searching || (active && manual?.path !== pathname ? true : manual?.open ?? active);
     function change(next: boolean) {
       navigationExpansion = { ...navigationExpansion, [key]: { open: next, path: pathname } };
       expansionListeners.forEach(notify => notify());
     }
-    return <li className="docs-nav-group" key={key} data-open={open || undefined} data-active={active || undefined} onKeyDown={event => {
-      if (event.key === "Escape" && open && !searching) { event.preventDefault(); event.stopPropagation(); change(false); event.currentTarget.querySelector<HTMLButtonElement>(":scope > button")?.focus(); }
+    const controls = `${id}-${key}`;
+    const meta = <span className="docs-nav-group-meta" aria-hidden="true"><span className="docs-nav-count">{count}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 4 4 4-4 4" /></svg></span>;
+    const installationLink = installation && (pathname === "/docs" ? <a className="docs-nav-installation-link" href="#installation" onClick={close} aria-current={hash === "installation" ? "location" : undefined}><DocsInstallationLabel /></a> : <Link className="docs-nav-installation-link" prefetch={false} href={`${href("/docs")}#installation`} onClick={close}><DocsInstallationLabel /></Link>);
+    return <li className={`docs-nav-group${installation ? " docs-nav-installation" : ""}`} key={key} data-open={open || undefined} data-active={active || undefined} onKeyDown={event => {
+      if (event.key === "Escape" && open && !searching) { event.preventDefault(); event.stopPropagation(); change(false); event.currentTarget.querySelector<HTMLButtonElement>(".docs-nav-disclosure")?.focus(); }
     }}>
-      <button type="button" className="docs-nav-disclosure" aria-expanded={open} aria-controls={`${id}-${key}`} onClick={() => change(!open)}>
-        <span>{label}</span><span className="docs-nav-group-meta" aria-hidden="true"><span className="docs-nav-count">{count}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 4 4 4-4 4" /></svg></span>
-      </button>
-      <div id={`${id}-${key}`} className="docs-nav-group-links" hidden={!open}>{children}</div>
+      {installation ? <div className="docs-nav-installation-row">{installationLink}{count > 0 && <button type="button" className="docs-nav-disclosure docs-nav-installation-toggle" aria-label={`${open ? "Collapse" : "Expand"} installation sections`} aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}>{meta}</button>}</div> : <button type="button" className="docs-nav-disclosure" aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}><span>{label}</span>{meta}</button>}
+      <div id={controls} className="docs-nav-group-links" hidden={!open || count === 0}>{children}</div>
     </li>;
   }
   const resultCount = offerings.length + groups.reduce((count, group) => count + group.entries.length, 0) + setup.length + collections.length;
   return <DocsPreviewProvider><nav className="library-nav docs-navigation" aria-label="Component navigation">
     <ul className="docs-nav-setup">
       <li><Link className="docs-nav-start" prefetch={false} href={href("/docs")} onClick={close} aria-current={pathname === "/docs" && !hash ? "page" : undefined}>Getting started</Link></li>
-      <li><Link prefetch={false} href={`${href("/docs")}#installation`} onClick={close} aria-current={pathname === "/docs" && hash === "installation" ? "location" : undefined}>Installation</Link></li>
-      {!!setup.length && disclosure("setup", "Setup guide", setup.length, pathname === "/docs" && setup.some(section => section.id === hash), <ul>{setup.map(section => <li key={section.id}>{pathname === "/docs" ? <a href={`#${section.id}`} onClick={close} aria-current={hash === section.id ? "location" : undefined}>{section.label}</a> : <Link prefetch={false} href={`${href("/docs")}#${section.id}`} onClick={close}>{section.label}</Link>}</li>)}</ul>)}
+      {disclosure("installation", "Installation", setup.length, pathname === "/docs" && !!hash && DOC_SECTIONS.some(section => section.id === hash), <ul>{setup.map(section => <li key={section.id}>{pathname === "/docs" ? <a href={`#${section.id}`} onClick={close} aria-current={hash === section.id ? "location" : undefined}>{section.label}</a> : <Link prefetch={false} href={`${href("/docs")}#${section.id}`} onClick={close}>{section.label}</Link>}</li>)}</ul>, true)}
     </ul>
     {!!offerings.length && <div className="docs-nav-offerings" role="group" aria-label="Main offerings"><ul>{offerings.map(entry => navigationLink(entry, true))}</ul></div>}
     {showingBlocks && <BlockSectionNav query={query} pathname={pathname} close={close} />}

@@ -109,7 +109,7 @@ describe("Input", () => {
 
   it("supports typing, read only values, and disabled controls", async () => {
     const onChange = vi.fn();
-    render(<><Input label="Name" onChange={onChange} /><Input label="Fixed" value="oRangeUi" readOnly /><Input label="Unavailable" disabled /></>);
+    render(<><Input label="Name" onChange={onChange} /><Input label="Fixed" value="WeakUi" readOnly /><Input label="Unavailable" disabled /></>);
     await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Orange");
     expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Orange");
     expect(onChange).toHaveBeenCalledTimes(6);

@@ -32,16 +32,16 @@ function MotionFields({ preview }: { preview: ReturnType<typeof usePreviewOption
 function portraitPreset(seed: string | number, gender: "male" | "female" = "male") {
   const config = generateCharacterConfig(seed, gender);
   const generated = normalizeCharacterConfig(config);
-  return seed === "orangeui:portrait" ? normalizeCharacterConfig({ ...generated, colors: CHARACTER_PALETTES[0].colors, parts: { ...generated.parts, hair: "swept", glasses: "round", outfit: "jacket", facialHair: "none" } }) : generated;
+  return seed === "weakui:portrait" ? normalizeCharacterConfig({ ...generated, colors: CHARACTER_PALETTES[0].colors, parts: { ...generated.parts, hair: "swept", glasses: "round", outfit: "jacket", facialHair: "none" } }) : generated;
 }
 
 function helmetPreset(seed: string | number) {
   const config = generateHelmetConfig(seed);
-  return seed === "orangeui:helmet" ? normalizeHelmetConfig({ ...config, colors: HELMET_PALETTES[1].colors, parts: { ...config.parts, pattern: "bands", finish: "gloss" } }) : config;
+  return seed === "weakui:helmet" ? normalizeHelmetConfig({ ...config, colors: HELMET_PALETTES[1].colors, parts: { ...config.parts, pattern: "bands", finish: "gloss" } }) : config;
 }
 
 export function CharacterDemo({ appearance }: { appearance: Appearance }) {
-  const [seed, setSeed] = useState("orangeui:portrait");
+  const [seed, setSeed] = useState("weakui:portrait");
   const [config, setConfig] = useState(() => portraitPreset(seed));
   const preview = usePreviewOptions();
   const gender = config.parts.gender === "male" ? "male" : "female";
@@ -65,7 +65,7 @@ function HelmetColorsFields({ value, onChange }: { value: HelmetConfig; onChange
 }
 
 export function HelmetDemo({ appearance }: { appearance: Appearance }) {
-  const [seed, setSeed] = useState("orangeui:helmet");
+  const [seed, setSeed] = useState("weakui:helmet");
   const [config, setConfig] = useState(() => helmetPreset(seed));
   const preview = usePreviewOptions();
   return <ArtworkCustomizer value={config} onChange={setConfig} normalizeConfig={normalizeHelmetConfig} generateConfig={helmetPreset} seed={seed} appearance={appearance} filename="helmet" label="Customize your helmet" previewCaption="Follow the pointer. Click or press Space to flip the visor." renderPreview={(value, style) => <Helmet config={value} seed={seed} size={preview.size} interactive={preview.interactive} blink={preview.blink} visorOpen={value.parts.visorOpen} onVisorOpenChange={(visorOpen) => setConfig({ ...value, parts: { ...value.parts, visorOpen } })} appearance={style} />} configToSvg={(value, opts) => helmetToSvgString(value, 512, opts)} tabs={[
@@ -76,7 +76,7 @@ export function HelmetDemo({ appearance }: { appearance: Appearance }) {
 }
 
 export function MiniDriverDemo({ appearance }: { appearance: Appearance }) {
-  const [seed, setSeed] = useState("orangeui:driver");
+  const [seed, setSeed] = useState("weakui:driver");
   const [config, setConfig] = useState(() => generateMiniDriverConfig(seed));
   const preview = usePreviewOptions(310);
   return <ArtworkCustomizer value={config} onChange={setConfig} normalizeConfig={normalizeMiniDriverConfig} generateConfig={generateMiniDriverConfig} seed={seed} appearance={appearance} filename="mini-driver" exportWidth={480} label="Customize your driver" previewCaption="A wave, a thumbs up, a little company. Click the driver to say hi." renderPreview={(value, style) => <MiniDriver showControls config={value} seed={seed} size={preview.size} interactive={preview.interactive} blink={preview.blink} appearance={style} />} configToSvg={(value, opts) => miniDriverToSvgString(value, 640, opts)} tabs={[

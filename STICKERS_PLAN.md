@@ -1,10 +1,12 @@
 # Sticker workspace expansion
 
-Status: the fifth workspace refinement is complete with a fresh `ship` review and no material fixes. Production build, TypeScript, twenty-six focused unit tests, seven final browser checks, scoped ESLint, copy and whitespace checks passed. `orangeui-stickers@0.1.2` is published publicly as npm latest. Isolated registry installation passed and its exact SHA-512 integrity matches the tested public tarball. The earlier releases remain recorded as history.
+Status: the fifth workspace refinement is complete with a fresh `ship` review and no material fixes. Its production build, TypeScript, twenty-six focused unit tests, seven final browser checks, scoped ESLint, copy and whitespace checks passed. On November 17, `weakui-stickers@0.1.2` was published under the new name. Fresh isolated registry and tarball consumer checks passed with matching exact SHA-512 integrity. The gallery installs the verified versioned tarball.
+
+The dated release receipts below describe packages published before the WeakUi name change. They remain historical evidence and do not prove that the new package name is available from npm.
 
 ## Scope
 
-Keep the established seventy named designs and both playful and sharp finishes. The fifth pass refines recognition of Peace hand, Moka morning, Pocket play, Comet tail, Bubble tea, Infinity ribbon and Link knot with matching silhouettes and facets. Both finishes use precise painted geometry, black outlines and die-cut paper margins. Sharp retains saturated fills and the applicable facets. Preserve the existing oRangeUi neutral workspace and the right-side inspector.
+Keep the established seventy named designs and both playful and sharp finishes. The fifth pass refines recognition of Peace hand, Moka morning, Pocket play, Comet tail, Bubble tea, Infinity ribbon and Link knot with matching silhouettes and facets. Both finishes use precise painted geometry, black outlines and die-cut paper margins. Sharp retains saturated fills and the applicable facets. Preserve the existing WeakUi neutral workspace and the right-side inspector.
 
 Click motion remains bounce, wiggle, spin or none. Size, rotation, duration, intensity and shadow are editable. Hover or keyboard focus raises artwork eight pixels with a stronger short wiggle and optional soft elevated shadow; the legacy hoverPeel prop enables the same treatment on static artwork. Reduced motion and touch-only devices disable hover movement. The complete die-cut artwork stays within its exported SVG, with painted details contained by the silhouette. Search fields use one continuous focus border without a nested input outline.
 
@@ -19,7 +21,7 @@ Click motion remains bounce, wiggle, spin or none. Size, rotation, duration, int
 - Themed React/HTML/JSON radio choices support keyboard navigation. Copy/download retains each placement's finish and animation settings. React and self-contained HTML match the responsive full-viewport Preview; React accepts a height prop for embedding. JSON identifies viewport layout and keeps logical 960 x 600 size units.
 - `Sticker` and seventy named components ship through the existing source ZIP and registry workflows.
 - `/api/stickers`: seventy designs in both finishes (140 SVGs); `?finish=sharp` or `?finish=playful` selects one edition.
-- `orangeui-stickers@0.1.2`: publicly published npm latest with ESM, CommonJS, TypeScript and standalone CSS. Install with `npm install orangeui-stickers@0.1.2`. The tested tarball is also served at `/downloads/orangeui-stickers-0.1.2.tgz`, with matching registry integrity. The earlier `0.1.0` and `0.1.1` tarballs remain intact.
+- `weakui-stickers@0.1.2`: a verified versioned package with ESM, CommonJS, TypeScript and standalone CSS. Install using the gallery's tarball command or download `/downloads/weakui-stickers-0.1.2.tgz`. The earlier releases are preserved locally and their download addresses redirect to the renamed package.
 
 ## Package build and consumer verification
 
@@ -47,10 +49,10 @@ The final release check installs both the local tarball and the published regist
 - Seven focused unit files with twenty-four tests passed. Final scoped ESLint, copy and whitespace checks passed.
 - All six final production-browser tests passed with zero skips, unexpected results or flakiness in `out/iteration/stickers/browser-v4-report.json`. They cover all 140 transparent SVG exports and artwork bounds, ZIP/registry source delivery including contours, compact editor settings and exports, free edge placement, removal/undo, layer reordering, portable custom colors, fullscreen denial and exit behavior, scene persistence, focus restoration, hover wiggle and reduced motion.
 - Ninety captures cover nine surface states at 1536x772, 1440x900, 390x844, 320x780 and 320x568 in both palettes. Every decoded capture is valid in the local `stickers-v4/contact-sheets/capture-validity.json`. The accessibility record for the scanned gallery, editor and playground states is an empty violation list. The browser checks found no page errors.
-- `out/iteration/stickers/npm/package-report.json` records publicly published `orangeui-stickers@0.1.1`, seventy designs and both finishes, with passing isolated local and registry installation, ESM/CommonJS rendering, React/CSS bundling, Bundler declarations and both NodeNext declaration modes. The packed files include contour declarations. Registry and local tarballs have matching exact SHA-512 integrity. The release tarball is copied to `public/downloads/orangeui-stickers-0.1.1.tgz`.
+- The pre-rename 0.1.1 package report recorded seventy designs and both finishes, with passing isolated local and registry installation, ESM/CommonJS rendering, React/CSS bundling, Bundler declarations and both NodeNext declaration modes. The packed files included contour declarations. Registry and local tarballs had matching exact SHA-512 integrity.
 - The fresh reviewer returned `disposition: ship` at the v4 refinement scope with no material fixes. `.impeccable/review/stickers-v4/final-review.md` records inspection of the saved five-viewport render matrix, the all-140 artwork sheet and primary source samples with supplied functional evidence. The reviewer ran no browser, build or recapture and claimed no comp-based score. The v3 verdict below belongs to the prior pass.
 - The documenter preserved `DESIGN.md`, `.impeccable/design.json` and shared token files. All forty normative frontmatter colors still match the sidecar's canonical metadata. Existing document/sidecar coverage drift remains local and unrepaired; sticker colors, geometry, motion and compact layout values stay scoped to this surface.
-- After npm sign-in completed, `orangeui-stickers@0.1.1` publication succeeded as public latest. The registry briefly returned 404 while processing the release, then returned 200. The final `--release --registry` consumer check passed, including fresh registry installation and an exact local/registry SHA-512 match.
+- After npm sign-in completed, the pre-rename 0.1.1 publication succeeded as public latest. The registry briefly returned 404 while processing the release, then returned 200. The final `--release --registry` consumer check passed, including fresh registry installation and an exact local/registry SHA-512 match.
 
 ## Third workspace pass verification, November 12, 2026
 
@@ -61,7 +63,7 @@ The final release check installs both the local tarball and the published regist
 - A fresh replacement reviewer scored all three original findings resolved: hover contrast, complete short-phone inspector actions, and useful short-phone catalogue/editor/canvas composition. The original reviewer continuation stalled. The local `final-review.md` confirms the original fix list rather than repeating a full-surface audit.
 - The single detector run found twenty-six advisories and no primary findings. Compact type/radius values and local preview, selection and canvas colors remain scoped to these surfaces.
 - The documenter preserved `DESIGN.md`, `.impeccable/design.json` and shared token files. All forty frontmatter colors match the sidecar's canonical color metadata. Pre-existing root-document/sidecar coverage drift was recorded locally without repair.
-- The published `orangeui-stickers@0.1.0` release retains its prior verified npm registry installation, matching tarball SHA-512, ESM/CommonJS, standalone CSS, React bundling and both NodeNext declaration modes.
+- The pre-rename 0.1.0 release retains its prior verified npm registry installation, matching tarball SHA-512, ESM/CommonJS, standalone CSS, React bundling and both NodeNext declaration modes.
 - Canonical artwork, packaged component/CSS and the public versioned tarball are unchanged. This workspace update requires no new npm publication.
 
 ## Local preview

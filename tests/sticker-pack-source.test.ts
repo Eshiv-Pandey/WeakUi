@@ -16,8 +16,8 @@ it("installs all seventy designs, named exports, styles and the working example 
   expect(strFromU8(bundle.files["components/ui/sticker-contours.ts"])).toContain("export const STICKER_CONTOURS");
   expect(bundle.dependencies).toEqual([]);
   const registry = await componentRegistryItem(component, "polished");
-  expect(registry.files.find(file => file.target === "~/orangeui/components/ui/sticker-artwork.ts")?.content).toContain('from "./sticker-contours"');
-  expect(registry.files.find(file => file.target === "~/orangeui/components/ui/sticker-contours.ts")?.content).toContain("export const STICKER_CONTOURS");
-  expect(registry.files.find(file => file.target === "~/orangeui/examples/sticker-pack.tsx")?.content).toContain('<Sticker appearance="polished" name="essential-heart"');
+  expect(registry.files.find(file => file.target === "~/weakui/components/ui/sticker-artwork.ts")?.content).toContain('from "./sticker-contours"');
+  expect(registry.files.find(file => file.target === "~/weakui/components/ui/sticker-contours.ts")?.content).toContain("export const STICKER_CONTOURS");
+  expect(registry.files.find(file => file.target === "~/weakui/examples/sticker-pack.tsx")?.content).toContain('<Sticker appearance="polished" name="essential-heart"');
   expect(registry.files.some(file => /HANDOFF|USER_INSTRUCTIONS|AGENTS|research|pinterest/i.test(file.path))).toBe(false);
 });

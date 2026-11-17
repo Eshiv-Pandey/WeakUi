@@ -1,7 +1,7 @@
 import type { BlockDefinition } from "./blocks";
 
 export function blockAgentPrompt(block: BlockDefinition, origin: string, theme: "light" | "dark" | "auto" = "auto") {
-  return `Add the ${block.name} block from oRangeUi to my project.
+  return `Add the ${block.name} block from WeakUi to my project.
 
 ${block.description}
 

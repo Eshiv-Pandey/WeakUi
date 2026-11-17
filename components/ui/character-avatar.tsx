@@ -18,7 +18,7 @@ export type CharacterAvatarProps = AppearanceProps & {
 };
 
 /** Fictional portrait with clipped eyes and independently turning SVG layers. */
-export function CharacterAvatar({ size = 240, seed = "orangeui:portrait", config, colors, parts, interactive = true, blink = true, appearance = "polished", className, "aria-label": ariaLabel = "Original illustrated character" }: CharacterAvatarProps) {
+export function CharacterAvatar({ size = 240, seed = "weakui:portrait", config, colors, parts, interactive = true, blink = true, appearance = "polished", className, "aria-label": ariaLabel = "Original illustrated character" }: CharacterAvatarProps) {
   const ref = useRef<SVGSVGElement>(null);
   const id = useId();
   usePointerGaze(ref, { seed, interactive, blink });

@@ -2,7 +2,7 @@ import { avatarGlyphs } from "./glyphs";
 import { avatarPalettes } from "./palettes";
 import { AVATAR_DEPTHS, AVATAR_PATTERNS, AVATAR_SHAPES, type AvatarConfig, type AvatarCustomColors, type AvatarGlyphTone } from "./types";
 
-export const DEFAULT_AVATAR_SEED = "orangeui:guest";
+export const DEFAULT_AVATAR_SEED = "weakui:guest";
 export const AVATAR_TONE_COLORS = { light: "#ffffff", dark: "#101015" } as const;
 
 /** FNV-1a over UTF-16 code units, kept stable for persisted seed identities. */

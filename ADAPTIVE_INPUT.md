@@ -228,7 +228,7 @@ Final production build: u-qRa6VMgyZWN9eckl0gU.
 
 Evidence is under .impeccable/review/adaptive-input. An initial ENOSPC run was
 discarded and rerun after preserving four stale generated installation runs in
-P:/Codex-generated/orangeui-install-cache. No source or artwork was deleted.
+P:/Codex-generated/weakui-install-cache. No source or artwork was deleted.
 
 The fresh finish reviewer scored the appearance-frame, font and outer-panel
 correction resolved, with disposition: ship. That verdict covers the listed

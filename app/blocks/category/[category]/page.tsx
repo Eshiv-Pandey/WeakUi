@@ -13,14 +13,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const category = findBlockCategory((await params).category);
-  if (!category) return { title: "Block category not found | oRangeUi" };
+  if (!category) return { title: "Block category not found | WeakUi" };
   const count = blocks.filter(block => block.category === category).length;
   return {
-    title: `${category} blocks | oRangeUi`,
+    title: `${category} blocks | WeakUi`,
     description: `Explore ${count} ${category.toLowerCase()} ${count === 1 ? "block" : "blocks"} with live previews, responsive widths, light and dark palettes, and complete source.`,
     alternates: { canonical: blockCategoryHref(category) },
-    openGraph: { title: `${category} blocks | oRangeUi`, description: `Explore ${count} original ${category.toLowerCase()} examples with live previews and complete source.`, url: blockCategoryHref(category) },
-    twitter: { title: `${category} blocks | oRangeUi`, description: `${count} original examples with live previews and complete source.` },
+    openGraph: { title: `${category} blocks | WeakUi`, description: `Explore ${count} original ${category.toLowerCase()} examples with live previews and complete source.`, url: blockCategoryHref(category) },
+    twitter: { title: `${category} blocks | WeakUi`, description: `${count} original examples with live previews and complete source.` },
   };
 }
 

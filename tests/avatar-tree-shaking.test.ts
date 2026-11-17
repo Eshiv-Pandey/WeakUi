@@ -38,7 +38,7 @@ it("bundles a palette-only barrel import without glyph data or generator code", 
     expect(chunk.code).not.toContain(glyph.id);
     expect(chunk.code).not.toContain(glyph.paths[0]);
   }
-  expect(chunk.code).not.toContain("orangeui:guest");
+  expect(chunk.code).not.toContain("weakui:guest");
   await mkdir("out/avatar", { recursive: true });
   await writeFile("out/avatar/tree-shaking.json", JSON.stringify({
     mode: "Vite production library bundle",

@@ -72,9 +72,9 @@ for (const component of entries) it(`${component.slug} ships complete ES2020 ZIP
 
   const registry = await componentRegistryItem(component, "polished");
   const files = Object.fromEntries(registry.files.map(file => [file.target.replace(/^~\//, ""), file.content]));
-  expect(files[`orangeui/${component.file}`]).toBeDefined();
+  expect(files[`weakui/${component.file}`]).toBeDefined();
   expect(files[registry.meta.example]).toBeDefined();
-  expect(files["orangeui/licenses/orangeui-LICENSE.txt"]).toBeDefined();
+  expect(files["weakui/licenses/weakui-LICENSE.txt"]).toBeDefined();
   expect(registry.dependencies).not.toContain("next");
   checkImports(files, registry.dependencies);
   await writeFile(path.join(evidence, component.slug, "registry.json"), JSON.stringify(registry, null, 2));

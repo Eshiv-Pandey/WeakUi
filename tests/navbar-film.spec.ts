@@ -7,7 +7,7 @@ for (const width of [320, 390, 900, 1440]) for (const theme of ["light", "dark"]
   test(`requested surfaces at ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(value => { localStorage.setItem("orangeui-palette", value); localStorage.setItem("orangeui-appearance", "polished"); }, theme);
+    await page.addInitScript(value => { localStorage.setItem("weakui-palette", value); localStorage.setItem("weakui-appearance", "polished"); }, theme);
     for (const route of ["docs", "components/navbar", "components/form", "components/popover", "components/stepper", "components/wall-switch", "components/film-strip", "components/endless-film", "components/race-start-lights", "components/audio-orb", "components/character-avatar"]) {
       await page.goto(`/${route}`, { waitUntil: "domcontentloaded" });
       await page.evaluate(() => document.fonts.ready);

@@ -38,7 +38,7 @@ for (const width of [1440, 768, 390, 360]) {
       const context = await browser.newContext({ viewport: { width, height: 1000 }, colorScheme: theme, reducedMotion: "reduce" });
       // The catalogue defaults to dark. Select the saved palette explicitly so
       // this matrix exercises both palettes instead of relying on OS preference.
-      await context.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+      await context.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
       const page = await context.newPage();
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
@@ -281,7 +281,7 @@ test("dark toggle persists and reduced motion uses a static hero", async ({ page
   const toggle = page.getByRole("button", { name: "Dark mode" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  expect(await page.evaluate(() => localStorage.getItem("orangeui-palette"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("weakui-palette"))).toBeNull();
   await toggle.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.reload();

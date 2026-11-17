@@ -20,7 +20,7 @@ This document covers only this extension. The direction contract is `.impeccable
 | Original addition | `PosterContact`, `/blocks/poster-contact` | Violet neobrutalist board, cream form, lime action and offset ink shadows. |
 | Team 1 | `CollageTeam`, `/blocks/collage-team` | Presentation layout translated to pink/cream portrait, role and biography cards with a closing strip. |
 | Team 2 | `FlipTeam`, `/blocks/flip-team` | Presentation mosaic translated to violet profile tiles that reveal roles, interleaved with original artwork. |
-| Team 3 | `CharacterTeam`, `/blocks/character-team` | Illustrated profiles on cream, amber and coral cards with circular grounds and expandable biographies. Reference game characters are replaced with original oRangeUi characters. |
+| Team 3 | `CharacterTeam`, `/blocks/character-team` | Illustrated profiles on cream, amber and coral cards with circular grounds and expandable biographies. Reference game characters are replaced with original WeakUi characters. |
 | Original addition | `PosterTeam`, `/blocks/poster-team` | Lime, violet and pink photographic profiles with ink edges and offset shadows. |
 
 Reference layout and material cues inform original React/CSS. Reference pixels, brands, claims, people and copyrighted game characters are not distributed.
@@ -54,7 +54,7 @@ All thresholds are container queries. Visible Section focus edges adapt to each 
 
 The blocks reuse licensed Section Display, Bricolage Grotesque, and the existing body family. `Contact Editorial` is a local CSS alias for italic Cormorant Garamond, declared at weight 400 for EditorialContact's heading and large address. It reuses `public/fonts/film/cormorant-garamond-italic-latin.woff2`, the existing film subset documented at weight 500 in `public/fonts/film/NOTICE.md`. Preserve that notice and `public/fonts/film/OFL-cormorant-garamond.txt`, which carries SIL OFL 1.1. The alias and oversized serif role are scoped to EditorialContact and do not establish a global type ramp.
 
-Section stickers and illustrated profiles are original oRangeUi artwork. Preserve their existing notices under `public/art/footer/` and `public/art/sections/`. CharacterTeam's amber card keeps its original Fold character and uses a pale disk (#f9e8bc) behind it for separation. This is a local material correction.
+Section stickers and illustrated profiles are original WeakUi artwork. Preserve their existing notices under `public/art/footer/` and `public/art/sections/`. CharacterTeam's amber card keeps its original Fold character and uses a pale disk (#f9e8bc) behind it for separation. This is a local material correction.
 
 Sample names, roles, biographies, organizations, statistics, progress, dates and offers are fictional and configurable. Photographic profiles reuse illustrative Unsplash portraits whose source and copyright notes are in `public/photos/keepsakes/TESTIMONIAL_PHOTOS.md`; the photographs do not identify or endorse fictional members. Consumers provide verified content and authorized portraits for production. Announcement landscapes retain `public/photos/keepsakes/NOTICE.md`.
 

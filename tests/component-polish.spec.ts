@@ -19,7 +19,7 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
   test(`component layout and focus at ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const slug of ["retro-camera", "morph-input", "select", "race-start-lights", "sticker-social-icons", "focus-cards", "film-strip"]) {
       await open(page, slug);
@@ -148,7 +148,7 @@ test("paired start lights complete and restart with keyboard controls", async ({
 
 for (const theme of ["light", "dark"]) test(`filter and catalogue focus use a single fitted edge in ${theme}`, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.goto("/components");
   const field = page.getByRole("searchbox", { name: "Search navigation", exact: true });
   await field.focus(); await field.fill("calendar");

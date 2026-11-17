@@ -1,10 +1,12 @@
-# oRangeUi
+# WeakUi
 
-Reusable React components, five distinct appearances, and a little personality. oRangeUi is a React 19 and TypeScript source library with a Next.js catalogue, live examples, source downloads, and Storybook.
+Reusable React components, five distinct appearances, and a little personality. WeakUi is a React 19 and TypeScript source library with a Next.js catalogue, live examples, source downloads, and Storybook.
 
 The shared palette uses vivid orange, neutral light surfaces, and OLED black in dark mode. Illustrated StatCards and the purple GamerBoy display keep their own artwork colors.
 
-The docs sidebar starts with Getting started, Installation and the Setup guide, followed by Components, Blocks, Morphing icons and Stickers. Everyday controls live under Primitives; expressive components are grouped by purpose. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
+The docs sidebar starts with Getting started and one green Installation heading, followed by Components, Blocks, Morphing icons and Stickers with continuously morphing purple icons. Installation contains the guide sections. Everyday controls live under Primitives; expressive components are grouped by purpose with smoothly curved tree branches. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
+
+The stickers also ship as a standalone npm package: `npm install weakui-stickers@0.1.2`. Its published package and versioned gallery download have matching integrity.
 
 ## Run locally
 
@@ -76,7 +78,7 @@ With the catalogue running locally, an example installation is:
 npx shadcn@latest add "http://localhost:3000/r/button.json?style=terminal"
 ```
 
-Use the origin of your hosted catalogue when it is deployed. The command on each component page includes the current origin and chosen appearance. Registry files stay together in a project-root `orangeui/` folder, with examples in `orangeui/examples/`. Import `./orangeui/components/ui/button` from a file at your project root, or adjust the relative path from `src/`. Existing shadcn component aliases and your root license are preserved. Registry fonts are embedded in CSS; permit `data:` fonts in your Content Security Policy or extract them and update the font URLs.
+Use the origin of your hosted catalogue when it is deployed. The command on each component page includes the current origin and chosen appearance. Registry files stay together in a project-root `weakui/` folder, with examples in `weakui/examples/`. Import `./weakui/components/ui/button` from a file at your project root, or adjust the relative path from `src/`. Existing shadcn component aliases and your root license are preserved. Registry fonts are embedded in CSS; permit `data:` fonts in your Content Security Policy or extract them and update the font URLs.
 
 The ZIP contains an `Example.tsx`, the component's local dependencies, CSS, fonts, licenses, and setup instructions.
 
@@ -119,7 +121,7 @@ Appearance and color theme are independent. Set `data-theme="dark"` or `data-the
 
 Customize colors in `styles/tokens.css`. Shared appearance rules load through `styles/library-base.css`, including in source downloads. Font URLs resolve from `/fonts/`; adjust them when deploying under a base path.
 
-The docs header provides custom accent colors, readable palette tokens and Copy theme. Accent preferences persist locally across routes. Use Ctrl+K or Command+K to search and open a component or the setup guide. The sidebar keeps the logo, collapse control and Search docs visible while its list scrolls. Collapsed state persists locally, and mobile navigation opens in a sheet.
+The docs header provides custom accent colors, readable palette tokens and Copy theme. Accent preferences persist locally across routes. Use Ctrl+K or Command+K to search and open a component or an installation section. The sidebar keeps the logo, collapse control and Search docs visible while its list scrolls. Collapsed state persists locally, and mobile navigation opens in a sheet.
 
 ### Component inventory
 
@@ -141,7 +143,7 @@ The latest reference backgrounds are ElectricBolt, SatinWaves, ContourLandscape 
 
 Batch 2 adds SeasonTree, RetroPlayer, RetroCamera, SwingKeychain, CustomStamp, TiltStamp3D, IslandPlayer, GlassPlayer, NeonPillPlayer, AnimeFire, GrainGradient, HindiText, HinglishText and FrostedGlass. AnimeFire and SeasonTree support all five appearances, including catalogue previews and source downloads. The two pocket devices retain Retro OS materials; the other creative pieces retain Polished materials.
 
-All four players share real playback, seeking and audio state through useAudioPlayer. Original Orange sessions recordings are dedicated to CC0 1.0, with complete notices in public/audio/orangeui/. Source ZIPs include their public assets; registry examples embed sample audio for portability. Camera access and every sound require a user gesture. Decorative animation observes visibility and reduced motion.
+All four players share real playback, seeking and audio state through useAudioPlayer. Original Orange sessions recordings are dedicated to CC0 1.0, with complete notices in public/audio/weakui/. Source ZIPs include their public assets; registry examples embed sample audio for portability. Camera access and every sound require a user gesture. Decorative animation observes visibility and reduced motion.
 
 HindiText and HinglishText share the StyledText generator. Yatra One and Baloo 2 use SIL OFL 1.1, with font files and credits in public/fonts/desi/. Override --font-hindi-display and --font-hinglish-display to swap licensed fonts without changing the API. Users own the text they create. Roman-to-Hindi transliteration runs locally. Stamp and lettering editors export standalone SVG or PNG.
 

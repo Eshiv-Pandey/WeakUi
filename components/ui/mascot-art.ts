@@ -33,7 +33,7 @@ export const MASCOT_PALETTES = [
   { name: "Lilac tide", colors: { body: "#bc88ff", accent: "#7441cb", background: "#54e6e3", backgroundEnd: "#1bacd7", eye: "#31354e" } },
 ] as const;
 
-const DEFAULT_SEED = "orangeui:character";
+const DEFAULT_SEED = "weakui:character";
 
 function hashSeed(seed: string | number): number {
   let hash = 2166136261;

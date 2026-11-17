@@ -14,7 +14,7 @@ async function open(page: Page, slug: string) {
 for (const width of [1440, 390]) for (const theme of ["light", "dark"] as const) test(`reference catalogue renders at ${width} in ${theme}`, async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
-  await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+  await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
   const errors: string[] = []; page.on("pageerror", (error) => errors.push(error.message));
   const observations = [];
   await mkdir(captures, { recursive: true });
@@ -85,7 +85,7 @@ test("buttons, dock, search and color controls have working state and focus", as
 test("new previews pass scoped accessibility checks", async ({ page }) => {
   test.setTimeout(240_000); const results = [];
   for (const theme of ["light", "dark"]) for (const slug of slugs) {
-    await page.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+    await page.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
     await open(page, slug);
     if (slug === "morph-input") await page.getByRole("button", { name: "Open search", exact: true }).click();
     const result = await new AxeBuilder({ page }).include("[data-main-preview]").analyze();

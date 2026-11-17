@@ -7,7 +7,7 @@ for (const width of [320, 390, 900, 1440]) for (const theme of ["light", "dark"]
   test(`social stickers and sample card at ${width}px in ${theme}`, async ({ page }) => {
     const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
     await page.setViewportSize({ width, height: 1000 });
-    await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     await page.goto("/components/sticker-social-icons");
     const demo = page.locator(".sticker-social-demo");
     await expect(demo.getByRole("link")).toHaveCount(25);

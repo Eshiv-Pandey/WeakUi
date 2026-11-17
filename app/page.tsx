@@ -3,14 +3,14 @@ import { ReferenceNavigation } from "../components/landing/reference-navigation"
 import "../styles/reference-landing.css";
 
 export const metadata = {
-  title: "orange UI | Components with a little more warmth.",
+  title: "WeakUi | Components with a little more warmth.",
   description: "An open source React component library. Explore expressive components, make them your own, and bring a little more warmth to what you build.",
   alternates: { canonical: "/" },
 };
 
 // Kept as ordinary content so the supplied placeholder copy is easy to change.
 const copy = {
-  title: "orange UI",
+  title: "WeakUi",
   tagline: "Components with a little more warmth.",
 };
 

@@ -1,6 +1,6 @@
 import type { ComponentCategory, ComponentDefinition } from "./components";
 type Row = [string, string, string, string];
-const original = "An original oRangeUi implementation. The requested reference informs the interaction, not copied component source.";
+const original = "An original WeakUi implementation. The requested reference informs the interaction, not copied component source.";
 const photos = "The sample photos are local Unsplash landscapes. ZIPs include the photographs and their source/license notes; registry installs embed the images. Supply your own src, alt, title and optional note through the photo objects.";
 function entry(slug: string, name: string, category: ComponentCategory, description: string, usage: string, keyboard: string, rows: Row[], notes: string[] = []): ComponentDefinition {
   return { slug, name, category, description, usage, keyboard, customizerPreview: true, file: `components/ui/${slug}.tsx`, props: rows.map(([name, type, defaultValue, description]) => ({ name, type, defaultValue, description })), notes: [original, ...notes] };

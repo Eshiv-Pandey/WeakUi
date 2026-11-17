@@ -3,8 +3,8 @@ import { COMPONENT_RENAMES } from "../lib/component-aliases";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem("orangeui-appearance", "polished");
-    localStorage.setItem("orangeui-palette", "light");
+    localStorage.setItem("weakui-appearance", "polished");
+    localStorage.setItem("weakui-palette", "light");
   });
 });
 
@@ -18,7 +18,7 @@ test("saved component URLs and registry names resolve to the renamed components"
     expect(await page.text()).toContain(displayName);
     const registry = await request.get(`/r/${previous}.json`);
     expect(registry.status()).toBe(200);
-    expect((await registry.json()).name).toBe(`orangeui-${slug}`);
+    expect((await registry.json()).name).toBe(`weakui-${slug}`);
   }
 });
 

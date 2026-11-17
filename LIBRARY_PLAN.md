@@ -9,7 +9,7 @@ Goal: at least 30 distinct, reusable components, with polished and pixelated app
 - [Vengeance UI catalogue](https://www.vengenceui.com/components): categorized discovery, documentation search, short component descriptions, and direct paths to live demos and source.
 - [Vengeance UI setup](https://www.vengenceui.com/docs/install-nextjs): setup documentation stays in the same navigation shell as the component pages.
 
-Apply the navigation and information hierarchy, keeping oRangeUi's orange, ivory, purple, and pixel identity. Implement original styling rather than copying either site's components.
+Apply the navigation and information hierarchy, keeping WeakUi's orange, ivory, purple, and pixel identity. Implement original styling rather than copying either site's components.
 
 ## Deliverables
 

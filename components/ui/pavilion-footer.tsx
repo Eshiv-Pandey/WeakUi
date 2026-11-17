@@ -15,7 +15,7 @@ export type PavilionFooterProps = {
 };
 const defaultGroups: readonly PavilionFooterLinkGroup[] = [
   { title: "Explore", links: [{ label: "Components", href: "/components" }, { label: "Getting started", href: "/docs" }] },
-  { title: "Elsewhere", links: [{ label: "GitHub", href: "https://github.com/Eshiv-Pandey/OranGe-Ui" }, { label: "Report an issue", href: "https://github.com/Eshiv-Pandey/OranGe-Ui/issues" }] },
+  { title: "Elsewhere", links: [{ label: "GitHub", href: "https://github.com/Eshiv-Pandey/WeakUi" }, { label: "Report an issue", href: "https://github.com/Eshiv-Pandey/WeakUi/issues" }] },
 ];
 
 const birds = [
@@ -62,7 +62,7 @@ function PavilionArchitecture({ id, pixel }: { id: string; pixel: boolean }) {
   </>;
 }
 
-export function PavilionFooter({ title = "A little wonder.\nA place to return.", brand = "oRangeUi", linkGroups = defaultGroups, pixelated = false, appearance, interactive = true, defaultLit = false, className, style }: PavilionFooterProps) {
+export function PavilionFooter({ title = "A little wonder.\nA place to return.", brand = "WeakUi", linkGroups = defaultGroups, pixelated = false, appearance, interactive = true, defaultLit = false, className, style }: PavilionFooterProps) {
   const root = useRef<HTMLElement>(null), art = useRef<SVGGElement>(null), birdNodes = useRef<(SVGGElement | null)[]>([]), reduced = useRef(false);
   const pointer = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const [lit, setLit] = useState(defaultLit), id = useId().replace(/:/g, ""), pixel = pixelated || appearance === "pixel";

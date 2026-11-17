@@ -2,7 +2,7 @@
 
 Updated: 17 November 2026.
 
-This is the working release list for the current oRangeUi offering. The readiness percentage discussed with the owner is an estimate, not a score calculated from these checkboxes. Historical implementation and verification receipts remain in [STATUS.md](STATUS.md).
+This is the working release list for the current WeakUi offering. The readiness percentage discussed with the owner is an estimate, not a score calculated from these checkboxes. Historical implementation and verification receipts remain in [STATUS.md](STATUS.md).
 
 ## Remaining release work
 
@@ -19,7 +19,7 @@ Status: planned. The owner requested analytics as an additional launch item on 1
 
 ### Recommended approach
 
-Use PostHog's hosted Web Analytics and a private Product Analytics dashboard for the initial launch. Its existing dashboard supplies traffic reporting and custom event insights. The owner accesses reports through their PostHog account. A dedicated `/admin/analytics` page remains an optional follow-up if reports need to live inside oRangeUi; that page and its data endpoints would require owner authentication.
+Use PostHog's hosted Web Analytics and a private Product Analytics dashboard for the initial launch. Its existing dashboard supplies traffic reporting and custom event insights. The owner accesses reports through their PostHog account. A dedicated `/admin/analytics` page remains an optional follow-up if reports need to live inside WeakUi; that page and its data endpoints would require owner authentication.
 
 Official references: [Web Analytics](https://posthog.com/docs/web-analytics) and [Product Analytics dashboards](https://posthog.com/docs/product-analytics/dashboards).
 

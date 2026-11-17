@@ -7,7 +7,7 @@ const appearances = ["polished", "pixel", "neobrutalism", "retro-os", "terminal"
 test.beforeAll(() => mkdir(evidence, { recursive: true }).then(() => {}));
 async function open(page: Page, width: number, height: number, theme: string, appearance: string) {
   await page.setViewportSize({ width, height });
-  await page.addInitScript(value => localStorage.setItem("orangeui-palette", value), theme);
+  await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
   await page.goto(`/components/adaptive-input?style=${appearance}`, { waitUntil: "networkidle" });
   await expect(page.getByTestId("live-demo").locator(".adaptive-prompt textarea")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);

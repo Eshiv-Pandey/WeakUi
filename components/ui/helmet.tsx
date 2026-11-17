@@ -17,7 +17,7 @@ export type HelmetProps = AppearanceProps & {
   "aria-label"?: string;
 };
 
-export function Helmet({ size = 240, seed = "orangeui:helmet", config, colors, parts, visorColor, stripeColors, pattern, finish, number, interactive = true, blink = true, visorOpen, onVisorOpenChange, appearance = "polished", className, "aria-label": label = "Motorsport helmet" }: HelmetProps) {
+export function Helmet({ size = 240, seed = "weakui:helmet", config, colors, parts, visorColor, stripeColors, pattern, finish, number, interactive = true, blink = true, visorOpen, onVisorOpenChange, appearance = "polished", className, "aria-label": label = "Motorsport helmet" }: HelmetProps) {
   const id = useId(), host = useRef<HTMLSpanElement>(null);
   const [toggle, setToggle] = useState<{ identity: string; value: boolean } | null>(null);
   usePointerGaze(host, { seed, interactive, blink });

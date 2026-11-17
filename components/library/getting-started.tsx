@@ -5,6 +5,7 @@ import packageInfo from "../../package.json";
 import type { ReactNode } from "react";
 import { components } from "../../lib/components";
 import { DOC_SECTIONS, OFFERING_LINKS } from "../../lib/docs-navigation";
+import { STICKER_PACKAGE_INSTALL } from "../../lib/sticker-package";
 import { APPEARANCES } from "../ui/appearance";
 import { useLibrary } from "./library-shell";
 import "../../styles/docs-navigation.css";
@@ -29,12 +30,12 @@ export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
     <div className="docs-content">
       <section id="installation">
         <h2>Install what you need.</h2>
-        <p>Open a component and try its preview. Copy its shadcn install command to add the source, styles and dependencies to your project. The registry puts files inside an orangeui/ folder, with runnable examples in orangeui/examples/.</p>
+        <p>Open a component and try its preview. Copy its shadcn install command to add the source, styles and dependencies to your project. The registry puts files inside an weakui/ folder, with runnable examples in weakui/examples/.</p>
         <p>You can also download a ZIP containing the component, its local imports, styles, fonts and licenses. Source stays in your project, ready to read and change.</p>
         <Link className="text-link" prefetch={false} href={href("/components")}>Explore all {components.length} components</Link>
-        <h3>Stickers from npm.</h3>
+        <h3>The sticker package.</h3>
         <p>Install the sticker package, then use the playground to arrange stickers and export React, HTML or JSON for your composition.</p>
-        <pre className="install-command" tabIndex={0}><code>npm install orangeui-stickers</code></pre>
+        <pre className="install-command" tabIndex={0}><code>{STICKER_PACKAGE_INSTALL}</code></pre>
         <Link className="text-link" prefetch={false} href="/stickers">Open the sticker playground</Link>
         <h3>Morphing icons and blocks.</h3>
         <p>Morphing icons use a controlled <code>active</code> prop to connect each icon to your app state. Their page includes the collection source and individual SVG exports. Blocks include complete sections, their styles and a runnable example; install or download them from the block preview.</p>
@@ -84,14 +85,14 @@ export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
       </section>
       <section id="license">
         <h2>Yours to build with.</h2>
-        <p>oRangeUi is MIT licensed. Keep the supplied license notices when redistributing source. Bundled fonts include their OFL license files, and photographs include their own source and license notices. Components with third-party sources retain their attribution and complete license notices.</p>
+        <p>WeakUi is MIT licensed. Keep the supplied license notices when redistributing source. Bundled fonts include their OFL license files, and photographs include their own source and license notices. Components with third-party sources retain their attribution and complete license notices.</p>
         <p>Emberling is an original SVG character, and the purple handheld is a working component.</p>
         <Link className="text-link" prefetch={false} href={href("/components/gamer-boy")}>Take GamerBoy for a spin</Link>
       </section>
       <section id="version">
         <h2>Version {version}</h2>
         <p>This catalogue and its install registry use the same source version. Installed components remain editable in your project.</p>
-        <a className="text-link" href="https://github.com/Eshiv-Pandey/OranGe-Ui/blob/main/CHANGELOG.md">Read the changelog</a>
+        <a className="text-link" href="https://github.com/Eshiv-Pandey/WeakUi/blob/main/CHANGELOG.md">Read the changelog</a>
       </section>
     </div>
   </>;

@@ -5,7 +5,7 @@ vi.mock("../lib/components", () => ({ findComponent: mocks.find }));
 vi.mock("../lib/component-registry", () => ({ componentRegistryItem: mocks.item }));
 import { GET } from "../app/r/[name]/route";
 
-beforeEach(() => { vi.clearAllMocks(); mocks.find.mockImplementation((name: string) => name === "button" ? { slug: "button" } : undefined); mocks.item.mockResolvedValue({ name: "orangeui-button", type: "registry:item", files: [] }); });
+beforeEach(() => { vi.clearAllMocks(); mocks.find.mockImplementation((name: string) => name === "button" ? { slug: "button" } : undefined); mocks.item.mockResolvedValue({ name: "weakui-button", type: "registry:item", files: [] }); });
 const request = (name: string, search = "") => GET(new Request(`https://example.test/r/${encodeURIComponent(name)}${search}`), { params: Promise.resolve({ name }) });
 
 it("awaits route params and serves a .json catalogue item in the requested appearance", async () => {

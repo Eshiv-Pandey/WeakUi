@@ -7,7 +7,7 @@ related_targets: ["components/library/block-detail.tsx","styles/blocks-library.c
 
 # Blocks collection
 
-Scope: an extension of the existing oRangeUi library, covering original reusable page sections and their source-installation workflow. Visitor mode: Read for discovery and Operate for previewing and copying.
+Scope: an extension of the existing WeakUi library, covering original reusable page sections and their source-installation workflow. Visitor mode: Read for discovery and Operate for previewing and copying.
 
 ## Direction contract
 

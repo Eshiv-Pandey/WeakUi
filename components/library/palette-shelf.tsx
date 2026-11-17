@@ -7,13 +7,13 @@ export type ColorPreset = { name: string; colors: readonly string[] };
 const validHex = /^#[\da-f]{6}$/i;
 const subscribe = (notify: () => void) => {
   window.addEventListener("storage", notify);
-  window.addEventListener("orangeui:palettes", notify);
-  return () => { window.removeEventListener("storage", notify); window.removeEventListener("orangeui:palettes", notify); };
+  window.addEventListener("weakui:palettes", notify);
+  return () => { window.removeEventListener("storage", notify); window.removeEventListener("weakui:palettes", notify); };
 };
 
 /** A small collection of color studies, with user palettes kept on this device. */
 export function PaletteShelf({ id, presets, colors, onChange }: { id: string; presets: readonly ColorPreset[]; colors: readonly string[]; onChange: (colors: string[]) => void }) {
-  const key = `orangeui:palettes:${id}`, [name, setName] = useState(""), [message, setMessage] = useState("");
+  const key = `weakui:palettes:${id}`, [name, setName] = useState(""), [message, setMessage] = useState("");
   const saved = useSyncExternalStore(subscribe, () => { try { return localStorage.getItem(key) || "[]"; } catch { return "[]"; } }, () => "[]");
   const custom = useMemo((): ColorPreset[] => {
     try {
@@ -22,7 +22,7 @@ export function PaletteShelf({ id, presets, colors, onChange }: { id: string; pr
     } catch { return []; }
   }, [saved, colors.length]);
   const persist = (next: ColorPreset[]) => {
-    try { localStorage.setItem(key, JSON.stringify(next)); window.dispatchEvent(new Event("orangeui:palettes")); return true; }
+    try { localStorage.setItem(key, JSON.stringify(next)); window.dispatchEvent(new Event("weakui:palettes")); return true; }
     catch { setMessage("This browser cannot save palettes. You can still edit every color."); return false; }
   };
   const matches = (preset: ColorPreset) => preset.colors.length === colors.length && preset.colors.every((color, i) => color.toLowerCase() === colors[i].toLowerCase());

@@ -13,8 +13,8 @@ import { RaceStartLights } from "../ui/race-start-lights";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 
 export function MotorsportDemo({ slug, appearance }: { slug: string; appearance: Appearance }) {
-  const [config, setConfig] = useState(() => generateVehicleConfig("orangeui:motorsport"));
-  const [helmet, setHelmet] = useState(() => generateHelmetConfig("orangeui:helmet"));
+  const [config, setConfig] = useState(() => generateVehicleConfig("weakui:motorsport"));
+  const [helmet, setHelmet] = useState(() => generateHelmetConfig("weakui:helmet"));
   if (slug === "helmet-editor") return <HelmetEditor value={helmet} onChange={setHelmet} appearance={appearance} />;
   if (slug === "race-start-lights") return <StartLightsDemo appearance={appearance} />;
   if (slug === "race-progress") return <RaceProgressDemo appearance={appearance} />;

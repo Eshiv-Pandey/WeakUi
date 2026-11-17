@@ -92,7 +92,7 @@ for (const size of sizes) for (const appearance of appearances) for (const theme
   test(`Characters tab ${size.width}x${size.height} ${appearance} ${theme}`, async ({ page }, info) => {
     await page.setViewportSize(size);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.addInitScript((value) => localStorage.setItem("orangeui-palette", value), theme);
+    await page.addInitScript((value) => localStorage.setItem("weakui-palette", value), theme);
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     const editor = await openCharacters(page, appearance);
@@ -234,7 +234,7 @@ for (const appearance of appearances) test(`copied character config and download
     const svgEvent = page.waitForEvent("download");
     await editor.getByRole("button", { name: "Export SVG", exact: true }).click();
     const svgDownload = await svgEvent;
-    expect(svgDownload.suggestedFilename()).toBe("orangeui-character.svg");
+    expect(svgDownload.suggestedFilename()).toBe("weakui-character.svg");
     const svg = await readFile((await svgDownload.path())!, "utf8");
     expect(svg).not.toMatch(/var\(|currentColor|\banimation\s*:/i);
     const svgState = await page.evaluate((markup) => {
@@ -251,7 +251,7 @@ for (const appearance of appearances) test(`copied character config and download
     const pngEvent = page.waitForEvent("download");
     await editor.getByRole("button", { name: "Export PNG", exact: true }).click();
     const pngDownload = await pngEvent;
-    expect(pngDownload.suggestedFilename()).toBe("orangeui-character.png");
+    expect(pngDownload.suggestedFilename()).toBe("weakui-character.png");
     const png = await readFile((await pngDownload.path())!);
     expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
     const decoded = await decodeExports(page, png, svg, previewSvg);

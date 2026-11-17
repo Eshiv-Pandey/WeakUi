@@ -5,7 +5,7 @@ import { CREATIVE_COMPONENTS } from "../lib/creative-components";
 import { componentsInCollection } from "../lib/components";
 import type { Appearance } from "../components/ui/appearance";
 
-const evidence = process.env.ORANGEUI_EVIDENCE_DIR ?? "out/batch-2/browser";
+const evidence = process.env.WEAKUI_EVIDENCE_DIR ?? "out/batch-2/browser";
 type Observation = { slug: string; [key: string]: unknown };
 declare global {
   interface Window {
@@ -78,7 +78,7 @@ async function imagePixels(page: Page, path: string) {
 for (const width of [1366, 380]) for (const theme of ["light", "dark"] as const) test(`creative layout and accessibility ${width} ${theme}`, async ({ page }) => {
   test.setTimeout(600_000);
   await page.setViewportSize({ width, height: width === 380 ? 844 : 900 });
-  await page.addInitScript((theme) => localStorage.setItem("orangeui-palette", theme), theme);
+  await page.addInitScript((theme) => localStorage.setItem("weakui-palette", theme), theme);
   await page.emulateMedia({ colorScheme: theme });
   const folder = `${evidence}/${width}-${theme}`; await mkdir(folder, { recursive: true });
   const observations: Observation[] = [], errors: string[] = [];
@@ -149,7 +149,7 @@ test("creative collection search, navigation, copy and source routes", async ({ 
     expect(zip.ok()).toBe(true); expect(zip.headers()["content-type"]).toContain("zip");
     const registry = await request.get(`/r/${component.slug}.json?style=${component.collection ?? "polished"}`);
     expect(registry.ok()).toBe(true);
-    const item = await registry.json(); expect(item.name).toBe("orangeui-" + component.slug);
+    const item = await registry.json(); expect(item.name).toBe("weakui-" + component.slug);
     expect(item.files.some((file: { path: string }) => /AGENTS|USER_INSTRUCTIONS|reference-images|\.env/.test(file.path))).toBe(false);
   }
 });
@@ -306,7 +306,7 @@ test("frosted glass preserves visible frost and text through fractional canvas r
   try {
     for (const width of [1366, 380]) for (const theme of ["light", "dark"] as const) {
       await page.setViewportSize({ width, height: width === 380 ? 844 : 900 });
-      await page.addInitScript((value) => localStorage.setItem("orangeui-palette", value), theme);
+      await page.addInitScript((value) => localStorage.setItem("weakui-palette", value), theme);
       await page.emulateMedia({ colorScheme: theme });
       const demo = await open(page, "frosted-glass"), stage = demo.locator(".frosted-glass-stage"), canvas = stage.locator(":scope > canvas");
       await expect.poll(async () => (await pixels(canvas)).opaque).toBeGreaterThan(0.6);

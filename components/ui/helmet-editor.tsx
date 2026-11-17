@@ -41,7 +41,7 @@ export function HelmetColorsFields({ value, onChange }: HelmetFieldsProps) {
 }
 
 /** Controlled saved identity with local preview-only motion preferences. */
-export function HelmetEditor({ value, onChange, seed = "orangeui:helmet", label = "Customize your helmet", appearance = "polished", className }: HelmetEditorProps) {
+export function HelmetEditor({ value, onChange, seed = "weakui:helmet", label = "Customize your helmet", appearance = "polished", className }: HelmetEditorProps) {
   const [size, setSize] = useState(240);
   const [interactive, setInteractive] = useState(true);
   const [blink, setBlink] = useState(true);

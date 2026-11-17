@@ -4,7 +4,7 @@ import path from "node:path";
 import { COMPONENT_RENAMES } from "./lib/component-aliases";
 
 // Keep downloadable source traces scoped to public library files.
-const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/orangeui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./THIRD_PARTY_NOTICES.md"];
+const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./THIRD_PARTY_NOTICES.md"];
 // Turbopack can conservatively trace the project around dynamic fs paths.
 // Enumerate only shallow directory entries at config time, then exclude exact
 // non-public paths. Runtime chunks and installed packages remain untouched.
@@ -26,9 +26,11 @@ const nonPublicSources = Object.entries(traceScopes).flatMap(([folder, retained]
 const privateFiles = ["./AGENTS.md", "./USER_INSTRUCTIONS.md", "./CONTRIBUTION_RULES.md", "./.env*", "./.git/**/*", "./out/**/*", "./references/**/*", "./*.tsbuildinfo", "./next-env.d.ts", ...nonPublicSources];
 const config: NextConfig = {
   // Opt into fewer build workers on memory-constrained development machines.
-  ...(process.env.ORANGEUI_BUILD_WORKERS ? { experimental: { cpus: Math.max(1, Number(process.env.ORANGEUI_BUILD_WORKERS) || 2) } } : {}),
+  ...(process.env.WEAKUI_BUILD_WORKERS ? { experimental: { cpus: Math.max(1, Number(process.env.WEAKUI_BUILD_WORKERS) || 2) } } : {}),
   poweredByHeader: false,
   redirects: async () => [
+    { source: "/audio/orangeui/:path*", destination: "/audio/weakui/:path*", permanent: true },
+    ...["0.1.0", "0.1.1", "0.1.2"].map(version => ({ source: `/downloads/orangeui-stickers-${version}.tgz`, destination: "/downloads/weakui-stickers-0.1.2.tgz", permanent: true })),
     ...COMPONENT_RENAMES.map(({ previous, slug }) => ({ source: `/components/${previous}`, destination: `/components/${slug}`, permanent: true })),
     { source: "/components/accordion", destination: "/blocks/accordion-faq", permanent: true },
     { source: "/blocks/auth", destination: "/blocks/category/auth", permanent: true },

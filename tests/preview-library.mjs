@@ -18,7 +18,7 @@ try {
     for (const appearance of appearances) {
       for (const theme of themes) {
         const context = await browser.newContext({ viewport: { width, height: 1100 }, colorScheme: theme, reducedMotion: "reduce" });
-        await context.addInitScript((palette) => localStorage.setItem("orangeui-palette", palette), theme);
+        await context.addInitScript((palette) => localStorage.setItem("weakui-palette", palette), theme);
         const page = await context.newPage();
         const errors = [];
         const failedRequests = [];

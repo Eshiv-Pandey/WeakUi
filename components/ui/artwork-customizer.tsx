@@ -29,7 +29,7 @@ export type ArtworkCustomizerProps<T extends object> = AppearanceProps & {
 };
 
 /** Controlled configuration with reusable preview, field tabs, and local export actions. */
-export function ArtworkCustomizer<T extends object>({ value, onChange, normalizeConfig, generateConfig, seed = "orangeui:artwork", label, description, previewCaption, renderPreview, tabs, configToSvg, exportOptions, exportWidth = 512, filename = "artwork", appearance = "polished", className }: ArtworkCustomizerProps<T>) {
+export function ArtworkCustomizer<T extends object>({ value, onChange, normalizeConfig, generateConfig, seed = "weakui:artwork", label, description, previewCaption, renderPreview, tabs, configToSvg, exportOptions, exportWidth = 512, filename = "artwork", appearance = "polished", className }: ArtworkCustomizerProps<T>) {
   const id = useId();
   const [selectedTab, setSelectedTab] = useState(tabs[0]?.id ?? "");
   const [feedback, setFeedback] = useState({ text: "", error: false });

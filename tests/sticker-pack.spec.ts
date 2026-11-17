@@ -19,9 +19,9 @@ test("all seventy designs in both finishes export transparently and install with
   expect(strFromU8(sourceFiles["components/ui/sticker-contours.ts"])).toContain("export const STICKER_CONTOURS");
   const registry = await request.get("/r/sticker-pack.json?style=polished"); expect(registry.status()).toBe(200);
   const registryFiles: { target: string; content: string }[] = (await registry.json()).files;
-  expect(registryFiles.find(file => file.target === "~/orangeui/components/ui/sticker-artwork.ts")?.content).toContain('from "./sticker-contours"');
-  expect(registryFiles.find(file => file.target === "~/orangeui/components/ui/sticker-contours.ts")?.content).toContain("export const STICKER_CONTOURS");
-  const tarball = await request.get("/downloads/orangeui-stickers-0.1.2.tgz"); expect(tarball.status()).toBe(200);
+  expect(registryFiles.find(file => file.target === "~/weakui/components/ui/sticker-artwork.ts")?.content).toContain('from "./sticker-contours"');
+  expect(registryFiles.find(file => file.target === "~/weakui/components/ui/sticker-contours.ts")?.content).toContain("export const STICKER_CONTOURS");
+  const tarball = await request.get("/downloads/weakui-stickers-0.1.2.tgz"); expect(tarball.status()).toBe(200);
   const tarballBytes = await tarball.body(); expect(tarballBytes[0]).toBe(31); expect(tarballBytes[1]).toBe(139);
   const pixels = await page.evaluate(async svgs => Promise.all(svgs.map(async ([name, svg]) => {
     const image = new Image(); image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`; await image.decode();
