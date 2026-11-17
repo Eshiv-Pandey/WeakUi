@@ -23,6 +23,9 @@ packages/stickers/*
 AGENTS.md
 USER_INSTRUCTIONS.md
 CONTRIBUTION_RULES.md
+LAUNCH_CHECKLIST.md
+LAUNCH_OUTREACH.md
+FUNDING_PLAN.md
 .env*
 !.env.example
 .npmrc

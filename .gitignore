@@ -13,6 +13,11 @@ out/download-validation/
 AGENTS.md
 CONTRIBUTION_RULES.md
 USER_INSTRUCTIONS.md
+
+# Owner-only launch, outreach and funding plans
+/LAUNCH_CHECKLIST.md
+/LAUNCH_OUTREACH.md
+/FUNDING_PLAN.md
 out/avatar/browser/test-results/
 out/storybook-avatar-tests/
 out/landing-tests/

@@ -50,7 +50,6 @@ Start with this README, then read:
 5. [COMPONENT_FOLLOWUP.md](COMPONENT_FOLLOWUP.md) for the sidebar, five-appearance fire/tree and artwork follow-up.
 6. [SIX_TASK_UPDATE.md](SIX_TASK_UPDATE.md) for the playground, editor, nature materials and landscape landing update.
 7. [PORTFOLIO_COMPONENTS.md](PORTFOLIO_COMPONENTS.md) for the four portfolio exports, installation, typed props and validation.
-8. [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) for the remaining release work and planned owner analytics.
 
 The older plans describe earlier milestones. The current catalogue spans five appearances, with new work tracked in STATUS.md.
 

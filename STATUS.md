@@ -6,15 +6,17 @@
 
 Installation is one green major heading with a passing wave and a separate disclosure for its guide sections. The four offerings have purple icons that morph repeatedly while visible, respect reduced motion and pause when hidden. Component and block trees use continuous spines with smoothly rounded branches.
 
-The final production build `SBCgnSNbDEziv5rUDVz5O`, 63 selected unit tests, all 30 documentation browser checks, scoped lint, copy checks, bundle checks and deployment source-trace checks passed. Desktop and phone captures in both themes have no horizontal overflow or page errors. The light-theme wave has at least 4.84:1 contrast against the sidebar. The existing Next.js security advisory and MorphIcon ES2020 portable-source issue remain on the launch checklist.
+The branding build `SBCgnSNbDEziv5rUDVz5O`, 63 selected unit tests, all 30 documentation browser checks, scoped lint, copy checks, bundle checks and deployment source-trace checks passed. Desktop and phone-width captures in both themes have no horizontal overflow or page errors. The light-theme wave has at least 4.84:1 contrast against the sidebar. Subsequent release verification is recorded below.
 
 Preview: `http://127.0.0.1:3000`. Run `npm.cmd run start -- --hostname 127.0.0.1 --port 3000` after building.
 
-## Launch checklist and owner analytics
+## Release verification
 
-17 November 2026: [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) consolidates the remaining release work and adds the owner's analytics request. The proposed launch approach uses PostHog's private dashboard for traffic, popular pages, source copies, installation-command copies, ZIP downloads and registry requests. An authenticated in-site admin analytics page remains an optional follow-up. Analytics status: planned.
+17 November 2026: Next.js and eslint-config-next are upgraded to 16.4.6. The production dependency audit reports zero vulnerabilities. MorphIcon's portable ES2020 source escaping is corrected. All 128 components, 640 appearance examples and 30 avatar utilities compile and bundle in the portable checks. Fresh local ZIP and registry consumer builds pass.
 
-The main consolidation passed the production build, type checking, copy checks, 63 selected unit tests, nine production browser smoke checks, bundle checks and deployment source-trace checks. Current preview: `http://127.0.0.1:3000`, from the original project checkout on main. Historical sections below retain their original dates and preview addresses.
+Production-only anonymous page and usage events, opt-out controls and successful server source-response tracking are implemented. Analytics-related tests cover 22 cases. Configuration and private management credentials stay outside source control.
+
+The integrated catalogue passed 2,560 Chromium host appearance, viewport and palette cases and 61 WebKit navigation, interaction and public-route checks. Those checks used the integrated Turbopack build. Genuine Safari and physical devices remain unverified. The replacement Webpack production build `MM5Pfr7Dm-gMaNvJ0REhR` passes TypeScript, bundle and source-trace checks. Historical sections below retain their original dates and preview addresses.
 
 ## Sidebar, interactions, text and avatar refinement
 
