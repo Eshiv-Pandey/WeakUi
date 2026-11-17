@@ -25,8 +25,11 @@ const nonPublicSources = Object.entries(traceScopes).flatMap(([folder, retained]
 );
 const privateFiles = ["./AGENTS.md", "./USER_INSTRUCTIONS.md", "./CONTRIBUTION_RULES.md", "./.env*", "./.git/**/*", "./out/**/*", "./references/**/*", "./*.tsbuildinfo", "./next-env.d.ts", ...nonPublicSources];
 const config: NextConfig = {
-  // Opt into fewer build workers on memory-constrained development machines.
-  ...(process.env.WEAKUI_BUILD_WORKERS ? { experimental: { cpus: Math.max(1, Number(process.env.WEAKUI_BUILD_WORKERS) || 2) } } : {}),
+  experimental: {
+    agentUpgrade: "security",
+    // Opt into fewer build workers on memory-constrained development machines.
+    ...(process.env.WEAKUI_BUILD_WORKERS ? { cpus: Math.max(1, Number(process.env.WEAKUI_BUILD_WORKERS) || 2) } : {}),
+  },
   poweredByHeader: false,
   redirects: async () => [
     { source: "/audio/orangeui/:path*", destination: "/audio/weakui/:path*", permanent: true },
