@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-04T15:00:15.201Z",
+  "generatedAt": "2026-11-05T16:18:23.083Z",
   "title": "Design System: oRangeUi",
   "extensions": {
     "colorMeta": {
@@ -819,11 +819,11 @@
   ],
   "narrative": {
     "northStar": "A pixel soul. A polished finish.",
-    "overview": "oRangeUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\n\nThe landscape is a scoped expression of that identity: a photographic plate, indigo-blue sky, lavender terrain, peach-lit mist and small teal sparkles. Quiet white lettering and translucent controls preserve the image's depth. This treatment belongs to the landscape landing and its related pricing surface; the component library keeps its established light and dark workspace palettes.\n\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
+    "overview": "oRangeUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\n\nThe landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.\n\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
     "keyCharacteristics": [
       "Orange pixel branding alongside readable interface typography.",
       "Neutral light and dark workspaces with a separate appearance choice.",
-      "Photographic landscape material with visible wind, flowing mist and independent twinkles.",
+      "Reference-led component artwork, with localized tree and cloud motion and anchored bird wingbeats in the forest landing.",
       "Visible field boundaries, exact editable values and a persistent live preview.",
       "Distinct depth and shape language for all five component appearances."
     ],
@@ -872,7 +872,7 @@
     "dos": [
       "**Do** retain the oRangeUi name and existing orange pixel logo.",
       "**Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.",
-      "**Do** preserve the photographic landing composition and keep the central figure clear of scene motion.",
+      "**Do** preserve the owner's forest landing composition, keep the photographed orange and leaf still, and limit bird motion to slow wingbeats around fixed body positions.",
       "**Do** keep all five component appearances available without turning them into palette choices.",
       "**Do** provide visible keyboard focus, descriptive field labels, precise value entry and useful disabled states.",
       "**Do** keep navigation and page copy in HTML and preserve static content when motion or WebGL is unavailable.",
@@ -881,7 +881,7 @@
     "donts": [
       "**Don't** replace the library's neutral workspace palette with the landscape's scenic colors.",
       "**Don't** spread glass across editor fields or reduce their visible boundaries.",
-      "**Don't** turn the fixed landing figure, readable interface text or navigation into animated scenery.",
+      "**Don't** animate the landing orange, leaf, bird centers or body strips, readable interface text or navigation; the original birds' outer wings alone follow the slow gust rhythm.",
       "**Don't** present API documentation as editable controls.",
       "**Don't** remove the palette, appearance, focus or reduced-motion behavior when restyling a component.",
       "**Don't** use em dashes in project copy."

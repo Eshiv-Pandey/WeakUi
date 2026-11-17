@@ -19,6 +19,7 @@ out/avatar/browser/*test-results/
 out/iteration/
 out/reference-images/
 out/batch-2/
+out/refinement/
 out/rework*/
 out/rework-*.cjs
 references/landing1.png
