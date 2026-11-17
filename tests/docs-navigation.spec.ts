@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { components } from "../lib/components";
 
 function desktopNavigation(page: Page) {
@@ -20,6 +20,26 @@ async function expectDestination(page: Page, path: string, appearance?: string, 
     const url = new URL(page.url());
     return { path: url.pathname, appearance: url.searchParams.get("style"), hash: url.hash };
   }).toEqual({ path, appearance: appearance ?? null, hash: hash ?? "" });
+}
+
+async function expectTreeGeometry(tree: Locator) {
+  await expect(tree).toHaveAttribute("data-ready", "true");
+  const metrics = await tree.evaluate(element => {
+    const root = element.parentElement!, origin = root.querySelector("[data-tree-origin]")!.getBoundingClientRect();
+    const items = [...root.querySelectorAll("[data-tree-item]")], last = items[items.length - 1].getBoundingClientRect();
+    const base = element.querySelector<SVGPathElement>(".sidebar-tree-base")!, bounds = base.getBoundingClientRect(), svg = element.getBoundingClientRect();
+    const gaps = [...root.querySelectorAll(".docs-nav-subgroup > p")].map(heading => {
+      const rect = heading.getBoundingClientRect();
+      return base.isPointInStroke(new DOMPoint(base.getBBox().x, rect.top + rect.height / 2 - svg.top));
+    });
+    return { top: bounds.top, bottom: bounds.bottom, parentBottom: origin.bottom, lastCenter: last.top + last.height / 2, stroke: parseFloat(getComputedStyle(base).strokeWidth), gaps };
+  });
+  expect(metrics.top).toBeGreaterThanOrEqual(metrics.parentBottom - 4);
+  expect(metrics.top).toBeLessThanOrEqual(metrics.parentBottom);
+  expect(metrics.bottom).toBeCloseTo(metrics.lastCenter, 0);
+  expect(metrics.stroke).toBeGreaterThanOrEqual(1.5);
+  expect(metrics.gaps.every(Boolean)).toBe(true);
+  return metrics;
 }
 
 test.beforeEach(async ({ page }) => {
@@ -70,7 +90,7 @@ test("all four offering icons morph repeatedly and respect reduced motion", asyn
   const navigation = desktopNavigation(page), icons = navigation.locator(".docs-nav-offerings [data-morph-icon]");
   await expect(icons).toHaveCount(4);
   const names = await icons.evaluateAll(elements => elements.map(element => element.getAttribute("data-morph-icon")));
-  expect(names).toEqual(["layout", "folder", "repeat", "star"]);
+  expect(names).toEqual(["layout", "folder", "shapes", "star"]);
   for (const icon of await icons.all()) {
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     const colors = await icon.evaluate(element => [getComputedStyle(element).color, getComputedStyle(element.closest("a")!).color]);
@@ -80,6 +100,8 @@ test("all four offering icons morph repeatedly and respect reduced motion", asyn
   const initial = await glyph.getAttribute("d");
   await expect.poll(() => glyph.getAttribute("d")).not.toBe(initial);
   await expect(icon).toHaveAttribute("data-state", "active");
+  const shape = icons.nth(2).locator("path"), initialShape = await shape.getAttribute("d");
+  await expect.poll(() => shape.getAttribute("d")).not.toBe(initialShape);
   await expect(icon).toHaveAttribute("data-state", "idle");
   await expect(icon).toHaveAttribute("data-state", "active");
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -113,10 +135,54 @@ test("Primitives can be expanded and collapsed with the keyboard", async ({ page
   await expect(primitives).toHaveAttribute("aria-expanded", "true");
   await expect(navigation.getByRole("link", { name: "Button", exact: true })).toBeVisible();
   await expect(navigation.getByRole("link", { name: "Input", exact: true })).toBeVisible();
+  const tree = primitives.locator("..").locator(".sidebar-tree-lines");
+  const metrics = await expectTreeGeometry(tree);
+  expect(metrics.gaps.length).toBeGreaterThan(1);
   await primitives.press("Space");
   await expect(primitives).toHaveAttribute("aria-expanded", "false");
   await expect(primitives).toBeFocused();
   await expect(navigation.getByRole("link", { name: "Button", exact: true, includeHidden: true })).toBeHidden();
+  await expect(tree).toHaveCount(0);
+});
+
+test("sidebar line pulse travels down, pauses offscreen and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs?style=polished");
+  const navigation = desktopNavigation(page);
+  await navigation.getByRole("button", { name: "Expand installation sections", exact: true }).click();
+  const tree = navigation.locator(".docs-nav-installation .sidebar-tree-lines"), gradient = tree.locator("linearGradient");
+  await expectTreeGeometry(tree);
+  await expect(tree).toHaveAttribute("data-motion", "running");
+  const first = Number(await gradient.getAttribute("y2"));
+  await expect.poll(async () => Number(await gradient.getAttribute("y2"))).toBeGreaterThan(first + 12);
+  const primitives = navigation.getByRole("button", { name: /^Primitives/ });
+  await primitives.click();
+  const longTree = primitives.locator("..").locator(".sidebar-tree-lines[data-ready]");
+  const lastChild = await longTree.locator(".sidebar-tree-base").evaluate(element => { const bounds = (element as SVGPathElement).getBBox(); return bounds.y + bounds.height; });
+  await expect.poll(async () => Number(await longTree.locator("linearGradient").getAttribute("y2")), { timeout: 9000 }).toBeGreaterThan(lastChild);
+  const sidebar = page.getByRole("complementary", { name: "Documentation sidebar", exact: true }).locator(".library-sidebar-scroll");
+  await sidebar.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect(tree).toHaveAttribute("data-motion", "paused");
+  const paused = await gradient.getAttribute("y2");
+  await page.waitForTimeout(180);
+  expect(await gradient.getAttribute("y2")).toBe(paused);
+  await sidebar.evaluate(element => { element.scrollTop = 0; });
+  await expect(tree).toHaveAttribute("data-motion", "running");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(tree).toHaveAttribute("data-motion", "reduced");
+  await expect(tree.locator(".sidebar-tree-base")).toBeVisible();
+  await expect(tree.locator(".sidebar-tree-pulse")).toHaveCSS("display", "none");
+  await navigation.getByRole("button", { name: "Collapse installation sections", exact: true }).click();
+  await expect(tree).toHaveCount(0);
+});
+
+test("block category connectors reach the final block and keep direct links", async ({ page }) => {
+  await page.goto("/blocks/category/hero");
+  const category = desktopNavigation(page).locator(".bc-nav-category[data-active='true']");
+  await expectTreeGeometry(category.locator(".sidebar-tree-lines"));
+  const destination = await category.locator(".bc-nav-items a").last().getAttribute("href");
+  await category.locator(".bc-nav-items a").last().click();
+  await expectDestination(page, "/blocks/category/hero", undefined, new URL(destination!, page.url()).hash);
 });
 
 test("sidebar hover shows one live preview and links remain direct", async ({ page }) => {

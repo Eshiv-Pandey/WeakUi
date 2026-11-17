@@ -79,9 +79,9 @@
 .bc-section-nav .bc-category-count { flex: none; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 .bc-nav-items { display: grid; gap: 2px; margin: 3px 0 8px 14px; padding-left: 10px; }
 .bc-nav-items > a { position: relative; }
-.bc-nav-items > a::before { content: ""; position: absolute; left: -10px; top: -2px; bottom: 0; border-left: 1px solid var(--line); pointer-events: none; }
+.bc-nav-items > a::before { content: ""; position: absolute; left: -10px; top: -2px; bottom: 0; border-left: 1.5px solid var(--sidebar-tree-line); pointer-events: none; }
 .bc-nav-items > a:first-child::before { top: 0; }
-.bc-nav-items > a::after { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); width: 14px; height: 8px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); border-bottom-left-radius: 8px; pointer-events: none; }
+.bc-nav-items > a::after { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); width: 14px; height: 8px; border-left: 1.5px solid var(--sidebar-tree-line); border-bottom: 1.5px solid var(--sidebar-tree-line); border-bottom-left-radius: 8px; pointer-events: none; }
 .bc-nav-items > a:last-child::before { bottom: calc(50% + 8px); }
 .bc-section-nav .bc-nav-items > a { display: flex; align-items: center; min-height: 34px; padding: 7px 8px; border-radius: 6px; color: var(--muted); font-size: 11px; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
 .bc-section-nav .bc-nav-items > a:hover, .bc-section-nav .bc-nav-items > a[aria-current="page"] { color: var(--ink); background: var(--surface-soft); }

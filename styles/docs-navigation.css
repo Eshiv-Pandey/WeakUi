@@ -8,8 +8,8 @@
 .docs-navigation .docs-nav-group[data-active] > .docs-nav-disclosure { font-weight: 600; }
 .docs-navigation .docs-nav-group-links > ul, .docs-navigation .docs-nav-subgroup > ul { --docs-tree-inset: 9px; padding-left: var(--docs-tree-inset); }
 .docs-nav-group-links > ul > li, .docs-nav-subgroup > ul > li { position: relative; }
-.docs-nav-group-links > ul > li::before, .docs-nav-subgroup > ul > li::before { content: ""; position: absolute; left: calc(-1 * var(--docs-tree-inset)); top: 0; bottom: 0; border-left: 1px solid var(--line); pointer-events: none; }
-.docs-nav-group-links > ul > li::after, .docs-nav-subgroup > ul > li::after { content: ""; position: absolute; left: calc(-1 * var(--docs-tree-inset)); top: calc(50% - 8px); width: 14px; height: 8px; border-left: 1px solid var(--line); border-bottom: 1px solid var(--line); border-bottom-left-radius: 8px; pointer-events: none; }
+.docs-nav-group-links > ul > li::before, .docs-nav-subgroup > ul > li::before { content: ""; position: absolute; left: calc(-1 * var(--docs-tree-inset)); top: 0; bottom: 0; border-left: 1.5px solid var(--sidebar-tree-line); pointer-events: none; }
+.docs-nav-group-links > ul > li::after, .docs-nav-subgroup > ul > li::after { content: ""; position: absolute; left: calc(-1 * var(--docs-tree-inset)); top: calc(50% - 8px); width: 14px; height: 8px; border-left: 1.5px solid var(--sidebar-tree-line); border-bottom: 1.5px solid var(--sidebar-tree-line); border-bottom-left-radius: 8px; pointer-events: none; }
 .docs-nav-group-links > ul > li:last-child::before, .docs-nav-subgroup > ul > li:last-child::before { bottom: calc(50% + 8px); }
 .docs-navigation .docs-nav-start { color: var(--ink); margin-bottom: 2px; font-size: 12px; }
 .docs-nav-offerings { --docs-offering-ink: #7750a4; margin: 16px 0 18px; padding: 4px 0; }

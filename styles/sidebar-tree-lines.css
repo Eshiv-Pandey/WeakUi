@@ -1,0 +1,11 @@
+.sidebar-tree-scope { position: relative; --sidebar-tree-inset: 9px; --sidebar-tree-line: color-mix(in srgb, var(--muted) 72%, var(--surface)); --sidebar-tree-pulse: #9160c1; }
+[data-theme="dark"] .sidebar-tree-scope { --sidebar-tree-pulse: #d8b4fe; }
+.docs-nav-installation.sidebar-tree-scope { --sidebar-tree-pulse: var(--docs-installation-ink); }
+.bc-nav-category.sidebar-tree-scope { --sidebar-tree-inset: 10px; }
+.sidebar-tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.sidebar-tree-lines:not([data-ready]) { visibility: hidden; }
+.sidebar-tree-base { stroke: var(--sidebar-tree-line); stroke-width: 1.5; }
+.sidebar-tree-pulse { stroke-width: 2.2; }
+.sidebar-tree-scope:has(> .sidebar-tree-lines[data-ready]) [data-tree-item]::before, .sidebar-tree-scope:has(> .sidebar-tree-lines[data-ready]) [data-tree-item]::after { content: none; }
+.sidebar-tree-lines[data-motion="reduced"] .sidebar-tree-pulse { display: none; }
+@media (prefers-reduced-motion: reduce) { .sidebar-tree-pulse { display: none; } }
