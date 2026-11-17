@@ -94,7 +94,7 @@ typography:
     lineHeight: 1.5
     letterSpacing: "-.015em"
   portfolio-body:
-    fontFamily: "oRange Geist, sans-serif"
+    fontFamily: "WeakUi Geist, sans-serif"
     fontSize: "16px"
     lineHeight: 1.5
   portfolio-clock:
@@ -112,7 +112,7 @@ typography:
     fontSize: "11.5px"
     lineHeight: 1
   portfolio-pixel:
-    fontFamily: "oRange Pixel, monospace"
+    fontFamily: "WeakUi Pixel, monospace"
   portfolio-devanagari:
     fontFamily: "Portfolio Devanagari, sans-serif"
 rounded:
@@ -269,9 +269,9 @@ The portfolio exports preserve the source palette in `styles/portfolio-tokens.cs
 
 ## Typography
 
-Geist is the shared interface family. The app serves it through `next/font` and `--font-body`; downloadable library CSS also supplies the local `oRange Geist` face. Pixelify Sans uses `--font-display` with the local `oRange Pixel` alias in library CSS. The terminal stack is Cascadia Code, SFMono-Regular, Consolas, Liberation Mono and monospace. Retro OS uses Arial and Helvetica.
+Geist is the shared interface family. The app serves it through `next/font` and `--font-body`; downloadable library CSS also supplies the local `WeakUi Geist` face. Pixelify Sans uses `--font-display` with the local `WeakUi Pixel` alias in library CSS. The terminal stack is Cascadia Code, SFMono-Regular, Consolas, Liberation Mono and monospace. Retro OS uses Arial and Helvetica.
 
-The `portfolio-*` typography entries are source-specific roles and aliases. Portfolio components use the existing `oRange Geist` body and `oRange Pixel` Pixelify Sans face, Doto for the clock, and `Portfolio Geist Mono` for profile handles. The source's Noto Sans Devanagari asset is served as `Portfolio Devanagari` through `--portfolio-font-devanagari`; it is retained for supplied Devanagari content without inventing another shared type scale. `styles/portfolio-fonts.css` records the exact self-hosted aliases. Font-detector warnings for these required source faces are intentional component use, not a new generic workspace family.
+The `portfolio-*` typography entries are source-specific roles and aliases. Portfolio components use the existing `WeakUi Geist` body and `WeakUi Pixel` Pixelify Sans face, Doto for the clock, and `Portfolio Geist Mono` for profile handles. The source's Noto Sans Devanagari asset is served as `Portfolio Devanagari` through `--portfolio-font-devanagari`; it is retained for supplied Devanagari content without inventing another shared type scale. `styles/portfolio-fonts.css` records the exact self-hosted aliases. Font-detector warnings for these required source faces are intentional component use, not a new generic workspace family.
 
 | Role | Application |
 | --- | --- |

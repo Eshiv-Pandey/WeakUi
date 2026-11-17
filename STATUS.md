@@ -1,5 +1,13 @@
 # WeakUi status
 
+## Current production verification
+
+17 November 2026: Next.js 16.4.6 production builds use Webpack so the deployed ZIP and registry routes retain their complete runtime files. The production dependency audit reports zero vulnerabilities. Full and affected unit runs cover 838 distinct cases; 51 portable checks compile and bundle all 128 components, 640 appearance examples and 30 avatar utilities.
+
+The verified application source baseline `ed741a9` is deployed at https://weakui.vercel.app. All 26 hosted endpoint, metadata and asset checks and all 239 sitemap routes pass. Four clean MorphIcon and FAQ ZIP/registry consumers pass ES2020 production builds and 16 browser interaction cases. Actual shadcn 4.23.0 installations create the expected source files, and all 34 hosted portable assets and player audio/license distributions pass.
+
+The final local Webpack build `MM5Pfr7Dm-gMaNvJ0REhR` passes 24 Chromium/WebKit desktop/mobile cases. Two additional production Chromium cases verify eight live documents, lazy previews, source views and core interactions with no page errors, console errors or failed assets. Installation has no count and one shared green row hover/focus treatment. Genuine Safari and physical-phone checks remain unverified. Historical results below retain their original dates and build identifiers.
+
 ## WeakUi branding and sidebar
 
 17 November 2026: WeakUi is the sole project name across the site, metadata, source exports, registry namespace, artwork downloads and project documents. The GitHub repository is now `Eshiv-Pandey/WeakUi`. The standalone `weakui-stickers@0.1.2` package is published on npm; isolated registry and local tarball installations passed with matching exact SHA-512 integrity. Existing saved preferences migrate to the new keys, and legacy audio and gallery download addresses redirect to the renamed assets.
