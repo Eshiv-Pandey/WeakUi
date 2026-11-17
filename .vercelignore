@@ -14,7 +14,8 @@ tests
 playwright*.config.ts
 vitest.config.ts
 .storybook
-packages/stickers
+packages/stickers/*
+!packages/stickers/package.json
 *.tsbuildinfo
 *.log
 
