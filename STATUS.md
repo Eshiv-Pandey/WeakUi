@@ -1,5 +1,11 @@
 # oRangeUi status
 
+## Launch checklist and owner analytics
+
+17 November 2026: [LAUNCH_CHECKLIST.md](LAUNCH_CHECKLIST.md) consolidates the remaining release work and adds the owner's analytics request. The proposed launch approach uses PostHog's private dashboard for traffic, popular pages, source copies, installation-command copies, ZIP downloads and registry requests. An authenticated in-site admin analytics page remains an optional follow-up. Analytics status: planned.
+
+The main consolidation passed the production build, type checking, copy checks, 63 selected unit tests, nine production browser smoke checks, bundle checks and deployment source-trace checks. Current preview: `http://127.0.0.1:3000`, from the original `E:\CreativeCorner\OranGe Ui` folder on main. Historical sections below retain their original dates and preview addresses.
+
 ## Sidebar, interactions, text and avatar refinement
 
 November 15, 2026: the catalogue now includes 128 components. MaskedHeading adds a continuous local photograph or caller-provided video inside responsive lettering, with word reveals, pointer movement, drift, pause and readable media failure states. FlipBoard uses separate mechanical tiles, repeated character turns, hinge details and configurable timing and colors; default messages fit one row at the verified phone width, and manual advancement works while paused.
