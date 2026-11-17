@@ -51,7 +51,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
       expansionListeners.forEach(notify => notify());
     }
     const controls = `${id}-${key}`;
-    const meta = <span className="docs-nav-group-meta" aria-hidden="true"><span className="docs-nav-count">{count}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 4 4 4-4 4" /></svg></span>;
+    const meta = <span className="docs-nav-group-meta" aria-hidden="true">{!installation && <span className="docs-nav-count">{count}</span>}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 4 4 4-4 4" /></svg></span>;
     const installationLink = installation && (pathname === "/docs" ? <a className="docs-nav-installation-link" href="#installation" onClick={close} aria-current={hash === "installation" ? "location" : undefined}><DocsInstallationLabel /></a> : <Link className="docs-nav-installation-link" prefetch={false} href={`${href("/docs")}#installation`} onClick={close}><DocsInstallationLabel /></Link>);
     return <li className={`docs-nav-group sidebar-tree-scope${installation ? " docs-nav-installation" : ""}`} key={key} data-open={open || undefined} data-active={active || undefined} onKeyDown={event => {
       if (event.key === "Escape" && open && !searching) { event.preventDefault(); event.stopPropagation(); change(false); event.currentTarget.querySelector<HTMLButtonElement>(".docs-nav-disclosure")?.focus(); }

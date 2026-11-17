@@ -12,7 +12,10 @@ for (const route of routes) {
   const trace = JSON.parse(await readFile(route, "utf8"));
   const files = trace.files.map((file) => path.relative(root, path.resolve(path.dirname(route), file)).replaceAll("\\", "/"));
   const entry = await readFile(route.replace(/\.nft\.json$/, ""), "utf8");
-  const runtimeChunks = [...entry.matchAll(/"(server\/chunks\/[^"\r\n]+)"/g)].map((match) => `.next/${match[1]}`);
+  const runtimeChunks = [
+    ...[...entry.matchAll(/"(server\/chunks\/[^"\r\n]+)"/g)].map((match) => `.next/${match[1]}`),
+    ...[...entry.matchAll(/require\("((?:\.\.\/)+(?:webpack-runtime\.js|chunks\/[^"\r\n]+\.js))"\)/g)].map((match) => path.relative(root, path.resolve(path.dirname(route), match[1])).replaceAll("\\", "/")),
+  ];
   assert(runtimeChunks.length > 0, `${route} has no parsed runtime chunk references`);
   for (const chunk of runtimeChunks) assert(files.includes(chunk), `${route} omits required runtime chunk ${chunk}`);
   const source = files.filter((file) => !file.startsWith("node_modules/") && !file.startsWith(".next/"));

@@ -31,9 +31,10 @@
 .docs-nav-group[data-open] > .docs-nav-disclosure .docs-nav-group-meta svg, .docs-nav-installation[data-open] .docs-nav-installation-toggle svg { transform: rotate(90deg); }
 .docs-nav-installation { --docs-installation-ink: #287345; --docs-installation-wave: #3d7b53; }
 [data-theme="dark"] .docs-nav-installation { --docs-installation-ink: #a7f3c0; --docs-installation-wave: #fff; }
-.docs-nav-installation-row { display: flex; align-items: center; min-height: 44px; }
+.docs-nav-installation-row { display: flex; align-items: center; min-height: 44px; border-radius: 7px; }
+.docs-nav-installation-row:is(:hover, :focus-within) { background: color-mix(in srgb, var(--docs-installation-ink) 9%, transparent); }
 .docs-navigation .docs-nav-installation-link { flex: 1; min-width: 0; min-height: 44px; padding: 11.5px 10px; font-size: 14px; font-weight: 600; line-height: 21px; letter-spacing: -.5px; color: var(--docs-installation-ink); background: transparent; }
-.docs-navigation .docs-nav-installation-link:is(:hover, :focus-visible), .docs-nav-installation-toggle:hover { background: color-mix(in srgb, var(--docs-installation-ink) 9%, transparent); }
+.docs-navigation .docs-nav-installation-link:is(:hover, :focus-visible), .docs-nav-installation .docs-nav-installation-toggle:is(:hover, :focus-visible) { background: transparent; }
 .docs-navigation .docs-nav-installation-link[aria-current] { color: var(--docs-installation-ink); background: transparent; outline: none; }
 .docs-navigation .docs-nav-installation-link:focus-visible, .docs-nav-installation-toggle:focus-visible { outline: 2px solid var(--docs-installation-ink); outline-offset: 2px; }
 .docs-nav-installation .docs-nav-installation-toggle { flex: none; justify-content: center; width: 44px; min-height: 44px; padding: 10px 6px; color: var(--docs-installation-ink); }
