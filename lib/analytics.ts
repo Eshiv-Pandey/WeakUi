@@ -82,7 +82,9 @@ const sdkPaths = new Set(["$pathname", "$initial_pathname", "$session_entry_path
 export function sanitizeBrowserProperties(input: Record<string, unknown>): Record<string, unknown> {
   const output: Record<string, unknown> = { ...sanitizeUsageProperties(input), channel: "browser", environment: "production", "$process_person_profile": false, "$geoip_disable": true };
   for (const [key, value] of Object.entries(input)) {
-    if (sdkStrings.has(key) && typeof value === "string" && value.length <= 160) output[key] = value;
+    // PostHog injects its public project token and drops events if it is removed.
+    if (key === "token" && typeof value === "string" && value.length <= 160 && /^phc_[a-zA-Z0-9_-]+$/.test(value)) output.token = value;
+    else if (sdkStrings.has(key) && typeof value === "string" && value.length <= 160) output[key] = value;
     else if (sdkNumbers.has(key) && (typeof value === "string" && value.length <= 30 || typeof value === "number" && Number.isFinite(value))) output[key] = value;
     else if (sdkUrls.has(key) || sdkReferrers.has(key)) {
       const clean = cleanUrl(value, sdkReferrers.has(key));

@@ -22,6 +22,13 @@ describe("production analytics boundary", () => {
     expect(sanitizeUsageProperties({ offering: "unknown", slug: "user@example.com", appearance: "missing", format: "private-code", item_count: Infinity })).toEqual({});
   });
 
+  it("retains only a bounded public project token in SDK properties", () => {
+    expect(sanitizeBrowserProperties({ token: "phc_sdk_contract_fixture" })).toHaveProperty("token", "phc_sdk_contract_fixture");
+    for (const token of ["private@example.com", "phx_personal_reporting_key", "phc_invalid\nvalue", `phc_${"x".repeat(160)}`]) {
+      expect(sanitizeBrowserProperties({ token })).not.toHaveProperty("token");
+    }
+  });
+
   it("sanitizes SDK defaults and persisted attribution without creating person profiles", () => {
     const properties = sanitizeBrowserProperties({ distinct_id: "anonymous-id", "$session_id": "anonymous-session", "$browser": "Chrome", "$browser_version": 144, "$current_url": "https://weakui.vercel.app/stickers?caption=private#secret", "$initial_referrer": "https://example.com/private/account?token=secret", "$set": { email: "private@example.com" }, "$set_once": { name: "Private" }, "$ip": "203.0.113.1", "$elements": ["form values"], "$process_person_profile": true, "$geoip_disable": false, utm_campaign: "launch-week", "$initial_utm_term": "private@example.com", offering: "stickers" });
     expect(properties).toEqual({ offering: "stickers", channel: "browser", environment: "production", "$process_person_profile": false, "$geoip_disable": true, distinct_id: "anonymous-id", "$session_id": "anonymous-session", "$browser": "Chrome", "$browser_version": 144, "$current_url": "https://weakui.vercel.app/stickers", "$initial_referrer": "https://example.com/", utm_campaign: "launch-week" });
