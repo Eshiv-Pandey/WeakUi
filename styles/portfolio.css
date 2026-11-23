@@ -46,7 +46,7 @@
 .portfolio-footer[data-theme="light"] { --portfolio-fx-muted:#5b3e35; }
 .portfolio-footer[data-full-bleed="true"] { margin-inline: calc(-1 * var(--portfolio-page-inset,0px)); width: calc(100% + 2 * var(--portfolio-page-inset,0px)); max-width: none; }
 .portfolio-footer-card { position: relative; overflow: hidden; border-radius: 14px; background: var(--portfolio-fx-card); }
-.portfolio-footer-veil { position: absolute; inset: 0; background: color-mix(in srgb,var(--portfolio-fx-card) 42%,transparent); }
+.portfolio-footer-veil { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom,color-mix(in srgb,var(--portfolio-fx-card) 26%,transparent),color-mix(in srgb,var(--portfolio-fx-card) 18%,transparent) 70%,color-mix(in srgb,var(--portfolio-fx-card) 8%,transparent)); }
 .portfolio-footer-content { position: relative; z-index: 10; padding: 24px 20px 20px; }
 .portfolio-footer-masthead { display: flex; align-items: center; gap: 10px; }
 .portfolio-footer-wordmark { font-size: 21px; line-height: 1; font-weight: 900; letter-spacing: -.03em; color: var(--portfolio-fx-ink); }

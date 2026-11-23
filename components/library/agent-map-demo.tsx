@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Appearance } from "../ui/appearance";
-import { ChatMessage } from "../ui/chat-message";
+import { StreamingMessage } from "../ui/streaming-message";
 import { AgentMap, type AgentMapRoute, type AgentMapStop } from "../ui/agent-map";
 import { CreativeWorkbench } from "../ui/creative-editor-slot";
 import { useCreativeTheme } from "../ui/creative-surface";
@@ -23,7 +23,7 @@ export default function AgentMapDemo({ appearance, thumbnail = false }: { appear
   const theme = useCreativeTheme(), [stops, setStops] = useState(STOPS), [selected, setSelected] = useState(STOPS[0].id), [route, setRoute] = useState("walk"), [accent, setAccent] = useState("#4385ff"), [cards, setCards] = useState(true), [tiles, setTiles] = useState(true);
   const routes = useMemo(() => ROUTES, []);
   const mapPreview = <AgentMap stops={stops} routes={routes} value={selected} onValueChange={setSelected} route={route} onRouteChange={setRoute} accent={accent} appearance={appearance} showCards={!thumbnail && cards} showExpand={!thumbnail} onReorder={thumbnail ? undefined : setStops} tileUrl={tiles ? undefined : false} height={thumbnail ? 280 : 380} />;
-  const preview = thumbnail ? mapPreview : <div className="agent-map-conversation"><ChatMessage role="user" appearance={appearance}>Plan a walk from the British Museum to the British Library.</ChatMessage><p>Take a quiet break in Russell Square along the way, or choose the direct cycle route. Select a place to explore it on the map.</p>{mapPreview}</div>;
+  const preview = thumbnail ? mapPreview : <div className="agent-map-conversation"><StreamingMessage role="user" appearance={appearance} content="Plan a walk from the British Museum to the British Library." actions={false} /><p>Take a quiet break in Russell Square along the way, or choose the direct cycle route. Select a place to explore it on the map.</p>{mapPreview}</div>;
   return <div className={`creative-surface ${thumbnail ? "reference-thumbnail" : "creative-demo"}`} data-theme={theme}>
     {thumbnail ? preview : <CreativeWorkbench preview={preview}>
       <ShaderSelect label="Route" value={route} options={["walk", "cycle"]} onChange={setRoute} />

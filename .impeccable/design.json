@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-05T16:18:23.083Z",
+  "generatedAt": "2026-11-23T20:28:42.530Z",
   "title": "Design System: WeakUi",
   "extensions": {
     "colorMeta": {
@@ -608,7 +608,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "display",
-        "purpose": "Landscape headline only."
+        "purpose": "Preserved scenic headline only."
       },
       "title": {
         "displayName": "title",
@@ -698,6 +698,21 @@
         "name": "vinyl-cover-expansion",
         "value": "top 550ms cubic-bezier(.16,1,.3,1), left 550ms cubic-bezier(.16,1,.3,1), width 550ms cubic-bezier(.16,1,.3,1), height 550ms cubic-bezier(.16,1,.3,1), border-radius 550ms cubic-bezier(.16,1,.3,1)",
         "purpose": "Source-reference VinylPlayer disk-to-full-card artwork expansion on hover, keyboard focus or tap toggle. The expanded photo resets rotation to zero and remains upright and still; the collapsed disk rotates during playback. Width and height transitions are intentional for this component only; reduced motion removes the transition."
+      },
+      {
+        "name": "dither-effect-paint",
+        "value": "30fps maximum painting; 260000-pixel resize budget",
+        "purpose": "Original DitherCta Canvas 2D field only. Automatic painting observes explicit pause, zero speed, visibility and reduced motion. These source-defined budgets are not measured device performance."
+      },
+      {
+        "name": "trail-photo-lifetime",
+        "value": "1400ms default, bounded from 500ms to 4000ms",
+        "purpose": "TrailHero temporary photographs only, capped at twelve active images. Pointer placement, tap and a native button share the interaction; reduced motion retains still content."
+      },
+      {
+        "name": "sidebar-offering-morph",
+        "value": "1350ms segment: 450ms hold, 900ms morph; 4000ms text wave",
+        "purpose": "Documentation major-offering icons and text wave only. Hover or focus pauses their visible state; one per-document activity clock observes offscreen, hidden-tab and reduced-motion states. Group icons remain interaction-driven."
       }
     ],
     "breakpoints": [
@@ -819,11 +834,11 @@
   ],
   "narrative": {
     "northStar": "A pixel soul. A polished finish.",
-    "overview": "WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\n\nThe landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.\n\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
+    "overview": "WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.\r\n\r\nThe landing is a scoped expression of that identity: an original flowing blue dither field behind a clear HTML heading and two actions on a dark page. An oversized photographic MaskedHeading and an interactive TrailHero follow as working exhibits. Blue, black and photographic materials belong to this surface; the component library keeps its established light and dark workspace palettes. The owner's forest painting, photographed orange and leaf, rooted trees and anchored bird wingbeats remain available at `/scenic`, while pricing retains its existing scenic interface treatment.\r\n\r\nComponent appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.",
     "keyCharacteristics": [
       "Orange pixel branding alongside readable interface typography.",
       "Neutral light and dark workspaces with a separate appearance choice.",
-      "Reference-led component artwork, with localized tree and cloud motion and anchored bird wingbeats in the forest landing.",
+      "Reference-led component artwork with local dither, photographic, botanical and scenic materials.",
       "Visible field boundaries, exact editable values and a persistent live preview.",
       "Distinct depth and shape language for all five component appearances."
     ],
@@ -872,16 +887,16 @@
     "dos": [
       "**Do** retain the WeakUi name and existing orange pixel logo.",
       "**Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.",
-      "**Do** preserve the owner's forest landing composition, keep the photographed orange and leaf still, and limit bird motion to slow wingbeats around fixed body positions.",
+      "**Do** keep photographic, botanical, scenic and dither materials local to their component or surface contracts.",
       "**Do** keep all five component appearances available without turning them into palette choices.",
       "**Do** provide visible keyboard focus, descriptive field labels, precise value entry and useful disabled states.",
       "**Do** keep navigation and page copy in HTML and preserve static content when motion or WebGL is unavailable.",
       "**Do** keep component artwork and nature effects visually distinct from the editor that controls them."
     ],
     "donts": [
-      "**Don't** replace the library's neutral workspace palette with the landscape's scenic colors.",
+      "**Don't** replace the library's neutral workspace palette with a surface's scenic, photographic, botanical or dither colors.",
       "**Don't** spread glass across editor fields or reduce their visible boundaries.",
-      "**Don't** animate the landing orange, leaf, bird centers or body strips, readable interface text or navigation; the original birds' outer wings alone follow the slow gust rhythm.",
+      "**Don't** let decorative effect layers obscure semantic headings, actions or navigation.",
       "**Don't** present API documentation as editable controls.",
       "**Don't** remove the palette, appearance, focus or reduced-motion behavior when restyling a component.",
       "**Don't** use em dashes in project copy."

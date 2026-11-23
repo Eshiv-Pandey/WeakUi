@@ -20,6 +20,7 @@ it("packages all scene implementations, palette CSS and the licensed poster font
       expect(bundle.files["components/ui/chai-hand-art.tsx"]).toBeDefined();
       expect(bundle.files["public/fonts/desi/yatra-one.woff2"]).toBeDefined();
       expect(bundle.files["public/fonts/desi/OFL-yatra-one.txt"]).toBeDefined();
+      expect(Object.keys(bundle.files).some(file => file.includes("baloo-2"))).toBe(false);
       const item = await componentRegistryItem(definition, "polished");
       expect(item.files.find(file => file.path.endsWith("chai-break-404.css"))?.content).toContain("data:font/woff2;base64,");
     }

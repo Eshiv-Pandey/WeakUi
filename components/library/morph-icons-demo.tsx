@@ -31,6 +31,7 @@ export function MorphIconsDemo({ appearance, thumbnail = false }: { appearance: 
   const definition = MORPH_ICONS.find(icon => icon.name === selected)!;
   const active = !!states[selected];
   const running = playing && !reduced && documentVisible && onScreen;
+  const playbackLabel = reduced ? "Motion off: reduced motion is on" : playing && !heldCount ? "Pause previews" : "Resume previews";
 
   useEffect(() => {
     const node = root.current;
@@ -106,13 +107,13 @@ export function MorphIconsDemo({ appearance, thumbnail = false }: { appearance: 
     setFeedback("SVG downloaded. This is the selected still state.");
   }
 
-  const preview = <div ref={root} className="morph-icons-gallery" data-morph-gallery data-running={running} data-thumbnail={thumbnail || undefined}>
-    {!thumbnail && <>
-      <header className="morph-icons-heading"><div><h2>Morphing icons</h2><p>Hover to hold. Click to switch.</p></div><button type="button" className="morph-playback" onClick={playback} disabled={reduced} aria-label={reduced ? "Motion off: reduced motion is on" : playing && !heldCount ? "Pause previews" : "Resume previews"}><MorphIcon name="play-pause" active={playing && !heldCount && !reduced} size={16} /><span>{reduced ? "Motion off" : playing && !heldCount ? "Pause" : "Resume"}</span></button></header>
-      <label className="morph-icons-search"><MorphIcon name="search" size={18} /><span className="sr-only">Search morphing icons</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search icons or states..." /></label>
+  const preview = <div ref={root} className="morph-icons-gallery" data-morph-gallery data-running={running} data-thumbnail={thumbnail || undefined} role={thumbnail ? undefined : "group"} aria-label={thumbnail ? undefined : "Morphing icons. Hover to hold. Click to switch."}>
+    {!thumbnail && <div className="morph-icons-toolbar">
+      <label className="morph-icons-search"><MorphIcon name="search" size={16} aria-hidden="true" /><span className="sr-only">Search morphing icons</span><input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search icons..." /></label>
       <div className="morph-icons-filters" role="group" aria-label="Icon categories">{categories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
-      <p className="morph-icons-count" role="status">{items.length} {items.length === 1 ? "icon" : "icons"}{reduced ? " · Reduced motion is on" : heldCount ? " · Resume releases held previews" : " · Two states each"}</p>
-    </>}
+      <p className="morph-icons-count" role="status">{items.length} {items.length === 1 ? "icon" : "icons"}<span className="sr-only">{reduced ? ". Reduced motion is on" : heldCount ? ". Resume releases held previews" : ". Two states each"}</span></p>
+      <button type="button" className="morph-playback" onClick={playback} disabled={reduced} aria-label={playbackLabel} title={playbackLabel}><MorphIcon name="play-pause" active={playing && !heldCount && !reduced} size={16} aria-hidden="true" /><span className="sr-only">{reduced ? "Motion off" : playing && !heldCount ? "Pause" : "Resume"}</span></button>
+    </div>}
     <div className="morph-icons-grid">{items.map(icon => <button type="button" key={icon.name} data-preview-name={icon.name} data-selected={!thumbnail && selected === icon.name || undefined} className="morph-icon-tile" aria-label={`${icon.name === "notification" ? "Alerts" : icon.title}, ${icon.states[states[icon.name] ? 1 : 0]}. Switch state`} onPointerEnter={event => pointerEnter(icon.name, event)} onPointerLeave={() => hovered.current.delete(icon.name)} onPointerDown={event => pointerDown(icon.name, event)} onFocus={event => focus(icon.name, event)} onBlur={() => focused.current.delete(icon.name)} onClick={() => toggle(icon.name)}><MorphIcon name={icon.name} active={!!states[icon.name]} size={thumbnail ? 40 : 48} strokeWidth={stroke} duration={duration} appearance={appearance} animateActivity={playing} />{!thumbnail && <span>{icon.name === "notification" ? "Alerts" : icon.title}</span>}</button>)}</div>
     {!items.length && <div className="morph-icons-empty"><MorphIcon name="search" size={32} /><p>No matching icons.</p><button type="button" onClick={() => { setSearch(""); setCategory("All"); }}>Clear filters</button></div>}
   </div>;

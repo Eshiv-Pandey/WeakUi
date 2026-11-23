@@ -8,6 +8,7 @@ import { ATMOSPHERE_SLUGS } from "../../lib/atmosphere-components";
 import { CREATIVE_COMPONENT_SLUGS } from "../../lib/creative-components";
 import { REFERENCE_COMPONENT_SLUGS } from "../../lib/reference-components";
 import { AI_DEMO_SLUGS, NAVIGATION_DEMO_SLUGS, LAUNCH_FORM_DEMO_SLUGS, MOTORSPORT_DEMO_SLUGS, CHARACTER_DEMO_SLUGS } from "../../lib/demo-groups";
+import "../../styles/component-preview-fit.css";
 
 const PrimitiveDemo = lazy(() => import("./primitive-demo"));
 const AvatarDemo = lazy(() => import("./avatar-demo"));
@@ -31,6 +32,8 @@ const FloatingDockDemo = lazy(() => import("./floating-dock-demo"));
 const AgentMapDemo = lazy(() => import("./agent-map-demo"));
 const GlyphOrbDemo = lazy(() => import("./glyph-orb-demo"));
 const MaskedHeadingDemo = lazy(() => import("./masked-heading-demo"));
+const HeroEffectsDemo = lazy(() => import("./hero-effects-demo"));
+const MossTextDemo = lazy(() => import("./moss-text-demo"));
 const AtmosphereDemo = lazy(() => import("./atmosphere-demos"));
 const ElasticCardsDemo = lazy(() => import("./kinetic-demos").then(module => ({ default: module.ElasticCardsDemo })));
 const LayeredMenuDemo = lazy(() => import("./kinetic-demos").then(module => ({ default: module.LayeredMenuDemo })));
@@ -72,6 +75,8 @@ function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
   if (slug === "agent-map") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing map...</div>}><AgentMapDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "glyph-orb") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing glyphs...</div>}><GlyphOrbDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "masked-heading") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing heading...</div>}><MaskedHeadingDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
+  if (slug === "trail-hero" || slug === "dither-cta") return <HeroEffectsDemo slug={slug} appearance={appearance} thumbnail={thumbnail} />;
+  if (slug === "moss-text") return <MossTextDemo appearance={appearance} thumbnail={thumbnail} />;
   if (slug === "floating-dock") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing dock...</div>}><FloatingDockDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "paper-cut") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing paper layers...</div>}><PaperCutDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (PORTFOLIO_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing portfolio preview...</div>}><PortfolioDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;

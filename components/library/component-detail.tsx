@@ -10,6 +10,7 @@ import { ComponentDemo } from "./component-demo";
 import { useLibrary } from "./library-shell";
 import { WorkbenchInspectorProvider } from "../ui/workbench-inspector";
 import { EditorRange } from "../ui/editor-controls";
+import "../../styles/component-detail-content.css";
 
 const subscribeOrigin = () => () => {};
 const views = ["preview", "usage", "source"] as const;
@@ -17,6 +18,10 @@ type View = typeof views[number];
 
 function ViewIcon({ view }: { view: View | "docs" }) {
   return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{view === "preview" ? <><path d="M1.5 10s3-5.5 8.5-5.5 8.5 5.5 8.5 5.5-3 5.5-8.5 5.5S1.5 10 1.5 10Z"/><circle cx="10" cy="10" r="2.4"/></> : view === "usage" ? <><path d="m6.5 5-5 5 5 5m7-10 5 5-5 5m-2-12-3 14"/></> : view === "source" ? <><path d="M6 2.5h6l4 4v11H4v-15h2Zm6 0v4h4M7 10h6M7 13h6"/></> : <><path d="M10 4c-3-2-6-2-8-1v13c2-1 5-1 8 1 3-2 6-2 8-1V3c-2-1-5-1-8 1Zm0 0v13"/></>}</svg>;
+}
+
+function DocumentationIcon({ action }: { action: "copy" | "check" | "download" | "guide" }) {
+  return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{action === "copy" ? <><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M13 7V2H2v11h5"/></> : action === "check" ? <path d="m4 10 4 4 8-8"/> : action === "download" ? <><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></> : <><path d="m5 15 10-10M5 5h10v10"/></>}</svg>;
 }
 
 export function ComponentDetail({ component, source }: { component: ComponentDefinition; source: string }) {
@@ -117,20 +122,24 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
     </WorkbenchInspectorProvider>
     <p className="workspace-feedback" role="status">{copy}</p>
     {fallback && <label className="detail-copy-fallback">Text to copy<textarea readOnly value={fallback} rows={6} onFocus={(event) => event.currentTarget.select()} /></label>}
+    <div className="component-documentation">
     <div id="component-api" className="workspace-documentation-intro"><h2>{component.displayName ?? component.name}</h2><p>{component.description}</p></div>
-    <section className="detail-section">
-      <div className="detail-section-title"><h2>Add to your project.</h2><Button asChild variant="secondary"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}>Download source</a></Button></div>
-      <p>Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in an <code>weakui/</code> folder so they stay together.</p>
-      <pre className="install-command" tabIndex={0}><code>{install}</code></pre><Button variant="secondary" appearance={appearance} onClick={() => copyText("install")}>Copy install command</Button>
-      <p>The ZIP is also available with an <code>Example.tsx</code> and editable source folders.</p>
-      <Link className="text-link" href={href("/docs")}>Full installation and theming guide</Link>
+    <section className="detail-section component-installation">
+      <div className="detail-section-title"><h2>Add to your project.</h2></div>
+      <p className="component-install-description">Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in a <code>weakui/</code> folder so they stay together.</p>
+      <div className="component-install-block">
+        <div className="component-install-header"><span>Registry install</span><div className="component-install-actions"><Button variant="ghost" appearance={appearance} onClick={() => copyText("install")} aria-label="Copy install command"><DocumentationIcon action={copy === "Install command copied." ? "check" : "copy"} /><span>{copy === "Install command copied." ? "Copied" : "Copy command"}</span></Button><Button asChild variant="ghost"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}><DocumentationIcon action="download" /><span>Download source</span></a></Button></div></div>
+        <pre className="install-command" tabIndex={0}><code>{install}</code></pre>
+        <div className="component-install-footer"><p>The ZIP also includes an <code>Example.tsx</code> and editable source folders.</p><Link className="text-link" href={href("/docs")}>Full installation and theming guide<DocumentationIcon action="guide" /></Link></div>
+      </div>
     </section>
-    <section className="detail-section"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.displayName ?? component.name} properties`} tabIndex={0}><table className="props-table"><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
+    <section className="detail-section component-properties"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.displayName ?? component.name} properties`} tabIndex={0}><table className="props-table"><colgroup><col className="prop-column-name"/><col className="prop-column-type"/><col className="prop-column-description"/></colgroup><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
       { name: "appearance", type: APPEARANCE_VALUES.map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling for this component." },
       { name: "className", type: "string", defaultValue: "Not set", description: "Extend the outer component styles." }, ...component.props,
-    ].map((prop) => <tr key={prop.name}><th scope="row"><code>{prop.name}</code></th><td><code>{prop.type}</code><small>{prop.defaultValue}</small></td><td>{prop.description}</td></tr>)}</tbody></table></div></section>
+    ].map((prop) => <tr key={prop.name}><th scope="row"><code className="prop-name">{prop.name}</code></th><td><code className="prop-type">{prop.type}</code>{prop.defaultValue && <small className="prop-default"><span>Default</span><code>{prop.defaultValue}</code></small>}</td><td>{prop.description}</td></tr>)}</tbody></table></div></section>
     {!!component.notes?.length && <section className="component-notes"><h2>Using this component.</h2>{component.notes.map((note) => <p key={note}>{note}</p>)}</section>}
     <section className="keyboard-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><div><h2>At home on a keyboard.</h2><p>{component.keyboard}</p></div></section>
     <nav className="component-pagination" aria-label="Adjacent components">{previous ? <Link href={href(`/components/${previous.slug}`)}><small>PREVIOUS</small>{previous.displayName ?? previous.name}</Link> : <span />}{next ? <Link href={href(`/components/${next.slug}`)}><small>NEXT</small>{next.displayName ?? next.name}</Link> : <Link href={href("/components")}><small>BACK TO THE COLLECTION</small>All components</Link>}</nav>
+    </div>
   </>;
 }

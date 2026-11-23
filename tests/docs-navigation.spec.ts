@@ -86,13 +86,13 @@ test("Installation links to setup and keeps its guide sections reachable", async
   await expect(theming).toBeHidden();
 });
 
-test("major headings have morph icons that respond to input and settle", async ({ page }) => {
+test("primary links loop and pause on hover while family headings retain morph icons", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/docs?style=polished");
-  const navigation = desktopNavigation(page), icons = navigation.locator(".docs-nav-offerings [data-morph-icon]");
-  await expect(icons).toHaveCount(4);
+  const navigation = desktopNavigation(page), icons = navigation.locator(".docs-nav-installation-link [data-morph-icon], .docs-nav-offerings [data-morph-icon]");
+  await expect(icons).toHaveCount(5);
   const names = await icons.evaluateAll(elements => elements.map(element => element.getAttribute("data-morph-icon")));
-  expect(names).toEqual(["layout", "folder", "shapes", "star"]);
+  expect(names).toEqual(["download", "layout", "folder", "shapes", "star"]);
   const headings = navigation.locator(".docs-nav-collections > .docs-nav-group > .docs-nav-disclosure, .docs-nav-appearance > .docs-nav-group > .docs-nav-disclosure");
   for (const heading of await headings.all()) await expect(heading.locator(".docs-nav-group-icon [data-morph-icon]")).toHaveCount(1);
   await expect(navigation.getByRole("button", { name: /^Backgrounds & shaders/ }).locator("[data-morph-icon]")).toHaveAttribute("data-morph-icon", "cloud");
@@ -101,24 +101,24 @@ test("major headings have morph icons that respond to input and settle", async (
     const colors = await icon.evaluate(element => [getComputedStyle(element).color, getComputedStyle(element.closest("a")!).color]);
     expect(colors[0]).toBe(colors[1]);
   }
-  const icon = icons.first(), glyph = icon.locator("path").first();
-  const initial = await glyph.getAttribute("d");
-  await navigation.getByRole("link", { name: "Components", exact: true }).hover();
-  await expect.poll(() => glyph.getAttribute("d")).not.toBe(initial);
-  await expect(icon).toHaveAttribute("data-state", "active");
-  const shape = icons.nth(2).locator("path"), initialShape = await shape.getAttribute("d");
-  await navigation.getByRole("link", { name: "Morphing icons", exact: true }).focus();
-  await expect.poll(() => shape.getAttribute("d")).not.toBe(initialShape);
-  await page.locator(".library-sidebar-brand").hover();
-  await expect(icon).toHaveAttribute("data-state", "idle");
-  await page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link").first().focus();
-  await expect(icons.nth(2)).toHaveAttribute("data-state", "idle");
-  await page.waitForTimeout(300);
-  const idle = await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  const link = navigation.getByRole("link", { name: "Components", exact: true }), icon = link.locator("svg");
+  const initial = await icon.evaluate(element => element.innerHTML);
+  await expect.poll(() => icon.evaluate(element => element.innerHTML)).not.toBe(initial);
+  await link.hover();
+  await expect(link).toHaveAttribute("data-docs-motion", "paused");
+  const frozen = await link.evaluate(element => ({ glyph: element.querySelector("svg")!.innerHTML, wave: (element as HTMLElement).style.getPropertyValue("--docs-link-wave-x") }));
   await page.waitForTimeout(800);
-  expect(await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(idle);
+  expect(await link.evaluate(element => ({ glyph: element.querySelector("svg")!.innerHTML, wave: (element as HTMLElement).style.getPropertyValue("--docs-link-wave-x") }))).toEqual(frozen);
+  await link.focus();
+  await page.locator(".library-sidebar-brand").hover();
+  await page.waitForTimeout(400);
+  await expect(link).toHaveAttribute("data-docs-motion", "paused");
+  await page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link").first().focus();
+  await expect(link).toHaveAttribute("data-docs-motion", "running");
+  await expect.poll(() => icon.evaluate(element => element.innerHTML)).not.toBe(frozen.glyph);
+  await expect(link.locator(".docs-nav-link-label")).toHaveCSS("background-clip", "text");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(navigation.locator(".docs-nav-offering-icon[data-motion='reduced']")).toHaveCount(4);
+  await expect(navigation.locator(".docs-nav-offering-icon[data-motion='reduced']")).toHaveCount(5);
   const still = await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   await page.waitForTimeout(1600);
   expect(await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(still);

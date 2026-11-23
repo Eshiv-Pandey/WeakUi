@@ -1,0 +1,20 @@
+@import "./creative-surface.css";
+.trail-hero { display: grid; place-items: center; width: 100%; min-height: 480px; padding: 64px 24px 80px; overflow: hidden; background: var(--surface, #fafafa); container-type: inline-size; }
+.trail-hero[data-theme="dark"] { background: #080808; }
+.trail-hero-content { position: relative; z-index: 2; width: min(100%, 640px); text-align: center; }
+.trail-hero-content h2 { margin: 0; color: var(--creative-ink); font-size: clamp(36px, 8cqw, 78px); font-weight: 650; line-height: 1.05; letter-spacing: -.04em; text-wrap: balance; }
+.trail-hero-content p { max-width: 44ch; margin: 22px auto 0; color: var(--creative-muted); font-size: 15px; line-height: 1.7; }
+.trail-hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px; pointer-events: auto; }
+.trail-hero-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 20px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--creative-line); border-radius: 8px; color: var(--creative-ink); background: var(--creative-paper); font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 160ms ease; }
+.trail-hero-actions a:hover { background: color-mix(in srgb, var(--creative-ink) 12%, var(--creative-paper)); }
+.trail-hero-images { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.trail-hero-images img { position: absolute; object-fit: cover; border-radius: 8px; transform: translate(-50%, -50%) rotate(var(--trail-angle)); animation: trail-photo var(--trail-life) cubic-bezier(.16, 1, .3, 1) both; }
+.trail-hero-show { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 3; min-height: 36px; padding: 8px 12px; border: 0; border-radius: 6px; color: var(--creative-muted); background: transparent; font-size: 12px; white-space: nowrap; }
+.trail-hero-show:hover { color: var(--creative-ink); background: color-mix(in srgb, var(--creative-ink) 7%, transparent); }
+.trail-hero-empty { position: absolute; bottom: 28px; font-size: 12px; color: var(--creative-muted); }
+.trail-hero[data-paused="true"] .trail-hero-images img, .trail-hero[data-motion="paused"] .trail-hero-images img { animation-play-state: paused; }
+.trail-hero[data-appearance="pixel"] .trail-hero-content h2 { font-family: var(--font-display), monospace; }
+.trail-hero[data-appearance="terminal"] .trail-hero-content h2, .trail-hero[data-appearance="retro-os"] .trail-hero-content h2 { font-family: var(--font-mono), monospace; }
+@keyframes trail-photo { 0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--trail-angle)) scale(.78); } 12%, 70% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--trail-angle)) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44%) rotate(var(--trail-angle)) scale(.94); } }
+@media (max-width: 480px) { .trail-hero { min-height: 400px; padding: 48px 20px 76px; } }
+@media (prefers-reduced-motion: reduce) { .trail-hero-images { display: none; } .trail-hero-show { display: none; } .trail-hero * { animation: none; transition: none; } }

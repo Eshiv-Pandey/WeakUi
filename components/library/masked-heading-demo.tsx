@@ -9,15 +9,15 @@ import { ShaderRange as Range, ShaderSelect as Select, ShaderCheck as Check } fr
 import "../../styles/masked-heading-demo.css";
 
 export default function MaskedHeadingDemo({ appearance, thumbnail }: { appearance: Appearance; thumbnail?: boolean }) {
-  const [text, setText] = useState("Find your\nnext horizon."), [photo, setPhoto] = useState("lake"), [source, setSource] = useState("");
+  const [text, setText] = useState("Imagine."), [photo, setPhoto] = useState("mixed"), [source, setSource] = useState("");
   const [mediaType, setMediaType] = useState<"image" | "video">("image"), [reveal, setReveal] = useState<"rise" | "scale" | "none">("rise");
   const [align, setAlign] = useState<"left" | "center" | "right">("center"), [parallax, setParallax] = useState(22), [drift, setDrift] = useState(12), [duration, setDuration] = useState(1100), [outline, setOutline] = useState(false), [paused, setPaused] = useState(false), [replay, setReplay] = useState(0);
   const selected = KEEPSAKE_PHOTOS.find(item => item.id === photo) ?? KEEPSAKE_PHOTOS[2];
-  const preview = <div className={`masked-heading-stage${thumbnail ? " masked-heading-thumbnail" : ""}`}><MaskedHeading appearance={appearance} text={text} src={source || selected.src} poster={selected.src} mediaType={source ? mediaType : "image"} align={align} reveal={reveal} parallax={parallax} drift={drift} duration={duration} outline={outline} paused={paused} replayKey={replay} /></div>;
+  const preview = <div className={`masked-heading-stage${thumbnail ? " masked-heading-thumbnail" : ""}`}><MaskedHeading appearance={appearance} text={text} images={!source && photo === "mixed" ? KEEPSAKE_PHOTOS.slice(0, 6).map(photo => photo.src) : undefined} src={source || selected.src} poster={selected.src} mediaType={source ? mediaType : "image"} align={align} reveal={thumbnail ? "none" : reveal} parallax={thumbnail ? 0 : parallax} drift={thumbnail ? 0 : drift} duration={duration} outline={outline} paused={paused || Boolean(thumbnail)} replayKey={replay} /></div>;
   if (thumbnail) return preview;
   return <CreativeWorkbench preview={preview}>
     <label className="creative-wide">Heading<textarea value={text} maxLength={180} rows={3} onChange={event => setText(event.target.value)} /></label>
-    <Select label="Photograph" value={photo} options={["lake", "coast", "desert", "forest", "night"]} onChange={setPhoto} />
+    <Select label="Photograph" value={photo} options={["mixed", "lake", "coast", "desert", "forest", "night"]} onChange={setPhoto} />
     <Select label="Media type" value={mediaType} options={["image", "video"]} onChange={setMediaType} />
     <label className="creative-wide">Custom media URL<input type="url" value={source} onChange={event => setSource(event.target.value)} placeholder="Use the sample, or paste an image or video URL" /></label>
     <Select label="Reveal" value={reveal} options={["rise", "scale", "none"]} onChange={setReveal} />

@@ -277,19 +277,6 @@ test("stamp editor exports standalone artwork and a four-stamp sheet", async ({ 
   expect(sheetPng).toMatchObject({ width: 992, height: 1472 });
 });
 
-for (const slug of ["hindi-text", "hinglish-text"]) test(`mixed script editing, transliteration, wrapping and exports ${slug}`, async ({ page }) => {
-  const demo = await open(page, slug);
-  await demo.getByRole("textbox", { name: "Your words", exact: true }).fill("namaste भारत\ngood वक्त");
-  await demo.getByRole("checkbox", { name: "Roman to Hindi", exact: true }).check();
-  await expect(demo.locator(".styled-text-output")).toHaveAttribute("aria-label", /नमस्ते भारत/);
-  const path = await saveDownload(page, demo.getByRole("button", { name: "SVG", exact: true }), slug + ".svg");
-  const svg = await readFile(path, "utf8"); expect(svg).toContain("नमस्ते भारत"); expect(svg).toContain("data:font/woff2;base64"); expect(svg).not.toContain("/fonts/");
-  const png = await imagePixels(page, await saveDownload(page, demo.getByRole("button", { name: "PNG", exact: true }), slug + ".png"));
-  expect(png.width).toBe(720); expect(png.visible).toBeGreaterThan(1000); expect(png.colors).toBeGreaterThan(20);
-  await demo.getByRole("textbox", { name: "Your words", exact: true }).fill("अंतरराष्ट्रीयकरण".repeat(10));
-  await expect.poll(() => demo.locator(".styled-text-output text").count()).toBeGreaterThan(2);
-});
-
 test("frosted glass preserves visible frost and text through fractional canvas resizes", async ({ page }) => {
   const folder = "out/batch-2/final-audit";
   await mkdir(folder, { recursive: true });

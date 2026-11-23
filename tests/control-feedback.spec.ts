@@ -2,7 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 
 const evidence = ".impeccable/review/control-feedback/after";
-const slugs = ["prompt-input", "wall-switch", "calendar", "combobox", "input-otp", "rating", "command", "toast"];
+const slugs = ["ai-prompt-composer", "wall-switch", "calendar", "combobox", "input-otp", "rating", "command", "toast"];
 test.beforeAll(async () => { await mkdir(evidence, { recursive: true }); });
 
 async function noInnerFrame(input: Locator) {
@@ -20,9 +20,9 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
       await page.goto(`/components/${slug}`);
       const live = page.getByTestId("live-demo"); await expect(live).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      if (slug === "prompt-input") {
+      if (slug === "ai-prompt-composer") {
         const input = live.locator("textarea"); await input.focus(); await noInnerFrame(input);
-        await expect(live.locator(".ui-prompt-surface")).toHaveCSS("outline-offset", "-2px");
+        await expect(live.locator(".ai-prompt-shell")).toHaveCSS("outline-offset", "-2px");
       }
       if (slug === "combobox") {
         const input = live.getByRole("combobox"); await input.click(); await noInnerFrame(input);
@@ -83,10 +83,10 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
 
 test("focus stays singular across every appearance and direct route transitions", async ({ page }) => {
   for (const appearance of ["polished", "pixel", "neobrutalism", "retro-os", "terminal"]) {
-    for (const slug of ["prompt-input", "combobox", "rating", "command"]) {
+    for (const slug of ["ai-prompt-composer", "combobox", "rating", "command"]) {
       await page.goto(`/components/${slug}?style=${appearance}`);
       const live = page.getByTestId("live-demo");
-      const input = slug === "prompt-input" ? live.locator("textarea") : slug === "rating" ? live.getByRole("radio").nth(2) : live.getByRole("combobox");
+      const input = slug === "ai-prompt-composer" ? live.locator("textarea") : slug === "rating" ? live.getByRole("radio").nth(2) : live.getByRole("combobox");
       await input.focus(); await noInnerFrame(input);
     }
   }

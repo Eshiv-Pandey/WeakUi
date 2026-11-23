@@ -41,6 +41,10 @@
 .docs-nav-installation .docs-nav-installation-toggle { flex: none; justify-content: center; width: 44px; min-height: 44px; padding: 10px 6px; color: var(--docs-installation-ink); }
 .docs-nav-installation-toggle .docs-nav-group-meta { color: inherit; }
 .docs-nav-installation-label { display: inline-flex; align-items: center; gap: 9px; color: var(--docs-installation-ink); }
+.docs-nav-link-label { --docs-link-wave-ink: color-mix(in srgb, currentColor 96%, white); display: inline-block; color: inherit; background: linear-gradient(105deg, currentColor 0%, currentColor 44%, var(--docs-link-wave-ink) 50%, currentColor 56%, currentColor 100%); background-size: 250% 100%; background-position: var(--docs-link-wave-x, 250%) 0; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+[data-theme="dark"] .docs-nav-link-label { --docs-link-wave-ink: color-mix(in srgb, currentColor 25%, white); }
+[data-docs-motion="reduced"] .docs-nav-link-label { background: none; -webkit-text-fill-color: currentColor; }
+@media (prefers-reduced-motion: reduce) { .docs-nav-link-label { background: none; -webkit-text-fill-color: currentColor; } }
 .header-getting-started { display: none; align-items: center; justify-content: center; flex: none; width: 36px; min-height: 36px; border-radius: 7px; color: var(--muted); text-decoration: none; }
 .header-getting-started svg { width: 18px; height: 18px; }
 .header-getting-started:hover { color: var(--ink); background: var(--surface-soft); }

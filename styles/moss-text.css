@@ -1,0 +1,6 @@
+@import "./library-base.css";
+@font-face { font-family: "WeakUi Moss Serif"; src: url('/fonts/footer/cormorant-garamond-latin.woff2') format('woff2'); font-style: normal; font-weight: 400 700; font-display: swap; }
+.moss-text { position: relative; isolation: isolate; container-type: inline-size; width: 100%; min-width: 0; padding: clamp(24px, calc(var(--moss-size, 160px) * .17), 60px); color: #332d22; text-align: center; }
+.moss-text-label { display: block; font-family: "WeakUi Moss Serif", Georgia, serif; font-size: clamp(18px, calc(100cqw / var(--moss-fit-characters, 3)), var(--moss-size, 160px)); font-style: normal; font-weight: 600; font-kerning: normal; letter-spacing: normal; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; }
+.moss-text-canvas { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.moss-text[data-renderer="canvas"] .moss-text-label { opacity: 0; }

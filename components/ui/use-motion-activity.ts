@@ -8,6 +8,8 @@ export type MotionStatus = "running" | "paused" | "reduced";
 /** Active animation time and bounded frame duration, in milliseconds. */
 export type MotionFrame = { time: number; delta: number };
 export type MotionCallbacks = {
+  /** Explicit pause suspends the clock and frame work completely. */
+  paused?: boolean;
   onFrame?: (frame: MotionFrame) => void;
   onStatus?: (status: MotionStatus, time: number) => void;
   /** Disable the inherited CSS clock when a renderer only uses frame callbacks. */
@@ -53,7 +55,7 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
   function synchronize() {
     if (destroyed) return;
     // Host playback is an input. Ignore this element's own data-motion output.
-    let allowed = true;
+    let allowed = !callbacks.paused;
     for (let parent = element.parentElement; parent; parent = parent.parentElement) {
       if (parent.getAttribute("data-motion-control") === "paused") { allowed = false; break; }
     }
@@ -104,15 +106,17 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
 export function useMotionActivity<T extends MotionElement>(ref: RefObject<T | null>, callbacks: MotionCallbacks = {}) {
   const latest = useRef(callbacks);
   const publishClock = callbacks.publishClock !== false;
+  const paused = callbacks.paused === true;
   useEffect(() => { latest.current = callbacks; }, [callbacks]);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
     const activity = createMotionActivity(element, {
+      paused,
       onFrame: (frame) => latest.current.onFrame?.(frame),
       onStatus: (status, time) => latest.current.onStatus?.(status, time),
       publishClock,
     });
     return () => activity.destroy();
-  }, [ref, publishClock]);
+  }, [ref, publishClock, paused]);
 }

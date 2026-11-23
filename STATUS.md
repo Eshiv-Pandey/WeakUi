@@ -1,5 +1,19 @@
 # WeakUi status
 
+## Reference effects and library refinement
+
+24 November 2026: The 134-entry catalogue adds TrailHero, DitherCta and a single botanical MossText style. MaskedHeading now offers photographic letters with no supporting copy inside its preview. The new landing uses the blue dither effect and leads with the React component offering; the forest remains at `/scenic` and the earlier landing at `/classic`.
+
+The AI group contains all twelve requested reference roles, with ThinkingIndicator covering Thinking Loader and AgentMap retained alongside them. New examples use caller-owned provider state and identify local demonstrations. Retired AI and Hindi/Hinglish offerings, their unused helpers and exclusive assets are removed. Sidebar waves and hover/focus-paused morphing icons are restored; Blocks previews, sticky controls, preview alignment, footer stars and interactive contour terrain are refined.
+
+Production build `-MjQu6bQvWTMGpRW7b6Hb`, full TypeScript, lint, copy, exact-build bundle and source-trace checks pass. Sixty-one targeted behavior cases pass, and affected source packages compile and bundle in all five appearances. The 28 desktop/mobile observations plus final confirmation captures report no page errors, broken visible images, pending previews or horizontal overflow. Native form validation, complete static masked thumbnails, lazy image loading and theme-ink progress were confirmed after the rebuild. Independent review scored the three identified fixes resolved and requested no further polish. Physical-device performance and a complete WCAG audit are not claimed.
+
+Production type checks now cover application and public API source through `tsconfig.build.json`; the separate full typecheck includes tests and stories. Generated verification folders are excluded from lint and TypeScript. An optional uncached Webpack build supports recovery from interrupted local caches. Homepage links avoid automatic route prefetch, and imagery below the first viewport uses native lazy loading.
+
+## Component scope cleanup
+
+24 November 2026: HindiText and HinglishText are removed from the public catalogue, source/registry lookup, demos and package exports. Their shared StyledText generator, transliteration helper, styles and exclusive Baloo font assets are removed. ChaiBreak404 retains the shared Yatra One font and license. Other text components continue to accept Unicode; no Latin-only input restriction is introduced. Older component counts and Batch 2 verification below describe their dated snapshots.
+
 ## Motorsport and catalogue iteration
 
 18 November 2026: Superbike and OpenWheelCar have larger previews, clearer rider and cockpit details, readable race numbers and direct Park, Cruise and Full throttle controls. RaceProgress has a roadway, a larger vehicle, start and finish markers, and inspector controls. MiniDriver has an attached, readable glove and thumb, articulated gestures and planted boots; Pause preserves the current gesture. LayeredMenu keeps readable canvas and drawer colors in both host palettes.

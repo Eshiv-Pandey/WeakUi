@@ -1,7 +1,11 @@
 @import "./creative-surface.css";
-.masked-heading { position: relative; isolation: isolate; width: 100%; margin: 0; padding: 0; color: var(--creative-ink); font: 750 clamp(36px, 7.4vw, 96px)/1.06 var(--font-body), sans-serif; letter-spacing: -.035em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; }
+.masked-heading { position: relative; isolation: isolate; width: 100%; margin: 0; padding: 0; color: var(--creative-ink); font: 850 clamp(36px, 13vw, 200px)/1.03 var(--font-body), sans-serif; letter-spacing: -.04em; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: balance; }
 .masked-heading-measure { display: block; }
 .masked-heading-word { display: inline-block; }
+.masked-heading-letter { display: inline-block; }
+.masked-heading-letter i { display: inline-block; width: 0; height: 0; }
+.masked-heading-collage-fill { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.masked-heading-collage-fill img { width: 100%; height: 100%; object-fit: cover; transform: translate(var(--heading-pan-x, 0px), var(--heading-pan-y, 0px)) scale(var(--heading-media-scale, 1.3)); }
 .masked-heading-word i { display: inline-block; width: 0; height: 0; }
 .masked-heading[data-ready="true"] .masked-heading-measure { color: transparent; }
 .masked-heading-defs { position: absolute; overflow: hidden; pointer-events: none; }
@@ -18,4 +22,4 @@
 .masked-heading[data-appearance="terminal"], .masked-heading[data-appearance="retro-os"] { font-family: var(--font-mono), monospace; }
 @keyframes heading-rise { from { transform: translateY(75%); } to { transform: translateY(0); } }
 @keyframes heading-scale { from { transform: scale(.18); } to { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .masked-heading-glyph { animation: none; }.masked-heading-media { transform: scale(1.16) !important; } }
+@media (prefers-reduced-motion: reduce) { .masked-heading-glyph { animation: none; }.masked-heading-media { transform: scale(1.16) !important; }.masked-heading-collage-fill img { transform: scale(1.3); } }

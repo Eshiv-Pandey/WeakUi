@@ -24,11 +24,11 @@ WeakUi is a React and TypeScript component library with working demonstrations, 
 
 ## Brand Commitments
 
-Keep the WeakUi name and existing orange pixel logo. The owner approved the supplied landscape reference for the new landing page, a floating glass playground dock, and a clearer editor with its own visual identity. Preserve the previous landing as a working fallback.
+Keep the WeakUi name and existing orange pixel logo, the floating glass playground dock, and the clearer neutral editor. The owner approved an original blue fluid dither CTA for the current landing, an oversized photographic MaskedHeading, a photographic TrailHero interaction, and one Leaf Wreath-inspired MossText treatment. Keep these artwork materials local to their surfaces. Preserve the forest landing at `/scenic` and the earlier library landing at `/classic`.
 
 ## Evidence on Hand
 
-The component registry, implemented examples, source download pipeline and existing project documentation are product evidence. The six-task request and landing-scene brief were recovered from the preceding conversation and explicitly approved for continuation on 1 November 2026. Reference assets are provided by the owner; unrelated reference interface text must not appear in the finished page.
+The component registry, implemented examples, source download pipeline and existing project documentation are product evidence. The six-task request and landing-scene brief were recovered from the preceding conversation and explicitly approved for continuation on 1 November 2026. The November 24 landing and typography direction supersedes that forest composition on `/`; its implementation and historic evidence remain associated with `/scenic`. The requested public references are `https://useplanes.com/components/cta-1` and `https://moss-type.vercel.app/`. Original dither and botanical rendering uses the existing licensed local photographs and Cormorant Garamond asset where required. Reference assets are provided by the owner; unrelated reference interface text must not appear in the finished page. Production build `-MjQu6bQvWTMGpRW7b6Hb`, full TypeScript, lint, copy, exact-build source-trace and bundle checks pass. The 28 desktop/mobile visual observations and final confirmation captures contain no page errors, pending previews, broken visible images or horizontal overflow. Native form validation, complete static masked thumbnails, lazy loading and theme-ink progress are confirmed. Independent review scored all three identified fixes resolved; its rebuild and recapture conditions are now met. These checks do not measure physical-device performance or certify complete WCAG compliance.
 
 ## Product Principles
 

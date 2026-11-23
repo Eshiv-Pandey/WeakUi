@@ -10,7 +10,7 @@ import { sourceTransport } from "./source-transport-cache";
 
 export type ComponentSourceBundle = { files: Record<string, Uint8Array>; dependencies: string[]; devDependencies: string[] };
 export const BUNDLED_FONTS = ["geist-latin.woff2", "pixelify-sans-latin.woff2", "OFL-Geist.txt", "OFL-PixelifySans.txt"] as const;
-export const CREATIVE_FONT_ASSETS = ["public/fonts/desi/yatra-one.woff2", "public/fonts/desi/baloo-2.woff2", "public/fonts/desi/OFL-yatra-one.txt", "public/fonts/desi/OFL-baloo-2.txt", "public/fonts/desi/README.md"] as const;
+export const CREATIVE_FONT_ASSETS = ["public/fonts/desi/yatra-one.woff2", "public/fonts/desi/OFL-yatra-one.txt", "public/fonts/desi/README.md"] as const;
 export const FILM_FONT_ASSETS = ["public/fonts/film/cormorant-garamond-italic-latin.woff2", "public/fonts/film/OFL-cormorant-garamond.txt", "public/fonts/film/NOTICE.md"] as const;
 export const PORTFOLIO_ASSETS = ["public/portfolio/truck-art.webp", "public/portfolio/NOTICE.md", "public/fonts/portfolio/doto.woff2", "public/fonts/portfolio/geist-mono.woff2", "public/fonts/portfolio/noto-devanagari.woff2", "public/fonts/portfolio/OFL-doto.txt", "public/fonts/portfolio/OFL-geist-mono.txt", "public/fonts/portfolio/OFL-noto-devanagari.txt"] as const;
 export const CREATIVE_AUDIO_ASSETS = ["public/audio/weakui/sunroom.wav", "public/audio/weakui/blue-hour.wav", "public/audio/weakui/pocket-garden.wav", "public/audio/weakui/LICENSE.txt", "public/audio/weakui/CC0-1.0.txt"] as const;
@@ -155,9 +155,9 @@ export async function collectComponentSource(component: ComponentDefinition, app
     await include("lib/avatar/png.ts");
   }
   for (const font of BUNDLED_FONTS) await include("public/fonts/" + font);
-  if (files["components/ui/styled-text.tsx"]) for (const asset of CREATIVE_FONT_ASSETS) await include(asset);
   if (files["styles/chai-break-404.css"]) for (const asset of CREATIVE_FONT_ASSETS) await include(asset);
   if (files["styles/endless-film.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);
+  if (files["styles/moss-text.css"]) await include("public/fonts/footer/OFL-cormorant-garamond.txt");
   if (files["styles/contact-variants.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);
   if (files["components/ui/creative-playlist.ts"]) for (const asset of CREATIVE_AUDIO_ASSETS) await include(asset);
   if (files["components/ui/keepsake-photos.ts"]) for (const asset of KEEPSAKE_PHOTO_ASSETS) await include(asset);
@@ -213,7 +213,7 @@ Components assign unique SVG definition IDs automatically. If you insert several
   if (files["components/ui/adaptive/types.ts"]) {
     const propDocs = component.props.map(prop => `### ${prop.name}\n\nType: \`${prop.type}\`. Default: ${prop.defaultValue}.\n\n${prop.description}`).join("\n\n");
     files["README.md"] = strToU8(Buffer.from(files["README.md"]).toString("utf8") + "\n## Adaptive component\n\n" + (component.notes ?? []).join("\n\n") + "\n\n## Typed props\n\n" + propDocs + "\n\nImport data types from ./components/ui/adaptive/types. Keep callback props inside a client component in Next.js. No API service is needed for the offline parser.\n");
-  } else if (component.notes?.length) files["README.md"] = strToU8(Buffer.from(files["README.md"]).toString("utf8") + "\n## Creative component\n\nChoose any of the five UI styles. Use artwork controls to customize colors and details. Theme follows live HTML dark/light classes, data-theme, then the system preference.\n\n" + (component.notes ?? []).join("\n\n") + "\n\nMerge the included public/ folder into your public assets, including audio/ for the original sample playlist and fonts/desi/ for display lettering. Retain all included license and credit files.\n");
+  } else if (component.notes?.length) files["README.md"] = strToU8(Buffer.from(files["README.md"]).toString("utf8") + "\n## Creative component\n\nChoose any of the five UI styles. Use artwork controls to customize colors and details. Theme follows live HTML dark/light classes, data-theme, then the system preference.\n\n" + (component.notes ?? []).join("\n\n") + "\n\nMerge the included public/ folder into your public assets, including any font files and original sample audio. Retain all included license and credit files.\n");
   if (files["components/ui/keepsake-photos.ts"]) files["README.md"] = strToU8(Buffer.from(files["README.md"]).toString("utf8") + "\n## Demonstration photographs\n\nCopy public/photos/keepsakes/ into your public directory. The twelve small landscape images are demonstration content under the Unsplash license. Keep their NOTICE.md with redistributed samples. Supply your own photos/items for production content.\n");
   if (files["styles/portfolio.css"]) files["README.md"] = strToU8(Buffer.from(files["README.md"]).toString("utf8") + "\n## Portfolio assets\n\nCopy public/portfolio/ and public/fonts/portfolio/ into your app public directory. Keep the image credit and all OFL font notices. Registry installation embeds the images and fonts as data URLs. Avatar URLs remain configurable. The banner needs a positioned parent with the same explicit height. Full-bleed footer behavior is opt-in through fullBleed and --portfolio-page-inset. No Tailwind configuration is required.\n");
   return { files, dependencies, devDependencies };

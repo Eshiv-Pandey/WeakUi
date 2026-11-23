@@ -1,50 +1,68 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ChatMessageDemo } from "../components/library/ai-demos";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AIDemo, StreamingMessageDemo, AIChatDemo } from "../components/library/ai-demos";
+import { AI_DEMO_SLUGS } from "../lib/demo-groups";
+import { aiTestBrowser } from "./ai-browser";
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+let browser: ReturnType<typeof aiTestBrowser>;
+beforeEach(() => { browser = aiTestBrowser(); });
+afterEach(() => { cleanup(); browser.restore(); vi.useRealTimers(); });
 
-describe("ChatMessage streaming demo", () => {
-  it("updates content, announces stable state and stops without losing the partial response", () => {
+describe("local streaming demo", () => {
+  it("preserves stopped content and releases its timer", () => {
     vi.useFakeTimers();
-    const view = render(<ChatMessageDemo appearance="polished" />);
-    const article = screen.getByRole("article", { name: "Workspace helper" });
+    const view = render(<StreamingMessageDemo appearance="polished" />);
+    const article = screen.getByRole("article", { name: "Workspace helper" }), activity = view.container.querySelector(".ai-stream-demo")!;
     expect(within(article).getByRole("status")).toHaveTextContent("Ready to preview");
     fireEvent.click(screen.getByRole("button", { name: "Start response" }));
-    expect(within(article).getByRole("status")).toHaveTextContent("Responding");
+    act(() => browser.visible(activity, true));
     act(() => vi.advanceTimersByTime(400));
-    const partial = article.querySelector(".ui-chat-content")!.textContent;
+    const content = article.querySelector(".ai-message-content")!, partial = content.textContent;
     expect(partial).toContain("Start with the smallest useful");
-    expect(article.querySelector(".ui-chat-content")).toHaveAttribute("aria-busy", "true");
-    expect(article.querySelector(".ui-chat-content")).not.toHaveAttribute("aria-live");
+    expect(content).toHaveAttribute("aria-busy", "true"); expect(content).not.toHaveAttribute("aria-live");
     fireEvent.click(screen.getByRole("button", { name: "Stop response" }));
     expect(within(article).getByRole("status")).toHaveTextContent("Response stopped");
-    expect(article.querySelector(".ui-chat-content")).not.toHaveAttribute("aria-busy");
-    act(() => vi.advanceTimersByTime(4000));
-    expect(article.querySelector(".ui-chat-content")!.textContent).toBe(partial);
-    expect(screen.getByRole("button", { name: "Stop response" })).toBeDisabled();
+    expect(content).not.toHaveAttribute("aria-busy");
+    act(() => vi.advanceTimersByTime(4000)); expect(content.textContent).toBe(partial);
     fireEvent.click(screen.getByRole("button", { name: "Reset response" }));
     expect(within(article).getByRole("status")).toHaveTextContent("Ready to preview");
-    expect(within(article).getByText("Keep the primary action easy to find, with clear labels and keyboard access.")).toBeInTheDocument();
-    view.unmount();
+    view.unmount(); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("pauses an active stream offscreen and completes without motion", () => {
+    vi.useFakeTimers();
+    const view = render(<StreamingMessageDemo appearance="terminal" />), activity = view.container.querySelector(".ai-stream-demo")!;
+    fireEvent.click(screen.getByRole("button", { name: "Start response" }));
+    act(() => browser.visible(activity, true)); act(() => vi.advanceTimersByTime(160));
+    const content = screen.getByRole("article", { name: "Workspace helper" }).querySelector(".ai-message-content")!, partial = content.textContent;
+    act(() => browser.visible(activity, false)); act(() => vi.advanceTimersByTime(1000));
+    expect(content.textContent).toBe(partial); expect(vi.getTimerCount()).toBe(0);
+    act(() => browser.reduced(true)); act(() => vi.advanceTimersByTime(0));
+    expect(content).toHaveTextContent("viewport shrinks.");
+    expect(screen.getByRole("article", { name: "Workspace helper" }).querySelector('[role="status"]')).toHaveTextContent("Response complete");
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("completes the local stream, can replay it, and starts no timer for thumbnails", () => {
+  it("starts no timers or model requests across the twelve catalogue thumbnails", () => {
     vi.useFakeTimers();
-    const view = render(<ChatMessageDemo appearance="terminal" />);
-    fireEvent.click(screen.getByRole("button", { name: "Start response" }));
-    act(() => vi.advanceTimersByTime(12_000));
-    const article = screen.getByRole("article", { name: "Workspace helper" });
-    expect(within(article).getByRole("status")).toHaveTextContent("Response complete");
-    expect(article).toHaveTextContent("viewport shrinks.");
-    expect(vi.getTimerCount()).toBe(0);
-    fireEvent.click(screen.getByRole("button", { name: "Start response" }));
-    act(() => vi.advanceTimersByTime(80));
-    expect(article.querySelector(".ui-chat-content")!.textContent?.trim()).toBe("Start");
-    view.unmount();
-    render(<ChatMessageDemo appearance="polished" thumbnail />);
-    expect(screen.queryByRole("button", { name: "Start response" })).toBeNull();
-    expect(vi.getTimerCount()).toBe(0);
+    expect(AI_DEMO_SLUGS).toHaveLength(12);
+    for (const slug of AI_DEMO_SLUGS) {
+      const view = render(<AIDemo slug={slug} appearance="polished" thumbnail />);
+      expect(view.container.firstElementChild).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Start response" })).toBeNull();
+      expect(vi.getTimerCount()).toBe(0); view.unmount();
+    }
+  });
+
+  it("keeps chat sending and replies explicitly local", () => {
+    const view = render(<AIChatDemo appearance="polished" />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Message" }), { target: { value: "My exact request" } });
+    fireEvent.submit(screen.getByRole("form", { name: "Message" }));
+    expect(screen.getAllByRole("article", { name: "You" })).toHaveLength(2);
+    expect(view.container.querySelector(".ai-chat-history")).toHaveTextContent("My exact request");
+    expect(screen.getByRole("button", { name: "Stop response" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Add example reply" }));
+    expect(view.container.querySelector(".ai-chat-history")).toHaveTextContent("viewport shrinks.");
+    expect(screen.getByRole("button", { name: "Send message" })).toBeInTheDocument();
   });
 });

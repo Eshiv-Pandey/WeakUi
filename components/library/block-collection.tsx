@@ -160,8 +160,8 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
 export function BlockCollection({ category, entries }: BlockCollectionProps) {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "http://localhost:3000");
   return <div className="block-collection">
-    <Link className="bc-back" href="/blocks"><ArrowLeft size={16} aria-hidden="true" />All blocks</Link>
     <header className="bc-collection-heading">
+      <Link className="bc-back" href="/blocks"><ArrowLeft size={16} aria-hidden="true" />All blocks</Link>
       <h1>{category}</h1>
       <span className="bc-collection-count">{entries.length} {entries.length === 1 ? "example" : "examples"}</span>
     </header>

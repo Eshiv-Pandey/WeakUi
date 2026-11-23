@@ -28,7 +28,7 @@ export const ATMOSPHERE_COMPONENTS: ComponentDefinition[] = [
     { name: "folds / drape", type: "number / number", defaultValue: "5 / 0.8", description: "Two to twelve folds and curved drape from 0 to 2." },
     { name: "sheen / angle", type: "number / degrees", defaultValue: "1 / -35", description: "Grazing highlight strength from 0 to 2 and fabric orientation from -180 to 180 degrees." },
   ], "Rendering is capped at 180000 pixels and 24fps. Layered fold profiles shape the asymmetric cloth highlights."),
-  entry("contour-landscape", "ContourLandscape", "A low-angle landscape of luminous elevation contours receding into a dark horizon.", '<ContourLandscape levels={24} elevation={1} />', [
+  entry("contour-landscape", "ContourLandscape", "A rolling landscape of elevation contours, with cursor lift and light pulses on click.", '<ContourLandscape levels={24} elevation={1} />', [
     { name: "levels / elevation", type: "number / number", defaultValue: "24 / 1", description: "Six to forty contour levels and hill elevation from 0.25 to 2. Higher ground blends toward the accent color." },
     { name: "lineWidth / scale", type: "number / number", defaultValue: "1 / 1", description: "Antialiased line weight from 0.5 to 2.5 and terrain magnification from 0.5 to 3." },
   ], "Rendering is capped at 180000 pixels and 24fps. Derivative-aware contour widths retain clear lines as the surface resizes."),

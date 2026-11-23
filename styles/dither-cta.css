@@ -1,0 +1,22 @@
+@import "./library-base.css";
+.dither-cta { position: relative; isolation: isolate; display: grid; place-items: center; width: 100%; min-height: 360px; overflow: hidden; border-radius: 16px; color: #fff; font-family: var(--font-body), sans-serif; container-type: inline-size; }
+.dither-cta, .dither-cta * { box-sizing: border-box; }
+.dither-cta-canvas, .dither-cta-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -2; }
+.dither-cta-canvas { image-rendering: pixelated; }
+.dither-cta-shade { z-index: -1; background: rgb(0 4 18 / .48); }
+.dither-cta-content { width: 100%; padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 48px); text-align: center; }
+.dither-cta h1, .dither-cta h2, .dither-cta h3 { margin: 0; color: #fff; font-size: clamp(32px, 5cqw, 54px); font-weight: 650; line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
+.dither-cta p { max-width: 52ch; margin: 18px auto 0; color: #ecf1ff; font-size: 15px; line-height: 1.65; }
+.dither-cta-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 30px; }
+.dither-cta-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.4; text-decoration: none; transition: background-color 180ms ease, color 180ms ease; }
+.dither-cta-primary { color: #080c18; background: #fff; }
+.dither-cta-primary:hover { background: #dce8ff; }
+.dither-cta-secondary { border: 1px solid rgb(255 255 255 / .55); color: #fff; background: rgb(0 4 18 / .25); }
+.dither-cta-secondary:hover { background: rgb(0 4 18 / .55); }
+.dither-cta :focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.dither-cta ::selection { color: #0a1226; background: #c5dcff; }
+.dither-cta[data-appearance="pixel"] { font-family: var(--font-display), monospace; border-radius: 0; }
+.dither-cta[data-appearance="terminal"], .dither-cta[data-appearance="retro-os"] { font-family: var(--font-mono), monospace; border-radius: 4px; }
+.dither-cta[data-appearance="neobrutalism"] { border: 2px solid currentColor; border-radius: 4px; }
+@media (max-width: 480px) { .dither-cta { min-height: 340px; } .dither-cta-actions { gap: 10px; } .dither-cta-actions a { padding-inline: 16px; } }
+@media (prefers-reduced-motion: reduce) { .dither-cta * { transition: none; } }

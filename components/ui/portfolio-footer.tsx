@@ -22,7 +22,7 @@ export function PortfolioFooter({ brand, brandMark, contact, linkGroups, profile
   const resolved = useCreativeTheme(theme);
   return <footer id={id} className={["portfolio-scope portfolio-footer", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} data-full-bleed={fullBleed} data-paused={paused}>
     <div className="portfolio-footer-card">
-      {showNebula && <NebulaBackground paused={paused} theme={resolved} />}
+      {showNebula && <NebulaBackground paused={paused} theme={resolved} stars />}
       <div aria-hidden="true" className="portfolio-footer-veil" />
       <div className="portfolio-footer-content">
         <div className="portfolio-footer-masthead">{brandMark}<span className="portfolio-footer-wordmark">{brand}</span></div>

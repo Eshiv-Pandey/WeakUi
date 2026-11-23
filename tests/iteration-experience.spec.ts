@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { components } from "../lib/components";
 
 test("catalogue leads with artwork, shows actual styles and keeps primitive previews quiet", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("weakui-palette", "light"));
@@ -10,7 +11,7 @@ test("catalogue leads with artwork, shows actual styles and keeps primitive prev
   });
   await page.goto("/components");
   const tiles = page.locator(".component-tile");
-  await expect(tiles).toHaveCount(128);
+  await expect(tiles).toHaveCount(components.length);
   expect(await tiles.evaluateAll(nodes => nodes.slice(0, 4).map(node => node.getAttribute("data-component")))).toEqual(["open-wheel-car", "superbike", "mini-driver", "race-progress"]);
   await page.waitForTimeout(350);
   expect(speculative.filter(path => path.startsWith("/components/"))).toEqual([]);
@@ -31,7 +32,7 @@ test("catalogue leads with artwork, shows actual styles and keeps primitive prev
   await page.getByRole("button", { name: "Terminal", exact: true }).click();
   await expect(page).toHaveURL(/style=terminal/);
   await expect(page.locator(".component-grid")).toHaveAttribute("data-appearance", "terminal");
-  await expect(tiles).toHaveCount(128);
+  await expect(tiles).toHaveCount(components.length);
   await page.getByRole("button", { name: "UI foundations", exact: true }).click();
   const button = page.locator(".tile-button");
   await button.scrollIntoViewIfNeeded();

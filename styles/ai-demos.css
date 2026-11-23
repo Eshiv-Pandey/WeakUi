@@ -1,28 +1,29 @@
-.launch-chat-demo { min-width: 0; }
-.launch-chat-demo .ui-chat-message { padding-block: 10px; }
-.launch-chat-demo .ui-chat-content { line-height: 1.65; }
-.launch-chat-response { margin: 0; }
-.launch-chat-word { animation: launch-chat-word-in .12s ease-out both; }
-@keyframes launch-chat-word-in { from { opacity: .55; } to { opacity: 1; } }
-@media(prefers-reduced-motion:reduce) { .launch-chat-word { animation: none; } }
-.launch-markdown-demo .ui-markdown > :last-child { margin-bottom: 0; }
-.launch-ai-placeholder { color: var(--muted); }
-.launch-submitted-text { overflow-wrap: anywhere; white-space: pre-wrap; }
-.detail-demo.demo-chat-message > .detail-demo-content,
-.detail-demo.demo-prompt-input > .detail-demo-content,
-.detail-demo.demo-markdown > .detail-demo-content,
-.detail-demo.demo-tool-call-card > .detail-demo-content { width: 100%; max-width: 740px; }
-.detail-demo.demo-model-picker > .detail-demo-content { width: 100%; max-width: 440px; }
-.detail-demo.demo-navbar > .detail-demo-content,
-.detail-demo.demo-sidebar > .detail-demo-content { width: 100%; max-width: 900px; }
-@media (max-width: 480px) {
-  .detail-demo:is(.demo-chat-message, .demo-prompt-input, .demo-markdown, .demo-tool-call-card, .demo-model-picker, .demo-agent-status, .demo-thinking-indicator) { padding: 18px 12px; }
-  .launch-chat-demo, .launch-markdown-demo { gap: 16px; }
-  .launch-chat-demo .demo-row { gap: 8px; }
-  .launch-chat-demo .demo-row > .pixel-button { flex: 1; padding-inline: 8px; }
-}
-
-.launch-chat-demo { width: 100%; max-width: 607px; margin-inline: auto; }
-.launch-chat-demo .ui-chat-message[data-presentation="bubble"] { padding-block: 7px; }
+.ai-demo { width: 100%; min-width: 0; }
+.ai-demo-live { width: 100%; max-width: 610px; min-width: 0; margin-inline: auto; }
+.ai-demo-thumbnail { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; padding: 12px; }
+.ai-demo-thumbnail > * { width: 100%; min-width: 0; }
+.ai-demo-thumbnail .ai-message-actions, .ai-demo-thumbnail .ai-message-footer { display: none; }
+.ai-demo-thumbnail .streaming-message { font-size: 12px; }
+.ai-demo-thumbnail .ai-message-content { font-size: 12px; line-height: 1.6; }
+.ai-demo-thumbnail .ai-chat { height: 285px; }
+.ai-demo-thumbnail .ai-chat-header { padding: 10px 12px; }
+.ai-demo-thumbnail .ai-chat-history { padding: 12px; }
+.ai-demo-thumbnail .ai-chat-composer { padding: 6px; }
+.ai-stream-demo { width: 100%; min-width: 0; }
+.ai-stream-demo > .streaming-message + .streaming-message { margin-top: 24px; }
+.ai-demo-feedback { margin: 12px 4px 0; color: var(--muted); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ai-thinking-preview { display: flex; align-items: center; justify-content: center; min-height: 180px; }
+.ai-orb-demo-stage { display: flex; align-items: flex-end; justify-content: flex-end; min-height: 540px; padding: 16px; }
+.ai-demo-thumbnail .ai-orb-demo-stage { align-items: center; justify-content: center; min-height: 220px; padding: 0; }
+.ai-demo .creative-demo-preview { padding: clamp(18px, 3vw, 32px); }
+.ai-conversation-demo .ai-demo-live { max-width: 630px; }
 .agent-map-conversation { display: grid; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto; font-size: 14px; line-height: 1.65; }
 .agent-map-conversation > p { margin: 0; }
+.detail-demo.demo-navbar > .detail-demo-content, .detail-demo.demo-sidebar > .detail-demo-content { width: 100%; max-width: 900px; }
+@media (max-width: 600px) {
+  .ai-demo .creative-demo-preview { padding: 14px; }
+  .ai-demo-live { max-width: 100%; }
+  .ai-demo .ai-chat { height: 480px; }
+  .ai-orb-demo-stage { min-height: 510px; padding: 6px; }
+  .ai-stream-demo > .streaming-message + .streaming-message { margin-top: 16px; }
+}

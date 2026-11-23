@@ -75,7 +75,6 @@ def fonts():
     folder = ROOT / "public/fonts/desi"
     for directory, original, name in [
         ("yatraone", "YatraOne-Regular.ttf", "yatra-one"),
-        ("baloo2", "Baloo2%5Bwght%5D.ttf", "baloo-2"),
     ]:
         target = folder / (name + ".ttf")
         fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/" + directory + "/" + original, target)
@@ -84,14 +83,12 @@ def fonts():
         font.save(folder / (name + ".woff2"))
         fetch("https://raw.githubusercontent.com/google/fonts/main/ofl/" + directory + "/OFL.txt", folder / ("OFL-" + name + ".txt"))
     (folder / "README.md").write_text(
-        "# Display fonts\n\n"
-        "Yatra One by Catherine Leigh Schmidt is used for the Hindi display token.\n"
-        "Baloo 2 by Ek Type is used for the Hinglish display token; Latin and Devanagari share the same family.\n"
-        "Both fonts are distributed under SIL Open Font License 1.1; full notices are included.\n"
-        "Sources: https://github.com/google/fonts/tree/main/ofl/yatraone and https://github.com/google/fonts/tree/main/ofl/baloo2\n\n"
-        "styles/desi-text.css exposes --font-hindi-display and --font-hinglish-display.\n"
-        "Replace these tokens and supply your licensed font assets to change the typefaces without changing the component API.\n"
-        "This folder is independent of component source so a future premium font package can be shipped separately.\n",
+        "# Chai display font\n\n"
+        "Yatra One by Catherine Leigh Schmidt supplies the ChaiBreak404 recovery heading.\n"
+        "The font is distributed under SIL Open Font License 1.1; retain OFL-yatra-one.txt when redistributing it.\n"
+        "Source: https://github.com/google/fonts/tree/main/ofl/yatraone\n\n"
+        "styles/chai-break-404.css exposes the local ChaiYatra family.\n"
+        "The TTF source is retained for reproducible WOFF2 generation by tools/generate-creative-assets.py.\n",
         encoding="utf-8")
 
 

@@ -226,7 +226,7 @@ components:
 
 WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
 
-The landing is a scoped expression of that identity: the owner's forest painting, a photographed orange with a photographic citrus leaf replacing its red sun, layered clouds, rooted trees and original painted birds with slow wingbeats in place. Quiet white lettering and the retained glass navigation sit over the artwork. Its warm sky and dark forest remain scene materials; the component library keeps its established light and dark workspace palettes, and pricing retains its existing scenic interface treatment.
+The landing is a scoped expression of that identity: an original flowing blue dither field behind a clear HTML heading and two actions on a dark page. An oversized photographic MaskedHeading and an interactive TrailHero follow as working exhibits. Blue, black and photographic materials belong to this surface; the component library keeps its established light and dark workspace palettes. The owner's forest painting, photographed orange and leaf, rooted trees and anchored bird wingbeats remain available at `/scenic`, while pricing retains its existing scenic interface treatment.
 
 Component appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.
 
@@ -234,7 +234,7 @@ Component appearances are independent of palette. Polished, Pixelated, Neobrutal
 
 - Orange pixel branding alongside readable interface typography.
 - Neutral light and dark workspaces with a separate appearance choice.
-- Reference-led component artwork, with localized tree and cloud motion and anchored bird wingbeats in the forest landing.
+- Reference-led component artwork with local dither, photographic, botanical and scenic materials.
 - Visible field boundaries, exact editable values and a persistent live preview.
 - Distinct depth and shape language for all five component appearances.
 
@@ -245,7 +245,7 @@ The shared palette places warm orange against near-neutral paper, charcoal and b
 ### Primary
 
 - **Orange:** primary actions, active controls, slider progress and brand detail. The hover and readable text roles have separate tokens.
-- **Landscape orange:** the landing logo has its own warmer orange and light green leaf, scoped to the reference navigation.
+- **Landscape orange:** the retained reference navigation has its own warmer orange and light green leaf on scenic and pricing surfaces.
 
 ### Secondary
 
@@ -257,7 +257,9 @@ The shared palette places warm orange against near-neutral paper, charcoal and b
 - **Cream, surface and soft surface:** page, panel and inset layers in each palette. The historical `cream` token is neutral paper in light mode and black in dark mode.
 - **Ink, muted and line:** primary content, secondary content and visible boundaries. Keep each palette's values paired.
 - **Focus:** a neutral keyboard outline in each palette, independent of the selected accent. Components with their own material may inherit their readable foreground for focus.
-- **Reference white, soft, rule, ground and sky:** scoped reference text, boundary and backdrop roles. The current landing has no divider; the retained token values remain unchanged. Its glass colors retain the source CSS alpha values rather than becoming opaque surface colors.
+- **Reference white, soft, rule, ground and sky:** scoped scenic and pricing text, boundary and backdrop roles. The retained token values remain unchanged. Their glass colors retain the source CSS alpha values rather than becoming opaque surface colors.
+
+The current landing's blue dither field, near-black page and pale content are local artwork roles in `styles/effect-landing.css` and `components/ui/dither-cta.tsx`. MossText's brown serif ink, sage leaves and tiny pale flowers are one botanical component treatment. These values do not replace shared accent, palette or focus bindings. The landing's exact local colors belong to its surface brief.
 
 The portfolio exports preserve the source palette in `styles/portfolio-tokens.css`, under their own `--portfolio-*` variables. Marigold, indigo, teal, rose, maroon and cream keep their source light and dark pairs. The footer retains its terracotta frame, printed card, ink, rules and monument colors. Its light-mode muted copy has a component-only accessibility override (`--portfolio-fx-muted: #5b3e35`) for readable small links and contact text over the animated card. The source token file remains unchanged. These are component artwork materials and a scoped readability correction; they do not replace or extend the shared workspace palette.
 
@@ -275,7 +277,7 @@ The `portfolio-*` typography entries are source-specific roles and aliases. Port
 
 | Role | Application |
 | --- | --- |
-| Display | Light, closely spaced landscape headline. Its fluid size is specific to that surface. |
+| Display | Light, closely spaced scenic headline. Its fluid size is specific to that surface. |
 | Title | Component card titles and comparable compact headings. |
 | Inspector title | Clear component identity above customization controls. |
 | Body / compact body | Page prose and denser library components. |
@@ -283,7 +285,7 @@ The `portfolio-*` typography entries are source-specific roles and aliases. Port
 | Pixel display | Established pixel branding and the Pixelated appearance. |
 | Terminal | Monospaced controls in the Terminal appearance. |
 
-The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Landscape mobile sizing is scoped in `styles/reference-landing.css`.
+The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `styles/reference-landing.css`. The dither landing and oversized photographic heading use the existing body family with their own fluid scales. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
 
 **The Readable Controls Rule.** Keep editor labels, values and documentation readable at working density. Pixel typography belongs to the pixel appearance, established brand treatments and source-specific authored components that require it.
 
@@ -299,7 +301,9 @@ At widths up to 800px, the stage sits above the inspector and the navigation mov
 
 FrostedGlass owns the container that reflows its optional side actions below the pane. This layout travels with the installed component and responds to the space available inside an embed, independently of the library workspace.
 
-The landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the same source crop, while portrait views retain the full image height. A real photographed orange with its photographic citrus leaf occupies the former red sun's position, with the original birds in front at fixed body positions. Top-center navigation and the lower-left WeakUi title keep the exact tagline "Components with a little more warmth." At widths up to 700px, the heading and tagline retain their stack below the focal image area. The landing has no separate Get Started action, divider, bottom copy, footer or visible pause control. Preserve the retained responsive geometry without imposing its composition on library pages. See [the landing surface brief](.impeccable/surfaces/app-page-tsx.md) and [the playground surface brief](.impeccable/surfaces/components-library-component-detail-tsx.md).
+The current landing uses a sticky neutral header, a centered dither CTA, two working exhibits and a compact footer. A bounded page width (1280px) keeps content and actions together. At widths up to 700px the exhibits stack, the hero tightens and the header's GitHub link moves out of the visible navigation; GitHub remains available in the hero and footer. Heading, copy, links and controls are HTML. See [the landing surface brief](.impeccable/surfaces/app-page-tsx.md) for its exact geometry and [the playground surface brief](.impeccable/surfaces/components-library-component-detail-tsx.md) for the separate editing contract.
+
+The preserved `/scenic` landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the source crop, and portrait views retain the image height. The photographed orange and citrus leaf occupy the former red sun's position, with the original birds in front at fixed body positions. Top-center glass navigation and the lower-left WeakUi title retain "Components with a little more warmth." The scenic scene has no separate Get Started action, divider, bottom copy, footer or visible pause control. Its detailed contract and historical review receipts are in [the scenic surface brief](.impeccable/surfaces/app-scenic-page-tsx.md).
 
 PortfolioBanner is absolute within a positioned parent that reserves the same height. The source component default is 22vh; the homepage composition at `/portfolio` uses 26vh. PortfolioFooter follows its host width, with explicit host inset configuration for optional full bleed. Container queries provide two link columns by default, three at a footer width of 680px, and a fourth contact column at 1240px. Below 1240px, Connect With Me spans the row with centered contact content and wrapped social stickers. Tiles are 44px on phones and 48px from 640px. The monument band keeps a minimum height (64px) so the mobile truck fits its scene.
 
@@ -311,9 +315,9 @@ Portfolio demos preserve full scene widths and authored heights inside the artwo
 
 Depth is material-specific. Polished controls and standard cards use subtle ambient shadows. Pixelated and Neobrutalism use solid offset shadows. Retro OS uses opposing light and dark bevels. Terminal uses fine lines and flat surfaces. The workspace stage and inspector rely on tone and borders rather than ornamental shadow.
 
-The landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the exact shadow and motion vocabulary, which the frontmatter schema cannot represent.
+The preserved landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). The current landing uses ordered dither and a quiet shade behind fixed content. Photographic glyph fills and temporary TrailHero photographs provide their own local image layers. GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the shadow and motion vocabulary, which the frontmatter schema cannot represent.
 
-Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain their stepped timing where authored. Reduced-motion rules remove decorative CSS animation and transitions, and canvas components retain their static presentation. Forest landing movement remains localized to clouds, tree crowns and the original birds' outer wings. The photographed orange and leaf remain protected, rooted trunks stay anchored, and each bird retains its center and fixed body strip. Reduced motion restores the birds' original wing pose.
+Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain their stepped timing where authored. Reduced-motion rules remove decorative CSS animation and transitions, and canvas components retain their static presentation. Preserved scenic movement remains localized to clouds, tree crowns and the original birds' outer wings. The photographed orange and leaf remain protected, rooted trunks stay anchored, and each bird retains its center and fixed body strip. Reduced motion restores the birds' original wing pose.
 
 **The Scoped Glass Rule.** Use glass on the landscape navigation and action, the playground dock, and components whose own material is glass. Keep the inspector's field boundaries and neutral surfaces intact.
 
@@ -327,7 +331,8 @@ Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain
 | Retro OS | Square window geometry with raised or inset bevels. |
 | Terminal | Square, precise rules and monospaced density. |
 | Workspace | Moderately rounded stage and inspector, compact field corners and a pill dock. |
-| Landscape controls | Thin outlined pills above the photograph; the logo keeps its original stepped silhouette. |
+| Scenic controls | Thin outlined pills above the photograph; the logo keeps its original stepped silhouette. |
+| Dither landing | A softly rounded effect stage, compact rectangular link actions and quiet ruled exhibit captions. |
 
 The canonical primitive radii are in the frontmatter. Appearance-specific tokens in `styles/library-base.css` and `styles/appearances.css` continue to govern subcomponents.
 
@@ -359,7 +364,9 @@ Alerts use outlined SVG status symbols beside the title and message; the polishe
 
 ### Navigation and playground dock
 
-Library navigation keeps brand and search stationary while the component list scrolls. A shared category map groups components by purpose for navigation, search and the catalogue. Entries follow that category order and alphabetize within each group using an explicit English locale, keeping adjacent-component navigation deterministic. The active entry uses readable text and a visible neutral boundary. The landing and pricing navigation retain their compact five-item arrangement with the orange logo at the center. The existing reference navigation styles and tokens serve both surfaces; the reference action styles and tokens remain in use on pricing.
+Library navigation keeps brand and search stationary while the component list scrolls. A shared category map groups components by purpose for navigation, search and the catalogue. Entries follow that category order and alphabetize within each group using an explicit English locale, keeping adjacent-component navigation deterministic. The active entry uses readable text and a visible neutral boundary. Scenic and pricing navigation retain their compact five-item arrangement with the orange logo at the center. The existing reference navigation styles and tokens serve those surfaces; the reference action styles and tokens remain in use on pricing. The current landing places the orange pixel wordmark at the left of a neutral header and Components, Blocks, Docs and GitHub at the right, with its own compact mobile treatment.
+
+The documentation sidebar's major offering icons loop while visible; hover or focus pauses their morph and passing text wave at the current state. One per-document activity clock coordinates the mounted navigation trees, with hidden-tab, offscreen and reduced-motion handling. Group icons remain tied to hover, focus or disclosure state. The white wave and these local icon behaviors preserve the existing purple offering headings, green Installation heading, layout and tree connectors.
 
 The playground dock contains Preview, Usage and Source, followed by the documentation link. Its shorter frame preserves a minimum height (44px) and compact tab targets (34px). Selected tabs invert ink and surface; unselected tabs use ink with clear hover and focus feedback. Keep the implemented arrow-key, Home and End behavior. A component entry starts in Preview, while explicit documentation navigation remains reachable.
 
@@ -371,7 +378,7 @@ The public gradient editor is GrainGradient. ShaderCanvas remains an installable
 
 ### Landscape and nature surfaces
 
-Use the mounted forest painting and its registered masks for the landscape. Keep the photographed orange and its photographic citrus leaf still while clouds advect within the sky and tree crowns sway above rooted trunks. The thirteen original painted birds retain their positions and fixed body strips; only their outer wings bend, with a slow rhythm tied to the existing wind gusts and individual phase offsets. Their extracted ink atlas uses one instanced draw on the existing scene clock, while the static painting retains the original birds for the CSS fallback. The optional flower channel and sparkle particles are disabled for this scene. The existing double-speed weather remains; the scene's color and motion values are local rendering choices. Navigation, the WeakUi heading and the exact tagline remain HTML. The landing has no visible pause control; the renderer responds automatically to reduced motion and visibility, restores zero wing offset for reduced motion, and keeps the composited painting available as a static fallback. A skip link becomes visible on keyboard focus. `/classic` preserves the earlier library landing. [LANDING_SCENE.md](LANDING_SCENE.md) and [asset provenance](public/landing/README.md) record the runtime, original bird pigments, public-domain orange photograph and CC0 leaf photograph.
+Use the mounted forest painting and its registered masks for the preserved `/scenic` landscape. Keep the photographed orange and its photographic citrus leaf still while clouds advect within the sky and tree crowns sway above rooted trunks. The thirteen original painted birds retain their positions and fixed body strips; only their outer wings bend, with a slow rhythm tied to the existing wind gusts and individual phase offsets. Their extracted ink atlas uses one instanced draw on the existing scene clock, while the static painting retains the original birds for the CSS fallback. The optional flower channel and sparkle particles are disabled for this scene. The existing double-speed weather remains; the scene's color and motion values are local rendering choices. Navigation, the WeakUi heading and the exact tagline remain HTML. The scenic surface has no visible pause control; the renderer responds automatically to reduced motion and visibility, restores zero wing offset for reduced motion, and keeps the composited painting available as a static fallback. A skip link becomes visible on keyboard focus. `/classic` preserves the earlier library landing. [LANDING_SCENE.md](LANDING_SCENE.md) and [asset provenance](public/landing/README.md) record the runtime, original bird pigments, public-domain orange photograph and CC0 leaf photograph.
 
 SeasonTree uses layered foliage and a continuous, tapered branching form on a transparent canvas, so the chosen preview surface remains visible around the artwork. FlowingGrass uses fine, overlapping rooted blades, sunlight, optional flowers, directional wind and local interaction. DriftingClouds uses bounded cloud volume with lit edges and interior shadow. Their material, color controls and appearance APIs belong to the component examples, while the inspector remains consistent. Keep static presentation and motion preferences part of the component contract.
 
@@ -411,13 +418,29 @@ VinylPlayer combines a neutral rounded body, a large cropped photographic record
 
 WavePlayer uses a wide photographic cover, pale blue controls in light mode and neutral controls in dark mode. Its scrubber reveals waves only along the played portion up to the actual playhead; the unplayed portion remains a straight, quieter line. The native range retains seeking and keyboard access, and the waveform retains its width beside smaller mobile icons. Both demos use real shared playback and local licensed photo covers. Player meters sample audible frequency bands and settle on pause, buffering or mute. IslandPlayer and NeonPillPlayer retain readable pale metadata and controls on their dark bodies in either workspace palette.
 
+### Dither, photographic and botanical components
+
+DitherCta is an original Canvas 2D fluid field with ordered dithering and optional pointer lighting. Heading level, description, native link actions and custom children remain semantic HTML over the canvas. Its renderer uses a 260,000-pixel backing-image budget and a 30fps paint ceiling; these are source-defined local budgets, not measured performance claims. Flow speed and dither-cell size are bounded, with explicit pause, zero-speed, visibility and reduced-motion states. The page retains its content and background when JavaScript or Canvas 2D is unavailable.
+
+MaskedHeading presents oversized, tightly set photographic letters without extra explanatory preview copy. A mixed-image configuration gives successive letters distinct local photographs; a single image or muted video may span the complete wrapped heading. The semantic heading remains available while media loads or fails. Reveal, replay, pointer parallax, drift, outline and explicit pause remain configurable, and reduced motion keeps still glyph fills. Photographs keep their existing `public/photos/keepsakes/NOTICE.md` provenance.
+
+TrailHero lets photographs follow pointer travel, with at most twelve active images. Tap placement and the native Show a photograph button provide touch and keyboard access without intercepting native vertical scrolling. The heading, optional prose and link actions stay in place above the image layer. Photo width, lifetime and minimum pointer travel are bounded. Explicit pause and visibility suspend travel; reduced motion keeps the content still. Empty image arrays show a labeled empty state, and failed images are hidden.
+
+MossText contains one Leaf Wreath-inspired floral treatment. Original seeded sage leaves, stems and daisies root in the actual rasterized serif strokes, including counters and explicit line breaks. Text automatically fits its available width; the maximum size and density remain bounded, and density zero leaves plain lettering. The existing normal Cormorant Garamond asset at `public/fonts/footer/cormorant-garamond-latin.woff2` and `OFL-cormorant-garamond.txt` travel with the component. A semantic text span remains available with no JavaScript or canvas. Painting follows font readiness, text or setting changes and resize; it has no idle animation loop. The botanical palette and font alias remain local to this one text style.
+
+The November 24 composed catalogue contains 134 public component entries. The AI and chat collection has twelve reference roles in `lib/ai-components.ts`: ThinkingIndicator, AIPromptComposer, StreamingMessage, ReasoningTrace, ImageGeneration, ToolCallCard, AgentPlan, AIChat, InlineDiff, ApprovalCard, ChatOrb and PixelImageGeneration. AgentMap remains its separate geographic component in the same category. Provider state, uploads, generated content, approvals and execution remain application-owned, with original local demonstrations. These additions use the shared neutral workspace and preserve their explicit AI category even when a slug also names an image or tool role.
+
+The same local refinement removes Hindi and Hinglish from the public offering presentation, restores block preview loading and reachable toolbars, restores footer star presentation and gives ContourLandscape rolling hills, cursor lift and click waves. These are component and discovery behaviors within the existing surface worlds, with no replacement shared palette, typography scale or primitive tokens.
+
+These source-based November 24 records supersede the previous `/` forest composition and photographic-heading preview treatment. Existing landing and MossText captures are available under `output/playwright/`; Production build `-MjQu6bQvWTMGpRW7b6Hb`, full TypeScript, lint, copy, exact-build source-trace and bundle checks pass. The 28 desktop/mobile visual observations and final confirmation captures contain no page errors, pending previews, broken visible images or horizontal overflow. Native form validation, complete static masked thumbnails, lazy loading and theme-ink progress are confirmed. Independent review scored all three identified fixes resolved; its rebuild and recapture conditions are now met. These checks do not measure physical-device performance or certify complete WCAG compliance. Historical builds, screenshots and ship verdicts elsewhere in this file cover their named scopes only.
+
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** retain the WeakUi name and existing orange pixel logo.
 - **Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.
-- **Do** preserve the owner's forest landing composition, keep the photographed orange and leaf still, and limit bird motion to slow wingbeats around fixed body positions.
+- **Do** keep photographic, botanical, scenic and dither materials local to their component or surface contracts.
 - **Do** keep all five component appearances available without turning them into palette choices.
 - **Do** provide visible keyboard focus, descriptive field labels, precise value entry and useful disabled states.
 - **Do** keep navigation and page copy in HTML and preserve static content when motion or WebGL is unavailable.
@@ -425,9 +448,9 @@ WavePlayer uses a wide photographic cover, pale blue controls in light mode and 
 
 ### Don't:
 
-- **Don't** replace the library's neutral workspace palette with the landscape's scenic colors.
+- **Don't** replace the library's neutral workspace palette with a surface's scenic, photographic, botanical or dither colors.
 - **Don't** spread glass across editor fields or reduce their visible boundaries.
-- **Don't** animate the landing orange, leaf, bird centers or body strips, readable interface text or navigation; the original birds' outer wings alone follow the slow gust rhythm.
+- **Don't** let decorative effect layers obscure semantic headings, actions or navigation.
 - **Don't** present API documentation as editable controls.
 - **Don't** remove the palette, appearance, focus or reduced-motion behavior when restyling a component.
 - **Don't** use em dashes in project copy.

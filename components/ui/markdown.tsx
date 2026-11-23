@@ -3,7 +3,7 @@ import ReactMarkdown, { defaultUrlTransform, type Components, type ExtraProps } 
 import remarkGfm from "remark-gfm";
 import { uiClass, type AppearanceProps } from "./appearance";
 import { CodeBlock } from "./code-block";
-import "../../styles/launch-ai.css";
+import "../../styles/markdown.css";
 
 export type MarkdownProps = AppearanceProps & {
   content: string;

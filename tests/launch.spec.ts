@@ -15,7 +15,7 @@ const viewports = [
 const newSlugs = [
   "label", "kbd", "form", "combobox", "calendar", "date-picker", "input-otp", "file-upload", "rating", "stepper",
   "navigation-menu", "navbar", "sidebar", "context-menu", "hover-card", "scroll-area", "carousel", "code-block",
-  "chat-message", "prompt-input", "tool-call-card", "agent-status", "thinking-indicator", "model-picker", "markdown", "emberling",
+  "thinking-indicator", "ai-prompt-composer", "streaming-message", "reasoning-trace", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation", "emberling",
 ] as const;
 const newComponents = components.filter(({ slug }) => newSlugs.includes(slug as typeof newSlugs[number]));
 const chunks = <T,>(items: readonly T[], size = 5) => Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
@@ -246,7 +246,7 @@ for (const viewport of viewports) for (const route of ["/", "/components", "/doc
   expect(errors).toEqual([]);
 });
 
-for (const [index, slug] of ["form", "date-picker", "navbar", "code-block", "prompt-input", "markdown", "emberling"].entries()) test(`launch clipboard ${slug} prompt usage source and install are exact`, async ({ page, context }) => {
+for (const [index, slug] of ["form", "date-picker", "navbar", "code-block", "ai-prompt-composer", "streaming-message", "emberling"].entries()) test(`launch clipboard ${slug} prompt usage source and install are exact`, async ({ page, context }) => {
   const appearance = APPEARANCE_VALUES[index % APPEARANCE_VALUES.length];
   const component = components.find((entry) => entry.slug === slug)!;
   await open(page, slug, appearance);
@@ -359,10 +359,10 @@ for (const viewport of [viewports[0], viewports[3]]) test(`launch global theme a
   if (viewport.width === 390) {
     await page.getByRole("button", { name: "Open component navigation menu", exact: true }).click();
     const navigation = page.getByRole("dialog", { name: "Find your building block", exact: true });
-    await navigation.getByRole("searchbox", { name: "Search navigation", exact: true }).fill("markdown");
-    await navigation.getByRole("link", { name: "Markdown", exact: true }).click();
+    await navigation.getByRole("searchbox", { name: "Search navigation", exact: true }).fill("streaming");
+    await navigation.getByRole("link", { name: "Streaming Message", exact: true }).click();
     await expect(navigation).not.toBeVisible();
-    await expect(page).toHaveURL(/\/components\/markdown\?style=pixel$/);
+    await expect(page).toHaveURL(/\/components\/streaming-message\?style=pixel$/);
   }
 });
 

@@ -90,4 +90,13 @@ describe("masked media heading", () => {
     fireEvent.load(container.querySelector("img")!);
     expect(heading).toHaveAttribute("data-ready", "true");
   });
+  it("masks separate photographs in each letter and retains a readable fallback for failed photos", () => {
+    const { container } = render(<MaskedHeading text="Make" images={["/one.jpg", "/two.jpg"]} />);
+    expect(screen.getByRole("heading", { name: "Make" })).toHaveAttribute("data-collage", "true");
+    const letters = container.querySelectorAll<HTMLElement>(".masked-heading-letter"), photos = container.querySelectorAll<HTMLImageElement>(".masked-heading-collage-fill img");
+    expect(letters).toHaveLength(4); expect(photos).toHaveLength(4);
+    fireEvent.load(photos[0]); expect(letters[0].style.color).toBe("transparent"); expect(letters[2].style.color).toBe("transparent");
+    expect(letters[1].style.color).toBe("");
+    fireEvent.error(photos[0]); expect(letters[0].style.color).toBe(""); expect(screen.getByRole("heading")).toHaveAccessibleName("Make");
+  });
 });

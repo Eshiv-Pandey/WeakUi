@@ -1,5 +1,7 @@
+"use client";
+
 import { Sun, Sparkles, Check, Folder, ArrowUpRight, Mail, Upload, Bell, Plus, Puzzle } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BlockDefinition } from "../../lib/blocks";
 
 const Photo = ({ scene }: { scene: string }) => <div className={`bt-photo bt-${scene}`} />;
@@ -7,6 +9,29 @@ const Brand = () => <span className="bt-brand"><Sun />Daylight</span>;
 const Action = ({ children = "Let's begin" }: { children?: ReactNode }) => <b>{children}<ArrowUpRight /></b>;
 const Field = ({ label }: { label: string }) => <div className="bt-field"><span>{label}</span><i /></div>;
 const projectNames = ["A fresh identity", "The everyday journal", "A better welcome"];
+const capturedPreviews = new Set([
+  "dot-stats", "pulse-stats", "poster-stats", "poster-announcement", "reminder-announcement", "scene-announcement",
+  "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
+  "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing",
+  "folder-faq", "bubble-faq", "poster-faq", "accordion-faq", "wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento",
+  "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer",
+  "neon-sign-404", "chai-break-404", "pavilion-footer",
+]);
+function CapturedThumbnail({ block, eager }: { block: BlockDefinition; eager: boolean }) {
+  const img = useRef<HTMLImageElement>(null);
+  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const compact = ["neon-sign-404", "chai-break-404", "pavilion-footer"].includes(block.slug);
+  useEffect(() => {
+    const node = img.current;
+    if (node?.complete && node.naturalWidth > 0) setState("ready");
+  }, []);
+  return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true" data-preview-state={state}>
+    {state !== "ready" && <div className="block-thumbnail-placeholder"><strong>{block.title}</strong><span>{state === "error" ? "Preview unavailable. Open the block to try it." : "Loading preview..."}</span></div>}
+    {/* These are local captures of the actual blocks; no remote image service is needed. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img ref={img} className="block-thumbnail-image" src={`/blocks/${block.slug}.webp`} alt="" width={compact ? 760 : 1200} height={compact ? 600 : 650} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setState("ready")} onError={() => setState("error")} />
+  </div>;
+}
 function Agenda() {
   return <div className="bt-agenda"><h3>Your day, Alex.</h3><p>A little structure. Plenty of room.</p><h4>Today&apos;s small steps</h4>{["Gather yesterday's notes", "Make room for a design review", "Share the welcome page"].map((text, index) => <div key={text}><small>{["09:00", "11:00", "14:30"][index]}</small><Check /><span>{text}</span></div>)}<aside>Leave a little breathing room.</aside></div>;
 }
@@ -21,12 +46,8 @@ function AuthMiniature({ slug }: { slug: string }) {
 }
 
 /** Lightweight miniatures depict each original block's actual layout and sample content. */
-export function BlockThumbnail({ block }: { block: BlockDefinition }) {
-  if (["dot-stats", "pulse-stats", "poster-stats", "poster-announcement", "reminder-announcement", "scene-announcement", "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team"].includes(block.slug)) return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true"><img src={`/blocks/${block.slug}.webp`} alt="" width={1200} height={650} loading="lazy" decoding="async" /></div>; // eslint-disable-line @next/next/no-img-element -- Local captures of the authored layouts.
-  if (["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing", "folder-faq", "bubble-faq", "poster-faq", "accordion-faq"].includes(block.slug)) return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true"><img src={`/blocks/${block.slug}.webp`} alt="" width={1200} height={650} loading="lazy" decoding="async" /></div>; // eslint-disable-line @next/next/no-img-element -- Local captures of the actual blocks.
-  if (["wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento", "playground-hero", "oddkin-hero", "woven-hero", "neon-hero"].includes(block.slug)) return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true"><img src={`/blocks/${block.slug}.webp`} alt="" width={1200} height={650} loading="lazy" decoding="async" /></div>; // eslint-disable-line @next/next/no-img-element -- Original local catalogue captures.
-  if (["blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer"].includes(block.slug)) return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true"><img src={`/blocks/${block.slug}.webp`} alt="" width={1200} height={650} loading="lazy" decoding="async" /></div>; // eslint-disable-line @next/next/no-img-element -- Original local preview captures.
-  if (["neon-sign-404", "chai-break-404", "pavilion-footer"].includes(block.slug)) return <div className="block-thumbnail block-scene-thumbnail" aria-hidden="true"><img src={`/blocks/${block.slug}.webp`} alt="" width={760} height={600} loading="lazy" decoding="async" /></div>; // eslint-disable-line @next/next/no-img-element -- Small local catalogue captures need no image service.
+export function BlockThumbnail({ block, eager = false }: { block: BlockDefinition; eager?: boolean }) {
+  if (capturedPreviews.has(block.slug)) return <CapturedThumbnail key={block.slug} block={block} eager={eager} />;
   let content: ReactNode;
   switch (block.category) {
     case "Auth": content = <AuthMiniature slug={block.slug} />; break;

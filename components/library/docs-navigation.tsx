@@ -42,7 +42,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   function navigationLink(entry: DocsNavigationEntry, offering = false) {
     const active = pathname === entry.href;
     const within = offering && (entry.id === "components" ? pathname.startsWith("/components") && pathname !== "/components/morphing-icons" : entry.id === "blocks" ? showingBlocks : active);
-    return <li key={entry.id} data-tree-item={!offering || undefined}><DocsPreviewLink slug={entry.slug}><IntentLink href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{offering && <DocsOfferingIcon offering={entry.id} />}<span>{entry.label}</span></IntentLink></DocsPreviewLink></li>;
+    return <li key={entry.id} data-tree-item={!offering || undefined}><DocsPreviewLink slug={entry.slug}><IntentLink href={entry.href.startsWith("/components") ? href(entry.href) : entry.href} onClick={close} aria-current={active ? "page" : undefined} data-offering={offering || undefined} data-section-active={within || undefined}>{offering && <DocsOfferingIcon offering={entry.id} />}<span className={offering ? "docs-nav-link-label" : undefined}>{entry.label}</span></IntentLink></DocsPreviewLink></li>;
   }
   function disclosure(key: string, label: string, count: number, active: boolean, children: ReactNode, installation = false) {
     const manual = expanded[key];

@@ -4,7 +4,7 @@ Reusable React components, five distinct appearances, and a little personality. 
 
 The shared palette uses vivid orange, neutral light surfaces, and OLED black in dark mode. Illustrated StatCards and the purple GamerBoy display keep their own artwork colors.
 
-The docs sidebar starts with Getting started and one green Installation heading, followed by Components, Blocks, Morphing icons and Stickers with continuously morphing purple icons. Installation contains the guide sections. Everyday controls live under Primitives; expressive components are grouped by purpose with smoothly curved tree branches. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
+Getting started lives in the header and mobile book link. The sidebar starts with one green Installation heading, followed by Components, Blocks, Morphing icons and Stickers with morphing icons and white waves that pause on hover or focus. Installation contains the guide sections. Everyday controls live under Primitives; expressive components are grouped by purpose with smoothly curved tree branches. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
 
 The stickers also ship as a standalone npm package: `npm install weakui-stickers@0.1.2`. Its published package and versioned gallery download have matching integrity.
 
@@ -21,7 +21,8 @@ Open `http://localhost:3000`. The main routes are:
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Animated landscape landing with a static fallback |
+| `/` | Blue dither landing with expressive React component previews |
+| `/scenic` | Preserved forest landing |
 | `/classic` | Original landing, interactive playground, and GamerBoy |
 | `/pricing` | MIT license and free-use information |
 | `/components` | Searchable component catalogue |
@@ -131,20 +132,20 @@ The docs header provides custom accent colors, readable palette tokens and Copy 
 | Overlays and feedback | Dialog, Sheet, Popover, Tooltip, Toast, Alert, Progress, Skeleton, HoverCard |
 | Content and layout | Badge, Avatar, AvatarGroup, AvatarEditor, Card, StatCard, Separator, Table, EmptyState, Kbd, ScrollArea, Carousel, CodeBlock |
 | Play | MascotAvatar, CharacterAvatar, Helmet, MiniDriver, GamerBoy, OpenWheelCar, Superbike, RaceStartLights, RaceProgress |
-| AI and chat | ChatMessage, PromptInput, ToolCallCard, AgentStatus, ThinkingIndicator, ModelPicker, Markdown, Emberling |
+| AI and chat | ThinkingIndicator (Thinking Loader), AIPromptComposer, StreamingMessage, ReasoningTrace, ImageGeneration, ToolCallCard, AgentPlan, AIChat, InlineDiff, ApprovalCard, ChatOrb, PixelImageGeneration, AgentMap, Emberling |
 | Shader scenes | ShaderCanvas, FlowingWater, FlowingGrass, DriftingClouds |
 
-There are 127 public catalogue components; the table above summarizes the core inventory. Table already provides sorting and pagination. Form uses Zod validation; FileUpload selects local files and leaves uploading to the consuming app. AI components expose application-owned callbacks. The chat demo streams a fixed local response and makes no model request. Markdown supports GFM with safe URL handling and raw HTML omitted.
+The table above summarizes the core inventory. Table already provides sorting and pagination. Form uses Zod validation; FileUpload selects local files and leaves uploading to the consuming app. AI components expose application-owned callbacks. Their previews use local examples and make no model request. StreamingMessage and AIChat use internal safe Markdown rendering with GFM, safe URL handling and raw HTML omitted.
 
 The latest reference backgrounds are ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen. ElasticCards, LayeredMenu, WheelSelect and ExpandingGallery cover photo selection, navigation, options and expanding image panels. FilmStrip and EndlessFilm provide two distinct photographic film compositions. Use the current exports for new code; previous names remain compatible through the repository's deprecated re-exports. [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md#component-names) lists the name mappings and saved-link behavior.
 
 ### Creative components
 
-Batch 2 adds SeasonTree, RetroPlayer, RetroCamera, SwingKeychain, CustomStamp, TiltStamp3D, IslandPlayer, GlassPlayer, NeonPillPlayer, AnimeFire, GrainGradient, HindiText, HinglishText and FrostedGlass. AnimeFire and SeasonTree support all five appearances, including catalogue previews and source downloads. The two pocket devices retain Retro OS materials; the other creative pieces retain Polished materials.
+The retained Batch 2 components are SeasonTree, RetroPlayer, RetroCamera, SwingKeychain, CustomStamp, TiltStamp3D, IslandPlayer, GlassPlayer, NeonPillPlayer, AnimeFire, GrainGradient and FrostedGlass. AnimeFire and SeasonTree support all five appearances, including catalogue previews and source downloads. The two pocket devices retain Retro OS materials; the other creative pieces retain Polished materials.
 
 All four players share real playback, seeking and audio state through useAudioPlayer. Original Orange sessions recordings are dedicated to CC0 1.0, with complete notices in public/audio/weakui/. Source ZIPs include their public assets; registry examples embed sample audio for portability. Camera access and every sound require a user gesture. Decorative animation observes visibility and reduced motion.
 
-HindiText and HinglishText share the StyledText generator. Yatra One and Baloo 2 use SIL OFL 1.1, with font files and credits in public/fonts/desi/. Override --font-hindi-display and --font-hinglish-display to swap licensed fonts without changing the API. Users own the text they create. Roman-to-Hindi transliteration runs locally. Stamp and lettering editors export standalone SVG or PNG.
+Stamp editors export standalone SVG or PNG. ChaiBreak404 retains its licensed Yatra One recovery-heading font and complete SIL OFL notice in public/fonts/desi/.
 
 The Batch 2 references guided layout and materials. That batch's shipped illustrations, decals, shader code and audio are original; its reference artwork, characters, lettering and brand marks are excluded. See BATCH_2_PLAN.md and the component pages for APIs, keyboard guidance and license details.
 

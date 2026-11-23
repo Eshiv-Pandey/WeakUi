@@ -5,7 +5,7 @@ import { PRIMITIVE_COMPONENT_SLUGS } from "../../lib/component-presentation";
 import { useDemoPlayer, type DemoStep } from "./use-demo-player";
 import "../../styles/preview-card.css";
 
-export const AUTONOMOUS_PREVIEWS = new Set(["shader-canvas", "flowing-water", "flowing-grass", "drifting-clouds", "grain-gradient", "anime-fire", "season-tree", "marquee", "skeleton", "progress", "thinking-indicator", "agent-status", "morphing-icons", "open-wheel-car", "superbike", "mini-driver", "helmet", "race-progress", "race-start-lights"]);
+export const AUTONOMOUS_PREVIEWS = new Set(["shader-canvas", "flowing-water", "flowing-grass", "drifting-clouds", "grain-gradient", "anime-fire", "season-tree", "marquee", "skeleton", "progress", "thinking-indicator", "chat-orb", "morphing-icons", "open-wheel-car", "superbike", "mini-driver", "helmet", "race-progress", "race-start-lights"]);
 export const STATIC_PREVIEWS = new Set(["button", "input", "textarea", "checkbox", "switch", "radio-group", "slider", "toggle", "toggle-group", "select", "combobox", "label", "badge", "avatar", "avatar-group", "card", "stat-card", "separator", "breadcrumb", "pagination", "table", "alert", "empty-state", "aspect-ratio", "scroll-area", "sticker-social-icons", "github-graph"]);
 ADAPTIVE_COMPONENT_SLUGS.forEach(slug => STATIC_PREVIEWS.add(slug));
 PRIMITIVE_COMPONENT_SLUGS.forEach(slug => STATIC_PREVIEWS.add(slug));

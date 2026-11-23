@@ -1,31 +1,31 @@
-.morph-icons-gallery { width: 100%; max-width: 960px; color: var(--ink); font-family: var(--font-body), sans-serif; }
+.morph-icons-gallery { width: 100%; max-width: 960px; color: var(--ink); font-family: var(--font-body), sans-serif; container-type: inline-size; }
 .morph-icons-gallery *, .morph-icon-controls * { box-sizing: border-box; }
 .morph-icons-gallery button, .morph-icon-controls button { font: inherit; color: inherit; cursor: pointer; }
 .morph-icons-gallery :focus-visible, .morph-icon-controls :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.morph-icons-gallery ::selection, .morph-icon-controls ::selection { background: var(--primary); color: var(--on-primary); }
-.morph-icons-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
-.morph-icons-heading h2 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.25; }
-.morph-icons-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
-.morph-playback { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; min-height: 36px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: transparent; font-size: 12px !important; }
-.morph-playback:hover:not(:disabled) { background: var(--surface-soft); }
+.morph-icons-gallery ::selection, .morph-icon-controls ::selection { background: color-mix(in srgb, var(--ink) 24%, transparent); color: var(--ink); }
+.morph-icons-toolbar { display: grid; grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.morph-playback { display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; transition: background-color 140ms ease-out, color 140ms ease-out; }
+.morph-icons-gallery .morph-playback { color: var(--muted); }
+.morph-icons-gallery .morph-playback:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .morph-playback:disabled { color: var(--muted); cursor: default; }
-.morph-icons-search { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.morph-icons-search { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); }
 .morph-icons-search:focus-within { border-color: var(--focus); outline: 1px solid var(--focus); outline-offset: 0; }
 .morph-icons-search > svg { color: var(--muted); }
-.morph-icons-search input { width: 100%; min-width: 0; height: 38px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 13px var(--font-body), sans-serif; caret-color: var(--primary); }
+.morph-icons-search input { width: 100%; min-width: 0; height: 34px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 12px var(--font-body), sans-serif; caret-color: var(--ink); }
 .morph-icons-search input:focus { outline: none; box-shadow: none; }
 .morph-icons-search input::placeholder { color: var(--muted); opacity: 1; }
-.morph-icons-filters { display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 0 10px; }
-.morph-icons-filters button { padding: 6px 9px; min-height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 11px; }
-.morph-icons-filters button:hover { color: var(--ink); background: var(--surface-soft); }
-.morph-icons-filters button[aria-pressed="true"] { background: var(--surface-soft); color: var(--ink); font-weight: 600; }
-.morph-icons-count { margin: 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.morph-icons-filters { display: flex; gap: 3px; min-width: 0; margin: 0; padding-block: 2px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.morph-icons-filters button { flex: none; padding: 6px 8px; min-height: 32px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 500; white-space: nowrap; transition: background-color 140ms ease-out, color 140ms ease-out; }
+.morph-icons-filters button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.morph-icons-filters button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.morph-icons-count { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .morph-icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 8px; }
-.morph-icon-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; min-height: 116px; padding: 16px 4px 12px; border: 0; border-radius: 8px; background: transparent; transition: background 160ms ease-out; }
+.morph-icon-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-width: 0; min-height: 116px; padding: 16px 4px 12px; border: 0; border-radius: 8px; background: transparent; transition: background-color 160ms ease-out, box-shadow 160ms ease-out; }
 .morph-icon-tile > span { max-width: 100%; font-size: 11px; line-height: 1.4; font-weight: 450; }
-.morph-icon-tile:hover { background: var(--surface-soft); }
-.morph-icon-tile[data-selected] { background: color-mix(in srgb, var(--primary) 7%, transparent); }
-.morph-icon-tile[data-selected] > span { color: var(--primary-text); }
+.morph-icon-tile:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.morph-icon-tile[data-selected] { background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); }
+.morph-icon-tile[data-selected]:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.morph-icon-tile[data-selected] > span { color: var(--ink); }
 .morph-icons-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 64px 16px; color: var(--muted); font-size: 13px; }
 .morph-icons-empty p { margin: 0; }
 .morph-icons-empty button { min-height: 36px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--surface); font-size: 12px; }
@@ -61,6 +61,7 @@
   .morph-icon-feedback { margin-top: 6px; }
 }
 @media (max-width: 1100px) { .workspace-view .morph-icons-demo .creative-workbench > .creative-demo-preview { padding: 24px 18px 90px; } .morph-icons-grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 6px; } }
-@media (max-width: 720px) { .workspace-view .morph-icons-demo .creative-workbench > .creative-demo-preview { padding: 24px 16px 94px; } .morph-icons-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .morph-icon-tile { min-height: 108px; padding-inline: 0; } .morph-icons-heading h2 { font-size: 20px; } .morph-icons-heading { margin-bottom: 18px; } .component-workspace:has(.morph-icons-demo) .workspace-inspector-body { max-height: none; overflow: visible; } }
-@media (max-width: 360px) { .morph-icons-heading { gap: 8px; } .morph-icons-heading h2 { font-size: 18px; } .morph-playback { padding: 7px 9px; } }
+@container (max-width: 660px) { .morph-icons-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; } .morph-icons-filters { grid-column: 1 / -1; grid-row: 2; } .morph-icons-count { grid-column: 2; grid-row: 1; } .morph-playback { grid-column: 3; grid-row: 1; } }
+@media (max-width: 720px) { .workspace-view .morph-icons-demo .creative-workbench > .creative-demo-preview { padding: 24px 16px 94px; } .morph-icons-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } .morph-icon-tile { min-height: 108px; padding-inline: 0; } .component-workspace:has(.morph-icons-demo) .workspace-inspector-body { max-height: none; overflow: visible; } }
+@media (any-pointer: coarse) { .morph-playback { width: 44px; height: 44px; } .morph-icons-filters button { min-height: 44px; padding-inline: 10px; } .morph-icons-search { min-height: 44px; } .morph-icons-search input { height: 42px; } }
 @media (prefers-reduced-motion: reduce) { .morph-icons-gallery *, .morph-icon-controls * { transition: none; } }

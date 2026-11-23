@@ -19,7 +19,7 @@ const SETTINGS: Record<AtmosphereSlug, { colors: readonly [string, string, strin
   "satin-waves": { colors: ["#7861d4", "#b8a6f1", "#100e21"], alternatives: ["#759e8b", "#e7ead0", "#20332f"], controls: [
     { key: "folds", label: "Fold count", min: 2, max: 12, step: 1, value: 5 }, { key: "drape", label: "Drape", min: 0, max: 2, step: .1, value: .8 }, { key: "sheen", label: "Sheen", min: 0, max: 2, step: .1, value: 1 }, { key: "angle", label: "Fabric angle", min: -180, max: 180, step: 1, value: -35 },
   ] },
-  "contour-landscape": { colors: ["#669ecb", "#a6d6f1", "#0d111b"], alternatives: ["#99b9af", "#e5b273", "#142e2c"], controls: [
+  "contour-landscape": { colors: ["#88a2f9", "#3e5ed8", "#f7f9ff"], alternatives: ["#7497f3", "#d1ddff", "#0d111b"], controls: [
     { key: "levels", label: "Contour count", min: 6, max: 40, step: 1, value: 24 }, { key: "elevation", label: "Elevation", min: .25, max: 2, step: .05, value: 1 }, { key: "lineWidth", label: "Line weight", min: .5, max: 2.5, step: .1, value: 1 }, { key: "scale", label: "Map scale", min: .5, max: 3, step: .1, value: 1 },
   ] },
   "phosphor-screen": { colors: ["#c755f7", "#942dee", "#120f17"], alternatives: ["#d8b97e", "#ec8f7a", "#201b15"], controls: [

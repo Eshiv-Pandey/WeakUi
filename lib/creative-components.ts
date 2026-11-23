@@ -12,23 +12,6 @@ const playerNotes = [
 function definition(slug: string, name: string, collection: Appearance | undefined, description: string, usage: string, keyboard: string, rows: Row[], notes: string[] = [], options: Partial<ComponentDefinition> = {}): ComponentDefinition {
   return { slug, name, collection, customizerPreview: true, category: collection === "retro-os" || ["season-tree", "swing-keychain"].includes(slug) ? "Play" : "Content & layout", description, file: "components/ui/" + slug + ".tsx", usage, keyboard, props: [...rows, theme].map(([name, type, defaultValue, description]): PropDoc => ({ name, type, defaultValue, description })), notes, ...options };
 }
-const textRows: Row[] = [
-  ["text / onTextChange", "string / callback", "Original sample", "Controlled or local text. Preserve mixed scripts, line breaks and punctuation."],
-  ["font", "hindi | hinglish", "Component-specific", "Swappable Hindi or matching Latin/Devanagari display family."],
-  ["transliterate", "boolean", "false", "Offline phonetic transliteration: namaste becomes नमस्ते."],
-  ["fontSize", "number", "88", "Size in the 720px export space. Long text wraps at grapheme boundaries."],
-  ["fill / shadowColor / shadowDistance", "string / string / number", "Component palette / 0 or 8", "Letter fill and independently configurable offset shadow."],
-  ["outline / outlineColor", "number / string", "0 / dark ink", "Optional text outline."],
-  ["pattern / background", "none | mandala | paisley / string", "Component-specific", "Original geometric ornament and output background."],
-  ["editable / showControls", "boolean / boolean", "true / true", "Show the input and expandable styling panel."],
-  ["onChange", "(config: StyledTextConfig) => void", "Not set", "Reports styling choices for application-owned persistence."],
-  ["fontUrl", "string", "Bundled OFL URL", "Font asset for an alternate licensed package and standalone exports."],
-];
-const textNotes = [
-  "You own the text you create. You may use and export generated artwork commercially. The supplied fonts remain licensed to their authors under SIL Open Font License 1.1; keep the OFL notices when redistributing fonts.",
-  "Hindi uses Yatra One by Catherine Leigh Schmidt. Hinglish uses Baloo 2 by Ek Type, with matching Latin and Devanagari letterforms. Both are self-hosted in public/fonts/desi/ with complete licenses and credits.",
-  "Override --font-hindi-display and --font-hinglish-display for your own licensed or premium fonts without changing the component API. Transliteration is phonetic with a common-word dictionary, rather than translation.",
-];
 export const CREATIVE_COMPONENTS: ComponentDefinition[] = [
   definition("season-tree", "SeasonTree", "polished", "A broad seasonal tree with sunlit blossom clusters, sculpted bark and snow-covered winter branches.", '<SeasonTree season="pink" showPicker />', "Tab through the season picker; Enter or Space changes season.", [
     ["season / onSeasonChange", "TreeSeason / callback", "pink", "Controlled or local pink, green, yellow, red or winter season."],
@@ -118,8 +101,6 @@ export const CREATIVE_COMPONENTS: ComponentDefinition[] = [
     ["showFullscreenButton", "boolean", "true", "Expand to the viewport. Escape or Exit full screen returns to the editor."],
     ["mode / showPoints / showExportButton / paused", "mesh | radial | conic / boolean / boolean / boolean", "mesh / false / true / false", "Shape, editable handles, export and manual pause."],
   ], ["The single gradient playground combines flowing color, grain and editable mesh points. Color studies can be customized and saved on this device. Existing ShaderCanvas imports and registry installation remain available for custom source/effect pipelines; the old showcase URL redirects here.", "An independent original shader with more than four colors, named Indian-festival palettes, radial/conic modes and mesh points. No referenced gradient source is used.", "Reduced motion keeps a static field. Hidden frames pause; context restoration and a fallback image export are supported."]),
-  definition("hindi-text", "HindiText", "polished", "Your words in a licensed Hindi display face, with offline transliteration and exports.", '<HindiText text="रंगों की दुनिया" />', "Type, paste, toggle transliteration, style your lettering and export using native controls.", textRows, textNotes, { customizerPreview: true }),
-  definition("hinglish-text", "HinglishText", "polished", "Mixed Latin and Devanagari lettering with one visual voice and an original patterned backdrop.", '<HinglishText text="good वक्त" />', "Type mixed-script text, choose styling and use PNG/SVG export buttons.", textRows, textNotes, { customizerPreview: true }),
   definition("frosted-glass", "FrostedGlass", "polished", "Write through grainy glass to reveal the sharp garden beneath.", '<FrostedGlass text={"MAKE\\nROOM\\nFOR JOY"} />', "Pointer, touch and pen write. Arrows draw, Space clears, R resets. Reset, clear and mute are visible buttons.", [
     ["background", "string | ReactNode", "Original garden", "Image, CSS color/gradient or GrainGradient component."],
     ["frostBlur / tint / grain", "number / string / number", "22 / translucent green / 0.28", "Blur, tint and fine grain."],

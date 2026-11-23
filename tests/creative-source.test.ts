@@ -4,7 +4,7 @@ import { strFromU8 } from "fflate";
 import { expect, it } from "vitest";
 import { components, componentsInCollection, findComponent } from "../lib/components";
 import { CREATIVE_COMPONENTS } from "../lib/creative-components";
-import { collectComponentSource, CREATIVE_AUDIO_ASSETS, CREATIVE_FONT_ASSETS } from "../lib/source-bundle";
+import { collectComponentSource, CREATIVE_AUDIO_ASSETS } from "../lib/source-bundle";
 import { componentRegistryItem, registryAssetSource } from "../lib/component-registry";
 import { APPEARANCE_VALUES } from "../components/ui/appearance";
 
@@ -18,7 +18,11 @@ for (const appearance of APPEARANCE_VALUES) for (const slug of ["anime-fire", "s
 }, 30_000);
 
 it("shows one gradient editor and keeps the shader engine installable", () => {
-  expect(new Set(components.map(({ slug }) => slug)).size).toBe(components.length); expect(CREATIVE_COMPONENTS).toHaveLength(17);
+  expect(new Set(components.map(({ slug }) => slug)).size).toBe(components.length);
+  for (const slug of ["hindi-text", "hinglish-text"]) {
+    expect(CREATIVE_COMPONENTS.some(component => component.slug === slug)).toBe(false);
+    expect(findComponent(slug)).toBeUndefined();
+  }
   expect(components.some(({ slug }) => slug === "shader-canvas")).toBe(false);
   expect(findComponent("shader-canvas")?.file).toBe("components/ui/shader-canvas.tsx");
   expect(components.some(({slug}) => slug === "livery-editor" || slug === "helmet-editor")).toBe(false);
@@ -50,25 +54,13 @@ for (const component of CREATIVE_COMPONENTS) it("ships portable dependencies and
     expect(strFromU8(bundle.files[CREATIVE_AUDIO_ASSETS[0]].slice(0, 4))).toBe("RIFF");
     expect(strFromU8(bundle.files["public/audio/weakui/LICENSE.txt"])).toContain("CC0 1.0");
   }
-  if (bundle.files["components/ui/styled-text.tsx"]) {
-    for (const file of CREATIVE_FONT_ASSETS) expect(bundle.files[file]).toBeDefined();
-    expect(strFromU8(bundle.files[CREATIVE_FONT_ASSETS[0]].slice(0, 4))).toBe("wOF2");
-    expect(strFromU8(bundle.files["public/fonts/desi/OFL-baloo-2.txt"])).toContain("SIL OPEN FONT LICENSE");
-  }
 }, 30_000);
-it("embeds real display fonts and complete OFL credits in text registry installs", async () => {
-  const component = CREATIVE_COMPONENTS.find(({ slug }) => slug === "hinglish-text")!;
-  const item = await componentRegistryItem(component, "polished"), css = item.files.find(({ path }) => path.endsWith("styles/desi-text.css"))!.content;
-  expect(css).not.toContain("/fonts/"); expect(css.match(/data:font\/woff2;base64/g)).toHaveLength(2);
-  expect(item.files.some(({ path }) => path.endsWith("licenses/OFL-baloo-2.txt"))).toBe(true);
-  expect(item.files.every(({ content }) => !content.includes("reference-images"))).toBe(true);
-});
-for (const slug of ["custom-stamp", "hindi-text", "hinglish-text"]) it("retains standalone image export fonts after registry installation of " + slug, async () => {
+for (const slug of ["custom-stamp"]) it("retains standalone image export fonts after registry installation of " + slug, async () => {
   const component = CREATIVE_COMPONENTS.find((item) => item.slug === slug)!;
   const item = await componentRegistryItem(component, component.collection ?? "polished");
-  const installedSource = item.files.find(({ path }) => path.endsWith(slug === "custom-stamp" ? "custom-stamp.tsx" : "styled-text.tsx"))!.content;
+  const installedSource = item.files.find(({ path }) => path.endsWith("custom-stamp.tsx"))!.content;
   expect(/["']\/fonts\/[^"']+\.woff2["']/.test(installedSource)).toBe(false);
-  expect(installedSource.match(/data:font\/woff2;base64/g)?.length).toBe(slug === "custom-stamp" ? 1 : 2);
+  expect(installedSource.match(/data:font\/woff2;base64/g)?.length).toBe(1);
 });
 it("embeds asset values while preserving credit comments and caller-owned URLs", () => {
   const source = '// See public/audio/example.wav for credits.\nconst audio = "/audio/example.wav"; const font = \'/fonts/example.woff2\'; const custom = "/music/custom.wav";';

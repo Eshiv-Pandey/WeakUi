@@ -51,9 +51,9 @@ for (const width of [1366, 390]) test(`catalogue, stickers, map and style switch
   expect(await map.locator(".agent-map-pan-surface").evaluate(node => getComputedStyle(node).touchAction)).toBe("none");
   await capture(page, "agent-map", width);
 
-  await page.goto("/components/chat-message?style=polished");
-  await expect(page.locator(".ui-chat-message").first()).toBeVisible();
-  await capture(page, "chat-message", width);
+  await page.goto("/components/streaming-message?style=polished");
+  await expect(page.locator(".streaming-message").first()).toBeVisible();
+  await capture(page, "streaming-message", width);
 
   await page.goto("/components/emberling?style=polished");
   await expect(page.getByText("Comes in 5 styles. Try another look.")).toBeVisible();

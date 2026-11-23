@@ -25,12 +25,16 @@ const nonPublicSources = Object.entries(traceScopes).flatMap(([folder, retained]
 );
 const privateFiles = ["./AGENTS.md", "./USER_INSTRUCTIONS.md", "./CONTRIBUTION_RULES.md", "./.env*", "./.git/**/*", "./out/**/*", "./references/**/*", "./*.tsbuildinfo", "./next-env.d.ts", ...nonPublicSources];
 const config: NextConfig = {
+  // Optional recovery for interrupted local Webpack caches without deleting files.
+  ...(process.env.WEAKUI_UNCACHED_BUILD === "1" ? { webpack: (webpackConfig: Record<string, unknown>) => { webpackConfig.cache = false; return webpackConfig; } } : {}),
   experimental: {
     agentUpgrade: "security",
     // Opt into fewer build workers on memory-constrained development machines.
     ...(process.env.WEAKUI_BUILD_WORKERS ? { cpus: Math.max(1, Number(process.env.WEAKUI_BUILD_WORKERS) || 2) } : {}),
   },
   poweredByHeader: false,
+  // Production checks application/public API types; npm run typecheck also checks tests and stories.
+  typescript: { tsconfigPath: process.env.NODE_ENV === "production" ? "tsconfig.build.json" : "tsconfig.json" },
   redirects: async () => [
     { source: "/audio/orangeui/:path*", destination: "/audio/weakui/:path*", permanent: true },
     ...["0.1.0", "0.1.1", "0.1.2"].map(version => ({ source: `/downloads/orangeui-stickers-${version}.tgz`, destination: "/downloads/weakui-stickers-0.1.2.tgz", permanent: true })),

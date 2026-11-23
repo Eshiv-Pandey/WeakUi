@@ -4,253 +4,297 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APPEARANCE_VALUES } from "../components/ui/appearance";
-import { ChatMessage } from "../components/ui/chat-message";
-import { PromptInput } from "../components/ui/prompt-input";
-import { ModelPicker, type ModelOption } from "../components/ui/model-picker";
-import { AgentStatus } from "../components/ui/agent-status";
+import { AIPromptComposer } from "../components/ui/ai-prompt-composer";
+import { StreamingMessage } from "../components/ui/streaming-message";
+import { splitStreamingBlocks } from "../components/ui/streaming-blocks";
 import { ThinkingIndicator } from "../components/ui/thinking-indicator";
 import { ToolCallCard, formatToolValue } from "../components/ui/tool-call-card";
+import { ReasoningTrace } from "../components/ui/reasoning-trace";
+import { AgentPlan } from "../components/ui/agent-plan";
+import { ApprovalCard } from "../components/ui/approval-card";
+import { ImageGeneration } from "../components/ui/image-generation";
+import { InlineDiff } from "../components/ui/inline-diff";
+import { createAIDiff } from "../components/ui/ai-diff";
+import { AIChat } from "../components/ui/ai-chat";
 import { aiTestBrowser } from "./ai-browser";
 
 let browser: ReturnType<typeof aiTestBrowser>;
 beforeEach(() => { browser = aiTestBrowser(); });
-afterEach(() => { cleanup(); browser.restore(); });
+afterEach(() => { cleanup(); browser.restore(); vi.restoreAllMocks(); });
 
-describe("PromptInput", () => {
-  it("keeps draft ownership with the caller and submits the exact original text", async () => {
+describe("AI prompt composer", () => {
+  it("honors native required validation for both Enter and the submit button", async () => {
+    const submit = vi.fn(), view = render(<AIPromptComposer value="" onValueChange={vi.fn()} onSubmit={submit} attachments={[{ id: "one", name: "notes.txt" }]} textareaProps={{ required: true }} />);
+    const input = screen.getByRole("textbox");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await userEvent.click(screen.getByRole("button", { name: "Send message" }));
+    expect(submit).not.toHaveBeenCalled();
+    view.rerender(<AIPromptComposer value="Valid text" onValueChange={vi.fn()} onSubmit={submit} textareaProps={{ required: true }} />);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(submit).toHaveBeenCalledWith("Valid text", undefined);
+  });
+  it("submits exact caller text and retains controlled ownership", async () => {
     const user = userEvent.setup(), submit = vi.fn();
-    function Example() { const [value, setValue] = useState(""); return <PromptInput value={value} onValueChange={setValue} onSubmit={submit} />; }
+    function Example() { const [draft, setDraft] = useState(""); return <AIPromptComposer value={draft} onValueChange={setDraft} onSubmit={submit} />; }
     render(<Example />);
-    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
-    await user.type(screen.getByRole("textbox", { name: "Message" }), "  Explain this code  ");
+    const input = screen.getByRole("textbox", { name: "Message" });
+    await user.type(input, "  Exact text  ");
     await user.click(screen.getByRole("button", { name: "Send message" }));
-    expect(submit).toHaveBeenCalledWith("  Explain this code  ");
-    expect(screen.getByRole("textbox")).toHaveValue("  Explain this code  ");
+    expect(submit).toHaveBeenCalledWith("  Exact text  ", undefined);
+    expect(input).toHaveValue("  Exact text  ");
   });
 
-  it("uses Enter to submit, Shift+Enter for text, and respects newline mode", () => {
+  it("preserves IME, Shift+Enter and caller keyboard overrides", () => {
     const submit = vi.fn(), change = vi.fn();
-    const view = render(<PromptInput value="Draft" onValueChange={change} onSubmit={submit} />);
+    const view = render(<AIPromptComposer value="Draft" onValueChange={change} onSubmit={submit} />);
     const input = screen.getByRole("textbox");
+    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
     fireEvent.keyDown(input, { key: "Enter", shiftKey: true });
     expect(submit).not.toHaveBeenCalled();
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(submit).toHaveBeenCalledTimes(1);
-    view.rerender(<PromptInput value="Draft" onValueChange={change} onSubmit={submit} enterBehavior="newline" />);
-    fireEvent.keyDown(input, { key: "Enter" });
-    expect(submit).toHaveBeenCalledTimes(1);
-    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
-    expect(submit).toHaveBeenCalledTimes(2);
-  });
-
-  it("does not submit during composition or after a caller prevents the key event", () => {
-    const submit = vi.fn(), change = vi.fn();
-    const view = render(<PromptInput value="Text" onValueChange={change} onSubmit={submit} />);
-    const input = screen.getByRole("textbox");
-    fireEvent.compositionStart(input);
-    fireEvent.keyDown(input, { key: "Enter" });
-    fireEvent.compositionEnd(input);
-    fireEvent.keyDown(input, { key: "Enter", isComposing: true });
-    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
-    expect(submit).not.toHaveBeenCalled();
-    view.rerender(<PromptInput value="Text" onValueChange={change} onSubmit={submit} textareaProps={{ onKeyDown: (event) => event.preventDefault() }} />);
+    view.rerender(<AIPromptComposer value="Draft" onValueChange={change} onSubmit={submit} textareaProps={{ onKeyDown: event => event.preventDefault() }} />);
     fireEvent.keyDown(input, { key: "Enter" });
     expect(submit).not.toHaveBeenCalled();
+    view.rerender(<AIPromptComposer value="Draft" onValueChange={change} onSubmit={submit} />);
+    fireEvent.keyDown(input, { key: "Enter" });
+    expect(submit).toHaveBeenCalledWith("Draft", undefined);
   });
 
-  it("blocks blank, disabled and readonly drafts and replaces send with controlled stop", async () => {
+  it("blocks empty, disabled, read-only, unavailable-model and busy sends", async () => {
     const user = userEvent.setup(), submit = vi.fn(), stop = vi.fn(), change = vi.fn();
-    const view = render(<PromptInput value={" \n "} onValueChange={change} onSubmit={submit} />);
+    const view = render(<AIPromptComposer value={" \n "} onValueChange={change} onSubmit={submit} />);
     fireEvent.submit(screen.getByRole("form"));
-    expect(submit).not.toHaveBeenCalled();
-    view.rerender(<PromptInput value="Draft" disabled onValueChange={change} onSubmit={submit} />);
+    view.rerender(<AIPromptComposer value="Draft" disabled onValueChange={change} onSubmit={submit} />);
+    fireEvent.submit(screen.getByRole("form"));
     expect(screen.getByRole("textbox")).toBeDisabled();
+    view.rerender(<AIPromptComposer value="Draft" onValueChange={change} onSubmit={submit} textareaProps={{ readOnly: true }} />);
     fireEvent.submit(screen.getByRole("form"));
-    view.rerender(<PromptInput value="Draft" onValueChange={change} onSubmit={submit} textareaProps={{ readOnly: true }} />);
+    view.rerender(<AIPromptComposer value="Draft" onValueChange={change} onSubmit={submit} models={[{ value: "closed", label: "Closed", disabled: true }]} />);
     fireEvent.submit(screen.getByRole("form"));
-    expect(submit).not.toHaveBeenCalled();
-    view.rerender(<PromptInput value="Draft" submitting onStop={stop} onValueChange={change} onSubmit={submit} />);
+    view.rerender(<AIPromptComposer value="Draft" submitting onStop={stop} onValueChange={change} onSubmit={submit} />);
+    fireEvent.submit(screen.getByRole("form"));
     await user.click(screen.getByRole("button", { name: "Stop response" }));
-    expect(stop).toHaveBeenCalledOnce();
-    fireEvent.submit(screen.getByRole("form"));
-    expect(submit).not.toHaveBeenCalled();
+    expect(stop).toHaveBeenCalledOnce(); expect(submit).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox")).toHaveValue("Draft");
   });
 
-  it("exposes attachment selection and removal without uploading or clearing caller state", async () => {
+  it("supports local and caller-owned model selection", async () => {
+    const user = userEvent.setup(), submit = vi.fn(), change = vi.fn();
+    const models = [{ value: "first", label: "First" }, { value: "second", label: "Second" }];
+    const view = render(<AIPromptComposer value="Draft" onValueChange={vi.fn()} onSubmit={submit} models={models} />);
+    await user.selectOptions(screen.getByRole("combobox", { name: "Response model" }), "second");
+    fireEvent.submit(screen.getByRole("form")); expect(submit).toHaveBeenLastCalledWith("Draft", "second");
+    view.rerender(<AIPromptComposer value="Draft" onValueChange={vi.fn()} onSubmit={submit} models={models} model="first" onModelChange={change} />);
+    await user.selectOptions(screen.getByRole("combobox"), "second"); expect(change).toHaveBeenCalledWith("second");
+    expect(screen.getByRole("combobox")).toHaveValue("first");
+  });
+
+  it("receives attachments without clearing caller state or uploading", async () => {
     const user = userEvent.setup(), files = vi.fn(), remove = vi.fn(), submit = vi.fn();
-    const attachment = { id: "a", name: "notes.txt", detail: "1 KB" };
-    const view = render(<PromptInput value="" onValueChange={vi.fn()} onSubmit={submit} attachments={[attachment]} onRemoveAttachment={remove} onFilesSelected={files} accept="text/plain" />);
+    const view = render(<AIPromptComposer value="" onValueChange={vi.fn()} onSubmit={submit} attachments={[{ id: "a", name: "notes.txt" }]} onRemoveAttachment={remove} onFilesSelected={files} />);
     await user.click(screen.getByRole("button", { name: "Remove notes.txt" }));
-    expect(remove).toHaveBeenCalledWith("a");
-    expect(screen.getByText("notes.txt")).toBeInTheDocument();
-    const file = new File(["Notes"], "notes.txt", { type: "text/plain" });
+    expect(remove).toHaveBeenCalledWith("a"); expect(screen.getByText("notes.txt")).toBeInTheDocument();
+    const file = new File(["Example"], "notes.txt", { type: "text/plain" });
     const input = view.container.querySelector('input[type="file"]') as HTMLInputElement;
-    await user.upload(input, file);
-    expect(files).toHaveBeenCalledWith([file]);
-    expect(input.value).toBe("");
+    await user.upload(input, file); expect(files).toHaveBeenCalledWith([file]); expect(input.value).toBe("");
     await user.click(screen.getByRole("button", { name: "Send message" }));
-    expect(submit).toHaveBeenCalledWith("");
+    expect(submit).toHaveBeenCalledWith("", undefined);
   });
 
-  it("merges descriptions and retains native textarea constraints", () => {
-    render(<><span id="external">External hint</span><PromptInput value="Draft" onValueChange={vi.fn()} onSubmit={vi.fn()} description="Shift+Enter adds a line." error="Try sending again." textareaProps={{ "aria-describedby": "external", maxLength: 500, name: "prompt" }} /></>);
-    const input = screen.getByRole("textbox");
-    expect(input).toHaveAccessibleDescription("External hint Shift+Enter adds a line. Try sending again.");
-    expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(input).toHaveAttribute("maxlength", "500");
-    expect(screen.getByRole("alert")).toHaveTextContent("Try sending again.");
+  it("retains native constraints and external error descriptions", () => {
+    render(<><span id="hint">Keep it concise.</span><AIPromptComposer value="Draft" onValueChange={vi.fn()} onSubmit={vi.fn()} error="Try again." textareaProps={{ "aria-describedby": "hint", maxLength: 500 }} /></>);
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Keep it concise. Try again.");
+    expect(screen.getByRole("textbox")).toHaveAttribute("maxlength", "500");
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
   });
 });
 
-const models: ModelOption[] = [
-  { value: "swift", label: "Swift", provider: "Example provider", description: "Fast everyday replies", tags: ["Fast", "Writing"] },
-  { value: "studio", label: "Studio", provider: "Example provider", tags: ["Code"], disabled: true },
-  { value: "reason", label: "Reason", provider: "Local", tags: ["Research"] },
-];
-
-describe("ModelPicker", () => {
-  it("keeps selection controlled and offers provider, tags and disabled options", async () => {
-    const user = userEvent.setup(), change = vi.fn();
-    const view = render(<ModelPicker options={models} value="swift" onValueChange={change} />);
-    await user.click(screen.getByRole("combobox", { name: "Model" }));
-    expect(screen.getByRole("option", { name: /Studio/ })).toHaveAttribute("aria-disabled", "true");
-    await user.click(screen.getByRole("option", { name: /Reason/ }));
-    expect(change).toHaveBeenCalledWith("reason");
-    expect(screen.getByRole("combobox")).toHaveTextContent("Swift");
-    view.rerender(<ModelPicker options={models} value="reason" onValueChange={change} />);
-    expect(screen.getByRole("combobox")).toHaveTextContent("Reason");
+describe("streaming message", () => {
+  it("keeps growing text outside live announcements and escapes executable Markdown", () => {
+    const view = render(<StreamingMessage author="Helper" status="streaming" content={'A **stable** block.\n\n<script>unsafe()</script>'} />);
+    const article = screen.getByRole("article", { name: "Helper" });
+    expect(article.querySelector(".ai-message-content")).toHaveAttribute("aria-busy", "true");
+    expect(article.querySelector(".ai-message-content")).not.toHaveAttribute("aria-live");
+    expect(within(article).getByRole("status")).toHaveTextContent("Responding");
+    expect(article.querySelector("strong")?.textContent).toBe("Helper");
+    expect(article.querySelector(".ui-markdown strong")).toHaveTextContent("stable");
+    view.rerender(<StreamingMessage author="Helper" content={'<script>unsafe()</script>\n\n[Unsafe](javascript:alert%281%29)'} />);
+    expect(article.querySelector("script")).toBeNull();
+    expect(article.querySelector('a[href^="javascript:"]')).toBeNull();
   });
 
-  it("supports keyboard selection and restores focus", async () => {
-    const user = userEvent.setup();
-    render(<ModelPicker options={models} defaultValue="swift" />);
-    const trigger = screen.getByRole("combobox", { name: "Model" });
-    trigger.focus();
-    await user.keyboard("{Enter}");
-    await waitFor(() => expect(screen.getByRole("option", { name: /Swift/ })).toHaveFocus());
-    await user.keyboard("{ArrowDown}{Enter}");
-    await waitFor(() => expect(trigger).toHaveFocus());
-    expect(trigger).toHaveTextContent("Reason");
+  it("copies exact content and invalidates old copy feedback as tokens change", async () => {
+    const user = userEvent.setup(), copy = vi.fn();
+    const write = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
+    const view = render(<StreamingMessage content={"  Exact\ntext  "} format="plain" onCopy={copy} />);
+    await user.click(screen.getByRole("button", { name: "Copy response" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Response copied"));
+    expect(write).toHaveBeenCalledWith("  Exact\ntext  "); expect(copy).toHaveBeenCalledWith("  Exact\ntext  ");
+    view.rerender(<StreamingMessage content="Updated content" status="streaming" onCopy={copy} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Responding");
   });
 
-  it("supports required named forms and names the empty and error states", () => {
-    const view = render(<form><ModelPicker options={models} defaultValue="reason" name="model" required error="Choose an available model." /></form>);
-    const data = new FormData(view.container.querySelector("form")!);
-    expect(data.get("model")).toBe("reason");
-    expect(screen.getByRole("combobox")).toHaveAccessibleDescription("Choose an available model.");
-    view.rerender(<ModelPicker options={[]} />);
-    expect(screen.getByRole("combobox")).toBeDisabled();
-    expect(screen.getByRole("combobox")).toHaveTextContent("No models available");
+  it("offers copy recovery and controlled feedback without claiming success", async () => {
+    const user = userEvent.setup(), feedback = vi.fn(), regenerate = vi.fn();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error("Denied")) } });
+    render(<StreamingMessage content="Answer" status="streaming" onFeedback={feedback} feedback="good" onRegenerate={regenerate} />);
+    await user.click(screen.getByRole("button", { name: "Copy response" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Copy unavailable"));
+    expect(screen.getByRole("button", { name: "Regenerate response" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Bad response" }));
+    expect(feedback).toHaveBeenCalledWith("bad"); expect(screen.getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("keeps blank lines in an unfinished fenced code block out of stable Markdown", () => {
+    const value = "A paragraph.\n\n```ts\nconst a = 1;\n\nconst b =";
+    expect(splitStreamingBlocks(value)).toEqual({ stable: "A paragraph.\n\n", tail: "```ts\nconst a = 1;\n\nconst b =" });
+    const complete = value + " 2;\n```\n\nTail";
+    expect(splitStreamingBlocks(complete).tail).toBe("Tail");
+    expect(splitStreamingBlocks(complete).stable).toContain("const b = 2;");
   });
 });
 
-describe("ToolCallCard", () => {
-  it("provides controlled disclosure and named escaped input and output", async () => {
+describe("tool and plan receipts", () => {
+  it("keeps tool disclosure controlled and names escaped input and output", async () => {
     const user = userEvent.setup(), change = vi.fn();
     const props = { name: "Search files", summary: "Found three matches", status: "success" as const, input: { query: "<script>example</script>" }, output: "Found 3 files", durationMs: 1240, onOpenChange: change };
     const view = render(<ToolCallCard {...props} open={false} />);
     const trigger = screen.getByRole("button", { name: "Search files Found three matches Complete 1.2 s" });
-    expect(trigger).toHaveAccessibleName("Search files Found three matches Complete 1.2 s");
-    await user.click(trigger);
-    expect(change).toHaveBeenCalledWith(true);
+    await user.click(trigger); expect(change).toHaveBeenCalledWith(true);
     expect(screen.queryByRole("region", { name: "Search files input" })).toBeNull();
     view.rerender(<ToolCallCard {...props} open />);
     expect(screen.getByRole("region", { name: "Search files input" })).toHaveTextContent("<script>example</script>");
     expect(screen.getByRole("region", { name: "Search files output" })).toHaveTextContent("Found 3 files");
     expect(view.container.querySelector("script")).toBeNull();
-    expect(screen.getByText("1.2 s")).toBeInTheDocument();
   });
 
-  it("renders error recovery actions and a useful empty pending state", async () => {
+  it("formats cycles and bigint while preserving repeated shared objects", () => {
+    const circular: { self?: unknown } = {}; circular.self = circular;
+    expect(formatToolValue(circular)).toContain("[Circular]");
+    expect(formatToolValue({ value: 9n })).toContain('"9"');
+    const shared = { count: 2 }; expect(JSON.parse(formatToolValue({ a: shared, b: shared }))).toEqual({ a: { count: 2 }, b: { count: 2 } });
+  });
+
+  it("exposes tool error recovery and a useful pending state", async () => {
     const user = userEvent.setup(), retry = vi.fn();
-    const view = render(<ToolCallCard name="Read document" status="error" error="The document is unavailable." defaultOpen actions={<button onClick={retry}>Retry</button>} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("The document is unavailable.");
-    await user.click(screen.getByRole("button", { name: "Retry" }));
-    expect(retry).toHaveBeenCalledOnce();
+    const view = render(<ToolCallCard name="Read document" status="error" error="Document unavailable." defaultOpen actions={<button onClick={retry}>Retry</button>} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("Document unavailable.");
+    await user.click(screen.getByRole("button", { name: "Retry" })); expect(retry).toHaveBeenCalledOnce();
     view.rerender(<ToolCallCard name="Read document" status="pending" defaultOpen />);
     expect(screen.getByText("Waiting to start.")).toBeInTheDocument();
   });
 
-  it("formats circular values and bigints while preserving repeated shared values", () => {
-    const circular: { self?: unknown } = {}; circular.self = circular;
-    expect(formatToolValue(circular)).toContain("[Circular]");
-    expect(formatToolValue({ value: 9n })).toContain('"9"');
-    const shared = { count: 2 };
-    expect(JSON.parse(formatToolValue({ a: shared, b: shared }))).toEqual({ a: { count: 2 }, b: { count: 2 } });
+  it("collapses supplied trace summaries and announces completion", async () => {
+    const user = userEvent.setup(), change = vi.fn();
+    const view = render(<ReasoningTrace steps={["Read source", "Check API"]} open onOpenChange={change} />);
+    await user.click(screen.getByRole("button", { name: "Working through the task" }));
+    expect(change).toHaveBeenCalledWith(false); expect(screen.getByText("Read source")).toBeInTheDocument();
+    view.rerender(<ReasoningTrace steps={["Read source", "Check API"]} status="complete" summary="Review complete" open={false} />);
+    expect(screen.queryByRole("list")).toBeNull(); expect(screen.getByRole("status")).toHaveTextContent("Review complete");
+  });
+
+  it("keeps plan completion and execution with the caller", async () => {
+    const user = userEvent.setup(), step = vi.fn(), run = vi.fn(), stop = vi.fn();
+    const steps = [{ id: "a", title: "Read", status: "complete" as const }, { id: "b", title: "Check", status: "pending" as const }];
+    const view = render(<AgentPlan steps={steps} onStepChange={step} onRun={run} onStop={stop} />);
+    await user.click(screen.getByRole("checkbox", { name: "Check" })); expect(step).toHaveBeenCalledWith("b", true);
+    expect(screen.getByRole("checkbox", { name: "Check" })).not.toBeChecked(); expect(screen.getByRole("status")).toHaveTextContent("1 of 2 steps complete");
+    await user.click(screen.getByRole("button", { name: "Run plan" })); expect(run).toHaveBeenCalledOnce();
+    view.rerender(<AgentPlan steps={steps} running onStepChange={step} onRun={run} onStop={stop} />);
+    expect(screen.getByRole("checkbox", { name: "Check" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Stop plan" })); expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it("requires explicit approval and retains pending state until caller confirmation", async () => {
+    const user = userEvent.setup(), allow = vi.fn(), deny = vi.fn();
+    const view = render(<ApprovalCard title="Read this folder?" command="<script>unsafe()</script>" onApprove={allow} onDeny={deny} />);
+    expect(allow).not.toHaveBeenCalled(); expect(view.container.querySelector("script")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Allow" })); expect(allow).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Deny" })).toBeInTheDocument();
+    view.rerender(<ApprovalCard title="Read this folder?" status="approved" onApprove={allow} onDeny={deny} />);
+    expect(screen.queryByRole("button")).toBeNull(); expect(screen.getByRole("status")).toHaveTextContent("Allowed");
   });
 });
 
-describe("message and activity", () => {
-  it("keeps selecting message text from toggling the timestamp", () => {
-    vi.spyOn(window, "getSelection").mockReturnValue({ isCollapsed: false } as Selection);
-    render(<ChatMessage role="assistant" timestamp="10:42">Select this response</ChatMessage>);
-    fireEvent.click(screen.getByText("Select this response"));
-    expect(screen.queryByText("10:42")).toBeNull();
-    expect(screen.getByRole("button", { name: "Show Assistant message time" })).toHaveAttribute("aria-expanded", "false");
-  });
-  it("reveals bubble timestamps with pointer and keyboard while retaining transcript times", async () => {
-    const user = userEvent.setup();
-    const view = render(<ChatMessage role="assistant" timestamp="10:42"><p>Ready to review</p></ChatMessage>);
-    expect(screen.queryByText("10:42")).toBeNull();
-    await user.click(screen.getByText("Ready to review"));
-    expect(screen.getByText("10:42")).toBeInTheDocument();
-    const toggle = screen.getByRole("button", { name: "Hide Assistant message time" });
-    toggle.focus(); await user.keyboard("{Enter}");
-    expect(screen.queryByText("10:42")).toBeNull();
-    view.rerender(<ChatMessage presentation="transcript" role="assistant" timestamp="10:42">Ready</ChatMessage>);
-    expect(screen.getByText("10:42")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /message time/ })).toBeNull();
+describe("images and edits", () => {
+  it("shows bounded caller progress, cancellation and image-load recovery", async () => {
+    const user = userEvent.setup(), cancel = vi.fn(), retry = vi.fn(), download = vi.fn();
+    const view = render(<ImageGeneration src="/result.jpg" alt="A mountain" status="generating" progress={1.8} onCancel={cancel} onRegenerate={retry} onDownload={download} />);
+    expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
+    await user.click(screen.getByRole("button", { name: "Cancel" })); expect(cancel).toHaveBeenCalledOnce();
+    fireEvent.error(screen.getByRole("img"));
+    expect(screen.getByRole("alert")).toHaveTextContent("could not be loaded");
+    expect(screen.getByRole("button", { name: "Download image" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Try again" })); expect(retry).toHaveBeenCalledOnce();
+    expect(screen.getByRole("img", { name: "A mountain" })).toBeInTheDocument();
+    view.rerender(<ImageGeneration src="/new.jpg" alt="A lake" status="complete" onDownload={download} />);
+    await user.click(screen.getByRole("button", { name: "Download image" })); expect(download).toHaveBeenCalledOnce();
   });
 
-  it("names the message, keeps streaming content out of live announcements and announces state", () => {
-    const view = render(<ChatMessage role="assistant" author="Research helper" status="streaming" timestamp="10:42" dateTime="2026-01-01T10:42:00Z" avatar={<button>Decorative avatar</button>} actions={<button>Copy response</button>}><p>Partial response</p></ChatMessage>);
-    const article = screen.getByRole("article", { name: "Research helper" });
-    expect(within(article).getByRole("status")).toHaveTextContent("Responding");
-    expect(view.container.querySelector(".ui-chat-content")).toHaveAttribute("aria-busy", "true");
-    expect(view.container.querySelector(".ui-chat-content")).not.toHaveAttribute("aria-live");
-    expect(view.container.querySelector(".ui-chat-avatar")).toHaveAttribute("inert");
-    expect(screen.getByRole("group", { name: "Research helper message actions" })).toBeInTheDocument();
+  it("preserves both exact sides of Unicode, whitespace and large edits", () => {
+    for (const [before, after] of [
+      ["Hello 👩🏽‍💻.\r\n  Café\t世界", "Hello 👩🏽‍💻!\r\n  Café\t地球"],
+      ["", "New"], ["Old", ""], ["Same", "Same"],
+      [Array.from({ length: 850 }, (_, i) => `old${i} `).join("") + " shared", Array.from({ length: 850 }, (_, i) => `new${i} `).join("") + " shared"],
+    ]) {
+      const parts = createAIDiff(before, after);
+      expect(parts.filter(part => part.type !== "insert").map(part => part.value).join("")).toBe(before);
+      expect(parts.filter(part => part.type !== "delete").map(part => part.value).join("")).toBe(after);
+    }
   });
 
-  it("exposes labeled states without invented progress", () => {
-    const view = render(<AgentStatus status="working" detail="Reading the selected files" />);
-    expect(screen.getByRole("status")).toHaveTextContent("WorkingReading the selected files");
-    view.rerender(<AgentStatus status="error" label="Search interrupted" detail="Try again when the source is available." announce={false} />);
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(screen.getByText("Search interrupted")).toBeInTheDocument();
-    expect(screen.queryByRole("progressbar")).toBeNull();
+  it("collapses long context and preserves controlled accept or reject decisions", async () => {
+    const user = userEvent.setup(), accept = vi.fn(), reject = vi.fn(), context = "Unchanged context. ".repeat(35);
+    const view = render(<InlineDiff before={context + "Old action."} after={context + "New action."} onAccept={accept} onReject={reject} />);
+    expect(screen.getByLabelText("Unchanged context collapsed")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show full context" }));
+    expect(screen.queryByLabelText("Unchanged context collapsed")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Accept" })); expect(accept).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Reject" })).toBeInTheDocument();
+    view.rerender(<InlineDiff before="Old action." after="New action." status="rejected" onAccept={accept} onReject={reject} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Edit rejected"); expect(screen.getByText("Old action.")).toBeInTheDocument();
   });
 
-  it("pauses CSS thinking motion offscreen and in reduced motion without requesting frames", () => {
-    const raf = vi.spyOn(window, "requestAnimationFrame");
-    const view = render(<ThinkingIndicator />), indicator = screen.getByRole("status");
-    expect(indicator).toHaveAttribute("data-motion", "paused");
-    act(() => browser.visible(indicator, true));
-    expect(indicator).toHaveAttribute("data-motion", "running");
-    act(() => browser.visible(indicator, false));
-    expect(indicator).toHaveAttribute("data-motion", "paused");
-    act(() => browser.reduced(true));
-    expect(indicator).toHaveAttribute("data-motion", "reduced");
-    expect(raf).not.toHaveBeenCalled();
-    view.unmount();
-    expect(browser.observers.every((observer) => observer.disconnected)).toBe(true);
-  });
-
-  it("keeps explicitly inactive thinking motion static", () => {
-    render(<ThinkingIndicator active={false} label="Waiting for a response" announce={false} />);
-    const indicator = screen.getByText("Waiting for a response").parentElement!;
-    act(() => browser.visible(indicator, true));
-    expect(indicator).toHaveAttribute("data-motion", "paused");
-    expect(screen.queryByRole("status")).toBeNull();
+  it("keeps chat scroll position when visitors review older messages", () => {
+    const props = { value: "", onValueChange: vi.fn(), onSubmit: vi.fn() };
+    const view = render(<AIChat {...props} messages={[{ id: "a", content: "First" }]} />);
+    const log = screen.getByRole("region", { name: "Conversation" });
+    Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1000 }); Object.defineProperty(log, "clientHeight", { configurable: true, value: 200 });
+    log.scrollTop = 100; fireEvent.scroll(log);
+    view.rerender(<AIChat {...props} messages={[{ id: "a", content: "First with more content" }]} />); expect(log.scrollTop).toBe(100);
+    log.scrollTop = 800; fireEvent.scroll(log);
+    Object.defineProperty(log, "scrollHeight", { configurable: true, value: 1200 });
+    view.rerender(<AIChat {...props} messages={[{ id: "a", content: "First with more content" }, { id: "b", content: "Second" }]} />);
+    expect(log.scrollTop).toBe(1200);
   });
 });
 
-it("renders all appearances and stable semantic shells on the server", () => {
+describe("thinking loader", () => {
+  it("pauses offscreen and in reduced motion without requesting animation frames", () => {
+    const raf = vi.spyOn(window, "requestAnimationFrame"), view = render(<ThinkingIndicator />), indicator = screen.getByRole("status");
+    expect(indicator).toHaveAttribute("data-motion", "paused");
+    act(() => browser.visible(indicator, true)); expect(indicator).toHaveAttribute("data-motion", "running");
+    act(() => browser.visible(indicator, false)); expect(indicator).toHaveAttribute("data-motion", "paused");
+    act(() => browser.reduced(true)); expect(indicator).toHaveAttribute("data-motion", "reduced");
+    expect(raf).not.toHaveBeenCalled(); view.unmount();
+    expect(browser.observers.every(observer => observer.disconnected)).toBe(true);
+  });
+
+  it("honors explicit inactivity and ancestor preview pause", async () => {
+    const view = render(<div data-motion-control="paused"><ThinkingIndicator /></div>), indicator = screen.getByRole("status");
+    act(() => browser.visible(indicator, true)); expect(indicator).toHaveAttribute("data-motion", "paused");
+    view.container.firstElementChild!.removeAttribute("data-motion-control");
+    await waitFor(() => expect(indicator).toHaveAttribute("data-motion", "running"));
+    view.rerender(<ThinkingIndicator active={false} announce={false} />);
+    const inactive = screen.getByText("Thinking").parentElement!; act(() => browser.visible(inactive, true));
+    expect(inactive).toHaveAttribute("data-motion", "paused"); expect(screen.queryByRole("status")).toBeNull();
+  });
+});
+
+it("renders portable semantic shells for all appearances on the server", () => {
   for (const appearance of APPEARANCE_VALUES) {
-    const html = renderToStaticMarkup(<><ChatMessage role="user" appearance={appearance}>Hello</ChatMessage><AgentStatus status="idle" appearance={appearance} /><ThinkingIndicator appearance={appearance} /><PromptInput value="" onValueChange={() => {}} onSubmit={() => {}} appearance={appearance} /><ToolCallCard name="Read" status="pending" appearance={appearance} /><ModelPicker options={models} appearance={appearance} /></>);
-    expect(html.match(new RegExp(`data-appearance="${appearance}"`, "g"))!.length).toBeGreaterThanOrEqual(6);
-    expect(html).toContain("Hello");
-    expect(html).toContain("Choose a model");
+    const html = renderToStaticMarkup(<><StreamingMessage content="Hello" appearance={appearance} /><ThinkingIndicator appearance={appearance} /><AIPromptComposer value="" onValueChange={() => {}} onSubmit={() => {}} appearance={appearance} /><ToolCallCard name="Read" status="pending" appearance={appearance} /><AgentPlan steps={[]} appearance={appearance} /><ApprovalCard title="Read?" appearance={appearance} /><ImageGeneration appearance={appearance} /><InlineDiff before="A" after="B" appearance={appearance} /></>);
+    expect(html.match(new RegExp(`data-appearance="${appearance}"`, "g"))!.length).toBeGreaterThanOrEqual(8);
+    expect(html).toContain("Hello"); expect(html).toContain("Suggested edit");
   }
 });

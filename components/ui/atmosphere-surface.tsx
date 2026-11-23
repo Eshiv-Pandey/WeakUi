@@ -47,11 +47,11 @@ function AtmosphereFallback({ kind, source }: { kind: AtmosphereKind; source: Sh
     })}</g>
   </svg>;
   if (kind === "contour-terrain") return <svg className="atmosphere-static" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    {[[210, 180, 250, 130], [620, 235, 300, 170], [250, 495, 520, 260]].flatMap(([x, y, size, elevation], hill) => Array.from({ length: Math.round(clamp(source.levels, 6, 40, 24)) }, (_, ring) => {
-      const progress = (ring + 1) / clamp(source.levels, 6, 40, 24), radius = size * progress;
+    {[[120, 135, 95, 40], [360, 200, 130, 65], [660, 160, 110, 50], [220, 380, 235, 130], [610, 415, 255, 155], [430, 90, 75, 32]].flatMap(([x, y, size, elevation], hill) => Array.from({ length: Math.round(clamp(source.levels, 6, 40, 24)) }, (_, ring) => {
+      const progress = (ring + 1) / clamp(source.levels, 6, 40, 24), radius = size * progress * clamp(source.scale, .5, 3, 1);
       const height = elevation * (1 - progress * progress) * clamp(source.elevation, .25, 2, 1);
-      const path = Array.from({ length: 80 }, (_, i) => { const a = i / 80 * Math.PI * 2, r = radius * (1 + .09 * Math.sin(a * 3 + seed * .1 + hill) + .04 * Math.cos(a * 5)); return `${i ? "L" : "M"}${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r * .27 - height).toFixed(1)}`; }).join(" ") + "Z";
-      return <path key={`${hill}-${ring}`} d={path} fill="none" stroke={ring % 5 === 0 ? "var(--atmosphere-accent)" : "var(--atmosphere-color)"} strokeWidth={clamp(source.lineWidth, .5, 2.5, 1)} opacity={hill === 2 ? .9 : .5} />;
+      const path = Array.from({ length: 40 }, (_, i) => { const a = i / 40 * Math.PI * 2, r = radius * (1 + .09 * Math.sin(a * 3 + seed * .1 + hill) + .04 * Math.cos(a * 5)); return `${i ? "L" : "M"}${(x + Math.cos(a) * r).toFixed(1)} ${(y + Math.sin(a) * r * .38 - height).toFixed(1)}`; }).join(" ") + "Z";
+      return <path key={`${hill}-${ring}`} d={path} fill="none" stroke={ring % 5 === 0 ? "var(--atmosphere-accent)" : "var(--atmosphere-color)"} strokeWidth={clamp(source.lineWidth, .5, 2.5, 1)} opacity={.3 + .6 * (1 - progress)} />;
     }))}
   </svg>;
   const columns = Math.round(clamp(source.density, 4, 24, 10) * 5), rows = Math.round(columns * .6), bands = Array.from({ length: 7 }, () => "");

@@ -105,38 +105,70 @@ void main() {
 }`,
 };
 
-/** Perspective intersection with a drifting height field, then elevation isolines. */
+/** Rolling contour hills, with bounded intersection, cursor lift and click light rings. */
 export const contourTerrainShader: ShaderModule = {
   id: "contour-terrain", kind: "source", defaults: {}, renderBudget: { maxPixels: 180_000, maxFps: 24 },
-  uniforms: { ...shared("#669ecb", "#a6d6f1", "#0d111b"), uLevels: number("levels", 6, 40, 24), uElevation: number("elevation", .25, 2, 1), uLineWidth: number("lineWidth", .5, 2.5, 1), uScale: number("scale", .5, 3, 1) },
+  uniforms: { ...shared("#88a2f9", "#3e5ed8", "#f7f9ff"), uLevels: number("levels", 6, 40, 24), uElevation: number("elevation", .25, 2, 1), uLineWidth: number("lineWidth", .5, 2.5, 1), uScale: number("scale", .5, 3, 1) },
   fragment: `${declarations}${NOISE_GLSL}
 uniform float uLevels; uniform float uElevation; uniform float uLineWidth; uniform float uScale;
-float terrain(vec2 p,float t) {
-  p=p*uScale*.8+vec2(uSeed*.61,t);
-  float n=noise2(p)*.80+noise2(p*1.91+11.2)*.20;
-  return pow(smoothstep(.20,.88,n),3.4)*uElevation*1.60;
+vec2 planePoint(vec2 uv) {
+  vec2 p=(uv-.5)*2.0; p.x*=uCssSize.x/max(uCssSize.y,1.0);
+  return vec2(p.x*.38,-1.0)*(3.7-.45*uElevation)/max(.60-p.y*.35,.12)+vec2(0,7);
+}
+float terrain(vec2 world,float t) {
+  vec2 p=world*uScale*.65+vec2(uSeed*.41,-t);
+  float n=noise2(p)*.68+noise2(mat2(.8,-.6,.6,.8)*p*1.93+8.3)*.24+noise2(p*3.8-5.1)*.08;
+  float h=(pow(max(n-.17,0.0)/.75,2.0)*1.65+.035)*uElevation;
+  vec2 d=world-planePoint(uPointer);
+  return h+exp(-dot(d,d)/1.65)*uPointerActive*uWarpEnabled*.38*uElevation;
 }
 void main() {
-  vec2 uv=sourceUv(),p=(uv-.5)*2.0; p.x*=uCssSize.x/max(uCssSize.y,1.0);
-  float t=uTime*uSpeed*.35;
-  vec3 origin=vec3(0.0,2.7,4.0),ray=normalize(vec3(p.x*.88,p.y-1.0,-1.75));
-  float depth=2.5/max(-ray.y,.025);
-  for(int i=0;i<9;i++) {
-    vec3 hit=origin+ray*depth;
-    float next=(origin.y-terrain(hit.xz,t))/max(-ray.y,.025);
-    depth=mix(depth,next,.55);
+  vec2 p=(vUv-.5)*2.0; p.x*=uCssSize.x/max(uCssSize.y,1.0);
+  float t=uTime*uSpeed*1.1;
+  vec3 origin=vec3(0,3.7,7),ray=normalize(vec3(p.x*.38,p.y*.35-.60,-1));
+  float depth=0.0,previous=0.0,gap=1.0;
+  // The bounded walk finds the front surface; a short bisection keeps steep
+  // hills from folding over themselves as elevation or scale changes.
+  for(int i=0;i<28;i++) {
+    vec3 hit=origin+ray*depth; gap=hit.y-terrain(hit.xz,t);
+    if(gap<.004 || depth>24.0) break;
+    previous=depth; depth+=clamp(gap/(abs(ray.y)+1.2),.018,1.2);
+  }
+  if(gap<0.0) {
+    float nearDepth=previous,farDepth=depth;
+    for(int i=0;i<5;i++) {
+      float mid=(nearDepth+farDepth)*.5; vec3 q=origin+ray*mid;
+      if(q.y>terrain(q.xz,t)) nearDepth=mid; else farDepth=mid;
+    }
+    depth=(nearDepth+farDepth)*.5;
+  }
+  // Refine a positive residual too: otherwise changing walk counts can
+  // leave tiny breaks along contours on the steep face of a hill.
+  for(int i=0;i<3;i++) {
+    vec3 q=origin+ray*depth,ahead=origin+ray*(depth+.02);
+    float error=q.y-terrain(q.xz,t);
+    float slope=(ahead.y-terrain(ahead.xz,t)-error)/.02;
+    if(abs(slope)>.08) depth=max(0.0,depth-clamp(error/slope,-.12,.12));
   }
   vec3 hit=origin+ray*depth;
   float h=terrain(hit.xz,t),value=h*uLevels;
-  float distance=abs(fract(value+.5)-.5),derivative=fwidth(value),aa=clamp(derivative,.012,.16);
-  float line=1.0-smoothstep(aa*.22*uLineWidth,aa*.9*uLineWidth,distance);
-  float glow=exp(-distance/max(aa*2.2,.014))*.22;
-  float relief=smoothstep(.55,.9,value)*(1.0-smoothstep(.35,.75,derivative));
-  float fog=exp(-max(depth-3.0,0.0)*.125)*smoothstep(0.0,.13,1.0-uv.y)*(1.0-smoothstep(16.0,27.0,depth));
-  float light=.55+.45*smoothstep(.1,.9,h);
-  vec3 ink=mix(uColor,uAccent,smoothstep(.65,1.25,h)*.45);
-  vec3 field=uBackground+ink*(line*.72+glow)*fog*light*relief;
-  fragColor=vec4(clamp(field,0.0,1.0),1.0);
+  float distance=abs(fract(value+.5)-.5),pixel=max(fwidth(value),.008);
+  float width=pixel*uLineWidth*.36;
+  float line=1.0-smoothstep(max(0.0,width-pixel*.35),width+pixel*.35,distance);
+  float densityFade=1.0-smoothstep(.5,1.0,pixel);
+  float glow=exp(-distance/max(pixel*1.4,.015))*.12;
+  float fog=exp(-max(depth-5.0,0.0)*.055)*(1.0-smoothstep(16.0,24.0,depth));
+  float heightTone=smoothstep(.06,1.35,h/max(uElevation,.25));
+  vec3 ink=mix(uColor,uAccent,heightTone);
+  float pulse=0.0;
+  for(int i=0;i<8;i++) {
+    vec4 r=uRipples[i]; float age=max(0.0,uTime-r.z);
+    float radius=length(hit.xz-planePoint(r.xy));
+    pulse+=exp(-pow((radius-age*1.5)/.20,2.0))*exp(-age*1.4)*r.w;
+  }
+  float coverage=clamp((line*densityFade+glow)*fog*(.45+.55*heightTone)+pulse*.5,0.0,1.0);
+  vec3 field=mix(uBackground,ink,coverage);
+  fragColor=vec4(field,1.0);
 }`,
 };
 

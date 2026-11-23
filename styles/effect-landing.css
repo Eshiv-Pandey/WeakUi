@@ -1,0 +1,40 @@
+.effect-landing { --effect-ink: #f4f4f5; --effect-muted: #a1a1aa; --effect-line: #27272a; min-height: 100svh; color: var(--effect-ink); background: #050505; font: 14px/1.5 var(--font-body), sans-serif; }
+.effect-landing, .effect-landing * { box-sizing: border-box; }
+.effect-landing ::selection { color: #0a1226; background: #c5dcff; }
+.effect-landing :focus-visible { outline: 2px solid #b8d5ff; outline-offset: 5px; }
+.effect-header { position: sticky; top: 0; z-index: 10; background: #050505; border-bottom: 1px solid #202023; }
+.effect-header nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(1280px, calc(100% - 64px)); min-height: 72px; margin: auto; }
+.effect-wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--effect-ink); font-size: 19px; font-weight: 700; letter-spacing: -.03em; text-decoration: none; }
+.effect-wordmark svg { width: 28px; height: 28px; }
+.effect-wordmark > span > span { color: #ff8337; }
+.effect-nav-links { display: flex; align-items: center; gap: 28px; }
+.effect-nav-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #bfc0c6; font-size: 13px; text-decoration: none; transition: color 160ms ease; }
+.effect-nav-links a:hover { color: #fff; }
+.effect-main-hero { width: min(1280px, calc(100% - 64px)); min-height: min(650px, 76svh); margin: 32px auto 0; }
+.effect-main-hero .dither-cta-content { max-width: 1020px; padding-block: 100px; }
+.effect-main-hero h1 { max-width: 15ch; margin-inline: auto; font-size: clamp(44px, 7.4vw, 100px); font-weight: 650; line-height: 1.03; letter-spacing: -.04em; }
+.effect-main-hero p { margin-top: 24px; font-size: 16px; }
+.effect-main-hero .dither-cta-actions { margin-top: 32px; }
+.effect-exhibits { width: min(1280px, calc(100% - 64px)); margin: 84px auto 0; }
+.effect-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.effect-section-heading h2 { margin: 0; font-size: clamp(25px, 3vw, 34px); font-weight: 550; letter-spacing: -.035em; }
+.effect-section-heading > a { display: inline-flex; align-items: center; gap: 12px; min-height: 40px; color: var(--effect-muted); font-size: 13px; text-decoration: none; }
+.effect-section-heading > a:hover { color: #fff; }
+.effect-exhibit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.effect-exhibit { min-width: 0; }
+.effect-mask-stage { display: grid; place-items: center; min-height: 390px; padding: 24px; background: #080808; container-type: inline-size; }
+.effect-mask-stage .masked-heading { font-size: clamp(38px, 19cqw, 142px); }
+.effect-exhibit > .trail-hero { min-height: 390px; padding-block: 52px 80px; }
+.effect-exhibit .trail-hero h2 { font-size: clamp(32px, 7cqw, 48px); }
+.effect-exhibit-caption { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px; padding: 4px 0 16px; border-bottom: 1px solid var(--effect-line); }
+.effect-exhibit-caption h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.effect-exhibit-caption a { display: inline-flex; align-items: center; min-height: 36px; color: var(--effect-muted); font-size: 13px; text-underline-offset: 4px; }
+.effect-exhibit-caption a:hover { color: #fff; }
+.effect-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; width: min(1280px, calc(100% - 64px)); margin: 80px auto 0; padding: 26px 0 32px; border-top: 1px solid var(--effect-line); color: var(--effect-muted); font-size: 12px; }
+.effect-footer > div { display: flex; flex-wrap: wrap; gap: 24px; }
+.effect-footer a { color: inherit; text-decoration: none; }
+.effect-footer a:hover { color: #fff; }
+.effect-skip { position: fixed; z-index: 30; top: 8px; left: 8px; padding: 10px 16px; background: #fff; color: #080c18; transform: translateY(-160%); }
+.effect-skip:focus { transform: translateY(0); }
+@media (max-width: 700px) { .effect-header nav { width: calc(100% - 32px); min-height: 64px; gap: 16px; } .effect-nav-links { gap: 16px; } .effect-nav-links a { font-size: 12px; } .effect-nav-links a:last-child { display: none; } .effect-main-hero { width: calc(100% - 24px); min-height: 540px; margin-top: 12px; } .effect-main-hero .dither-cta-content { padding: 76px 20px; } .effect-main-hero h1 { font-size: clamp(42px, 10vw, 66px); } .effect-main-hero p { max-width: 26ch; font-size: 14px; } .effect-exhibits { width: calc(100% - 32px); margin-top: 52px; } .effect-exhibit-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; } .effect-mask-stage, .effect-exhibit > .trail-hero { min-height: 320px; } .effect-footer { width: calc(100% - 32px); margin-top: 44px; } }
+@media (prefers-reduced-motion: reduce) { .effect-landing * { transition: none; } }

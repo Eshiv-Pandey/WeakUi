@@ -1,0 +1,51 @@
+/* Preview hosts fit examples without changing their standalone components or catalogue miniatures. */
+.workspace-view :is(.demo-button, .demo-toggle, .demo-toggle-group, .demo-dropdown-menu, .demo-dialog, .demo-sheet, .demo-popover, .demo-tooltip, .demo-toast, .demo-breadcrumb, .demo-pagination, .demo-avatar-group) .detail-demo-content > .demo-stack {
+  width: min(100%, 560px);
+  min-width: 0;
+  margin-inline: auto;
+  align-items: center;
+}
+.workspace-view :is(.demo-button, .demo-toggle, .demo-toggle-group, .demo-dropdown-menu, .demo-dialog, .demo-sheet, .demo-popover, .demo-tooltip, .demo-toast, .demo-breadcrumb, .demo-pagination, .demo-avatar-group) .detail-demo-content > .demo-stack > .pixel-button {
+  align-self: center;
+}
+.workspace-view :is(.demo-button, .demo-toggle, .demo-progress, .demo-badge) .demo-row { justify-content: center; max-width: 100%; }
+.workspace-view .demo-button .demo-row:first-child > .pixel-button:first-child { min-width: 12rem; }
+.workspace-view :is(.demo-button, .demo-toggle, .demo-dropdown-menu, .demo-dialog, .demo-sheet, .demo-popover, .demo-tooltip, .demo-toast, .demo-breadcrumb, .demo-pagination, .demo-avatar-group) .detail-demo-content > .demo-stack > .demo-feedback {
+  display: grid;
+  place-items: center;
+  min-height: 3.4em;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.workspace-view :is(.demo-input, .demo-textarea, .demo-select, .demo-checkbox, .demo-switch, .demo-slider, .demo-separator, .demo-avatar) .detail-demo-content > .demo-stack,
+.workspace-view .demo-radio-group .detail-demo-content > .ui-radio-group {
+  width: min(100%, 520px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.workspace-view :is(.demo-alert, .demo-progress, .demo-skeleton) .detail-demo-content > .demo-stack {
+  width: min(100%, 680px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.workspace-view .demo-table .detail-demo-content > .ui-table { width: min(100%, 840px); min-width: 0; }
+
+/* Keep editable cards centered until their growing content needs the host's own scroll area. */
+.workspace-view :is(.demo-adaptive-input, .demo-checklist-card, .demo-focus-timer-card, .demo-poll-card) .adaptive-demo-preview {
+  flex: 1;
+  justify-content: safe center;
+}
+
+.workspace-view :is(.demo-cipher-text, .demo-wiggle-text) .reference-text-exhibit {
+  max-width: 760px;
+  margin-inline: auto;
+  justify-items: center;
+  text-align: center;
+}
+.workspace-view :is(.demo-cipher-text, .demo-wiggle-text) .reference-text-exhibit > :is(.cipher-text, .wiggle-text) { max-width: 100%; }
+
+/* The planet is a canvas interaction; give its renderer the available stage rather than a fixed sample height. */
+.workspace-view .demo-glyph-orb .creative-demo-preview { padding: 0; }
+.workspace-view .demo-glyph-orb .creative-demo-preview > .glyph-orb { width: 100%; height: var(--workbench-height) !important; max-height: none; border-radius: 0; }

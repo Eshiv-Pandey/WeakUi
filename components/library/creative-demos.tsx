@@ -19,8 +19,6 @@ import { WavePlayer } from "../ui/wave-player";
 import { KEEPSAKE_PHOTOS } from "../ui/keepsake-photos";
 import { AnimeFire } from "../ui/anime-fire";
 import { GrainGradient, GRAIN_PRESETS, type GrainGradientProps } from "../ui/grain-gradient";
-import { HindiText } from "../ui/hindi-text";
-import { HinglishText } from "../ui/hinglish-text";
 import { FrostedGlass } from "../ui/frosted-glass";
 import { CREATIVE_PLAYLIST } from "../ui/creative-playlist";
 import { creativeFileData } from "../ui/creative-export";
@@ -144,14 +142,12 @@ function Thumbnail({ slug, appearance }: { slug: string; appearance: Appearance 
     case "neon-pill-player": return <NeonPillPlayer {...a} tracks={CREATIVE_PLAYLIST} muted />;
     case "anime-fire": return <AnimeFire {...a} interactive />;
     case "grain-gradient": return <GrainGradient {...a} interactive showExportButton={false} showFullscreenButton={false} />;
-    case "hindi-text": return <HindiText {...a} editable={false} showControls={false} />;
-    case "hinglish-text": return <HinglishText {...a} editable={false} showControls={false} />;
     case "frosted-glass": return <FrostedGlass {...a} text={"MAKE\nROOM"} showResetButton={false} />;
     default: return null;
   }
 }
 export default function CreativeDemo({ slug, appearance = "polished", thumbnail = false }: { slug: string; appearance?: Appearance; thumbnail?: boolean }) {
   const theme = useCreativeTheme();
-  const demos: Record<string, ReactNode> = { "audio-orb": <OrbDemo appearance={appearance} />, "vinyl-player": <ReferencePlayerDemo kind="vinyl" appearance={appearance} />, "wave-player": <ReferencePlayerDemo kind="wave" appearance={appearance} />, "season-tree": <SeasonDemo appearance={appearance} />, "retro-player": <RetroDemo />, "retro-camera": <CameraDemo />, "swing-keychain": <KeychainDemo />, "custom-stamp": <StampDemo />, "tilt-stamp-3d": <TiltDemo />, "island-player": <IslandDemo />, "glass-player": <GlassDemo />, "neon-pill-player": <NeonDemo />, "anime-fire": <FireDemo appearance={appearance} />, "grain-gradient": <GradientDemo />, "hindi-text": <HindiText />, "hinglish-text": <HinglishText />, "frosted-glass": <FrostDemo /> };
-  return <div className={"creative-surface " + (thumbnail ? "creative-thumbnail" : "creative-demo")} data-theme={theme}>{thumbnail ? <Thumbnail slug={slug} appearance={appearance} /> : slug === "hindi-text" || slug === "hinglish-text" ? <Panel preview={demos[slug]} /> : demos[slug]}</div>;
+  const demos: Record<string, ReactNode> = { "audio-orb": <OrbDemo appearance={appearance} />, "vinyl-player": <ReferencePlayerDemo kind="vinyl" appearance={appearance} />, "wave-player": <ReferencePlayerDemo kind="wave" appearance={appearance} />, "season-tree": <SeasonDemo appearance={appearance} />, "retro-player": <RetroDemo />, "retro-camera": <CameraDemo />, "swing-keychain": <KeychainDemo />, "custom-stamp": <StampDemo />, "tilt-stamp-3d": <TiltDemo />, "island-player": <IslandDemo />, "glass-player": <GlassDemo />, "neon-pill-player": <NeonDemo />, "anime-fire": <FireDemo appearance={appearance} />, "grain-gradient": <GradientDemo />, "frosted-glass": <FrostDemo /> };
+  return <div className={"creative-surface " + (thumbnail ? "creative-thumbnail" : "creative-demo")} data-theme={theme}>{thumbnail ? <Thumbnail slug={slug} appearance={appearance} /> : demos[slug]}</div>;
 }

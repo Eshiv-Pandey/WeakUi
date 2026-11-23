@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AudioPlayerEngine, audioTime, type AudioTrack } from "../components/ui/use-audio-player";
 import { acquireCreativeAudio } from "../components/ui/creative-audio";
 import { createKeychainWorld, stepKeychain, grabKeychain, moveKeychain, releaseKeychain } from "../components/ui/keychain-physics";
-import { transliterateToHindi } from "../components/ui/desi-transliteration";
 import { useCreativeTheme, readCreativeTheme } from "../components/ui/creative-surface";
 import { createSeasonFoliage, TREE_PALETTES } from "../components/ui/season-tree-art";
 import { SeasonTree } from "../components/ui/season-tree";
@@ -19,8 +18,6 @@ import { GlassPlayer } from "../components/ui/glass-player";
 import { NeonPillPlayer } from "../components/ui/neon-pill-player";
 import { AnimeFire } from "../components/ui/anime-fire";
 import { GrainGradient } from "../components/ui/grain-gradient";
-import { HindiText } from "../components/ui/hindi-text";
-import { HinglishText } from "../components/ui/hinglish-text";
 import { FrostedGlass } from "../components/ui/frosted-glass";
 
 const playlist: AudioTrack[] = [{ title: "First", artist: "Original", src: "/first.wav" }, { title: "Second", artist: "Original", src: "/second.wav" }];
@@ -110,11 +107,6 @@ it("changes whole seasonal foliage and retains independent falling-leaf palettes
   expect(createSeasonFoliage("winter").length).toBeLessThan(createSeasonFoliage("red").length / 4);
   expect(TREE_PALETTES.pink.leaves).not.toEqual(TREE_PALETTES.pink.fallen); expect(TREE_PALETTES.yellow.sky).not.toBe(TREE_PALETTES.green.sky);
 });
-it("transliterates locally without damaging pasted scripts, punctuation or line breaks", () => {
-  expect(transliterateToHindi("namaste! भारत\nMera dost, 2026.")).toBe("नमस्ते! भारत\nमेरा दोस्त, 2026.");
-  expect(transliterateToHindi("kaam")).toBe("काम");
-  expect(transliterateToHindi("हिंदी / दुनिया ❤️")).toBe("हिंदी / दुनिया ❤️");
-});
 it("tracks live class priority, data-theme and explicit theme overrides", async () => {
   function Probe() { return <><span data-testid="auto">{useCreativeTheme()}</span><span data-testid="explicit">{useCreativeTheme("light")}</span></>; }
   render(<Probe />);
@@ -131,8 +123,7 @@ it("renders every new public component safely on the server with caller classes 
     <CustomStamp key="custom-stamp" {...props} />, <TiltStamp3D key="tilt-stamp" {...props} />,
     <IslandPlayer key="island-player" {...props} tracks={playlist} />, <GlassPlayer key="glass-player" {...props} tracks={playlist} />,
     <NeonPillPlayer key="neon-pill-player" {...props} tracks={playlist} />, <AnimeFire key="anime-fire" {...props} />,
-    <GrainGradient key="grain-gradient" {...props} />, <HindiText key="hindi-text" {...props} />,
-    <HinglishText key="hinglish-text" {...props} />, <FrostedGlass key="frosted-glass" {...props} />,
+    <GrainGradient key="grain-gradient" {...props} />, <FrostedGlass key="frosted-glass" {...props} />,
   ];
   for (const element of elements) { const first = renderToString(element); expect(first).toContain("consumer-custom"); expect(first).toContain('data-theme="dark"'); expect(first).toBe(renderToString(element)); }
   expect(play).not.toHaveBeenCalled();
