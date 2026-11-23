@@ -1,6 +1,6 @@
 # Owner analytics
 
-WeakUi uses PostHog's private hosted Web Analytics and Product Analytics dashboards. Reports are accessed through the owner's PostHog account. The site publishes only an ingest-only project token, with no reporting credentials or public analytics data endpoint.
+WeakUi has an implemented PostHog integration for Web Analytics and Product Analytics. Production collection requires the owner's project token and deployment configuration below. Once enabled, reports are accessed through the owner's PostHog account. The site publishes only an ingest-only project token, with no reporting credentials or public analytics data endpoint.
 
 ## Production configuration
 

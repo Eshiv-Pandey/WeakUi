@@ -41,6 +41,48 @@ it("keeps controlled stop selection and emits actionable reordered places", () =
   expect(reorder).toHaveBeenCalledWith([places[1], places[0]]);
   expect(getByRole("button", { name: "Move Museum earlier" })).toBeDisabled();
 });
+it("pans without native selection, renders once per frame and releases cancelled gestures", () => {
+  const { getByLabelText, container } = render(<AgentMap stops={places} tileUrl={false} />);
+  const viewport = getByLabelText(/Map\. Drag to pan/) as HTMLDivElement;
+  const capture = vi.fn(), release = vi.fn();
+  viewport.setPointerCapture = capture; viewport.releasePointerCapture = release; viewport.hasPointerCapture = () => true;
+  vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue({ width: 800, height: 460, top: 0, left: 0, right: 800, bottom: 460, x: 0, y: 0, toJSON() {} });
+  const pointer = (name: string, x: number, y: number) => Object.assign(new Event(name, { bubbles: true, cancelable: true }), { button: 0, pointerId: 7, clientX: x, clientY: y });
+  const down = pointer("pointerdown", 250, 200);
+  fireEvent(viewport, down);
+  expect(down.defaultPrevented).toBe(true);
+  expect(capture).toHaveBeenCalledWith(7);
+  expect(viewport).toHaveFocus();
+  const path = container.querySelector(".agent-map-drawing > path")!, initial = path.getAttribute("d");
+  fireEvent(viewport, pointer("pointermove", 280, 210));
+  fireEvent(viewport, pointer("pointermove", 310, 220));
+  expect(callbacks.size).toBe(1);
+  expect(path.getAttribute("d")).toBe(initial);
+  act(() => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(callback => callback(16)); });
+  expect(path.getAttribute("d")).not.toBe(initial);
+  fireEvent(viewport, pointer("pointermove", 320, 230));
+  fireEvent(viewport, pointer("pointercancel", 320, 230));
+  expect(release).toHaveBeenCalledWith(7);
+  expect(callbacks.size).toBe(0);
+  expect(viewport).not.toHaveAttribute("data-dragging");
+  fireEvent(viewport, pointer("pointermove", 400, 250));
+  expect(callbacks.size).toBe(0);
+});
+it("leaves map controls clickable and reorders valid stops across invalid entries", () => {
+  const invalid = { id: "invalid", name: "Unknown", latitude: NaN, longitude: 0 }, reorder = vi.fn();
+  const { getByRole, getByLabelText } = render(<AgentMap stops={[places[0], invalid, places[1]]} tileUrl={false} onReorder={reorder} />);
+  const viewport = getByLabelText(/Map\. Drag to pan/) as HTMLDivElement;
+  viewport.setPointerCapture = vi.fn();
+  const control = getByRole("button", { name: "Select Square 2" });
+  const down = Object.assign(new Event("pointerdown", { bubbles: true, cancelable: true }), { button: 0, pointerId: 3, clientX: 200, clientY: 150 });
+  fireEvent(control, down);
+  expect(down.defaultPrevented).toBe(false);
+  expect(viewport.setPointerCapture).not.toHaveBeenCalled();
+  fireEvent.click(control);
+  expect(control).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(getByRole("button", { name: "Move Square earlier" }));
+  expect(reorder).toHaveBeenCalledWith([places[1], invalid, places[0]]);
+});
 it("selects the first valid asynchronously loaded stop and recovers when selection is removed", () => {
   const { getByRole, rerender } = render(<AgentMap stops={[]} tileUrl={false} />);
   rerender(<AgentMap stops={places} tileUrl={false} />);

@@ -10,6 +10,9 @@ out/download-validation/
 .env*
 !.env.example
 .DS_Store
+.playwright-cli/
+output/playwright/
+out/optimization-preview.*.log
 AGENTS.md
 CONTRIBUTION_RULES.md
 USER_INSTRUCTIONS.md

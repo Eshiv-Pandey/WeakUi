@@ -18,7 +18,7 @@ export function PreviewCard({ staticPreview = false, ...props }: { children: Rea
   return <PlayingPreviewCard {...props} />;
 }
 
-/** Static examples load near the viewport without starting a playback loop. */
+/** Static examples mount near the viewport and release distant DOM without playback. */
 function StaticPreviewCard({ children, eager = false }: { children: ReactNode; eager?: boolean }) {
   const root = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -26,14 +26,14 @@ function StaticPreviewCard({ children, eager = false }: { children: ReactNode; e
     if (eager) return;
     if (typeof IntersectionObserver === "undefined") { const fallback = window.setTimeout(() => setVisible(true), 0); return () => window.clearTimeout(fallback); }
     const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { setVisible(true); observer.disconnect(); }
+      setVisible(entries.some(entry => entry.isIntersecting));
     }, { rootMargin: "240px" });
     if (root.current) observer.observe(root.current);
     return () => observer.disconnect();
   }, [eager]);
   return <div ref={root} className="component-thumbnail demo-preview" data-static="true" data-playing="false" data-motion="paused" data-motion-control="paused" aria-hidden="true"><div className="thumbnail-inner" inert>{(eager || visible) && children}</div></div>;
 }
-/** Live subtree plus an inert DOM/canvas frame when its playback slot is paused. */
+/** Visible previews retain their state on hover; distant previews keep an inert frame. */
 function PlayingPreviewCard({ children, demo, autonomous = false, pixel = false, label, interactive = true, intentOnly = false, eager = false }: { children: ReactNode; demo?: DemoStep[]; autonomous?: boolean; pixel?: boolean; label: string; interactive?: boolean; intentOnly?: boolean; eager?: boolean }) {
   const { root, live, still, cursor, mounted } = useDemoPlayer(demo, autonomous, { intentOnly, eager });
   return <div ref={root} className="component-thumbnail demo-preview" data-pixel={pixel} data-cursor="false" data-intent-only={intentOnly || undefined} data-playing={intentOnly ? "false" : undefined} data-motion={intentOnly ? "paused" : undefined} data-motion-control="paused" role={interactive ? "group" : undefined} tabIndex={interactive ? 0 : undefined} aria-label={interactive ? label : undefined} aria-hidden={interactive ? undefined : true}>

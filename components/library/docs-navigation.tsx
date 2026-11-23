@@ -7,7 +7,7 @@ import { DOC_SECTIONS, OFFERING_LINKS, docsPrimitiveSections, docsNavigationGrou
 import { APPEARANCES } from "../ui/appearance";
 import { BlockSectionNav } from "./block-section-nav";
 import { DocsPreviewLink, DocsPreviewProvider } from "./docs-link-preview";
-import { DocsInstallationLabel, DocsOfferingIcon } from "./docs-navigation-motion";
+import { DocsGroupIcon, DocsInstallationLabel, DocsOfferingIcon } from "./docs-navigation-motion";
 import { SidebarTreeLines } from "./sidebar-tree-lines";
 import { useLibrary } from "./library-shell";
 import { IntentLink } from "./intent-link";
@@ -57,7 +57,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
     return <li className={`docs-nav-group sidebar-tree-scope${installation ? " docs-nav-installation" : ""}`} key={key} data-open={open || undefined} data-active={active || undefined} onKeyDown={event => {
       if (event.key === "Escape" && open && !searching) { event.preventDefault(); event.stopPropagation(); change(false); event.currentTarget.querySelector<HTMLButtonElement>(".docs-nav-disclosure")?.focus(); }
     }}>
-      {installation ? <div className="docs-nav-installation-row" data-tree-origin>{installationLink}{count > 0 && <button type="button" className="docs-nav-disclosure docs-nav-installation-toggle" aria-label={`${open ? "Collapse" : "Expand"} installation sections`} aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}>{meta}</button>}</div> : <button type="button" className="docs-nav-disclosure" data-tree-origin aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}><span>{label}</span>{meta}</button>}
+      {installation ? <div className="docs-nav-installation-row" data-tree-origin>{installationLink}{count > 0 && <button type="button" className="docs-nav-disclosure docs-nav-installation-toggle" aria-label={`${open ? "Collapse" : "Expand"} installation sections`} aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}>{meta}</button>}</div> : <button type="button" className="docs-nav-disclosure" data-tree-origin aria-expanded={open} aria-controls={controls} onClick={() => change(!open)}><span className="docs-nav-group-label"><DocsGroupIcon group={key} expanded={open} /><span>{label}</span></span>{meta}</button>}
       <div id={controls} className="docs-nav-group-links" hidden={!open || count === 0}>{children}</div>
       {open && count > 0 && <SidebarTreeLines revision={query} />}
     </li>;
@@ -65,7 +65,6 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   const resultCount = offerings.length + groups.reduce((count, group) => count + group.entries.length, 0) + setup.length + collections.length;
   return <DocsPreviewProvider><nav className="library-nav docs-navigation" aria-label="Component navigation">
     <ul className="docs-nav-setup">
-      <li><Link className="docs-nav-start" prefetch={false} href={href("/docs")} onClick={close} aria-current={pathname === "/docs" && !hash ? "page" : undefined}>Getting started</Link></li>
       {disclosure("installation", "Installation", setup.length, pathname === "/docs" && !!hash && DOC_SECTIONS.some(section => section.id === hash), <ul>{setup.map(section => <li key={section.id} data-tree-item>{pathname === "/docs" ? <a href={`#${section.id}`} onClick={close} aria-current={hash === section.id ? "location" : undefined}>{section.label}</a> : <Link prefetch={false} href={`${href("/docs")}#${section.id}`} onClick={close}>{section.label}</Link>}</li>)}</ul>, true)}
     </ul>
     {!!offerings.length && <div className="docs-nav-offerings" role="group" aria-label="Main offerings"><ul>{offerings.map(entry => navigationLink(entry, true))}</ul></div>}

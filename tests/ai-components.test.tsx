@@ -182,6 +182,13 @@ describe("ToolCallCard", () => {
 });
 
 describe("message and activity", () => {
+  it("keeps selecting message text from toggling the timestamp", () => {
+    vi.spyOn(window, "getSelection").mockReturnValue({ isCollapsed: false } as Selection);
+    render(<ChatMessage role="assistant" timestamp="10:42">Select this response</ChatMessage>);
+    fireEvent.click(screen.getByText("Select this response"));
+    expect(screen.queryByText("10:42")).toBeNull();
+    expect(screen.getByRole("button", { name: "Show Assistant message time" })).toHaveAttribute("aria-expanded", "false");
+  });
   it("reveals bubble timestamps with pointer and keyboard while retaining transcript times", async () => {
     const user = userEvent.setup();
     const view = render(<ChatMessage role="assistant" timestamp="10:42"><p>Ready to review</p></ChatMessage>);

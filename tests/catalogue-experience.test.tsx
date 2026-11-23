@@ -27,7 +27,7 @@ it.each(APPEARANCE_VALUES)("keeps the complete catalogue findable in %s and lead
   expect(tiles.every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);
   const styles = container.querySelector("#ui-styles")!;
   expect(tiles[2].compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(styles.compareDocumentPosition(tiles[3]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(tiles.at(-1)!.compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(container.querySelectorAll(".catalogue-featured-row .component-tile")).toHaveLength(3);
   expect(screen.getByRole("link", { name: "Compare UI styles" })).toHaveAttribute("href", "#ui-styles");
   const firstPrimitive = tiles.findIndex(tile => tile.dataset.primitive === "true");

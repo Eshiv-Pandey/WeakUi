@@ -1,13 +1,17 @@
 .agent-map { --agent-map-ground: #e7ece8; --agent-map-panel: #fff; --agent-map-text: #202a2f; --agent-map-muted: #56646b; --agent-map-road-outline: #1e344b; width: 100%; min-width: 0; color: var(--agent-map-text); }
 .agent-map[data-theme="dark"] { --agent-map-ground: #315c4e; --agent-map-panel: #1c3530; --agent-map-text: #e9f1f5; --agent-map-muted: #a8b8bd; }
-.agent-map-viewport { height: var(--agent-map-height, 380px); min-height: 300px; overflow: hidden; border-radius: 16px; isolation: isolate; position: relative; background: var(--agent-map-ground); cursor: grab; touch-action: pan-y; }
-.agent-map-viewport:active { cursor: grabbing; }
+.agent-map-viewport { height: var(--agent-map-height, 380px); min-height: 300px; overflow: hidden; border-radius: 16px; isolation: isolate; position: relative; background: var(--agent-map-ground); cursor: grab; user-select: none; -webkit-user-select: none; }
+.agent-map-viewport[data-dragging="true"] { cursor: grabbing; }
+.agent-map-pan-surface { position: absolute; inset: 0; touch-action: none; }
 .agent-map-drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
 .agent-map-viewport:focus-visible { outline: 2px solid var(--agent-map-accent); outline-offset: 4px; }
 .agent-map-toolbar { position: absolute; inset: 12px 12px auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none; z-index: 4; }
 .agent-map-toolbar > * { pointer-events: auto; }
-.agent-map-route { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: calc(100% - 50px); padding: 0 12px; min-height: 36px; border-radius: 22px; background: var(--agent-map-panel); box-shadow: 0 3px 12px #0002; font-size: 13px; font-weight: 550; }
-.agent-map-route select { width: 100%; min-width: 0; max-width: 230px; color: inherit; background: transparent; border: 0; font: inherit; padding: 9px 0; appearance: none; cursor: pointer; }
+.agent-map-route { position: relative; display: flex; align-items: center; gap: 6px; width: max-content; min-width: 0; max-width: calc(100% - 50px); padding: 0 12px; min-height: 36px; border-radius: 22px; background: var(--agent-map-panel); box-shadow: 0 3px 12px #0002; font-size: 13px; font-weight: 550; }
+.agent-map-route-copy { display: inline-flex; align-items: baseline; gap: 6px; }
+.agent-map-route-copy small { font: inherit; color: var(--agent-map-muted); }
+.agent-map-route select { position: absolute; inset: 0; opacity: 0; width: 100%; min-width: 0; color: inherit; background: transparent; border: 0; font: inherit; padding: 0; appearance: none; cursor: pointer; }
+.agent-map-route:focus-within { outline: 2px solid var(--agent-map-accent); outline-offset: 2px; }
 .agent-map-route option { background: var(--agent-map-panel); color: var(--agent-map-text); }
 .agent-map-route svg { flex: 0 0 auto; }
 .agent-map button { font: inherit; }
@@ -17,9 +21,9 @@
 .agent-map-zoom { display: grid; gap: 2px; position: absolute; right: 12px; top: 60px; border-radius: 18px; overflow: hidden; background: var(--agent-map-panel); box-shadow: 0 3px 12px #0002; z-index: 3; }
 .agent-map-zoom button { border-radius: 0; }
 .agent-map button:disabled { opacity: .38; cursor: default; }
-.agent-map-marker { position: absolute; display: grid; justify-items: center; gap: 8px; transform: translate(-50%, -100%); border: 0; padding: 0; background: transparent; color: #26353d; cursor: pointer; z-index: 1; }
+.agent-map-marker { position: absolute; display: grid; place-items: center; width: 28px; height: 28px; transform: translate(-50%, -50%); border: 0; padding: 0; background: transparent; color: #26353d; cursor: pointer; z-index: 1; }
 .agent-map-marker[aria-pressed="true"] { z-index: 2; }
-.agent-map-marker-label { display: flex; align-items: center; gap: 7px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; padding: 8px 12px; border-radius: 22px; background: #e4edf4; box-shadow: 0 3px 12px #0002; font-size: 12px; font-weight: 550; }
+.agent-map-marker-label { position: absolute; left: calc(50% + var(--map-label-x, 0px)); top: calc(50% + var(--map-label-y, -54px)); transform: translateX(-50%); display: flex; align-items: center; gap: 7px; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; padding: 8px 12px; border-radius: 22px; background: #e4edf4; box-shadow: 0 3px 12px #0002; font-size: 12px; line-height: 16px; font-weight: 550; }
 .agent-map-marker-label small { font: inherit; opacity: .72; }
 .agent-map-marker[aria-pressed="true"] .agent-map-marker-label { color: #f3f7fc; background: #233941; }
 .agent-map-marker-pin { display: block; width: 12px; height: 12px; background: #fff; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 4px #0004; }
@@ -28,33 +32,27 @@
 .agent-map-attribution a { color: inherit; }
 .agent-map-offline { position: absolute; left: 12px; bottom: 4px; color: #343f39; background: #fffffff0; font-size: 10px; padding: 2px 6px; border-radius: 4px; z-index: 4; }
 .agent-map-empty { position: absolute; inset: 50% 20px auto; text-align: center; margin: 0; transform: translateY(-50%); font-size: 14px; }
-.agent-map-stops { position: absolute; z-index: 3; inset: auto 0 16px; list-style: none; display: flex; gap: 10px; margin: 0; padding: 4px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--agent-map-muted) transparent; scroll-snap-type: x proximity; cursor: default; }
-.agent-map-stops li { flex: 1 0 min(245px, 82%); background: var(--agent-map-panel); border-radius: 14px; overflow: hidden; scroll-snap-align: start; box-shadow: 0 3px 10px #0002; }
-.agent-map-stops li[data-selected="true"] { background: color-mix(in srgb, var(--agent-map-accent) 8%, var(--agent-map-panel)); }
-.agent-map-stop-card { border: 0; display: flex; align-items: center; gap: 10px; padding: 12px; width: 100%; text-align: left; color: inherit; background: transparent; cursor: pointer; }
-.agent-map-stop-card > span:last-child { display: grid; gap: 3px; min-width: 0; }
-.agent-map-stop-card strong { font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; font-weight: 600; }
-.agent-map-stop-card small,.agent-map-stop-card > span > span { font-size: 11px; line-height: 1.35; color: var(--agent-map-muted); }
+.agent-map-stops { position: absolute; z-index: 3; inset: auto 0 18px; list-style: none; display: flex; gap: 8px; margin: 0; padding: 8px 12px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--agent-map-muted) transparent; scroll-snap-type: x proximity; cursor: default; touch-action: pan-x; }
+.agent-map-stops li { display: flex; flex: 0 0 clamp(220px, 31%, 280px); align-items: stretch; min-width: 0; background: var(--agent-map-panel); border-radius: 12px; scroll-snap-align: start; box-shadow: 0 4px 16px #0002; transition: background-color .16s ease, box-shadow .16s ease; }
+.agent-map-stops li[data-selected="true"] { background: color-mix(in srgb, var(--agent-map-accent) 6%, var(--agent-map-panel)); box-shadow: 0 4px 16px #0002, inset 0 0 0 1.5px var(--agent-map-accent); }
+.agent-map-stop-card { border: 0; display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; padding: 10px; text-align: left; color: inherit; background: transparent; border-radius: inherit; cursor: pointer; }
+.agent-map-stop-copy { display: grid; gap: 4px; min-width: 0; }
+.agent-map-stop-card strong { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; font-weight: 650; letter-spacing: -.015em; }
+.agent-map-stop-copy small,.agent-map-stop-copy > span { font-size: 11px; line-height: 1.35; color: var(--agent-map-muted); }
+.agent-map-stop-copy small { font-variant-numeric: tabular-nums; }
 .agent-map-rating { display: flex; align-items: center; gap: 4px; }
-.agent-map-stop-card img,.agent-map-stop-number { width: 54px; height: 54px; flex-shrink: 0; object-fit: cover; border-radius: 10px; }
-.agent-map-stop-number { display: grid; place-items: center; color: var(--agent-map-accent); background: color-mix(in srgb, var(--agent-map-accent) 12%, transparent); font-size: 14px; font-weight: 650; }
-.agent-map-stop-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 12px 8px; }
-.agent-map-stop-actions button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; background: color-mix(in srgb, var(--agent-map-text) 8%, transparent); color: inherit; border-radius: 6px; cursor: pointer; }
-.agent-map-stop-actions a { margin-right: auto; color: inherit; font-size: 11px; text-underline-offset: 3px; }
+.agent-map-stop-image { position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 64px; border-radius: 7px; color: var(--agent-map-muted); background: var(--agent-map-ground); }
+.agent-map-stop-image img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; }
+.agent-map-stop-number { position: absolute; bottom: -3px; left: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: var(--agent-map-text); background: var(--agent-map-panel); box-shadow: 0 1px 4px #0002; font-size: 10px; font-weight: 650; }
+.agent-map-stops li[data-selected="true"] .agent-map-stop-number { background: color-mix(in srgb, var(--agent-map-accent) 15%, var(--agent-map-panel)); }
+.agent-map-stop-actions { display: flex; flex-direction: column; justify-content: center; gap: 0; padding: 4px 6px 4px 0; }
+.agent-map-stop-actions :is(button, a) { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; background: transparent; color: var(--agent-map-muted); border-radius: 5px; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+.agent-map-stop-actions :is(button, a):hover:not(:disabled) { color: var(--agent-map-text); background: color-mix(in srgb, var(--agent-map-text) 8%, transparent); }
 .agent-map-composer { margin-top: 14px; }
 .agent-map[data-expanded="true"] { position: fixed; z-index: 120; inset: 0; padding: 20px; background: var(--agent-map-panel); display: flex; flex-direction: column; }
-.agent-map[data-expanded="true"] .agent-map-viewport { flex: 1; height: auto; touch-action: none; }
+.agent-map[data-expanded="true"] .agent-map-viewport { flex: 1; height: auto; }
 .agent-map[data-expanded="true"] .agent-map-composer { flex: 0 0 auto; }
 .agent-map[data-appearance="pixel"] :is(.agent-map-viewport,.agent-map-route,.agent-map-marker-label,.agent-map-stops li),.agent-map[data-appearance="terminal"] :is(.agent-map-viewport,.agent-map-route,.agent-map-marker-label,.agent-map-stops li) { border-radius: 0; }
-@media(max-width:600px) { .agent-map-marker-label { max-width: 180px; font-size: 11px; } .agent-map-marker-label small { display: none; } .agent-map[data-expanded="true"] { padding: 8px; } .agent-map-offline { max-width: calc(100% - 70px); bottom: 24px; } }
-
-.agent-map-marker { display: grid; place-items: center; width: 28px; height: 28px; transform: translate(-50%,-50%); gap: 0; }
-.agent-map-marker-label { position: absolute; left: calc(50% + var(--map-label-x,0px)); top: calc(50% + var(--map-label-y,-54px)); transform: translateX(-50%); line-height: 16px; }
-.agent-map-route { width: max-content; }
-.agent-map-route select { width: auto; max-width: 180px; }
-
-.agent-map-route { position: relative; }
-.agent-map-route-copy { display: inline-flex; align-items: baseline; gap: 6px; }
-.agent-map-route-copy small { font: inherit; color: var(--agent-map-muted); }
-.agent-map-route select { position: absolute; inset: 0; opacity: 0; width: 100%; max-width: none; padding: 0; }
-.agent-map-route:focus-within { outline: 2px solid var(--agent-map-accent); outline-offset: 2px; }
+@media(min-width:1000px) { .agent-map-stops { inset-inline: max(0px, calc((100% - 880px) / 2)); } }
+@media(max-width:600px) { .agent-map-marker-label { max-width: 180px; font-size: 11px; } .agent-map-marker-label small { display: none; } .agent-map[data-expanded="true"] { padding: 8px; } .agent-map-offline { max-width: calc(100% - 70px); bottom: 24px; } .agent-map-stops li { flex-basis: min(240px, 82%); } }
+@media(prefers-reduced-motion:reduce) { .agent-map-stops li,.agent-map-stop-actions :is(button, a) { transition: none; } }

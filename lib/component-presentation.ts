@@ -10,18 +10,6 @@ export const PRIMITIVE_COMPONENT_SLUGS = new Set([
   "badge", "card", "code-block", "empty-state", "kbd", "scroll-area", "separator", "stat-card", "table",
 ]);
 
-const STYLED_COMPONENT_SLUGS = new Set([
-  ...PRIMITIVE_COMPONENT_SLUGS, "halo-button", "morph-input", "fluid-color-picker", "floating-dock",
-  "avatar", "avatar-group", "avatar-editor", "mascot-avatar", "gamer-boy", "race-progress",
-  "race-start-lights", "agent-status", "chat-message", "markdown", "model-picker", "prompt-input",
-  "thinking-indicator", "tool-call-card",
-]);
-
-/** A host appearance prop is not a promise that authored artwork has five skins. */
-export function componentAppearanceScope(component: Pick<ComponentDefinition, "slug" | "collection">) {
-  return !component.collection && STYLED_COMPONENT_SLUGS.has(component.slug) ? "styles" : "authored";
-}
-
 export function isPrimitiveComponent(component: Pick<ComponentDefinition, "slug">) {
   return PRIMITIVE_COMPONENT_SLUGS.has(component.slug);
 }

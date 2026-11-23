@@ -32,10 +32,12 @@ export function ChatMessage({ presentation = "bubble", role, children, author, a
     {avatar && <div className="ui-chat-avatar" aria-hidden="true" inert>{avatar}</div>}
     <div className="ui-chat-main">
       <header className="ui-chat-header"><strong id={`${id}-author`}>{name}</strong>{timestamp && presentation === "transcript" && <time dateTime={dateTime}>{timestamp}</time>}{metadata && <span className="ui-chat-metadata">{metadata}</span>}</header>
-      <div className="ui-chat-content" onClick={timestamp && presentation === "bubble" ? (event) => { if (!(event.target as Element).closest("a,button,input,textarea,select")) setShowTime(previous => !previous); } : undefined} aria-busy={status === "sending" || status === "streaming" || undefined}>{children}</div>
-      {timestamp && presentation === "bubble" && <div className="ui-chat-time"><button type="button" className="ui-chat-time-toggle" aria-label={`${showTime ? "Hide" : "Show"} ${name} message time`} aria-expanded={showTime} onClick={() => setShowTime(previous => !previous)}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></button>{showTime && <time dateTime={dateTime}>{timestamp}</time>}</div>}
-      <span className="ui-chat-status" role="status" aria-live="polite" aria-atomic="true">{stateLabel}</span>
-      {actions && <div className="ui-chat-actions" role="group" aria-label={`${name} message actions`}>{actions}</div>}
+      <div className="ui-chat-content" onClick={timestamp && presentation === "bubble" ? (event) => { if (window.getSelection()?.isCollapsed === false || (event.target as Element).closest("a,button,input,textarea,select,[contenteditable]")) return; setShowTime(previous => !previous); } : undefined} aria-busy={status === "sending" || status === "streaming" || undefined}>{children}</div>
+      <div className="ui-chat-footer">
+        <span className="ui-chat-status" role="status" aria-live="polite" aria-atomic="true">{stateLabel}</span>
+        {timestamp && presentation === "bubble" && <div className="ui-chat-time"><button type="button" className="ui-chat-time-toggle" aria-label={`${showTime ? "Hide" : "Show"} ${name} message time`} aria-expanded={showTime} onClick={() => setShowTime(previous => !previous)}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg></button>{showTime && <time dateTime={dateTime}>{timestamp}</time>}</div>}
+        {actions && <div className="ui-chat-actions" role="group" aria-label={`${name} message actions`}>{actions}</div>}
+      </div>
     </div>
   </article>;
 }

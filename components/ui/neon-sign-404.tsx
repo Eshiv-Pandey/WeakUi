@@ -1,5 +1,4 @@
 "use client";
-/* eslint-disable @next/next/no-html-link-for-pages -- Portable React components use native anchors. */
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { cn } from "@/lib/utils";

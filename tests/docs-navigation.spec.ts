@@ -49,7 +49,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("one Installation entry leads the four offerings and primitives start collapsed", async ({ page }) => {
+test("Getting started lives in the header and Installation leads the sidebar", async ({ page }) => {
   await page.goto("/docs?style=polished");
   const navigation = desktopNavigation(page);
   await expect(navigation).toBeVisible();
@@ -57,10 +57,12 @@ test("one Installation entry leads the four offerings and primitives start colla
   await expect(offerings.getByRole("link")).toHaveText(["Components", "Blocks", "Morphing icons", "Stickers"]);
   await expect(navigation.getByRole("link", { name: "Installation", exact: true })).toHaveCount(1);
   await expect(navigation.getByText("Setup guide", { exact: true })).toHaveCount(0);
-  const destinations = await navigation.locator(".docs-nav-start, .docs-nav-installation-link, .docs-nav-offerings a").evaluateAll(links => links
+  await expect(navigation.getByRole("link", { name: "Getting started", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link", { name: "Getting started", exact: true })).toBeVisible();
+  const destinations = await navigation.locator(".docs-nav-installation-link, .docs-nav-offerings a").evaluateAll(links => links
     .map(link => new URL((link as HTMLAnchorElement).href).pathname));
-  expect(destinations.slice(0, 6)).toEqual([
-    "/docs", "/docs", "/components", "/blocks", "/components/morphing-icons", "/stickers",
+  expect(destinations.slice(0, 5)).toEqual([
+    "/docs", "/components", "/blocks", "/components/morphing-icons", "/stickers",
   ]);
   const order = await navigation.evaluate(element => [...element.children].map(child => child.textContent));
   expect(order[0]).toContain("Installation");
@@ -84,13 +86,16 @@ test("Installation links to setup and keeps its guide sections reachable", async
   await expect(theming).toBeHidden();
 });
 
-test("all four offering icons morph repeatedly and respect reduced motion", async ({ page }) => {
+test("major headings have morph icons that respond to input and settle", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/docs?style=polished");
   const navigation = desktopNavigation(page), icons = navigation.locator(".docs-nav-offerings [data-morph-icon]");
   await expect(icons).toHaveCount(4);
   const names = await icons.evaluateAll(elements => elements.map(element => element.getAttribute("data-morph-icon")));
   expect(names).toEqual(["layout", "folder", "shapes", "star"]);
+  const headings = navigation.locator(".docs-nav-collections > .docs-nav-group > .docs-nav-disclosure, .docs-nav-appearance > .docs-nav-group > .docs-nav-disclosure");
+  for (const heading of await headings.all()) await expect(heading.locator(".docs-nav-group-icon [data-morph-icon]")).toHaveCount(1);
+  await expect(navigation.getByRole("button", { name: /^Backgrounds & shaders/ }).locator("[data-morph-icon]")).toHaveAttribute("data-morph-icon", "cloud");
   for (const icon of await icons.all()) {
     await expect(icon).toHaveAttribute("aria-hidden", "true");
     const colors = await icon.evaluate(element => [getComputedStyle(element).color, getComputedStyle(element.closest("a")!).color]);
@@ -98,12 +103,20 @@ test("all four offering icons morph repeatedly and respect reduced motion", asyn
   }
   const icon = icons.first(), glyph = icon.locator("path").first();
   const initial = await glyph.getAttribute("d");
+  await navigation.getByRole("link", { name: "Components", exact: true }).hover();
   await expect.poll(() => glyph.getAttribute("d")).not.toBe(initial);
   await expect(icon).toHaveAttribute("data-state", "active");
   const shape = icons.nth(2).locator("path"), initialShape = await shape.getAttribute("d");
+  await navigation.getByRole("link", { name: "Morphing icons", exact: true }).focus();
   await expect.poll(() => shape.getAttribute("d")).not.toBe(initialShape);
+  await page.locator(".library-sidebar-brand").hover();
   await expect(icon).toHaveAttribute("data-state", "idle");
-  await expect(icon).toHaveAttribute("data-state", "active");
+  await page.getByRole("navigation", { name: "Main navigation", exact: true }).getByRole("link").first().focus();
+  await expect(icons.nth(2)).toHaveAttribute("data-state", "idle");
+  await page.waitForTimeout(300);
+  const idle = await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  await page.waitForTimeout(800);
+  expect(await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")))).toEqual(idle);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(navigation.locator(".docs-nav-offering-icon[data-motion='reduced']")).toHaveCount(4);
   const still = await icons.locator("path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));

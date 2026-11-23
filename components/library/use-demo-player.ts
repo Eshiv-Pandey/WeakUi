@@ -31,7 +31,7 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false, { intentO
     const leave = () => { if (target) { emit(target, "pointerout"); emit(target, "pointerleave"); } node.querySelectorAll("[data-preview-hover]").forEach(el => el.removeAttribute("data-preview-hover")); target = null; };
     const stop = () => { cancelAnimationFrame(frame); frame = 0; previous = 0; elapsed = 0; index = 0; leave(); cursor.current?.getAnimations({ subtree: true }).forEach(a => a.cancel()); node.dataset.cursor = "false"; };
     const freeze = () => {
-      if (running || destroyed || !live.current?.firstChild || !still.current || live.current.querySelector("[data-preview-pending]")) return;
+      if (running || destroyed || intentOnly && player.visible && !document.hidden || !live.current?.firstChild || !still.current || live.current.querySelector("[data-preview-pending]")) return;
       const snapshot = live.current.cloneNode(true) as HTMLElement;
       snapshot.querySelectorAll("canvas").forEach((canvas, i) => { try { copyCanvasFrame(live.current!.querySelectorAll("canvas")[i], canvas); } catch { canvas.remove(); } });
       snapshot.querySelectorAll("input,textarea,select").forEach((el, i) => { const original = live.current!.querySelectorAll<HTMLInputElement>("input,textarea,select")[i]; if (original.type !== "file") (el as HTMLInputElement).value = original.value; if (el instanceof HTMLInputElement) el.checked = original.checked; });
@@ -45,7 +45,7 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false, { intentO
       return el ?? (document.elementFromPoint?.(box.left + tx, box.top + ty) && live.current?.contains(document.elementFromPoint(box.left + tx, box.top + ty)) ? document.elementFromPoint(box.left + tx, box.top + ty) : live.current);
     };
     const tick = (now: number) => {
-      if (!running || player.reduced || (!intentOnly && player.human) || autonomous || !live.current) return;
+      if (!running || intentOnly || player.reduced || player.human || autonomous || !live.current) return;
       elapsed += previous ? Math.min(now - previous, 50) : 0; previous = now;
       while (index < demo.length && elapsed >= demo[index].t) {
         const step = demo[index++]; destination = step.to ?? destination; const next = locate();
@@ -63,9 +63,9 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false, { intentO
     const player: Player = { visible: false, human: 0, reduced: media.matches, intentOnly, intent: focused, update(active) {
       const changed = active !== running; running = active; node.dataset.playing = String(active && !player.reduced); node.dataset.motion = active && !player.reduced ? "running" : "paused";
       node.dataset.motionControl = active && !player.reduced ? "running" : "paused";
-      if (active || (player.visible || eager) && !primed) { clearTimeout(freezeTimer); freezeTimer = 0; setMounted(true); }
-      if (!active) { stop(); if ((!intentOnly || !primed || changed) && !freezeTimer) freezeTimer = window.setTimeout(() => { freezeTimer = 0; if (document.hidden) freeze(); else capture = requestAnimationFrame(freeze); }, primed ? 0 : intentOnly ? 120 : 180); }
-      else if ((changed || !frame) && !player.reduced && (intentOnly || !player.human) && !autonomous) { hoverRules(); frame = requestAnimationFrame(tick); }
+      if (active || intentOnly && player.visible && !document.hidden || (player.visible || eager) && !primed) { clearTimeout(freezeTimer); freezeTimer = 0; setMounted(true); }
+      if (!active) { stop(); if ((!intentOnly || live.current?.firstChild) && (!intentOnly || !primed || changed || !player.visible || document.hidden) && !freezeTimer) freezeTimer = window.setTimeout(() => { freezeTimer = 0; if (document.hidden) freeze(); else capture = requestAnimationFrame(freeze); }, primed ? 0 : intentOnly ? 120 : 180); }
+      else if ((changed || !frame) && !intentOnly && !player.reduced && !player.human && !autonomous) { hoverRules(); frame = requestAnimationFrame(tick); }
     } };
     const resume = () => { if (node.contains(document.activeElement)) { humanTimer = window.setTimeout(resume, 2000); return; } player.human = 0; balance(); };
     const human = (event: Event) => { if (!event.isTrusted || emitting) return; stop(); clearTimeout(humanTimer); player.human = performance.now() || 1; balance(); humanTimer = window.setTimeout(resume, 2000); };
@@ -73,7 +73,7 @@ export function useDemoPlayer(demo = DEFAULT_DEMO, autonomous = false, { intentO
     const enter = () => { hovered = true; intent(); }, exit = () => { hovered = false; intent(); };
     const focus = () => { focused = true; intent(); }, blur = (event: FocusEvent) => { focused = event.relatedTarget instanceof Node && surface.contains(event.relatedTarget); intent(); };
     const visibility = () => balance(), preference = () => { player.reduced = media.matches; balance(); };
-    const content = new MutationObserver(() => { if (!running && live.current?.firstChild && !live.current.querySelector("[data-preview-pending]")) { clearTimeout(freezeTimer); freezeTimer = window.setTimeout(() => { freezeTimer = 0; capture = requestAnimationFrame(freeze); }, 100); } }); content.observe(node, { childList: true, subtree: true });
+    const content = new MutationObserver(() => { if (!running && (!intentOnly || !player.visible || document.hidden) && live.current?.firstChild && !live.current.querySelector("[data-preview-pending]")) { clearTimeout(freezeTimer); freezeTimer = window.setTimeout(() => { freezeTimer = 0; capture = requestAnimationFrame(freeze); }, 100); } }); content.observe(node, { childList: true, subtree: true });
     players.add(player); const observer = new IntersectionObserver(([entry]) => { player.visible = entry.isIntersecting; balance(); }, { threshold: .08 }); observer.observe(node);
     if (intentOnly) { surface.addEventListener("pointerenter", enter); surface.addEventListener("pointerleave", exit); surface.addEventListener("focusin", focus); surface.addEventListener("focusout", blur); }
     else { surface.addEventListener("pointermove", human); surface.addEventListener("pointerdown", human); surface.addEventListener("focusin", human); }

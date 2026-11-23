@@ -34,9 +34,10 @@ export function useVehicleMotion<T extends MotionElement>(ref: RefObject<T | nul
     const directions: Record<string, string> = { w: "up", arrowup: "up", s: "down", arrowdown: "down", a: "left", arrowleft: "left", d: "right", arrowright: "right" };
     const reset = () => { keyboard.current.keys.clear(); keyboard.current.speed = undefined; element.removeAttribute("data-driving"); };
     function key(event: KeyboardEvent) {
-      if (event.target !== element || element!.ownerDocument.activeElement !== element || status.current !== "running") return;
+      if (event.target !== element || element!.ownerDocument.activeElement !== element) return;
       if (event.type === "keydown" && (event.altKey || event.ctrlKey || event.metaKey)) return;
       if (event.key === "Escape") { reset(); element!.blur(); return; }
+      if (status.current !== "running") return;
       const direction = directions[event.key.toLowerCase()];
       if (!direction) return;
       event.preventDefault();

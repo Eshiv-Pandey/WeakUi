@@ -142,6 +142,7 @@ describe("helmet and driver interaction", () => {
     expect(container.querySelector(".mini-driver-svg")).toBe(originalSvg);
     expect(container.querySelector(".driver-hand-thumb")?.closest(".mini-driver-arm-wave")).toBeNull();
     expect(container.querySelector(".driver-hand-thumb")?.closest(".mini-driver-arm-thumb")).not.toBeNull();
+    expect(container.querySelector(".mini-driver-arm-thumb")).toHaveAttribute("data-driver-side", "right");
     const head = container.querySelector(".mini-driver-head")!;
     const gestures = container.querySelector(".mini-driver-foreground")!;
     expect(head.compareDocumentPosition(gestures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -173,6 +174,26 @@ describe("helmet and driver interaction", () => {
     expect(animations).toHaveBeenLastCalledWith({ subtree: true });
     expect(container.querySelector(".mini-driver-svg")).toBe(svg);
     expect(container.querySelector(".mini-driver")).toHaveAttribute("data-gesture", "thumbs-up");
+  });
+
+  it("keeps an explicit thumbs up usable while idle animation is paused or reduced", async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = render(<MiniDriver showControls autoGestures={false} />);
+    const svg = container.querySelector(".mini-driver-svg");
+    await user.click(screen.getByRole("button", { name: "Pause animation" }));
+    await user.click(screen.getByRole("button", { name: "Thumbs up" }));
+    expect(container.querySelector(".mini-driver")).toHaveAttribute("data-static-gesture", "true");
+    expect(container.querySelector(".mini-driver")).toHaveAttribute("data-gesture", "thumbs-up");
+    expect(container.querySelector(".mini-driver-svg")).toBe(svg);
+    await user.click(screen.getByRole("button", { name: "Resume animation" }));
+    expect(container.querySelector(".mini-driver")).toHaveAttribute("data-paused", "false");
+    unmount();
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    const reduced = render(<MiniDriver showControls autoGestures={false} />);
+    expect(reduced.container.querySelector(".mini-driver")).toHaveAttribute("data-motion", "reduced");
+    await user.click(screen.getByRole("button", { name: "Thumbs up" }));
+    expect(reduced.container.querySelector(".mini-driver")).toHaveAttribute("data-gesture", "thumbs-up");
+    expect(reduced.container.querySelector(".mini-driver-arm-thumb")).toHaveAttribute("data-driver-side", "right");
   });
 
   it("respects reduced motion and exposes a static image when interactivity is disabled", () => {

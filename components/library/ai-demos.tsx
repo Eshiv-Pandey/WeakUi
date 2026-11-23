@@ -57,11 +57,12 @@ export function ChatMessageDemo({ appearance, thumbnail = false }: { appearance:
     return () => window.clearInterval(interval);
   }, [stream.mode, thumbnail]);
   const content = thumbnail || stream.mode === "idle" ? "Keep the primary action easy to find, with clear labels and keyboard access." : responseWords.slice(0, stream.position).join("");
+  const arrivingWord = !thumbnail && stream.mode === "streaming" ? responseWords[stream.position - 1] ?? "" : "";
   const label = stream.mode === "streaming" ? "Responding" : stream.mode === "stopped" ? "Response stopped" : stream.mode === "complete" ? "Response complete" : "Ready to preview";
   return <div className="demo-stack launch-chat-demo"><div>
     <ChatMessage role="user" appearance={appearance}>How can I simplify this interface?</ChatMessage>
     <ChatMessage role="assistant" author="Workspace helper" appearance={appearance} status={stream.mode === "streaming" ? "streaming" : "complete"} timestamp="10:42" dateTime="2026-11-15T10:42:00Z" statusLabel={thumbnail ? "" : label}>
-      {content ? <Markdown content={content} appearance={appearance} /> : <p className="launch-ai-placeholder">Start the preview to watch a response arrive.</p>}
+      {content ? <p className="launch-chat-response">{arrivingWord ? <>{content.slice(0, -arrivingWord.length)}<span key={stream.position} className="launch-chat-word">{arrivingWord}</span></> : content}</p> : <p className="launch-ai-placeholder">Start the preview to watch a response arrive.</p>}
     </ChatMessage>
   </div>{!thumbnail && <><div className="demo-row"><Button appearance={appearance} onClick={() => dispatch("start")} disabled={stream.mode === "streaming"}>Start response</Button><Button appearance={appearance} variant="secondary" onClick={() => dispatch("stop")} disabled={stream.mode !== "streaming"}>Stop response</Button><Button appearance={appearance} variant="ghost" onClick={() => dispatch("reset")} disabled={stream.mode === "idle"}>Reset response</Button></div><p className="demo-feedback">This local preview streams a fixed example. It does not contact a model.</p></>}</div>;
 }

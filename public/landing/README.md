@@ -11,5 +11,3 @@ The orange photograph is [Orange (1).jpg](https://commons.wikimedia.org/wiki/Fil
 `sunset-clouds-mask.png` allows cloud advection while excluding trees and the orange with its leaf, so clouds can flow behind the birds. `sunset-trees-mask.png` follows the actual tree silhouettes, fades toward anchored trunks, and drives wind sway. `sunset-still-mask.png` protects the orange and leaf. `sunset-empty-mask.png` disables the renderer's optional flower channel. All scene mattes align at 736 x 920.
 
 Each PNG contains its origin and the complete deterministic preparation recipe in `impeccable:prompt` metadata. Regenerate them with `components/landing/sunset-assets.py`, using the original painting and downloaded orange and clementine photographs. Python, Pillow, NumPy and OpenCV are offline preparation tools, not runtime dependencies.
-
-The older `reference-*.png` files belong to the previous landing. They remain as historical reference assets and are not mounted by the current scene.

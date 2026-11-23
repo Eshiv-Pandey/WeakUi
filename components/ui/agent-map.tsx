@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowUp, Bike, Footprints, LocateFixed, MapPin, Maximize2, Minus, Plus, ChevronDown, Star, TrainFront, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Bike, Footprints, LocateFixed, MapPin, Maximize2, Minus, Plus, ChevronDown, Star, TrainFront, X } from "lucide-react";
 import type { AppearanceProps } from "./appearance";
 import { useCreativeTheme, type CreativeTheme } from "./creative-surface";
 import { fitMapCoordinates, mapTileUrl, pointNearCenter, MAP_TILE_SIZE, type MapCoordinate, type MapPoint } from "./agent-map-geometry";
@@ -32,14 +32,24 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
   const activeId = value ?? (validStops.some(stop => stop.id === selected) ? selected : validStops[0]?.id ?? ""), activeRoute = routes.find(item => item.id === (route ?? localRoute)) ?? routes[0];
   const coordinates = useMemo(() => [...stops.filter(stop => Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude)), ...(activeRoute?.coordinates ?? []).filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))], [stops, activeRoute]);
   const fitted = useMemo(() => {
-    const cardSpace = showCards && validStops.length ? Math.min(128, height * .32) : 0;
+    const cardSpace = showCards && validStops.length ? Math.min(112, height * .3) : 0;
     const fit = fitMapCoordinates(coordinates, width, height - cardSpace);
     return { ...fit, center: { ...fit.center, y: fit.center.y + cardSpace / 2 } };
   }, [coordinates, width, height, showCards, validStops.length]);
   const [view, setView] = useState<{ key: typeof fitted; zoom: number; center: MapPoint } | null>(null);
   const current = view?.key === fitted ? view : { ...fitted, key: fitted }, { zoom, center } = current;
-  const drag = useRef<{ pointer: number; x: number; y: number; center: MapPoint; moved: boolean } | null>(null);
+  const drag = useRef<{ pointer: number; x: number; y: number; center: MapPoint } | null>(null);
+  const pendingView = useRef<typeof view>(null), panFrame = useRef<number | null>(null);
   const returnFocus = useRef(false);
+  const finishPan = (element: HTMLDivElement, pointer: number) => {
+    if (drag.current?.pointer !== pointer) return;
+    if (panFrame.current !== null) { cancelAnimationFrame(panFrame.current); panFrame.current = null; }
+    if (pendingView.current) { setView(pendingView.current); pendingView.current = null; }
+    drag.current = null;
+    element.removeAttribute("data-dragging");
+    if (element.hasPointerCapture(pointer)) element.releasePointerCapture(pointer);
+  };
+  useEffect(() => () => { if (panFrame.current !== null) cancelAnimationFrame(panFrame.current); }, []);
   useEffect(() => {
     if (!map.current) return;
     const element = map.current;
@@ -60,7 +70,7 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
   for (const { stop, point } of [...projected].sort((a, b) => Number(b.stop.id === activeId) - Number(a.stop.id === activeId))) {
     if (point.x < -28 || point.x > width + 28 || point.y < -28 || point.y > height + 28) { labelLayout.set(stop.id, { x: 0, y: 0, visible: false }); continue; }
     const labelWidth = Math.min(220, stop.name.length * 6.5 + 24 + (width > 600 && stop.duration ? stop.duration.length * 6 + 7 : 0));
-    const labelHeight = 32, bottom = height - (showCards ? 145 : 16);
+    const labelHeight = 32, bottom = height - (showCards ? 125 : 16);
     let location = { left: point.x - labelWidth / 2, top: point.y - 54, width: labelWidth, height: labelHeight }, visible = false;
     for (const dy of [0, -40, 40, -80, 80, -120, 120]) {
       for (const dx of [0, -labelWidth / 2 - 24, labelWidth / 2 + 24]) {
@@ -103,16 +113,23 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
     document.addEventListener("keydown", keydown);
     return () => { document.body.style.overflow = previous; document.removeEventListener("keydown", keydown); if (focused?.isConnected) focused.focus(); };
   }, [expanded]);
+  const reorderStop = (index: number, direction: -1 | 1) => {
+    const neighbor = validStops[index + direction];
+    if (!onReorder || !neighbor) return;
+    const next = [...stops], actual = next.findIndex(stop => stop.id === validStops[index].id), adjacent = next.findIndex(stop => stop.id === neighbor.id);
+    [next[actual], next[adjacent]] = [next[adjacent], next[actual]];
+    onReorder(next);
+  };
   const stopCards = validStops.map((stop, index) => <li key={stop.id} data-selected={activeId === stop.id}>
     <button className="agent-map-stop-card" type="button" aria-pressed={activeId === stop.id} onClick={() => focusStop(stop)}>
       {/* Native image keeps the exported component independent of Next.js. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {stop.image ? <img src={stop.image} alt="" loading="lazy" /> : <span className="agent-map-stop-number">{index + 1}</span>}
-      <span><small>{stop.duration ?? (index === 0 ? "Start here" : `Stop ${index + 1}`)}</small><strong>{stop.name}</strong>{stop.rating || stop.category ? <span className="agent-map-rating">{stop.rating && <><Star size={12} fill="currentColor" />{stop.rating}</>}{stop.category && `${stop.rating ? " / " : ""}${stop.category}`}</span> : stop.description && <span>{stop.description}</span>}</span>
+      <span className="agent-map-stop-image">{stop.image ? <img src={stop.image} alt="" width={56} height={64} loading="lazy" draggable={false} /> : <MapPin size={22} aria-hidden="true" />}<span className="agent-map-stop-number" aria-hidden="true">{index + 1}</span></span>
+      <span className="agent-map-stop-copy"><small>{stop.duration ?? (index === 0 ? "Start here" : `Stop ${index + 1}`)}</small><strong>{stop.name}</strong>{stop.rating || stop.category ? <span className="agent-map-rating">{stop.rating && <><Star size={11} fill="currentColor" aria-hidden="true" />{stop.rating}</>}{stop.category && `${stop.rating ? " / " : ""}${stop.category}`}</span> : stop.description && <span>{stop.description}</span>}</span>
     </button>
     {(onReorder || stop.href) && <div className="agent-map-stop-actions">
-      {stop.href && <a href={stop.href} target="_blank" rel="noreferrer">Place details</a>}
-      {onReorder && <><button type="button" aria-label={`Move ${stop.name} earlier`} disabled={index === 0} onClick={() => { const next = [...stops]; const actual = next.findIndex(item => item.id === stop.id); [next[actual - 1], next[actual]] = [next[actual], next[actual - 1]]; onReorder(next); }}><ArrowUp size={14} /></button><button type="button" aria-label={`Move ${stop.name} later`} disabled={index === validStops.length - 1} onClick={() => { const next = [...stops]; const actual = next.findIndex(item => item.id === stop.id); [next[actual], next[actual + 1]] = [next[actual + 1], next[actual]]; onReorder(next); }}><ArrowDown size={14} /></button></>}
+      {stop.href && <a href={stop.href} target="_blank" rel="noreferrer" aria-label={`${stop.name} place details`}><ArrowUpRight size={15} aria-hidden="true" /></a>}
+      {onReorder && <><button type="button" aria-label={`Move ${stop.name} earlier`} disabled={index === 0} onClick={() => reorderStop(index, -1)}><ArrowUp size={13} aria-hidden="true" /></button><button type="button" aria-label={`Move ${stop.name} later`} disabled={index === validStops.length - 1} onClick={() => reorderStop(index, 1)}><ArrowDown size={13} aria-hidden="true" /></button></>}
     </div>}
   </li>);
   const content = <div ref={root} className={["creative-surface agent-map", className].filter(Boolean).join(" ")} data-theme={resolvedTheme} data-appearance={appearance} data-expanded={expanded} data-cards={showCards && validStops.length > 0} role={expanded ? "dialog" : "region"} aria-modal={expanded || undefined} aria-label={label} style={{ ...style, "--agent-map-accent": accent, "--agent-map-height": typeof frameHeight === "number" ? `${frameHeight}px` : frameHeight } as CSSProperties}>
@@ -121,12 +138,22 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
       const offsets: Record<string, MapPoint> = { ArrowLeft: { x: -80, y: 0 }, ArrowRight: { x: 80, y: 0 }, ArrowUp: { x: 0, y: -80 }, ArrowDown: { x: 0, y: 80 } };
       if (offsets[event.key]) { event.preventDefault(); const p = offsets[event.key]; setView({ key: fitted, zoom, center: { x: center.x + p.x, y: center.y + p.y } }); }
       else if (["+", "=", "-", "Home"].includes(event.key)) { event.preventDefault(); if (event.key === "Home") fit(); else changeZoom(event.key === "-" ? -1 : 1); }
-    }} onPointerDown={event => { if (event.button !== 0 || (event.target as Element).closest("button,a,select,.agent-map-stops")) return; drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, center, moved: false }; event.currentTarget.setPointerCapture(event.pointerId); }} onPointerMove={event => {
+    }} onPointerDown={event => {
+      if (event.button !== 0 || drag.current || (event.target as Element).closest("button,a,select,.agent-map-stops")) return;
+      event.preventDefault();
+      event.currentTarget.focus({ preventScroll: true });
+      drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, center };
+      event.currentTarget.dataset.dragging = "true";
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }} onPointerMove={event => {
       const state = drag.current; if (!state || state.pointer !== event.pointerId) return;
+      event.preventDefault();
       const box = event.currentTarget.getBoundingClientRect(), dx = (event.clientX - state.x) * width / box.width, dy = (event.clientY - state.y) * height / box.height;
-      state.moved ||= Math.abs(dx) + Math.abs(dy) > 5;
-      setView({ key: fitted, zoom, center: { x: state.center.x - dx, y: state.center.y - dy } });
-    }} onPointerUp={event => { if (drag.current?.pointer === event.pointerId) { drag.current = null; event.currentTarget.releasePointerCapture(event.pointerId); } }} onPointerCancel={() => { drag.current = null; }}>
+      if (!box.width || !box.height) return;
+      pendingView.current = { key: fitted, zoom, center: { x: state.center.x - dx, y: state.center.y - dy } };
+      if (panFrame.current === null) panFrame.current = requestAnimationFrame(() => { panFrame.current = null; if (pendingView.current) { setView(pendingView.current); pendingView.current = null; } });
+    }} onPointerUp={event => finishPan(event.currentTarget, event.pointerId)} onPointerCancel={event => finishPan(event.currentTarget, event.pointerId)} onLostPointerCapture={event => finishPan(event.currentTarget, event.pointerId)}>
+      <div className="agent-map-pan-surface">
       <svg className="agent-map-drawing" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs><filter id={`${id}-palette`} colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues=".04 .15 .19 .19 .30 .37 .43 .49 .55 .59 .64 .69 .74 .79 .84 .90 .95"/><feFuncG type="table" tableValues=".08 .22 .36 .36 .43 .50 .55 .60 .65 .69 .73 .77 .81 .85 .89 .93 .97"/><feFuncB type="table" tableValues=".15 .52 .31 .31 .50 .60 .67 .72 .77 .80 .83 .86 .89 .92 .95 .97 1"/></feComponentTransfer></filter><pattern id={`${id}-grid`} width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="currentColor" strokeWidth=".5" opacity=".12" /></pattern></defs>
         <rect width={width} height={height} fill="var(--agent-map-ground)" /><rect width={width} height={height} fill={`url(#${id}-grid)`} />
@@ -135,6 +162,7 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
         {!routes.length && validStops.length > 1 && <path d={validStops.map((stop, index) => { const point = project(stop); return `${index ? "L" : "M"}${point.x},${point.y}`; }).join(" ")} fill="none" stroke={accent} strokeWidth="3" strokeDasharray="5 7" />}
       </svg>
       {validStops.map((stop, index) => { const point = project(stop), layout = labelLayout.get(stop.id)!; const left = point.x / width * 100, top = point.y / height * 100; if (left < -10 || left > 110 || top < -10 || top > 110) return null; return <button key={stop.id} type="button" className="agent-map-marker" style={{ left: `${left}%`, top: `${top}%`, "--map-label-x": `${layout.x}px`, "--map-label-y": `${layout.y}px` } as CSSProperties} aria-label={`Select ${stop.name} ${index + 1}`} aria-pressed={activeId === stop.id} onClick={() => choose(stop.id)}>{layout.visible && <span className="agent-map-marker-label">{stop.name}{index > 0 && stop.duration && <small>{stop.duration}</small>}</span>}<span className="agent-map-marker-pin" aria-hidden="true" /></button>; })}
+      </div>
       <div className="agent-map-toolbar">
         {routes.length ? <label className="agent-map-route">{(() => { const Icon = modeIcons[activeRoute?.mode ?? "walk"]; return <Icon size={15} />; })()}<span className="agent-map-route-copy" aria-hidden="true">{activeRoute?.mode === "cycle" ? "Cycle" : activeRoute?.mode === "transit" ? "Transit" : "Walk"}{activeRoute?.duration && <small>{activeRoute.duration}</small>}</span><select aria-label="Map route" value={activeRoute?.id ?? ""} onChange={event => { if (route === undefined) setLocalRoute(event.target.value); onRouteChange?.(event.target.value); fit(); }}>{routes.map(item => <option key={item.id} value={item.id}>{item.label}{item.duration ? ` / ${item.duration}` : ""}</option>)}</select><ChevronDown size={14} /></label> : <span className="agent-map-route"><MapPin size={15} />{validStops.length} places</span>}
         {showExpand && <button type="button" className="agent-map-expand" aria-label={expanded ? "Close full screen map" : "Expand map"} onClick={() => setExpanded(!expanded)}>{expanded ? <X size={17} /> : <Maximize2 size={17} />}</button>}

@@ -29,7 +29,9 @@ it("defers a static example until it nears the viewport without using a playback
   expect(container.querySelector("button")).toHaveTextContent("Open dialog");
   expect(container.querySelector("[inert]")).toContainElement(container.querySelector("button"));
   expect(container.querySelector(".preview-cursor")).toBeNull();
-  expect(disconnect).toHaveBeenCalled();
+  expect(disconnect).not.toHaveBeenCalled();
+  act(() => notify([{ isIntersecting: false } as IntersectionObserverEntry], {} as IntersectionObserver));
+  expect(container.querySelector("button")).toBeNull();
   expect(playback).not.toHaveBeenCalled();
   vi.unstubAllGlobals();
 });

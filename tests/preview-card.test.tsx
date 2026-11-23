@@ -21,7 +21,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe("live catalogue previews", () => {
-  it("renders an eager paused frame before hydration, then plays only while the tile link has focus", async () => {
+  it("renders an eager paused frame and retains its state while focus starts and pauses motion", async () => {
     const dispose = vi.fn(), click = vi.fn();
     function Example() { useEffect(() => dispose, []); return <svg viewBox="0 0 20 20" onClick={click}><path d="M2 10h16" /></svg>; }
     const markup = renderToString(<PreviewCard label="Race car" eager intentOnly autonomous interactive={false}><Example /></PreviewCard>);
@@ -35,9 +35,9 @@ describe("live catalogue previews", () => {
     act(() => visible(0));
     await act(async () => vi.advanceTimersByTime(500));
     expect(preview).toHaveAttribute("data-playing", "false");
-    expect(preview.querySelector(".preview-still svg")).not.toBeNull();
-    expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
-    expect(dispose).toHaveBeenCalledOnce();
+    expect(preview.querySelector(".preview-still svg")).toBeNull();
+    expect(preview.querySelector(".demo-preview > .thumbnail-inner svg")).not.toBeNull();
+    expect(dispose).not.toHaveBeenCalled();
     const link = screen.getByRole("link", { name: "Open car" });
     act(() => link.focus());
     expect(preview).toHaveAttribute("data-playing", "true");
@@ -48,8 +48,8 @@ describe("live catalogue previews", () => {
     await act(async () => vi.advanceTimersByTime(100));
     expect(preview).toHaveAttribute("data-playing", "false");
     expect(preview).toHaveAttribute("data-motion-control", "paused");
-    expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
-    expect(dispose).toHaveBeenCalledTimes(2);
+    expect(preview.querySelector(".demo-preview > .thumbnail-inner svg")).not.toBeNull();
+    expect(dispose).not.toHaveBeenCalled();
     expect(click).not.toHaveBeenCalled();
   });
   it("starts intent-only motion on hover, pauses offscreen and on a hidden tab, and respects reduced motion", async () => {
@@ -68,7 +68,7 @@ describe("live catalogue previews", () => {
     expect(preview).toHaveAttribute("data-playing", "true");
     const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
     act(() => document.dispatchEvent(new Event("visibilitychange")));
-    await act(async () => vi.advanceTimersByTime(100));
+    await act(async () => vi.advanceTimersByTime(300));
     expect(preview).toHaveAttribute("data-playing", "false");
     fireEvent.pointerLeave(tile);
     expect(preview.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
@@ -80,7 +80,32 @@ describe("live catalogue previews", () => {
     fireEvent.pointerEnter(quiet.container.querySelector(".component-tile")!);
     await act(async () => vi.advanceTimersByTime(500));
     expect(quiet.container.querySelector(".demo-preview")).toHaveAttribute("data-playing", "false");
-    expect(quiet.container.querySelector(".preview-still svg")).not.toBeNull();
+    expect(quiet.container.querySelector(".thumbnail-inner svg")).not.toBeNull();
+  });
+  it("does not simulate hover or clicks in a visible catalogue preview and keeps its DOM on pointer leave", async () => {
+    const click = vi.fn(), enter = vi.fn();
+    const { container } = render(<article className="component-tile"><PreviewCard label="Preview" intentOnly interactive={false}><button onClick={click} onPointerEnter={enter}>Example</button></PreviewCard></article>);
+    act(() => visible(0));
+    const button = container.querySelector("button");
+    fireEvent.pointerEnter(container.querySelector("article")!);
+    await act(async () => vi.advanceTimersByTime(2400));
+    fireEvent.pointerLeave(container.querySelector("article")!);
+    await act(async () => vi.advanceTimersByTime(500));
+    expect(container.querySelector("button")).toBe(button);
+    expect(click).not.toHaveBeenCalled();
+    expect(enter).not.toHaveBeenCalled();
+    expect(container.querySelector(".demo-preview")).toHaveAttribute("data-cursor", "false");
+  });
+  it("releases an intent preview on every offscreen exit, including a revisit without hover", async () => {
+    const { container } = render(<PreviewCard label="Repeated visits" intentOnly><svg viewBox="0 0 20 20" /></PreviewCard>);
+    for (let visit = 0; visit < 2; visit++) {
+      act(() => visible(0));
+      expect(container.querySelector(".demo-preview > .thumbnail-inner svg")).not.toBeNull();
+      act(() => visible(0, false));
+      await act(async () => vi.advanceTimersByTime(400));
+      expect(container.querySelector(".demo-preview > .thumbnail-inner")).toBeNull();
+      expect(container.querySelector(".preview-still svg")).not.toBeNull();
+    }
   });
   it("lazy mounts, runs actual component handlers, then releases the live subtree offscreen", async () => {
     const dispose = vi.fn(), enter = vi.fn();

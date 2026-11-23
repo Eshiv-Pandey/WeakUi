@@ -398,6 +398,20 @@ describe("vehicle React motion lifecycle", () => {
     expect(Math.abs(Number(svg.style.getPropertyValue("--vehicle-steering")))).toBeLessThan(.001);
   });
 
+  it("releases focused vehicle control with Escape under reduced motion without driving updates", () => {
+    render(<Vehicle speed={0.5} keyboardControls />);
+    const svg = screen.getByRole("img");
+    act(() => { browser.intersection(true); browser.reduce(true); svg.focus(); });
+    expect(svg).toHaveFocus();
+    const beforeEscape = svg.getAttribute("style");
+    fireEvent.keyDown(svg, { key: "Escape" });
+    expect(svg).not.toHaveFocus();
+    expect(svg).not.toHaveAttribute("data-driving");
+    act(() => browser.frame(16));
+    expect(svg.getAttribute("style")).toBe(beforeEscape);
+    expect(browser.queue.size).toBe(0);
+  });
+
   it("does not consume driving keys when disabled or reduced motion is active", () => {
     const view = render(<Vehicle speed={0} keyboardControls />);
     const svg = screen.getByRole("img");

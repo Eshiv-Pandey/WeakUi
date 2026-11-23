@@ -4,19 +4,40 @@
 .livery-editor .artwork-customizer-artwork { min-height: 250px; }
 .livery-speed-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .livery-editor .artwork-customizer-artwork > .motorsport-vehicle { max-height: none; }
-.livery-drive-controls { display: grid; gap: 12px; width: min(100%, 380px); margin-inline: auto; text-align: left; }
-.livery-drive-status { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 13px; }
-.livery-drive-status > span { font-weight: 600; }
-.livery-drive-status output { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.livery-drive-presets { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
-.livery-drive-presets button { min-height: 40px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: background 160ms ease-out, color 160ms ease-out; }
-.livery-drive-presets button:hover { color: var(--ink); background: var(--surface-soft); }
+.livery-editor .artwork-customizer-caption { width: 100%; max-width: none; }
+.livery-drive-controls { display: grid; gap: 14px; width: 100%; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-align: left; }
+.livery-drive-status { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: var(--ink); }
+.livery-drive-status > div > span { font-size: 14px; font-weight: 600; }
+.livery-drive-status > div p { margin-top: 4px; font-size: 12px; }
+.livery-drive-status output { display: flex; align-items: baseline; gap: 10px; flex: none; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.livery-drive-status output strong { min-width: 3.5ch; text-align: right; font-size: 23px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+.livery-drive-meter { height: 4px; overflow: hidden; border-radius: 2px; background: var(--surface-soft); }
+.livery-drive-meter > span { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ink); transform-origin: left; transition: transform .48s cubic-bezier(.16, 1, .3, 1); }
+.livery-drive-presets { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 4px; padding: 4px; border-radius: 8px; background: var(--surface-soft); }
+.livery-drive-presets button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 10px 12px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.livery-drive-presets button:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .livery-drive-presets button[aria-pressed="true"] { color: var(--surface); background: var(--ink); font-weight: 600; }
 .livery-drive-presets button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.livery-drive-preset-value { font-size: 10px; font-variant-numeric: tabular-nums; opacity: .75; }
 .livery-drive-controls p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.livery-drive-controls kbd { padding: 1px 3px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink); font-size: 11px; }
+.livery-drive-controls .livery-drive-hint { font-size: 11px; }
+.livery-drive-hint > span { white-space: nowrap; }
+.livery-drive-controls kbd { padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); font: 10px/1.3 var(--font-mono), monospace; }
+/* Keep the road and its controls together instead of stretching the artwork above its caption. */
+.workspace-view .livery-editor .artwork-customizer-preview { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 32px 24px 96px; }
+.workspace-view .livery-editor .artwork-customizer-artwork { flex: none; width: min(100%, 800px); min-height: 0; }
+.workspace-view .livery-editor .artwork-customizer-artwork > .motorsport-vehicle { width: 100%; max-height: none; }
+.workspace-view .livery-editor .artwork-customizer-caption { width: min(100%, 800px); max-width: none; margin: 0; align-self: center; }
 @media (max-width: 700px) {
   .livery-editor { grid-template-columns: minmax(0, 1fr); }
   .livery-editor .artwork-customizer-artwork { min-height: 160px; }
+  .workspace-view .livery-editor .artwork-customizer-preview { gap: 12px; padding: 24px 16px 88px; }
+  .workspace-view .livery-editor .artwork-customizer-artwork { min-height: 0; }
+  .livery-drive-controls { gap: 12px; padding: 16px; }
+  .livery-drive-status { gap: 12px; }
+  .livery-drive-status output { flex-direction: column; align-items: end; gap: 2px; }
+  .livery-drive-status output strong { font-size: 21px; }
+  .livery-drive-presets button { justify-content: center; padding: 10px 6px; font-size: 11px; white-space: nowrap; }
+  .livery-drive-preset-value { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .livery-drive-presets button { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .livery-drive-presets button, .livery-drive-meter > span { transition: none; } }

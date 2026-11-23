@@ -2,18 +2,26 @@
 import Link from "next/link";
 import { STICKER_PACKAGE_DOWNLOAD, STICKER_PACKAGE_INSTALL } from "../../lib/sticker-package";
 import { captureUsage } from "../../lib/analytics-client";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Check, Copy, Download, Search, X, ArrowUpRight, SlidersHorizontal, MousePointer2, LayoutGrid, RotateCcw } from "lucide-react";
 import { Sticker, STICKERS, STICKER_CATEGORIES, getSticker, stickerSvg, type StickerName, type StickerCategory } from "../ui/sticker-pack";
 import { WiggleText } from "../ui/wiggle-text";
-import { StickerPlayground } from "./sticker-playground";
-import { StickerEditorDialog } from "./sticker-editor-dialog";
 import { StickerControls } from "./sticker-controls";
 import { DEFAULT_STICKER_OPTIONS, stickerReactCode, stickerMotionExtent, type StickerOptions } from "../../lib/sticker-options";
 import "../../styles/sticker-gallery.css";
 
 const featured: StickerName[] = ["four-point-spark", "essential-heart", "approval-seal", "pointer-pop", "world-wide"];
+const StickerPlayground = lazy(() => import("./sticker-playground").then(module => ({ default: module.StickerPlayground })));
+const StickerEditorDialog = lazy(() => import("./sticker-editor-dialog").then(module => ({ default: module.StickerEditorDialog })));
+const catalogueStickers = [...STICKERS].sort((a, b) => Number(b.category === "Everyday") - Number(a.category === "Everyday")).map(sticker => ({
+  sticker,
+  search: `${sticker.title} ${sticker.name} ${sticker.tags} ${sticker.category}`.toLowerCase(),
+}));
+const categoryCounts = Object.fromEntries(STICKER_CATEGORIES.map(category => [category, STICKERS.filter(sticker => sticker.category === category).length]));
 const subscribeOrigin = () => () => {};
+const StickerCard = memo(function StickerCard({ name, title, index, selected, pulse, options, onSelect }: { name: StickerName; title: string; index: number; selected: boolean; pulse: number; options: StickerOptions; onSelect: (name: StickerName, control: HTMLButtonElement) => void }) {
+  return <button type="button" className="sticker-card" aria-label={`Preview ${title}`} aria-pressed={selected} onClick={event => onSelect(name, event.currentTarget)}><Sticker name={name} size={104} finish={options.finish} motion={options.motion} duration={options.duration} intensity={options.intensity} shadow={options.shadow} animationKey={pulse} rotate={[-4, 3, 0, -2][index % 4]} decorative /><span>{title}</span>{selected && <Check className="sticker-card-check" size={15} aria-hidden="true" />}</button>;
+});
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob), link = document.createElement("a");
   link.href = url; link.download = filename; link.click();
@@ -27,6 +35,7 @@ export function StickerGallery() {
   const previewBoard = useRef<HTMLButtonElement>(null);
   const [previewRoom, setPreviewRoom] = useState(112);
   const [view, setView] = useState<"browse" | "playground">("browse");
+  const [playgroundLoaded, setPlaygroundLoaded] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false), [editorOpen, setEditorOpen] = useState(false);
   const [query, setQuery] = useState(""), [category, setCategory] = useState<StickerCategory | "All">("All");
   const [selected, setSelected] = useState<StickerName>("essential-heart"), [options, setOptions] = useState<StickerOptions>(DEFAULT_STICKER_OPTIONS);
@@ -41,7 +50,7 @@ export function StickerGallery() {
     const observer = new ResizeObserver(measure); observer.observe(element); measure();
     return () => observer.disconnect();
   }, []);
-  const filtered = STICKERS.filter(sticker => (category === "All" || sticker.category === category) && `${sticker.title} ${sticker.name} ${sticker.tags} ${sticker.category}`.toLowerCase().includes(normalized)).sort((a,b) => Number(b.category === "Everyday") - Number(a.category === "Everyday"));
+  const filtered = useMemo(() => catalogueStickers.filter(entry => (category === "All" || entry.sticker.category === category) && entry.search.includes(normalized)).map(entry => entry.sticker), [category, normalized]);
   function update(patch: Partial<StickerOptions>) { setOptions(previous => ({ ...previous, ...patch })); setCopied(""); }
   async function copy(text: string, label: string, format: "react" | "npm" | "registry" = "react") {
     try {
@@ -64,28 +73,29 @@ export function StickerGallery() {
     } catch { setStatus("PNG export failed. Download the SVG instead."); }
     finally { URL.revokeObjectURL(svgUrl); setExporting(false); }
   }
-  function select(name: StickerName, control: HTMLButtonElement) {
+  const select = useCallback((name: StickerName, control: HTMLButtonElement) => {
     setSelected(name); setCopied(""); setStatus(""); setPreviewOpen(true); setPulse(value => value + 1); selectedControl.current = control;
     if (window.matchMedia("(max-width: 700px)").matches) requestAnimationFrame(() => {
       inspector.current?.querySelector<HTMLButtonElement>(".sticker-peel-preview")?.focus({ preventScroll: true });
       inspector.current?.scrollIntoView({ block: "start", behavior: "instant" });
     });
-  }
+  }, []);
   function closePreview() { setPreviewOpen(false); requestAnimationFrame(() => selectedControl.current?.focus()); }
   function closePlayground() { setView("browse"); requestAnimationFrame(() => playgroundControl.current?.focus()); }
+  function openPlayground() { setPlaygroundLoaded(true); setView("playground"); }
   function reactDownload() { downloadBlob(new Blob([`${stickerReactCode(selected, options)}\n`], { type: "text/plain" }), `${selected}-sticker.tsx`); setStatus(`${current.title} React code downloaded.`); captureUsage("sticker_exported", { offering: "stickers", slug: selected, format: "react", finish: options.finish }); }
   const svgDownload = () => { downloadBlob(new Blob([stickerSvg(selected, options.size, options.finish)], { type: "image/svg+xml" }), `${selected}-${options.finish}.svg`); setStatus(`${current.title} SVG downloaded.`); captureUsage("sticker_exported", { offering: "stickers", slug: selected, format: "svg", finish: options.finish }); };
   return <div className="sticker-gallery">
     <header className="sticker-gallery-intro">
-      <div><h1 onPointerEnter={() => setTitleActive(true)} onPointerLeave={() => setTitleActive(false)}>A little sticker. <span>A lot of <WiggleText className="sticker-title-wiggle" strength={.9} speed={160} paused={!titleActive}>character.</WiggleText></span></h1><p>{STICKERS.length} originals. Sharp or playful. Make them yours.</p><a className="sticker-source-link" href="/api/stickers" download="weakui-stickers.zip"><Download size={14} aria-hidden="true" /> All SVGs</a></div>
+      <div><h1 onPointerEnter={() => setTitleActive(true)} onPointerLeave={() => setTitleActive(false)}>A little sticker. <span>A lot of <WiggleText className="sticker-title-wiggle" strength={.9} speed={160} paused={!titleActive}>character.</WiggleText></span></h1><p>{STICKERS.length} originals. Sharp or playful. Make them yours.</p></div>
       <div className="sticker-fan" aria-label="Try the featured stickers">{featured.map((name, i) => <Sticker key={name} name={name} size={76} rotate={[-17, 9, -5, 14, -10][i]} finish={options.finish} interactive />)}</div>
     </header>
-    <div className="sticker-workspace-bar"><div className="sticker-view-tabs" role="group" aria-label="Sticker workspace"><span className="sticker-collection-label"><LayoutGrid size={15} aria-hidden="true" /> Collection <span>{STICKERS.length}</span></span><button ref={playgroundControl} type="button" className="sticker-open-playground" onClick={() => setView("playground")}><MousePointer2 size={15} aria-hidden="true" /> Playground <ArrowUpRight size={14} aria-hidden="true" /></button></div><div className="sticker-finish-choice" role="group" aria-label="Artwork finish">{(["sharp", "playful"] as const).map(finish => <button type="button" key={finish} aria-pressed={options.finish === finish} onClick={() => update({ finish })}>{finish === "sharp" ? "Sharp" : "Playful"}</button>)}</div></div>
+    <div className="sticker-workspace-bar"><div className="sticker-view-tabs" role="group" aria-label="Sticker workspace"><span className="sticker-collection-label"><LayoutGrid size={15} aria-hidden="true" /> Collection <span>{STICKERS.length}</span></span><button ref={playgroundControl} type="button" className="sticker-open-playground" onClick={openPlayground}><MousePointer2 size={15} aria-hidden="true" /> Playground <ArrowUpRight size={14} aria-hidden="true" /></button></div><div className="sticker-search"><Search size={16} aria-hidden="true" /><label className="sr-only" htmlFor="sticker-search">Search stickers</label><input id="sticker-search" type="search" placeholder="Heart, coffee, music..." value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="Clear sticker search" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button>}</div><a className="sticker-source-link" href="/api/stickers" download="weakui-stickers.zip"><Download size={14} aria-hidden="true" /> All SVGs</a><div className="sticker-finish-choice" role="group" aria-label="Artwork finish">{(["sharp", "playful"] as const).map(finish => <button type="button" key={finish} aria-pressed={options.finish === finish} onClick={() => update({ finish })}>{finish === "sharp" ? "Sharp" : "Playful"}</button>)}</div></div>
     <div hidden={view !== "browse"}>
       <div className="sticker-gallery-layout"><section className="sticker-results" aria-label="Sticker catalogue">
-      <div className="sticker-browse-bar"><div className="sticker-search"><Search size={16} aria-hidden="true" /><label className="sr-only" htmlFor="sticker-search">Search stickers</label><input id="sticker-search" type="search" placeholder="Heart, coffee, music..." value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="Clear sticker search" onClick={() => setQuery("")}><X size={15} aria-hidden="true" /></button>}</div><div className="sticker-categories" role="group" aria-label="Sticker collections">{(["All", ...STICKER_CATEGORIES] as const).map(item => <button type="button" key={item} aria-pressed={item === category} onClick={() => setCategory(item)}>{item === "All" ? "All stickers" : item}<span>{item === "All" ? STICKERS.length : STICKERS.filter(sticker => sticker.category === item).length}</span></button>)}</div></div>
+      <div className="sticker-browse-bar"><div className="sticker-categories" role="group" aria-label="Sticker collections">{(["All", ...STICKER_CATEGORIES] as const).map(item => <button type="button" key={item} aria-pressed={item === category} onClick={() => setCategory(item)}>{item === "All" ? "All stickers" : item}<span>{item === "All" ? STICKERS.length : categoryCounts[item]}</span></button>)}</div></div>
       <div className="sticker-results-heading"><p className="sticker-result-count" role="status">{filtered.length} {filtered.length === 1 ? "sticker" : "stickers"}{category !== "All" ? ` in ${category}` : " · Everyday favorites first"}</p><span>Click to try one</span></div>
-        {filtered.length ? <div className="sticker-grid">{filtered.map((sticker, i) => <button type="button" className="sticker-card" key={sticker.name} aria-label={`Preview ${sticker.title}`} aria-pressed={sticker.name === selected} onClick={event => select(sticker.name, event.currentTarget)}><Sticker name={sticker.name} size={104} finish={options.finish} motion={options.motion} duration={options.duration} intensity={options.intensity} shadow={options.shadow} animationKey={sticker.name === selected ? pulse : 0} rotate={[-4, 3, 0, -2][i % 4]} decorative /><span>{sticker.title}</span>{sticker.name === selected && <Check className="sticker-card-check" size={15} aria-hidden="true" />}</button>)}</div> : <div className="sticker-empty"><h2>No matches yet.</h2><p>Try another name, color, or collection.</p><button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>Show all {STICKERS.length} stickers</button></div>}
+        {filtered.length ? <div className="sticker-grid">{filtered.map((sticker, i) => <StickerCard key={sticker.name} name={sticker.name} title={sticker.title} index={i} selected={sticker.name === selected} pulse={sticker.name === selected ? pulse : 0} options={options} onSelect={select} />)}</div> : <div className="sticker-empty"><h2>No matches yet.</h2><p>Try another name, color, or collection.</p><button type="button" onClick={() => { setQuery(""); setCategory("All"); }}>Show all {STICKERS.length} stickers</button></div>}
       </section><aside ref={inspector} className="sticker-inspector" data-preview-open={previewOpen} aria-label="Sticker preview and downloads">
         <div className="sticker-live-preview"><button type="button" ref={previewBoard} className="sticker-peel-preview" aria-label={`Animate ${current.title}`} onClick={() => setPulse(value => value + 1)}><span className="sticker-inspector-fit" style={{ width: options.size, height: options.size, transform: `scale(${previewFit})` }}><Sticker key={selected} name={selected} {...options} animationKey={pulse} decorative /></span></button><button className="sticker-replay" type="button" onClick={() => setPulse(value => value + 1)} aria-label="Replay sticker animation"><RotateCcw size={14} aria-hidden="true" /></button></div>
         <div className="sticker-inspector-body"><button type="button" className="sticker-preview-close" onClick={closePreview}>Back to stickers</button><div className="sticker-selected-title"><h2>{current.title}</h2><button type="button" className="sticker-edit-icon" onClick={() => setEditorOpen(true)} aria-label="Edit sticker"><SlidersHorizontal size={16} aria-hidden="true" /></button></div>
@@ -93,8 +103,8 @@ export function StickerGallery() {
           <div className="sticker-export-actions"><button type="button" onClick={() => copy(stickerReactCode(selected, options), "Code")} aria-label="Copy sticker React code">{copied === "Code" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied === "Code" ? "Copied" : "Copy"}</button><button type="button" onClick={reactDownload} aria-label="Download sticker React code"><Download size={14} aria-hidden="true" /> React</button><button type="button" onClick={svgDownload}><Download size={14} aria-hidden="true" /> SVG</button><button type="button" disabled={exporting} onClick={png}><Download size={14} aria-hidden="true" /> {exporting ? "Exporting..." : "PNG"}</button></div><p className="sticker-action-status" role="status">{status}</p><Link className="sticker-api-link" href="/components/sticker-pack">Component API <ArrowUpRight size={12} aria-hidden="true" /></Link>
         </div></aside></div>
     </div>
-    <StickerPlayground name={selected} finish={options.finish} options={options} expanded={view === "playground"} onClose={closePlayground} />
+    {playgroundLoaded && <Suspense fallback={<p className="sticker-load-status" role="status">Opening playground...</p>}><StickerPlayground name={selected} finish={options.finish} options={options} expanded={view === "playground"} onClose={closePlayground} /></Suspense>}
     <section className="sticker-install" aria-label="Install the sticker package"><div><h2>Take them with you.</h2><p>A React package with TypeScript types and standalone CSS. MIT licensed. No Next.js or Tailwind required.</p><a className="sticker-package-download" href={STICKER_PACKAGE_DOWNLOAD} download>Download npm package <Download size={14} aria-hidden="true" /></a></div><div><div className="sticker-install-command"><code>{install}</code><button type="button" aria-label="Copy sticker installation command" onClick={() => copy(install, "Installation", "npm")}>{copied === "Installation" ? <Check size={16} /> : <Copy size={16} />}</button></div><p>Import from <code>weakui-stickers</code> and include <code>weakui-stickers/styles.css</code>.</p><details className="sticker-registry-install"><summary>Prefer to own the source?</summary><div className="sticker-install-command"><code>{registryInstall}</code><button type="button" aria-label="Copy source installation command" onClick={() => copy(registryInstall, "Source installation", "registry")}><Copy size={16} /></button></div><p><a href="/api/components/sticker-pack?style=polished" download>Download React source ZIP</a></p></details></div></section>
-    {editorOpen && <StickerEditorDialog name={selected} options={options} onChange={setOptions} onClose={() => setEditorOpen(false)} onPlayground={() => { setEditorOpen(false); setView("playground"); }} />}
+    {editorOpen && <Suspense fallback={<p className="sticker-load-status" role="status">Opening editor...</p>}><StickerEditorDialog name={selected} options={options} onChange={setOptions} onClose={() => setEditorOpen(false)} onPlayground={() => { setEditorOpen(false); openPlayground(); }} /></Suspense>}
   </div>;
 }
