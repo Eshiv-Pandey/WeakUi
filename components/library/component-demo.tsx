@@ -75,7 +75,7 @@ function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
   if (slug === "agent-map") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing map...</div>}><AgentMapDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "glyph-orb") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing glyphs...</div>}><GlyphOrbDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "masked-heading") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing heading...</div>}><MaskedHeadingDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
-  if (slug === "trail-hero" || slug === "dither-cta") return <HeroEffectsDemo slug={slug} appearance={appearance} thumbnail={thumbnail} />;
+  if (slug === "trail-hero" || slug === "dither-flow") return <HeroEffectsDemo slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (slug === "moss-text") return <MossTextDemo appearance={appearance} thumbnail={thumbnail} />;
   if (slug === "floating-dock") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing dock...</div>}><FloatingDockDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "paper-cut") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing paper layers...</div>}><PaperCutDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;

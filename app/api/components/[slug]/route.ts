@@ -1,10 +1,10 @@
 import { parseAppearance } from "../../../../components/ui/appearance";
-import { findComponent } from "../../../../lib/components";
+import { findComponentSource } from "../../../../lib/component-source-definition";
 import { componentZip } from "../../../../lib/source-bundle";
 import { captureServerResponse } from "../../../../lib/analytics-server";
 export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const component = findComponent((await params).slug);
+  const component = findComponentSource((await params).slug);
   if (!component) return new Response("Component not found", { status: 404 });
   const appearance = parseAppearance(new URL(request.url).searchParams.get("style"));
   const zip = await componentZip(component, appearance);

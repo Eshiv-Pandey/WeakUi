@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TrailHero } from "../components/ui/trail-hero";
 import { DitherCta } from "../components/ui/dither-cta";
+import { DitherFlow } from "../components/ui/dither-flow";
 
 let frames: Map<number, FrameRequestCallback>, next: number, clock: number, reduced: boolean;
 beforeEach(() => {
@@ -20,6 +21,13 @@ const advance = (milliseconds: number) => {
 };
 
 describe("hero effects", () => {
+  it("renders the background alone by default and accepts caller-owned content", () => {
+    const background = renderToString(<DitherFlow />);
+    expect(background).toContain('class="dither-flow"');
+    expect(background).toContain('aria-hidden="true"');
+    expect(background).not.toMatch(/<h[1-6]|<p[ >]|<a[ >]|<button[ >]/);
+    expect(renderToString(<DitherFlow><h2>Custom scene</h2></DitherFlow>)).toContain("<h2>Custom scene</h2>");
+  });
   it("renders the CTA heading and native destinations without JavaScript or invented supporting copy", () => {
     const html = renderToString(<DitherCta as="h1" title="Our work" primaryHref="/work" secondaryHref="/contact" />);
     expect(html).toContain("<h1>Our work</h1>"); expect(html).toContain('href="/work"'); expect(html).toContain('href="/contact"'); expect(html).not.toContain("<p>");

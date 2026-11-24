@@ -255,6 +255,16 @@ describe("images and edits", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Edit rejected"); expect(screen.getByText("Old action.")).toBeInTheDocument();
   });
 
+  it("shows request activity until a caller-owned assistant stream arrives", () => {
+    const props = { value: "", onValueChange: vi.fn(), onSubmit: vi.fn(), submitting: true };
+    const view = render(<AIChat {...props} messages={[{ id: "question", role: "user", content: "A question" }]} />);
+    expect(screen.getByText("Preparing the response").closest('[role="status"]')).toBeInTheDocument();
+    view.rerender(<AIChat {...props} messages={[{ id: "question", role: "user", content: "A question" }, { id: "answer", role: "assistant", status: "streaming", content: "A caller response" }]} />);
+    expect(screen.queryByText("Preparing the response")).toBeNull();
+    expect(screen.getByText("A caller response")).toBeInTheDocument();
+    expect(screen.getByText("Responding").closest('[role="status"]')).toBeInTheDocument();
+  });
+
   it("keeps chat scroll position when visitors review older messages", () => {
     const props = { value: "", onValueChange: vi.fn(), onSubmit: vi.fn() };
     const view = render(<AIChat {...props} messages={[{ id: "a", content: "First" }]} />);

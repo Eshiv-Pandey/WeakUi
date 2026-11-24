@@ -18,7 +18,8 @@ test("saved component URLs and registry names resolve to the renamed components"
     expect(await page.text()).toContain(displayName);
     const registry = await request.get(`/r/${previous}.json`);
     expect(registry.status()).toBe(200);
-    expect((await registry.json()).name).toBe(`weakui-${slug}`);
+    // DitherCta has content props beyond DitherFlow and keeps its installed API.
+    expect((await registry.json()).name).toBe(`weakui-${previous === "dither-cta" ? previous : slug}`);
   }
 });
 

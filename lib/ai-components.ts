@@ -102,7 +102,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     props: [
       prop("messages", "AIChatMessage[]", "Required", "Caller-owned history with stable IDs and StreamingMessage properties."),
       prop("value / onValueChange / onSubmit", "string / callbacks", "Required", "Controlled writing and a transport callback."),
-      prop("title / subtitle / emptyState / headerActions", "string / ReactNode", "Workspace assistant", "Conversation identity, empty content and header tools."),
+      prop("title / subtitle / emptyState / headerActions", "string / ReactNode", "Workspace assistant", "Conversation identity, empty content and header tools. Pass an empty title to compose inside a panel that already supplies a heading."),
       prop("submitting / onStop / composerProps", "boolean / callback / AIPromptComposer props", "false / Not set", "Provider state, cancellation and optional composer settings."),
     ],
     keyboard: "Tab reaches the scrollable history and composer. History follows new content while near its bottom and preserves position when the visitor scrolls back.",

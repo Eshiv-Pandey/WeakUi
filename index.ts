@@ -190,6 +190,7 @@ export * from "./components/ui/layered-menu";
 export * from "./components/ui/wheel-select";
 export * from "./components/ui/expanding-gallery";
 export * from "./components/ui/trail-hero";
+export * from "./components/ui/dither-flow";
 export * from "./components/ui/dither-cta";
 export * from "./components/ui/masked-heading";
 export * from "./components/ui/moss-text";

@@ -37,3 +37,7 @@ The component registry, implemented examples, source download pipeline and exist
 - Keep component navigation predictable.
 - Keep the public catalogue focused on useful standalone APIs. Label experiments explicitly and keep supporting recipes inside their demos.
 - Match the owner's supplied visual references and preserve useful existing routes.
+
+## Latest correction evidence
+
+24 November 2026: The public background is DitherFlow, while DitherCta retains the compatible landing and installed API. DitherFlow/TrailHero fill the preview canvas; Moss foliage responds to hover while the lettering stays fixed. AI/chat proportions and states follow the live Planes previews. Final correction build `tYgE1xasXtTXRyCLbDujs` passes full TypeScript, lint, copy, exact-build source-trace and bundle checks. Affected downloadable examples compile and bundle in all five appearances. The initial desktop/mobile and six tablet observations show no page errors, pending previews, broken visible images or horizontal overflow. Final desktop/mobile confirmation verifies full-canvas effects, visible Moss foliage interaction, light and dark chat, and separated InlineDiff replacement runs. Keyboard checks cover pause, reduced motion, photograph placement, view tabs, chat submission/reset and Orb Escape. Saved DitherCta links, registry and ZIP installations preserve the original API. Independent review has no remaining blocking issue.

@@ -12,7 +12,7 @@ describe("shared component discovery", () => {
       "character-avatar": "Avatars & characters", "liquid-metal": "Backgrounds & shaders",
       helmet: "Motorsport", "portfolio-footer": "Portfolio", "github-graph": "Portfolio", "animated-truck": "Motion & interactions",
       "image-generation": "AI & chat", "pixel-image-generation": "AI & chat", "agent-map": "AI & chat",
-      "moss-text": "Typography", "dither-cta": "Backgrounds & shaders", "trail-hero": "Motion & interactions",
+      "moss-text": "Typography", "dither-flow": "Backgrounds & shaders", "trail-hero": "Motion & interactions",
     };
     for (const [slug, category] of Object.entries(expected)) expect(components.find(c => c.slug === slug)?.category).toBe(category);
   });

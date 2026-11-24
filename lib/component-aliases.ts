@@ -1,5 +1,6 @@
 /** Public names can improve without breaking saved links or installed imports. */
 export const COMPONENT_RENAMES = [
+  { previous: "dither-cta", slug: "dither-flow", previousName: "DitherCta", displayName: "Dither Flow", reference: "dithering" },
   { previous: "arc-field", slug: "electric-bolt", previousName: "ArcField", displayName: "Electric Bolt", reference: "lightning" },
   { previous: "satin-flow", slug: "satin-waves", previousName: "SatinFlow", displayName: "Satin Waves", reference: "silk" },
   { previous: "contour-terrain", slug: "contour-landscape", previousName: "ContourTerrain", displayName: "Contour Landscape", reference: "topography" },

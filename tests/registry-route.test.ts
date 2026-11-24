@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ find: vi.fn(), item: vi.fn() }));
-vi.mock("../lib/components", () => ({ findComponent: mocks.find }));
+vi.mock("../lib/component-source-definition", () => ({ findComponentSource: mocks.find }));
 vi.mock("../lib/component-registry", () => ({ componentRegistryItem: mocks.item }));
 import { GET } from "../app/r/[name]/route";
 

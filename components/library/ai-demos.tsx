@@ -2,7 +2,7 @@
 
 import { useEffect, useReducer, useRef, useState, type ReactNode } from "react";
 import type { Appearance } from "../ui/appearance";
-import { useAIActivity } from "../ui/ai-shared";
+import { AIIcon, useAIActivity } from "../ui/ai-shared";
 import { AIPromptComposer, type AIAttachment } from "../ui/ai-prompt-composer";
 import { StreamingMessage } from "../ui/streaming-message";
 import { ToolCallCard, type ToolCallStatus } from "../ui/tool-call-card";
@@ -85,7 +85,7 @@ export function StreamingMessageDemo({ appearance, thumbnail = false }: DemoProp
   }, [stream.mode, thumbnail, motion]);
   const content = thumbnail || stream.mode === "idle" ? response : words.slice(0, stream.position).join("");
   const label = stream.mode === "streaming" ? "Responding" : stream.mode === "stopped" ? "Response stopped" : stream.mode === "complete" ? "Response complete" : "Ready to preview";
-  return <AIWorkspace thumbnail={thumbnail} preview={<div ref={root} className="ai-stream-demo"><StreamingMessage role="user" content="How can I simplify this interface?" appearance={appearance} actions={false} /><StreamingMessage author="Workspace helper" appearance={appearance} content={content} format={format} status={stream.mode === "streaming" ? "streaming" : stream.mode === "stopped" ? "stopped" : "complete"} statusLabel={thumbnail ? "" : label} onRegenerate={thumbnail ? undefined : () => dispatch("start")} feedback={feedback} onFeedback={thumbnail ? undefined : setFeedback} /></div>}>
+  return <AIWorkspace thumbnail={thumbnail} preview={<div ref={root} className="ai-stream-demo"><StreamingMessage appearance={appearance} content={content} format={format} status={stream.mode === "streaming" ? "streaming" : stream.mode === "stopped" ? "stopped" : "complete"} statusLabel={thumbnail ? "" : label} onRegenerate={thumbnail ? undefined : () => dispatch("start")} feedback={feedback} onFeedback={thumbnail ? undefined : setFeedback} /></div>}>
     <ShaderSelect label="Message format" value={format} options={["markdown", "plain"]} onChange={setFormat} />
     <DemoButton onClick={() => dispatch("start")} disabled={stream.mode === "streaming"}>Start response</DemoButton>
     <DemoButton onClick={() => dispatch("stop")} disabled={stream.mode !== "streaming"}>Stop response</DemoButton>
@@ -109,7 +109,7 @@ function ComposerDemo({ appearance, thumbnail = false }: DemoProps) {
 }
 
 function ToolCallDemo({ appearance, thumbnail = false }: DemoProps) {
-  const [status, setStatus] = useState<ToolCallStatus>("success"), [open, setOpen] = useState(!thumbnail);
+  const [status, setStatus] = useState<ToolCallStatus>("success"), [open, setOpen] = useState(false);
   return <AIWorkspace thumbnail={thumbnail} preview={<ToolCallCard appearance={appearance} name="Search component files" status={status} summary={status === "success" ? "Found three matching files" : "Look for theme definitions"} input={{ query: "theme tokens", directory: "styles" }} output={status === "success" ? { files: ["tokens.css", "appearances.css", "library-base.css"] } : undefined} durationMs={status === "success" ? 1240 : undefined} open={open} onOpenChange={setOpen} error={status === "error" ? "The source is unavailable. Try the example again." : undefined} actions={status === "error" ? <button className="ai-text-button" onClick={() => setStatus("running")}>Retry search</button> : undefined} />}>
     <ShaderSelect label="Tool state" value={status} options={["pending", "running", "success", "error"]} onChange={setStatus} />
     <ShaderCheck label="Show tool details" value={open} onChange={setOpen} />
@@ -125,7 +125,7 @@ function ThinkingDemo({ appearance, thumbnail = false }: DemoProps) {
 }
 
 function ReasoningDemo({ appearance, thumbnail = false }: DemoProps) {
-  const [status, setStatus] = useState<"running" | "complete" | "error">(thumbnail ? "complete" : "running"), [open, setOpen] = useState(true);
+  const [status, setStatus] = useState<"running" | "complete" | "error">(thumbnail ? "complete" : "running"), [open, setOpen] = useState(false);
   const steps: ReasoningStep[] = sampleSteps.map((step, index) => ({ ...step, status: status === "complete" ? "complete" : status === "error" && index === 1 ? "error" : index === 0 ? "complete" : index === 1 ? "running" : "pending" }));
   return <AIWorkspace thumbnail={thumbnail} preview={<ReasoningTrace appearance={appearance} steps={steps} status={status} label="Reviewing the component" summary="Component review complete" open={open} onOpenChange={setOpen} />}>
     <ShaderSelect label="Trace state" value={status} options={["running", "complete", "error"]} onChange={setStatus} />
@@ -138,7 +138,7 @@ function ImageDemo({ appearance, thumbnail = false }: DemoProps) {
   const [status, setStatus] = useState<ImageGenerationStatus>(thumbnail ? "complete" : "generating"), [progress, setProgress] = useState(.56), [photo, setPhoto] = useState(0);
   const image = KEEPSAKE_PHOTOS[photo];
   const download = () => { const link = document.createElement("a"); link.href = image.src; link.download = `weakui-example-${image.id}.jpg`; link.click(); };
-  return <AIWorkspace thumbnail={thumbnail} preview={<ImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Landscape study" prompt="Licensed sample photo used to demonstrate image states." status={status} progress={progress} onCancel={thumbnail ? undefined : () => setStatus("cancelled")} onRegenerate={thumbnail ? undefined : () => { setStatus("generating"); setProgress(0); setPhoto(current => (current + 1) % 3); }} onDownload={thumbnail ? undefined : download} />}>
+  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div className="ai-image-thread"><StreamingMessage role="user" content="A landscape study at dusk." appearance={appearance} actions={false} /><ImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Landscape study" aspectRatio="2 / 3" status={status} progress={progress} onCancel={thumbnail ? undefined : () => setStatus("cancelled")} onRegenerate={thumbnail ? undefined : () => { setStatus("generating"); setProgress(0); setPhoto(current => (current + 1) % 3); }} onDownload={thumbnail ? undefined : download} /></div>}>
     <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error", "cancelled"]} onChange={setStatus} />
     <ShaderRange label="Generation progress" value={progress} onChange={setProgress} />
     <DemoButton onClick={() => { setStatus("complete"); setProgress(1); }}>Show completed image</DemoButton>
@@ -158,8 +158,9 @@ function PlanDemo({ appearance, thumbnail = false }: DemoProps) {
 
 const initialMessages: AIChatMessage[] = [{ id: "question", role: "user", content: "Help me review a component." }, { id: "answer", role: "assistant", content: "Start with its public API, then check the layout and keyboard controls." }];
 export function AIChatDemo({ appearance, thumbnail = false }: DemoProps) {
-  const [draft, setDraft] = useState(""), [messages, setMessages] = useState(initialMessages), [submitting, setSubmitting] = useState(false), sequence = useRef(0);
-  const preview = <AIChat appearance={appearance} title="Workspace assistant" subtitle="Local example conversation" messages={messages} value={draft} onValueChange={setDraft} onSubmit={text => { setMessages(current => [...current, { id: `message-${++sequence.current}`, role: "user", content: text }]); setDraft(""); setSubmitting(true); }} submitting={submitting} onStop={() => setSubmitting(false)} composerProps={{ models }} />;
+  const [draft, setDraft] = useState(""), [messages, setMessages] = useState<AIChatMessage[]>(thumbnail ? initialMessages : []), [submitting, setSubmitting] = useState(false), sequence = useRef(0);
+  const reset = () => { setMessages([]); setDraft(""); setSubmitting(false); };
+  const preview = <AIChat appearance={appearance} title="New chat" subtitle="Local example conversation" headerActions={<button className="ai-icon-button" type="button" aria-label="Start new conversation" title="Start new conversation" onClick={reset}><AIIcon name="refresh" /></button>} messages={messages} value={draft} onValueChange={setDraft} onSubmit={text => { setMessages(current => [...current, { id: `message-${++sequence.current}`, role: "user", content: text }]); setDraft(""); setSubmitting(true); }} submitting={submitting} onStop={() => setSubmitting(false)} composerProps={{ models, placeholder: "What would you like to build?" }} />;
   return <AIWorkspace thumbnail={thumbnail} className="ai-conversation-demo" preview={preview}>
     <ShaderCheck label="Response in progress" value={submitting} onChange={setSubmitting} />
     <DemoButton onClick={() => { setMessages(current => [...current, { id: `example-${++sequence.current}`, role: "assistant", content: response }]); setSubmitting(false); }}>Add example reply</DemoButton>
@@ -192,7 +193,7 @@ function ApprovalDemo({ appearance, thumbnail = false }: DemoProps) {
 
 function OrbDemo({ appearance, thumbnail = false }: DemoProps) {
   const [open, setOpen] = useState(false), [paused, setPaused] = useState(false), [teaser, setTeaser] = useState(true), [draft, setDraft] = useState(""), [messages, setMessages] = useState(initialMessages);
-  return <AIWorkspace thumbnail={thumbnail} className="ai-orb-demo" preview={<div className="ai-orb-demo-stage"><ChatOrb appearance={appearance} title="Workspace helper" label="Open chat" teaser={teaser ? "Need a hand?" : undefined} open={open} onOpenChange={setOpen} paused={paused || thumbnail}><AIChat appearance={appearance} title="Workspace helper" subtitle="Local example conversation" messages={messages} value={draft} onValueChange={setDraft} onSubmit={text => { setMessages(current => [...current, { id: String(current.length), role: "user", content: text }]); setDraft(""); }} /></ChatOrb></div>}>
+  return <AIWorkspace thumbnail={thumbnail} className="ai-orb-demo" preview={<div className="ai-orb-demo-stage"><ChatOrb appearance={appearance} title="Workspace helper" label="Open chat" teaser={teaser ? "Need a hand?" : undefined} open={open} onOpenChange={setOpen} paused={paused || thumbnail}><AIChat appearance={appearance} title="" messages={messages} value={draft} onValueChange={setDraft} onSubmit={text => { setMessages(current => [...current, { id: String(current.length), role: "user", content: text }]); setDraft(""); }} /></ChatOrb></div>}>
     <ShaderCheck label="Open chat panel" value={open} onChange={setOpen} /><ShaderCheck label="Show teaser" value={teaser} onChange={setTeaser} /><ShaderCheck label="Pause orb motion" value={paused} onChange={setPaused} />
     <DemoNote>The eye-bearing launcher opens a real chat panel. This example keeps messages in the browser.</DemoNote>
   </AIWorkspace>;
@@ -201,7 +202,7 @@ function OrbDemo({ appearance, thumbnail = false }: DemoProps) {
 function PixelImageDemo({ appearance, thumbnail = false }: DemoProps) {
   const [status, setStatus] = useState<"idle" | "generating" | "complete" | "error">("generating"), [progress, setProgress] = useState(.65), [columns, setColumns] = useState(20);
   const image = KEEPSAKE_PHOTOS[4];
-  return <AIWorkspace thumbnail={thumbnail} preview={<PixelImageGeneration appearance={appearance} src={image.src} alt={image.alt} label="Forest study" status={status} progress={progress} columns={columns} paused={thumbnail} onRetry={thumbnail ? undefined : () => { setStatus("generating"); setProgress(0); }} />}>
+  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div className="ai-image-thread"><StreamingMessage role="user" content="A forest study in soft afternoon light." appearance={appearance} actions={false} /><PixelImageGeneration appearance={appearance} src={image.src} alt={image.alt} label="Forest study" aspectRatio="2 / 3" status={status} progress={progress} columns={columns} paused={thumbnail} onRetry={thumbnail ? undefined : () => { setStatus("generating"); setProgress(0); }} /></div>}>
     <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error"]} onChange={setStatus} />
     <ShaderRange label="Reveal progress" value={progress} onChange={setProgress} />
     <ShaderRange label="Pixel columns" value={columns} min={8} max={40} step={1} onChange={setColumns} />

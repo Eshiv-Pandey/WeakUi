@@ -24,6 +24,11 @@
 .workspace-view .avatar-workbench > .ui-tabs > .ui-tabs-content { padding: 0; }
 .workspace-view .creative-workbench > .creative-demo-preview > :is(.grain-gradient, .anime-fire, .shader-canvas, .flowing-water):not([data-fullscreen]) { width: 100%; height: var(--workbench-height) !important; max-height: none; border-radius: 0; }
 .workspace-view .creative-workbench:has(.grain-gradient, .anime-fire, .shader-canvas, .flowing-water) > .creative-demo-preview { padding: 0; }
+/* Background and trail effects fill the same stage as the atmospheric canvases. */
+.workspace-view .creative-demo-preview:has(> :is(.dither-flow, .trail-hero)) { padding: 0; }
+.workspace-view .creative-demo-preview > :is(.dither-flow, .trail-hero) { flex: 1; width: 100%; max-width: none; height: var(--workbench-height); min-height: var(--workbench-height); border-radius: 0; }
+.workspace-view .trail-hero { padding: 32px 24px 88px; }
+.workspace-view .trail-hero-show { bottom: 84px; }
 /* Interactive fields own the stage. Their controls float clear of the view dock. */
 .workspace-view .creative-demo-preview:has(> :is(.bloom-trail, .draggable-cards, .bubble-wrap, .photo-garland)) { padding: 0; }
 .workspace-view .creative-demo-preview > :is(.bloom-trail, .draggable-cards, .bubble-wrap, .photo-garland) { position: relative; display: flex; flex-direction: column; width: 100%; max-width: none; height: var(--workbench-height); border-radius: 0; }

@@ -1,5 +1,13 @@
 # WeakUi status
 
+## Full-canvas effects and AI conversation correction
+
+24 November 2026: DitherFlow replaces DitherCta in public discovery as a background-only component, with no built-in heading, prose or actions. DitherFlow and TrailHero fill the preview stage. The compatible DitherCta landing composition and saved installation URLs retain the original API. MossText gains Leaf Wreath-inspired pointer repulsion and flower bloom, with fixed letters and no idle frame loop.
+
+AI/chat previews now follow the original reference proportions more closely: a compact conversation with one header and integrated composer, clear local request activity, quieter disclosures, portrait image states and better response/diff actions. ThinkingIndicator and AgentMap remain available.
+
+Final correction build `tYgE1xasXtTXRyCLbDujs` passes full TypeScript, lint, copy, exact-build source-trace and bundle checks. Affected downloadable examples compile and bundle in all five appearances. The initial desktop/mobile and six tablet observations show no page errors, pending previews, broken visible images or horizontal overflow. Final desktop/mobile confirmation verifies full-canvas effects, visible Moss foliage interaction, light and dark chat, and separated InlineDiff replacement runs. Keyboard checks cover pause, reduced motion, photograph placement, view tabs, chat submission/reset and Orb Escape. Saved DitherCta links, registry and ZIP installations preserve the original API. Independent review has no remaining blocking issue.
+
 ## Reference effects and library refinement
 
 24 November 2026: The 134-entry catalogue adds TrailHero, DitherCta and a single botanical MossText style. MaskedHeading now offers photographic letters with no supporting copy inside its preview. The new landing uses the blue dither effect and leads with the React component offering; the forest remains at `/scenic` and the earlier landing at `/classic`.

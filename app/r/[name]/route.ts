@@ -1,5 +1,5 @@
 import { isAppearance } from "../../../components/ui/appearance";
-import { findComponent } from "../../../lib/components";
+import { findComponentSource } from "../../../lib/component-source-definition";
 import { componentRegistryItem } from "../../../lib/component-registry";
 import { findBlock } from "../../../lib/blocks";
 import { blockRegistryItem } from "../../../lib/block-source";
@@ -25,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
     }
     catch { return Response.json({ error: "Registry item unavailable" }, { status: 500, headers: { "Cache-Control": "no-store" } }); }
   }
-  const component = findComponent(name.replace(/\.json$/, ""));
+  const component = findComponentSource(name.replace(/\.json$/, ""));
   if (!component) return Response.json({ error: "Component not found" }, { status: 404 });
   const style = new URL(request.url).searchParams.get("style") ?? "polished";
   if (!isAppearance(style)) return Response.json({ error: "Unknown appearance" }, { status: 400 });

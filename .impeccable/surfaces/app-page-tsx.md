@@ -2,7 +2,7 @@
 version: 1
 slug: "app-page-tsx"
 primary_target: "app/page.tsx"
-related_targets: ["components/ui/dither-cta.tsx", "components/ui/masked-heading.tsx", "components/ui/trail-hero.tsx", "components/ui/moss-text.tsx", "styles/effect-landing.css", "styles/dither-cta.css", "styles/masked-heading.css", "styles/trail-hero.css", "styles/moss-text.css", "lib/hero-effect-components.ts", "app/scenic/page.tsx"]
+related_targets: ["components/ui/dither-cta.tsx", "components/ui/dither-flow.tsx", "components/ui/masked-heading.tsx", "components/ui/trail-hero.tsx", "components/ui/moss-text.tsx", "styles/effect-landing.css", "styles/dither-cta.css", "styles/masked-heading.css", "styles/trail-hero.css", "styles/moss-text.css", "lib/hero-effect-components.ts", "app/scenic/page.tsx"]
 mode: "Persuade"
 ---
 
@@ -53,3 +53,7 @@ Shared primitive tokens, Geist body type, the orange pixel logo and Polished, Pi
 Source documentation was refreshed on November 24, 2026. Available current captures include `output/playwright/landing-desktop.png`, `output/playwright/landing-mobile.png`, `output/playwright/moss-standalone/desktop.png` and `output/playwright/moss-standalone/mobile.png`. Their availability is not a completed finish verdict.
 
 Production build `-MjQu6bQvWTMGpRW7b6Hb`, full TypeScript, lint, copy, exact-build source-trace and bundle checks pass. The 28 desktop/mobile visual observations and final confirmation captures contain no page errors, pending previews, broken visible images or horizontal overflow. Native form validation, complete static masked thumbnails, lazy loading and theme-ink progress are confirmed. Independent review scored all three identified fixes resolved; its rebuild and recapture conditions are now met. These checks do not measure physical-device performance or certify complete WCAG compliance. The historical forest receipts now live in the scenic brief and retain their original named scopes.
+
+24 November correction: the public background is now DitherFlow, with no built-in CTA content and a full-canvas library preview. The landing retains its semantic heading and destinations through the compatible DitherCta composition over that same renderer. Saved registry and ZIP installations preserve the original DitherCta API.
+
+Final correction build `tYgE1xasXtTXRyCLbDujs` passes full TypeScript, lint, copy, exact-build source-trace and bundle checks. Affected downloadable examples compile and bundle in all five appearances. The initial desktop/mobile and six tablet observations show no page errors, pending previews, broken visible images or horizontal overflow. Final desktop/mobile confirmation verifies full-canvas effects, visible Moss foliage interaction, light and dark chat, and separated InlineDiff replacement runs. Keyboard checks cover pause, reduced motion, photograph placement, view tabs, chat submission/reset and Orb Escape. Saved DitherCta links, registry and ZIP installations preserve the original API. Independent review has no remaining blocking issue.

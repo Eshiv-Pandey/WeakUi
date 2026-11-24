@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { uiClass, type AppearanceProps } from "./appearance";
 import { StreamingMessage, type StreamingMessageProps } from "./streaming-message";
 import { AIPromptComposer, type AIPromptComposerProps } from "./ai-prompt-composer";
+import { AIIcon } from "./ai-shared";
+import { ThinkingIndicator } from "./thinking-indicator";
 import "../../styles/ai-suite.css";
 
 export type AIChatMessage = StreamingMessageProps & { id: string };
@@ -17,11 +19,13 @@ export type AIChatProps = AppearanceProps & {
 /** Conversation transport and history stay with the application. */
 export function AIChat({ title = "Workspace assistant", subtitle, messages, value, onValueChange, onSubmit, submitting = false, onStop, emptyState, headerActions, composerProps, appearance = "polished", className }: AIChatProps) {
   const id = useId(), log = useRef<HTMLDivElement>(null), following = useRef(true), last = messages.at(-1);
-  useEffect(() => { if (following.current && log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages.length, last?.content]);
-  return <section className={uiClass("ai-surface ai-chat", className)} data-appearance={appearance} aria-labelledby={`${id}-title`}>
-    <header className="ai-chat-header"><div><h3 id={`${id}-title`}>{title}</h3>{subtitle && <p>{subtitle}</p>}</div>{headerActions}</header>
+  useEffect(() => { if (following.current && log.current) log.current.scrollTop = log.current.scrollHeight; }, [messages.length, last?.content, submitting]);
+  const hasHeader = Boolean(title || subtitle || headerActions);
+  return <section className={uiClass("ai-surface ai-chat", className)} data-appearance={appearance} aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : "Chat conversation"}>
+    {hasHeader && <header className="ai-chat-header"><div>{title && <h3 id={`${id}-title`}>{title}</h3>}{subtitle && <p>{subtitle}</p>}</div>{headerActions}</header>}
     <div ref={log} className="ai-chat-history" role="region" aria-label="Conversation" tabIndex={0} onScroll={event => { const node = event.currentTarget; following.current = node.scrollHeight - node.clientHeight - node.scrollTop < 60; }}>
-      {messages.length ? messages.map(({ id: messageId, ...message }) => <StreamingMessage key={messageId} {...message} appearance={message.appearance ?? appearance} />) : <div className="ai-chat-empty">{emptyState ?? <><strong>What would you like to work on?</strong><p>Write a message to begin.</p></>}</div>}
+      {messages.length ? messages.map(({ id: messageId, ...message }) => <StreamingMessage key={messageId} {...message} appearance={message.appearance ?? appearance} />) : <div className="ai-chat-empty">{emptyState ?? <><span className="ai-chat-empty-icon" aria-hidden="true"><AIIcon name="chat" size={24} /></span><strong>What would you like to work on?</strong><p>Write a message to begin.</p></>}</div>}
+      {submitting && last?.role === "user" && <div className="ai-chat-activity"><ThinkingIndicator appearance={appearance} label="Preparing the response" /></div>}
     </div>
     <div className="ai-chat-composer"><AIPromptComposer {...composerProps} appearance={appearance} value={value} onValueChange={onValueChange} onSubmit={onSubmit} submitting={submitting} onStop={onStop} /></div>
   </section>;

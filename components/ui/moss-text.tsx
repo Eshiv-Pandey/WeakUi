@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { AppearanceProps } from "./appearance";
+import { useMotionActivity, type MotionStatus } from "./use-motion-activity";
 import "../../styles/moss-text.css";
 
 export type MossTextProps = AppearanceProps & {
@@ -11,6 +12,8 @@ export type MossTextProps = AppearanceProps & {
   /** Botanical coverage, from 0 (plain lettering) through 2. */
   density?: number;
   seed?: string | number;
+  /** Freeze botanical hover motion. Text and foliage remain visible. */
+  paused?: boolean;
   style?: CSSProperties;
 };
 
@@ -37,9 +40,9 @@ function leaf(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number
   ctx.restore();
 }
 
-function daisy(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, random: () => number) {
-  const petals = 9 + Math.floor(random() * 5), phase = random() * Math.PI;
-  const color = ["#fbf8e9", "#f6e9b5", "#edc4cf"][Math.floor(random() * 3)];
+type Flower = { radius: number; petals: number; phase: number; color: string };
+function daisy(ctx: CanvasRenderingContext2D, x: number, y: number, flower: Flower, bloom: number) {
+  const { petals, phase, color } = flower, radius = flower.radius * bloom;
   ctx.fillStyle = color;
   for (let i = 0; i < petals; i++) {
     const angle = phase + i * Math.PI * 2 / petals;
@@ -54,6 +57,9 @@ function daisy(ctx: CanvasRenderingContext2D, x: number, y: number, radius: numb
 }
 
 type GlyphLine = { text: string; x: number; y: number };
+type PointerField = { x: number; y: number; strength: number };
+type Plant = { x: number; y: number; angle: number; length: number; colors: string[]; flower?: Flower };
+type Garden = { render: (pointer: PointerField) => void };
 function glyphLines(label: HTMLSpanElement, root: DOMRect): GlyphLine[] {
   const node = label.firstChild;
   if (!node || node.nodeType !== Node.TEXT_NODE) return [];
@@ -74,7 +80,7 @@ function glyphLines(label: HTMLSpanElement, root: DOMRect): GlyphLine[] {
 }
 
 /** Original foliage is rooted in the rasterized serif glyphs, including their counters and line breaks. */
-function paint(canvas: HTMLCanvasElement, label: HTMLSpanElement, size: number, density: number, seed: string) {
+function paint(canvas: HTMLCanvasElement, label: HTMLSpanElement, size: number, density: number, seed: string): Garden | undefined {
   const element = canvas.parentElement!;
   const rect = element.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
@@ -101,6 +107,10 @@ function paint(canvas: HTMLCanvasElement, label: HTMLSpanElement, size: number, 
     ctx.fillText(line.text, line.x, line.y + ascent);
     ink.fillText(line.text, line.x, line.y + ascent);
   }
+  const lettering = doc.createElement("canvas"), letteringContext = lettering.getContext("2d");
+  if (!letteringContext) return;
+  lettering.width = canvas.width; lettering.height = canvas.height;
+  letteringContext.drawImage(canvas, 0, 0);
   const data = ink.getImageData(0, 0, mask.width, mask.height).data;
   const alpha = (x: number, y: number) => x < 0 || y < 0 || x >= mask.width || y >= mask.height ? 0 : data[(y * mask.width + x) * 4 + 3];
   const candidates: { x: number; y: number; angle: number }[] = [];
@@ -117,23 +127,48 @@ function paint(canvas: HTMLCanvasElement, label: HTMLSpanElement, size: number, 
   const letters = [...(label.textContent || "")].filter(character => /\S/.test(character)).length;
   const count = Math.min(candidates.length, 360, Math.round(density * (inkArea / Math.max(1, pixels * 1.2) + letters * 5)));
   const leaves = ["#a3b980", "#788e5d", "#8ea473", "#b1c394", "#8e8da9", "#a5a1b4", "#9c8169", "#b0947e"];
+  const plants: Plant[] = [];
   for (let i = 0; i < count; i++) {
     const chosen = i + Math.floor(random() * (candidates.length - i));
     [candidates[i], candidates[chosen]] = [candidates[chosen], candidates[i]];
     const point = candidates[i], angle = (Number.isFinite(point.angle) ? point.angle : random() * Math.PI * 2) + (random() - .5) * 1.6;
-    const length = pixels * (.045 + random() * .04), endX = point.x + Math.cos(angle) * length, endY = point.y + Math.sin(angle) * length;
-    ctx.strokeStyle = "#6d7952"; ctx.lineWidth = Math.max(.6, pixels * .005);
-    ctx.beginPath(); ctx.moveTo(point.x, point.y); ctx.quadraticCurveTo(point.x + Math.cos(angle - .4) * length * .7, point.y + Math.sin(angle - .4) * length * .7, endX, endY); ctx.stroke();
-    leaf(ctx, point.x, point.y, angle - .65, length, leaves[Math.floor(random() * leaves.length)]);
-    leaf(ctx, point.x + Math.cos(angle) * length * .45, point.y + Math.sin(angle) * length * .45, angle + .9, length * .9, leaves[Math.floor(random() * leaves.length)]);
-    if (random() < .45) leaf(ctx, endX, endY, angle - .4, length * .7, leaves[Math.floor(random() * leaves.length)]);
-    if (random() < .28) daisy(ctx, endX, endY, pixels * (.026 + random() * .018), random);
+    const length = pixels * (.045 + random() * .04);
+    const colors = [leaves[Math.floor(random() * leaves.length)], leaves[Math.floor(random() * leaves.length)]];
+    if (random() < .45) colors.push(leaves[Math.floor(random() * leaves.length)]);
+    const flower = random() < .28 ? { radius: pixels * (.026 + random() * .018), petals: 9 + Math.floor(random() * 5), phase: random() * Math.PI, color: ["#fbf8e9", "#f6e9b5", "#edc4cf"][Math.floor(random() * 3)] } : undefined;
+    plants.push({ x: point.x, y: point.y, angle, length, colors, flower });
   }
+  // Glyph ink and seeded plant geometry are built once, never on pointer frames.
+  const render = (pointer: PointerField) => {
+    ctx.clearRect(0, 0, box.width, box.height);
+    ctx.drawImage(lettering, 0, 0, lettering.width, lettering.height, 0, 0, box.width, box.height);
+    const radius = Math.max(36, pixels * .48);
+    for (const plant of plants) {
+      const dx = plant.x - pointer.x, dy = plant.y - pointer.y, distance = Math.hypot(dx, dy);
+      const influence = pointer.strength * Math.exp(-(distance * distance) / (radius * radius));
+      // The stem stays rooted in its glyph while its leaves lean away from the pointer.
+      const bend = (Math.cos(plant.angle) * dy - Math.sin(plant.angle) * dx) / Math.max(1, distance) * influence * .65;
+      const angle = plant.angle + bend, length = plant.length;
+      const endX = plant.x + Math.cos(angle) * length, endY = plant.y + Math.sin(angle) * length;
+      ctx.strokeStyle = "#6d7952"; ctx.lineWidth = Math.max(.6, pixels * .005);
+      ctx.beginPath(); ctx.moveTo(plant.x, plant.y); ctx.quadraticCurveTo(plant.x + Math.cos(angle - .4) * length * .7, plant.y + Math.sin(angle - .4) * length * .7, endX, endY); ctx.stroke();
+      leaf(ctx, plant.x, plant.y, angle - .65, length, plant.colors[0]);
+      leaf(ctx, plant.x + Math.cos(angle) * length * .45, plant.y + Math.sin(angle) * length * .45, angle + .9, length * .9, plant.colors[1]);
+      if (plant.colors[2]) leaf(ctx, endX, endY, angle - .4, length * .7, plant.colors[2]);
+      if (plant.flower) daisy(ctx, endX, endY, plant.flower, 1 + influence * .18);
+    }
+  };
+  render({ x: 0, y: 0, strength: 0 });
   element.dataset.renderer = "canvas";
+  return { render };
 }
 
-export function MossText({ text = "Bloom", size = 160, density = 1, seed = "weakui:moss", appearance = "polished", className, style }: MossTextProps) {
+export function MossText({ text = "Bloom", size = 160, density = 1, seed = "weakui:moss", paused = false, appearance = "polished", className, style }: MossTextProps) {
   const root = useRef<HTMLDivElement>(null), label = useRef<HTMLSpanElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const garden = useRef<Garden | undefined>(undefined);
+  const pointer = useRef({ x: 0, y: 0, targetX: 0, targetY: 0, strength: 0, target: 0, time: 0, lastDraw: 0 });
+  const status = useRef<MotionStatus>("paused");
+  const [moving, setMoving] = useState(false);
   const fontSize = bounds(size, 160, 24, 360), coverage = bounds(density, 1, 0, 2);
   const fitCharacters = Math.max(1, ...text.split("\n").map(line => [...line].length)) * .48;
   useEffect(() => {
@@ -144,7 +179,11 @@ export function MossText({ text = "Bloom", size = 160, density = 1, seed = "weak
     const schedule = () => {
       if (stopped || !ready) return;
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => { if (!stopped) paint(surface, words, fontSize, coverage, String(seed)); });
+      frame = requestAnimationFrame(() => {
+        if (stopped) return;
+        garden.current = paint(surface, words, fontSize, coverage, String(seed));
+        if (pointer.current.strength > 0) garden.current?.render(pointer.current);
+      });
     };
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     observer?.observe(element);
@@ -154,12 +193,46 @@ export function MossText({ text = "Bloom", size = 160, density = 1, seed = "weak
     else schedule();
     return () => {
       stopped = true; cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener("resize", schedule);
+      garden.current = undefined;
       const ctx = surface.getContext("2d");
       if (ctx) { ctx.resetTransform(); ctx.clearRect(0, 0, surface.width, surface.height); }
       element.dataset.renderer = "text";
     };
   }, [text, fontSize, coverage, seed]);
-  return <div ref={root} className={["moss-text", className].filter(Boolean).join(" ")} data-appearance={appearance} data-renderer="text" style={{ "--moss-size": `${fontSize}px`, "--moss-fit-characters": fitCharacters, ...style } as CSSProperties}>
+  useMotionActivity(root, {
+    paused: paused || !moving,
+    publishClock: false,
+    onStatus: next => {
+      status.current = next;
+      if (next === "reduced") {
+        pointer.current.strength = pointer.current.target = 0;
+        garden.current?.render(pointer.current);
+      }
+    },
+    onFrame: ({ delta }) => {
+      const field = pointer.current;
+      if (!field.target && field.strength === 0) { setMoving(false); return; }
+      field.time += delta;
+      const follow = 1 - Math.exp(-delta / 75);
+      field.x += (field.targetX - field.x) * follow; field.y += (field.targetY - field.y) * follow;
+      field.strength += (field.target - field.strength) * (1 - Math.exp(-delta / 130));
+      const settled = Math.abs(field.target - field.strength) < .002 && Math.hypot(field.targetX - field.x, field.targetY - field.y) < .1;
+      if (settled) field.strength = field.target;
+      if (field.time - field.lastDraw < 1000 / 30 && field.strength !== 0) return;
+      field.lastDraw = field.time;
+      garden.current?.render(field);
+      if (settled) setMoving(false);
+    },
+  });
+  return <div ref={root} className={["moss-text", className].filter(Boolean).join(" ")} data-appearance={appearance} data-renderer="text" data-paused={paused} style={{ "--moss-size": `${fontSize}px`, "--moss-fit-characters": fitCharacters, ...style } as CSSProperties} onPointerMove={event => {
+    if (paused || status.current === "reduced" || event.pointerType === "touch") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const field = pointer.current;
+    field.targetX = event.clientX - box.left; field.targetY = event.clientY - box.top;
+    if (field.strength === 0) { field.x = field.targetX; field.y = field.targetY; }
+    field.target = 1;
+    setMoving(true);
+  }} onPointerLeave={() => { pointer.current.target = 0; if (pointer.current.strength > 0) setMoving(true); }} onPointerCancel={() => { pointer.current.target = 0; if (pointer.current.strength > 0) setMoving(true); }}>
     <span ref={label} className="moss-text-label">{text}</span><canvas ref={canvas} className="moss-text-canvas" aria-hidden="true" />
   </div>;
 }

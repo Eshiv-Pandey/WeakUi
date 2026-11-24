@@ -1,5 +1,5 @@
 .ai-demo { width: 100%; min-width: 0; }
-.ai-demo-live { width: 100%; max-width: 610px; min-width: 0; margin-inline: auto; }
+.ai-demo-live { width: 100%; max-width: 576px; min-width: 0; margin-inline: auto; }
 .ai-demo-thumbnail { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; padding: 12px; }
 .ai-demo-thumbnail > * { width: 100%; min-width: 0; }
 .ai-demo-thumbnail .ai-message-actions, .ai-demo-thumbnail .ai-message-footer { display: none; }
@@ -13,10 +13,16 @@
 .ai-stream-demo > .streaming-message + .streaming-message { margin-top: 24px; }
 .ai-demo-feedback { margin: 12px 4px 0; color: var(--muted); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .ai-thinking-preview { display: flex; align-items: center; justify-content: center; min-height: 180px; }
-.ai-orb-demo-stage { display: flex; align-items: flex-end; justify-content: flex-end; min-height: 540px; padding: 16px; }
+.ai-orb-demo-stage { display: flex; align-items: center; justify-content: center; min-height: 260px; padding: 16px; }
 .ai-demo-thumbnail .ai-orb-demo-stage { align-items: center; justify-content: center; min-height: 220px; padding: 0; }
 .ai-demo .creative-demo-preview { padding: clamp(18px, 3vw, 32px); }
-.ai-conversation-demo .ai-demo-live { max-width: 630px; }
+.ai-conversation-demo .ai-demo-live { max-width: 448px; }
+.ai-image-thread { display: grid; gap: 18px; width: 100%; }
+.ai-image-thread > :is(.image-generation, .pixel-image-generation) { max-width: 280px; }
+.ai-image-thread > .streaming-message { justify-self: end; font-size: 12px; }
+.ai-demo-thumbnail .ai-image-thread > .streaming-message { display: none; }
+.ai-demo-thumbnail .ai-image-thread > :is(.image-generation, .pixel-image-generation) { max-width: 150px; margin-inline: auto; }
+.ai-demo-thumbnail .ai-image-thread :is(figcaption, footer) { display: none; }
 .agent-map-conversation { display: grid; gap: 14px; width: 100%; max-width: 720px; margin-inline: auto; font-size: 14px; line-height: 1.65; }
 .agent-map-conversation > p { margin: 0; }
 .detail-demo.demo-navbar > .detail-demo-content, .detail-demo.demo-sidebar > .detail-demo-content { width: 100%; max-width: 900px; }
@@ -24,6 +30,6 @@
   .ai-demo .creative-demo-preview { padding: 14px; }
   .ai-demo-live { max-width: 100%; }
   .ai-demo .ai-chat { height: 480px; }
-  .ai-orb-demo-stage { min-height: 510px; padding: 6px; }
+  .ai-orb-demo-stage { min-height: 220px; padding: 6px; }
   .ai-stream-demo > .streaming-message + .streaming-message { margin-top: 16px; }
 }

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ChatOrb } from "../components/ui/chat-orb";
+import { AIChat } from "../components/ui/ai-chat";
 import { PixelImageGeneration } from "../components/ui/pixel-image-generation";
 import { aiTestBrowser } from "./ai-browser";
 
@@ -11,6 +12,17 @@ beforeEach(() => { browser = aiTestBrowser(); });
 afterEach(() => { cleanup(); browser.restore(); vi.restoreAllMocks(); });
 
 describe("ChatOrb", () => {
+  it("composes a chat without duplicating the panel heading or losing its accessible name", async () => {
+    const user = userEvent.setup(), submit = vi.fn();
+    render(<ChatOrb title="Project helper"><AIChat title="" messages={[]} value="A draft" onValueChange={vi.fn()} onSubmit={submit} /></ChatOrb>);
+    await user.click(screen.getByRole("button", { name: "Open chat" }));
+    expect(screen.getAllByRole("heading", { name: "Project helper" })).toHaveLength(1);
+    expect(screen.getByRole("region", { name: "Chat conversation" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Message" })).toHaveFocus());
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" });
+    expect(submit).toHaveBeenCalledWith("A draft", undefined);
+  });
+
   it("opens the caller panel, focuses its composer, and restores the launcher on Escape", async () => {
     const user = userEvent.setup(), change = vi.fn();
     render(<ChatOrb title="Project helper" teaser="Need a hand?" onOpenChange={change}><textarea aria-label="Message" /><p>Caller conversation</p></ChatOrb>);

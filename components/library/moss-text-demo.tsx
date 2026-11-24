@@ -10,7 +10,7 @@ import "../../styles/moss-text-demo.css";
 
 export default function MossTextDemo({ appearance = "polished", thumbnail = false }: { appearance?: Appearance; thumbnail?: boolean }) {
   const [text, setText] = useState("stay curious"), [size, setSize] = useState(160), [density, setDensity] = useState(1), [seed, setSeed] = useState("garden-7");
-  if (thumbnail) return <div className="moss-text-thumbnail"><MossText text="Bloom" size={104} density={1} seed="garden-7" appearance={appearance} /></div>;
+  if (thumbnail) return <div className="moss-text-thumbnail"><MossText text="Bloom" size={104} density={1} seed="garden-7" appearance={appearance} paused /></div>;
   return <section className="moss-text-demo artwork-customizer" data-appearance={appearance} aria-label="Botanical text controls">
     <div className="artwork-customizer-preview moss-text-demo-preview"><MossText text={text} size={size} density={density} seed={seed} appearance={appearance} /></div>
     <WorkbenchInspector><div className="artwork-customizer-settings moss-text-demo-controls">
