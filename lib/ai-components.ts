@@ -132,7 +132,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
       prop("status / onApprove / onDeny / disabled", "pending | approved | denied / callbacks / boolean", "pending / Not set / false", "The application owns the authorization decision and resulting operation."),
       prop("approveLabel / denyLabel", "string", "Allow / Deny", "Clear action-specific decision labels."),
     ],
-    keyboard: "Tab reaches Deny and Allow. Decisions require explicit input; there is no approval timer. Outcome changes use a polite status receipt.",
+    keyboard: "Tab reaches Deny and Allow. The preview shows activity before the request. Approval and denial always require explicit input. Outcome changes use a polite status receipt.",
     usageImports: [stateImport], usageSetup: 'const [decision, setDecision] = useState<"pending" | "approved" | "denied">("pending");',
     usage: '<ApprovalCard title="Read the selected folder?" description="Inspect filenames and source files." risk="read" status={decision} onApprove={() => setDecision("approved")} onDeny={() => setDecision("denied")} />',
     file: "components/ui/approval-card.tsx", customizerPreview: true,

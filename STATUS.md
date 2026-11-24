@@ -1,5 +1,11 @@
 # WeakUi status
 
+## AI demo playback and controls
+
+25 November 2026: Image and pixel-image previews now advance from zero to complete automatically. Streaming starts on each page open. Approval shows request activity first, then a pending card after about 1.8 seconds, and always waits for a visitor decision. Tool/trace/plan examples now complete their local execution. Composer, chat and Orb submissions produce thinking followed by a fixed local streamed response. Replay and pause controls sit beside the scene; cancellation and retry work. Timelines retain active time across pause, hidden and offscreen states, stop after completion and stay disabled for catalogue thumbnails. Reduced motion resolves usable final states. Public provider, progress, history and approval APIs remain caller-owned.
+
+The duplicated model arrow and nested textarea focus frame are removed. Stream space and the approval slot keep their text/card positions stable while states change. Build `tABLwsSGlH1kHLKQ3FOlS`, full TypeScript, lint, copy, exact-build bundle/source-trace checks and 64 targeted cases pass. Twenty-four desktop/mobile demo observations have no page errors, broken images, horizontal overflow or playback controls overlapping the view dock. Thirteen runtime checks confirm replay, pause/resume, cancel/retry, explicit Allow/Deny, replayed approval waiting, streaming on open/reload, reduced motion and light theme. The model picker has one shared native-select arrow and its textarea retains only the outer focus frame.
+
 ## Full-canvas effects and AI conversation correction
 
 24 November 2026: DitherFlow replaces DitherCta in public discovery as a background-only component, with no built-in heading, prose or actions. DitherFlow and TrailHero fill the preview stage. The compatible DitherCta landing composition and saved installation URLs retain the original API. MossText gains Leaf Wreath-inspired pointer repulsion and flower bloom, with fixed letters and no idle frame loop.

@@ -33,7 +33,7 @@
 .ai-prompt-shell:focus-within { border-color: var(--muted); outline: 2px solid var(--focus); outline-offset: -2px; }
 .ai-prompt-shell[data-error="true"] { border-color: var(--error); }
 .ai-prompt-shell textarea { display: block; width: 100%; min-height: 42px; max-height: 192px; margin: 0; padding: 8px 10px; border: 0; background: transparent; color: inherit; resize: none; outline: none; caret-color: var(--ink); line-height: 24px; }
-.ai-prompt-shell textarea:focus-visible { outline: none; }
+.ai-prompt-shell textarea:focus-visible { outline: none; box-shadow: none; }
 .ai-prompt-shell textarea::placeholder { color: var(--muted); opacity: 1; }
 .ai-prompt-toolbar, .ai-prompt-tools, .ai-prompt-send-tools { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .ai-prompt-toolbar { justify-content: space-between; padding-top: 2px; }
@@ -41,7 +41,6 @@
 .ai-model-select { position: relative; display: inline-flex; align-items: center; max-width: 170px; }
 .ai-model-select select { width: 100%; min-height: 32px; padding: 4px 25px 4px 8px; border: 0; border-radius: var(--ai-control-radius); appearance: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color .16s ease; }
 .ai-model-select select:hover:not(:disabled) { background: var(--surface-soft); }
-.ai-model-select svg { position: absolute; inset-inline-end: 7px; pointer-events: none; color: var(--muted); }
 .ai-send-button { display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 34px; height: 34px; border: 0; border-radius: var(--ai-control-radius); background: var(--ink, #171717); color: var(--surface, #fff); transition: background-color .16s ease, opacity .16s ease; }
 .ai-send-button:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 84%, var(--surface)); }
 .ai-attachments { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 5px; margin: 0 0 5px; }
