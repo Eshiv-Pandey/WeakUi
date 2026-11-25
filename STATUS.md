@@ -1,5 +1,13 @@
 # WeakUi status
 
+## DitherFlow studies and connected driver gestures
+
+25 November 2026: DitherFlow offers six Color studies using the shared palette shelf: Blue hour, Ember, Sea glass, Rose quartz, Lilac and Monochrome. Background, Ink and Highlight remain individually editable, and custom studies can be named, saved on this device, restored and removed. Palette changes preserve the motion pause state.
+
+MiniDriver has a rounded thumbs-up silhouette, curved folded-finger seams and a glove-colored highlight. Gesture sleeves extend from the shoulders; shared shoulder and wrist pivots keep foreground hands attached while the sleeves remain behind the helmet. Torso, sleeves and hands share one breathing frame. Repeating a gesture resets both animation layers together.
+
+Build `ZJHLizvJQmDzmhXnSWgmj` passes full TypeScript, focused ESLint, copy, bundle and source-trace checks. Twenty focused tests pass, and the affected source batches compile and bundle 40 examples across all five appearances. Fifty-three desktop/mobile browser checks verify palettes, persistence, keyboard access, pause/resume, gesture replay and reduced motion with no runtime errors or horizontal overflow. Both gestures stay aligned across 994 real animation frames at 120px, 280px and 400px. Local verification artifacts are in `output/playwright/dither-driver/`.
+
 ## Chat motion and response icon feedback
 
 25 November 2026: Chat arrivals, streaming activity and agent plans have more state-driven motion. Blue trace and plan connectors fill as steps finish. Copy, regenerate, like and dislike work in chat, standalone messages and Orb replies. Selected thumbs fill with color; copy and regeneration use blue icons with transparent button backgrounds. Feedback resets for regenerated responses. The same Markdown renderer and reserved footer status width prevent text or controls from jumping at completion.

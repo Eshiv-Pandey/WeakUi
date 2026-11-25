@@ -38,7 +38,7 @@ export function MiniDriver({ size = 280, seed = "weakui:driver", config, colors,
     motion.current.gesture = gesture; motion.current.until = motion.current.clock + 2600;
     if (host.current) { host.current.dataset.gesture = gesture; host.current.dataset.staticGesture = String(isPaused); }
     // Replay just the gesture, preserving gaze, breathing and the SVG DOM.
-    host.current?.querySelector(gesture === "wave" ? ".mini-driver-arm-wave" : ".mini-driver-arm-thumb")?.getAnimations?.({ subtree: true }).forEach((animation) => { animation.currentTime = 0; });
+    host.current?.querySelectorAll(gesture === "wave" ? ".mini-driver-arm-wave" : ".mini-driver-arm-thumb").forEach(layer => layer.getAnimations?.({ subtree: true }).forEach(animation => { animation.currentTime = 0; }));
     setReaction((count) => count + 1);
     setAnnouncement(gesture === "wave" ? reaction % 2 ? "The little driver waves again." : "The little driver waves hello." : "The little driver gives a thumbs up.");
     if (gesture === "wave") onWave?.();

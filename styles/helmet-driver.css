@@ -17,24 +17,24 @@
 :is(.helmet, .mini-driver)[data-visor-open="false"] .helmet-interior-face { opacity: 0; }
 :is(.helmet, .mini-driver) .helmet-pupil { transform: translate(calc(var(--gaze-x, 0) * 3px), calc(var(--gaze-y, 0) * 2px)); }
 :is(.helmet, .mini-driver) .helmet-blink { transform: scaleY(var(--blink-scale, 1)); }
-.mini-driver :is(.mini-driver-torso, .mini-driver-foreground) { transform-box: view-box; transform-origin: 120px 228px; animation: mini-driver-breathe 3.8s ease-in-out infinite; }
+.mini-driver .mini-driver-upper-body { transform-box: view-box; transform-origin: 120px 228px; animation: mini-driver-breathe 3.8s ease-in-out infinite; }
 .mini-driver .mini-driver-head { transform-box: view-box; transform-origin: 120px 144px; animation: mini-driver-bob 3.8s ease-in-out infinite; }
-.mini-driver :is(.mini-driver-arm-wave, .mini-driver-arm-thumb) { transform-box: view-box; transform-origin: 160px 183px; }
-.mini-driver[data-gesture="wave"] .mini-driver-arm-wave { opacity: 1; animation: mini-driver-raise 280ms cubic-bezier(.16,1,.3,1) both; }
-.mini-driver .driver-hand-wave { transform-box: view-box; transform-origin: 211px 161px; }
-.mini-driver[data-gesture="wave"] .driver-hand-wave { animation: mini-driver-wave 1320ms 120ms ease-in-out both; }
-.mini-driver .driver-hand-thumb { transform-box: view-box; transform-origin: 213px 181px; }
-.mini-driver[data-gesture="thumbs-up"] .driver-hand-thumb { animation: mini-driver-thumb-settle 420ms 160ms cubic-bezier(.16,1,.3,1) both; }
+.mini-driver :is(.driver-wave-arm-motion, .driver-thumb-arm-motion, .driver-wave-hand-motion, .driver-thumb-hand-motion) { transform-box: view-box; transform-origin: 0px 0px; }
+.mini-driver[data-gesture="wave"] .mini-driver-arm-wave { opacity: 1; }
+.mini-driver[data-gesture="wave"] .driver-wave-arm-motion { animation: mini-driver-raise 280ms cubic-bezier(.16,1,.3,1) both; }
+.mini-driver[data-gesture="wave"] .driver-wave-hand-motion { animation: mini-driver-wave 1320ms 120ms ease-in-out both; }
+.mini-driver[data-gesture="thumbs-up"] .driver-thumb-hand-motion { animation: mini-driver-thumb-settle 420ms 160ms cubic-bezier(.16,1,.3,1) both; }
 .mini-driver[data-gesture="thumbs-up"] .mini-driver-head { animation: mini-driver-nod 1200ms ease-in-out both; }
-.mini-driver:is([data-gesture="wave"], [data-gesture="thumbs-up"]) .mini-driver-arm-rest-right { opacity: 0; }
+.mini-driver[data-gesture="wave"] .mini-driver-arm-rest-right, .mini-driver[data-gesture="thumbs-up"] .mini-driver-arm-rest { opacity: 0; }
 .mini-driver[data-gesture="thumbs-up"] .mini-driver-arm-wave { opacity: 0; }
-.mini-driver[data-gesture="thumbs-up"] .mini-driver-arm-thumb { opacity: 1; animation: mini-driver-approve 420ms cubic-bezier(.16,1,.3,1) both; }
+.mini-driver[data-gesture="thumbs-up"] .mini-driver-arm-thumb { opacity: 1; }
+.mini-driver[data-gesture="thumbs-up"] .driver-thumb-arm-motion { animation: mini-driver-approve 420ms cubic-bezier(.16,1,.3,1) both; }
 .mini-driver[data-gesture="wave"] .driver-hand-rest, .mini-driver[data-gesture="thumbs-up"] .driver-hand-rest { opacity: 0; }
 .mini-driver[data-gesture="wave"] .driver-hand-wave { opacity: 1; }
 .mini-driver .driver-pupil { transform: translate(calc(var(--gaze-x, 0) * 3px), calc(var(--gaze-y, 0) * 2px)); }
 .mini-driver .driver-eye-blink { transform: scaleY(var(--blink-scale, 1)); }
 .mini-driver:is([data-paused="true"], [data-motion="paused"]) * { animation-play-state: paused !important; }
-.mini-driver[data-static-gesture="true"] :is(.mini-driver-arm-wave, .driver-hand-wave, .mini-driver-arm-thumb, .driver-hand-thumb) { animation: none; }
+.mini-driver[data-static-gesture="true"] :is(.driver-wave-arm-motion, .driver-wave-hand-motion, .driver-thumb-arm-motion, .driver-thumb-hand-motion) { animation: none; }
 .mini-driver[data-motion="reduced"] * { animation: none !important; }
 .mini-driver:has(.mini-driver-controls) { aspect-ratio: auto; }
 .mini-driver-button, .mini-driver-image { height: auto; }
@@ -47,9 +47,9 @@
 .helmet[data-appearance="pixel"] svg, .mini-driver[data-appearance="pixel"] svg { shape-rendering: crispEdges; }
 @keyframes mini-driver-breathe { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-.65px) scaleY(1.006); } }
 @keyframes mini-driver-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-1.25px) rotate(-.75deg); } }
-@keyframes mini-driver-raise { from { transform: translateY(8px) rotate(10deg); } to { transform: none; } }
+@keyframes mini-driver-raise { from { transform: rotate(10deg); } to { transform: none; } }
 @keyframes mini-driver-wave { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(10deg); } }
-@keyframes mini-driver-approve { 0% { transform: translateY(8px) rotate(13deg); } 65% { transform: rotate(-2deg); } 100% { transform: none; } }
+@keyframes mini-driver-approve { 0% { transform: rotate(13deg); } 65% { transform: rotate(-2deg); } 100% { transform: none; } }
 @keyframes mini-driver-thumb-settle { 0% { transform: rotate(7deg); } 60% { transform: rotate(-3deg); } 100% { transform: none; } }
 @keyframes mini-driver-nod { 0%, 100% { transform: none; } 35% { transform: translateY(2px) rotate(2deg); } 65% { transform: translateY(.5px) rotate(-1deg); } }
 @media (prefers-reduced-motion: reduce) { .helmet *, .mini-driver * { animation: none !important; transition: none !important; } }

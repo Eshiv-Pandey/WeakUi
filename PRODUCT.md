@@ -49,3 +49,7 @@ Main AI demos use bounded local active-time sequences to show their interaction 
 ## Chat interaction correction, 25 November 2026
 
 Chat, Orb and standalone replies expose working copy, regeneration and feedback controls with colored icons and transparent selected button backgrounds. Chat and plan activity has more motion, with blue step paths that fill on completion. Streaming retains its renderer and footer geometry. Image demos wait for native image readiness before revealing results, including cached images. The orange Orb has a clickable invitation; both map themes use OpenStreetMap without provider-key tiles. Caller-owned transport, content, progress and callbacks remain supported. Build `QnYE5WoQweBA17Eji_Iz2`, 88 focused behavior cases, 60 compiled and bundled source examples, and 27 browser checks across 22 captures verify the update.
+
+## Color studies and driver gesture correction, 25 November 2026
+
+DitherFlow supports six color studies, independent three-color editing and named palettes saved on this device, matching GrainGradient's existing palette workflow. MiniDriver's thumbs-up glove is refined, and waving and approval gestures keep hands joined to their sleeves throughout motion and replay. Keyboard, pause and reduced-motion controls continue to work. Build `ZJHLizvJQmDzmhXnSWgmj`, 20 focused tests, 40 compiled and bundled appearance examples, and 53 desktop/mobile browser checks verify the change, including 994 moving frames across three driver sizes.
