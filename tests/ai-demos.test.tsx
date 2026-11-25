@@ -97,8 +97,26 @@ describe("automatic AI previews", () => {
     view.unmount(); expect(vi.getTimerCount()).toBe(0);
   });
 
+  it.each(["image-generation", "pixel-image-generation"])("waits for a slow %s image before starting playback", slug => {
+    const view = render(<AIDemo slug={slug} appearance="polished" />), scene = sceneFor(view.container, slug);
+    visible(scene); advance(6000);
+    const result = scene.querySelector("figure")!;
+    expect(result).toHaveAttribute("data-loaded", "false");
+    expect(result).toHaveAttribute("data-status", "generating");
+    expect(within(scene as HTMLElement).queryByRole("progressbar")).toBeNull();
+    expect(vi.getTimerCount()).toBe(0);
+    replay(scene); advance(6000);
+    expect(result).toHaveAttribute("data-status", "generating");
+    fireEvent.load(scene.querySelector("img")!); visible(scene);
+    expect(progressAmount(scene)).toBe(0);
+    advance(800); expect(progressAmount(scene)).toBeGreaterThan(0); expect(progressAmount(scene)).toBeLessThan(1);
+    advance(6000); expect(result).toHaveAttribute("data-status", "complete");
+    view.unmount(); expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("cancels an image preview without completing it behind the user's back", () => {
     const view = render(<AIDemo slug="image-generation" appearance="polished" />), scene = sceneFor(view.container, "image-generation");
+    fireEvent.load(scene.querySelector("img")!);
     visible(scene); advance(800);
     fireEvent.click(within(scene as HTMLElement).getByRole("button", { name: "Cancel" }));
     const image = scene.querySelector(".image-generation")!;
@@ -106,8 +124,9 @@ describe("automatic AI previews", () => {
     advance(6000); expect(image).toHaveAttribute("data-status", "cancelled");
     expect(vi.getTimerCount()).toBe(0);
     fireEvent.click(within(scene as HTMLElement).getByRole("button", { name: "Try again" }));
+    fireEvent.load(scene.querySelector("img")!);
     visible(scene); advance(5000);
-    expect(image).toHaveAttribute("data-status", "complete");
+    expect(scene.querySelector(".image-generation")).toHaveAttribute("data-status", "complete");
   });
 
   it("shows activity before an approval request and leaves its decision to the visitor", () => {
@@ -200,5 +219,21 @@ describe("automatic AI previews", () => {
     expect(vi.getTimerCount()).toBe(0);
     expect(fetch).not.toHaveBeenCalled();
     view.unmount(); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(["streaming-message", "ai-chat"])("clears both ratings when %s regenerates the same example text", slug => {
+    const view = render(<AIDemo slug={slug} appearance="polished" />), scene = sceneFor(view.container, slug);
+    if (slug === "ai-chat") replay(scene);
+    visible(scene); advance(5000);
+    const article = assistant(scene);
+    fireEvent.click(within(article).getByRole("button", { name: "Good response" }));
+    fireEvent.click(within(article).getByRole("button", { name: "Bad response" }));
+    expect(within(article).getByRole("button", { name: "Bad response" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(within(article).getByRole("button", { name: "Regenerate response" }));
+    visible(scene); advance(5000);
+    expect(within(article).getByRole("button", { name: "Bad response" })).toHaveAttribute("aria-pressed", "false");
+    expect(within(article).getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "false");
+    expect(vi.getTimerCount()).toBe(0);
+    view.unmount();
   });
 });

@@ -1,5 +1,13 @@
 # WeakUi status
 
+## Chat motion and response icon feedback
+
+25 November 2026: Chat arrivals, streaming activity and agent plans have more state-driven motion. Blue trace and plan connectors fill as steps finish. Copy, regenerate, like and dislike work in chat, standalone messages and Orb replies. Selected thumbs fill with color; copy and regeneration use blue icons with transparent button backgrounds. Feedback resets for regenerated responses. The same Markdown renderer and reserved footer status width prevent text or controls from jumping at completion.
+
+Image and pixel-image playback waits for the actual image to load, including cached sources. Downloads wait for a loaded, completed result. ChatOrb has a warm orange sphere and a clickable invitation. AgentMap uses OpenStreetMap in both themes with local dark styling, removing the provider-key tiles and recovering from individual tile failures.
+
+Build `QnYE5WoQweBA17Eji_Iz2`, TypeScript, lint, copy, bundle and source-trace checks pass. Eighty-eight focused behavior cases pass; 60 downloadable examples compile and bundle across all five appearances. The final 22 desktop, touch and light-theme captures and 27 browser checks have no page errors, console errors, broken visible images or horizontal overflow. Controls, icon fills, stable completion geometry, pause, image readiness, reduced motion and Escape focus restoration are verified. All observed default map tile responses return HTTP 200.
+
 ## AI demo playback and controls
 
 25 November 2026: Image and pixel-image previews now advance from zero to complete automatically. Streaming starts on each page open. Approval shows request activity first, then a pending card after about 1.8 seconds, and always waits for a visitor decision. Tool/trace/plan examples now complete their local execution. Composer, chat and Orb submissions produce thinking followed by a fixed local streamed response. Replay and pause controls sit beside the scene; cancellation and retry work. Timelines retain active time across pause, hidden and offscreen states, stop after completion and stay disabled for catalogue thumbnails. Reduced motion resolves usable final states. Public provider, progress, history and approval APIs remain caller-owned.

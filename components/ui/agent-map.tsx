@@ -19,7 +19,6 @@ export type AgentMapProps = AppearanceProps & {
   accent?: string; theme?: CreativeTheme; label?: string; height?: number | string;
   showCards?: boolean; showExpand?: boolean; style?: CSSProperties;
 };
-const DARK_TILES = "https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png";
 const DEFAULT_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const modeIcons = { walk: Footprints, cycle: Bike, transit: TrainFront };
 
@@ -27,7 +26,7 @@ const modeIcons = { walk: Footprints, cycle: Bike, transit: TrainFront };
 export function AgentMap({ stops, routes = [], value, defaultValue, onValueChange, route, onRouteChange, onReorder, children, tileUrl = DEFAULT_TILES, tileAttribution, accent = "#4385ff", theme = "auto", label = "Places and routes", height: frameHeight = 380, showCards = true, showExpand = true, appearance = "polished", className, style }: AgentMapProps) {
   const resolvedTheme = useCreativeTheme(theme), root = useRef<HTMLDivElement>(null), map = useRef<HTMLDivElement>(null), id = useId();
   const [{ width, height }, setDimensions] = useState({ width: 800, height: 460 });
-  const [selected, setSelected] = useState(defaultValue ?? stops[0]?.id ?? ""), [localRoute, setLocalRoute] = useState(routes[0]?.id ?? ""), [expanded, setExpanded] = useState(false), [failedTiles, setFailedTiles] = useState(false);
+  const [selected, setSelected] = useState(defaultValue ?? stops[0]?.id ?? ""), [localRoute, setLocalRoute] = useState(routes[0]?.id ?? ""), [expanded, setExpanded] = useState(false), [failedTiles, setFailedTiles] = useState<readonly string[]>([]);
   const validStops = stops.filter(stop => Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude));
   const activeId = value ?? (validStops.some(stop => stop.id === selected) ? selected : validStops[0]?.id ?? ""), activeRoute = routes.find(item => item.id === (route ?? localRoute)) ?? routes[0];
   const coordinates = useMemo(() => [...stops.filter(stop => Number.isFinite(stop.latitude) && Number.isFinite(stop.longitude)), ...(activeRoute?.coordinates ?? []).filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude))], [stops, activeRoute]);
@@ -84,13 +83,12 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
     if (visible) placed.push(location);
     labelLayout.set(stop.id, { x: location.left + labelWidth / 2 - point.x, y: location.top - point.y, visible });
   }
-  const effectiveTileUrl = tileUrl === DEFAULT_TILES && resolvedTheme === "dark" ? DARK_TILES : tileUrl;
   const tiles = [];
   if (tileUrl) {
     const startX = Math.floor((center.x - width / 2) / MAP_TILE_SIZE), startY = Math.floor((center.y - height / 2) / MAP_TILE_SIZE);
     for (let y = startY; y <= Math.floor((center.y + height / 2) / MAP_TILE_SIZE); y++) for (let x = startX; x <= Math.floor((center.x + width / 2) / MAP_TILE_SIZE); x++) {
       if (y < 0 || y >= 2 ** zoom) continue;
-      tiles.push({ key: `${zoom}/${x}/${y}`, url: mapTileUrl(effectiveTileUrl as string, x, y, zoom), x: x * MAP_TILE_SIZE - center.x + width / 2, y: y * MAP_TILE_SIZE - center.y + height / 2 });
+      tiles.push({ key: `${zoom}/${x}/${y}`, url: mapTileUrl(tileUrl as string, x, y, zoom), x: x * MAP_TILE_SIZE - center.x + width / 2, y: y * MAP_TILE_SIZE - center.y + height / 2 });
     }
   }
   useEffect(() => {
@@ -155,9 +153,9 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
     }} onPointerUp={event => finishPan(event.currentTarget, event.pointerId)} onPointerCancel={event => finishPan(event.currentTarget, event.pointerId)} onLostPointerCapture={event => finishPan(event.currentTarget, event.pointerId)}>
       <div className="agent-map-pan-surface">
       <svg className="agent-map-drawing" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs><filter id={`${id}-palette`} colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues=".04 .15 .19 .19 .30 .37 .43 .49 .55 .59 .64 .69 .74 .79 .84 .90 .95"/><feFuncG type="table" tableValues=".08 .22 .36 .36 .43 .50 .55 .60 .65 .69 .73 .77 .81 .85 .89 .93 .97"/><feFuncB type="table" tableValues=".15 .52 .31 .31 .50 .60 .67 .72 .77 .80 .83 .86 .89 .92 .95 .97 1"/></feComponentTransfer></filter><pattern id={`${id}-grid`} width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="currentColor" strokeWidth=".5" opacity=".12" /></pattern></defs>
+        <defs><filter id={`${id}-palette`} colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="-1" intercept="1" /><feFuncG type="linear" slope="-1" intercept="1" /><feFuncB type="linear" slope="-1" intercept="1" /></feComponentTransfer><feColorMatrix type="hueRotate" values="180" /><feComponentTransfer><feFuncR type="linear" slope=".78" intercept=".06" /><feFuncG type="linear" slope=".78" intercept=".08" /><feFuncB type="linear" slope=".78" intercept=".12" /></feComponentTransfer></filter><pattern id={`${id}-grid`} width="80" height="80" patternUnits="userSpaceOnUse"><path d="M80 0H0V80" fill="none" stroke="currentColor" strokeWidth=".5" opacity=".12" /></pattern></defs>
         <rect width={width} height={height} fill="var(--agent-map-ground)" /><rect width={width} height={height} fill={`url(#${id}-grid)`} />
-        <g className="agent-map-tiles" filter={resolvedTheme === "dark" && tileUrl === DEFAULT_TILES ? `url(#${id}-palette)` : undefined}>{tiles.map(tile => <image key={tile.key} href={tile.url} x={tile.x} y={tile.y} width={MAP_TILE_SIZE + .5} height={MAP_TILE_SIZE + .5} onError={() => setFailedTiles(true)} />)}</g>
+        <g className="agent-map-tiles" filter={resolvedTheme === "dark" && tileUrl === DEFAULT_TILES ? `url(#${id}-palette)` : undefined}>{tiles.map(tile => <image key={`${tile.url}/${tile.key}`} href={tile.url} x={tile.x} y={tile.y} width={MAP_TILE_SIZE + .5} height={MAP_TILE_SIZE + .5} onLoad={() => setFailedTiles(current => current.includes(tile.url) ? current.filter(url => url !== tile.url) : current)} onError={() => setFailedTiles(current => current.includes(tile.url) ? current : [...current.slice(-63), tile.url])} />)}</g>
         {routes.map(item => { const points = item.coordinates.filter(point => Number.isFinite(point.latitude) && Number.isFinite(point.longitude)).map(project); const path = points.map((point, i) => `${i ? "L" : "M"}${point.x},${point.y}`).join(" "); return <g key={item.id}><path d={path} fill="none" stroke="var(--agent-map-road-outline)" strokeWidth={item.id === activeRoute?.id ? 7 : 6} opacity=".65" /><path d={path} fill="none" stroke={item.id === activeRoute?.id ? accent : "#91a8c1"} strokeWidth={item.id === activeRoute?.id ? 4 : 3} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={item.id === activeRoute?.id ? "1 11" : "1 10"} opacity={item.id === activeRoute?.id ? 1 : .65} /></g>; })}
         {!routes.length && validStops.length > 1 && <path d={validStops.map((stop, index) => { const point = project(stop); return `${index ? "L" : "M"}${point.x},${point.y}`; }).join(" ")} fill="none" stroke={accent} strokeWidth="3" strokeDasharray="5 7" />}
       </svg>
@@ -168,10 +166,10 @@ export function AgentMap({ stops, routes = [], value, defaultValue, onValueChang
         {showExpand && <button type="button" className="agent-map-expand" aria-label={expanded ? "Close full screen map" : "Expand map"} onClick={() => setExpanded(!expanded)}>{expanded ? <X size={17} /> : <Maximize2 size={17} />}</button>}
       </div>
       <div className="agent-map-zoom"><button type="button" aria-label="Zoom in" disabled={zoom === 18} onClick={() => changeZoom(1)}><Plus size={17} /></button><button type="button" aria-label="Zoom out" disabled={zoom === 1} onClick={() => changeZoom(-1)}><Minus size={17} /></button><button type="button" aria-label="Fit all places" onClick={fit}><LocateFixed size={17} /></button></div>
-      {(!tileUrl || failedTiles) && <span className="agent-map-offline">{tileUrl ? "Map tiles unavailable. Route preview remains usable." : "Route preview"}</span>}
+      {(!tileUrl || tiles.some(tile => failedTiles.includes(tile.url))) && <span className="agent-map-offline">{tileUrl ? "Map tiles unavailable. Route preview remains usable." : "Route preview"}</span>}
       {!validStops.length && <p className="agent-map-empty">Add places with latitude and longitude to show a map.</p>}
     {showCards && validStops.length > 0 && <ol className="agent-map-stops" aria-label="Map stops">{stopCards}</ol>}
-      <div className="agent-map-attribution">{tileAttribution ?? (tileUrl === DEFAULT_TILES ? <><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>{resolvedTheme === "dark" && <> | <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a></>}</> : "")}</div>
+      <div className="agent-map-attribution">{tileAttribution ?? (tileUrl === DEFAULT_TILES ? <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a> : "")}</div>
     </div>
     {children && <div className="agent-map-composer">{children}</div>}
   </div>;

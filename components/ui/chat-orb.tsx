@@ -21,7 +21,7 @@ export type ChatOrbProps = AppearanceProps & {
 };
 
 /** A small expressive launcher. The caller provides the actual conversation. */
-export function ChatOrb({ children, title = "Chat", label = "Open chat", teaser, open, defaultOpen = false, onOpenChange, disabled = false, size = 64, paused = false, appearance = "polished", className }: ChatOrbProps) {
+export function ChatOrb({ children, title = "Chat", label = "Open chat", teaser = "Click me to chat", open, defaultOpen = false, onOpenChange, disabled = false, size = 64, paused = false, appearance = "polished", className }: ChatOrbProps) {
   const id = useId(), root = useRef<HTMLDivElement>(null), launcher = useRef<HTMLButtonElement>(null), content = useRef<HTMLDivElement>(null);
   const motion = useAIActivity(root, !paused && !disabled);
   const diameter = Number.isFinite(size) ? Math.max(44, Math.min(128, size)) : 64;
@@ -40,7 +40,9 @@ export function ChatOrb({ children, title = "Chat", label = "Open chat", teaser,
 
   function followPointer(event: PointerEvent<HTMLButtonElement>) {
     if (motion !== "running" || event.pointerType === "touch") return;
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const sphere = event.currentTarget.querySelector<HTMLElement>(".chat-orb-sphere");
+    const sphereBounds = sphere?.getBoundingClientRect();
+    const bounds = sphereBounds?.width ? sphereBounds : event.currentTarget.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const x = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
     const y = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
@@ -50,9 +52,9 @@ export function ChatOrb({ children, title = "Chat", label = "Open chat", teaser,
 
   return <div ref={root} className={uiClass("ai-surface chat-orb", className)} data-appearance={appearance} data-motion={motion} style={{ "--chat-orb-size": `${diameter}px` } as CSSProperties}>
     <Primitive.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} modal={false}>
-      {teaser && <span className="chat-orb-teaser" id={`${id}-teaser`}>{teaser}</span>}
       <Primitive.Trigger asChild>
         <button ref={launcher} className="chat-orb-launcher" type="button" aria-label={label} aria-describedby={teaser ? `${id}-teaser` : undefined} disabled={disabled} onPointerMove={followPointer} onPointerLeave={resetGaze} onBlur={resetGaze}>
+          {teaser && <span className="chat-orb-teaser" id={`${id}-teaser`}>{teaser}</span>}
           <span className="chat-orb-sphere" aria-hidden="true"><span className="chat-orb-gaze"><span className="chat-orb-eye" /><span className="chat-orb-eye" /></span></span>
         </button>
       </Primitive.Trigger>

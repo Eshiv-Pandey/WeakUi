@@ -12,6 +12,12 @@ beforeEach(() => { browser = aiTestBrowser(); });
 afterEach(() => { cleanup(); browser.restore(); vi.restoreAllMocks(); });
 
 describe("ChatOrb", () => {
+  it("opens the panel when the visible invitation is clicked", async () => {
+    const user = userEvent.setup();
+    render(<ChatOrb><p>Conversation</p></ChatOrb>);
+    await user.click(screen.getByText("Click me to chat"));
+    expect(screen.getByRole("dialog", { name: "Chat" })).toHaveTextContent("Conversation");
+  });
   it("composes a chat without duplicating the panel heading or losing its accessible name", async () => {
     const user = userEvent.setup(), submit = vi.fn();
     render(<ChatOrb title="Project helper"><AIChat title="" messages={[]} value="A draft" onValueChange={vi.fn()} onSubmit={submit} /></ChatOrb>);
@@ -101,8 +107,9 @@ describe("PixelImageGeneration", () => {
     const image = screen.getByRole("img", { name: "A mountain landscape" }), root = view.container.querySelector("figure")!;
     expect(root).toHaveAttribute("data-loaded", "false");
     expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(0);
-    expect(screen.getByRole("progressbar", { name: "Landscape generation progress" })).toHaveAttribute("value", "0.5");
+    expect(screen.queryByRole("progressbar", { name: "Landscape generation progress" })).toBeNull();
     fireEvent.load(image);
+    expect(screen.getByRole("progressbar", { name: "Landscape generation progress" })).toHaveAttribute("value", "0.5");
     expect(load).toHaveBeenCalledOnce();
     expect(root).toHaveAttribute("data-loaded", "true");
     expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(200);
@@ -124,6 +131,14 @@ describe("PixelImageGeneration", () => {
     expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(0);
     fireEvent.load(screen.getByRole("img"));
     expect(screen.getByRole("status")).toHaveTextContent("Ready");
+  });
+
+  it("notifies playback for a cached image without waiting for another load event", () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(800);
+    const ready = vi.fn(), view = render(<PixelImageGeneration src="/cached.jpg" alt="Result" status="complete" onReady={ready} />);
+    expect(view.container.querySelector("figure")).toHaveAttribute("data-loaded", "true");
+    expect(ready).toHaveBeenCalledExactlyOnceWith("/cached.jpg");
   });
 
   it("reports native failures and retries the image without changing caller generation state", async () => {

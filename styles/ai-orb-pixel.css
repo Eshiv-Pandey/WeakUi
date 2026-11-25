@@ -1,14 +1,15 @@
 .chat-orb { display: inline-flex; align-items: center; gap: 14px; width: fit-content; max-width: 100%; }
-.chat-orb-teaser { max-width: 24ch; color: var(--muted, #666); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
-.chat-orb-launcher { display: grid; place-items: center; flex: 0 0 auto; width: var(--chat-orb-size, 64px); height: var(--chat-orb-size, 64px); padding: 0; border: 0; border-radius: 50%; background: transparent; -webkit-tap-highlight-color: transparent; }
-.chat-orb-sphere { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 34% 24%, #fff 0%, #f8f8fa 24%, #e4e4e7 62%, #a8a8ae 100%); box-shadow: inset -3px -5px 9px #00000016, inset 2px 3px 6px #ffffffb3, 0 3px 6px #0000000d; transition: transform .22s cubic-bezier(.2,.7,.2,1), box-shadow .22s ease; }
-.chat-orb-launcher:hover:not(:disabled) .chat-orb-sphere { box-shadow: inset -3px -5px 9px #00000016, inset 2px 3px 6px #ffffffb3, 0 6px 12px #00000014; }
+.chat-orb-teaser { max-width: 24ch; color: var(--ink, #171717); font-size: 13px; font-weight: 500; line-height: 1.5; text-align: start; overflow-wrap: anywhere; transition: color .16s ease; }
+.chat-orb-launcher { display: inline-flex; align-items: center; gap: 14px; flex: 0 1 auto; max-width: 100%; width: fit-content; min-height: var(--chat-orb-size, 64px); padding: 4px; border: 0; border-radius: 12px; background: transparent; -webkit-tap-highlight-color: transparent; }
+.chat-orb-sphere { display: grid; place-items: center; flex: 0 0 auto; width: var(--chat-orb-size, 64px); height: var(--chat-orb-size, 64px); border-radius: 50%; background: radial-gradient(circle at 34% 24%, #ffe5bd 0%, #ffb877 24%, #f68542 62%, #cf4b20 100%); box-shadow: inset -3px -5px 9px #84260030, inset 2px 3px 6px #fff2d88c, 0 4px 8px #00000016; animation: chat-orb-breathe 3.6s ease-in-out infinite; transition: transform .22s cubic-bezier(.16,1,.3,1), box-shadow .22s ease; }
+.chat-orb-launcher:hover:not(:disabled) .chat-orb-teaser { color: var(--primary-text, #a64500); }
+.chat-orb-launcher:hover:not(:disabled) .chat-orb-sphere { box-shadow: inset -3px -5px 9px #84260030, inset 2px 3px 6px #fff2d88c, 0 7px 14px #00000024; }
 .chat-orb-launcher:active:not(:disabled) .chat-orb-sphere { transform: scale(.96); }
 .chat-orb-gaze { display: flex; align-items: center; gap: calc(var(--chat-orb-size, 64px) * .13); transform: translate(var(--chat-orb-gaze-x, 0px), var(--chat-orb-gaze-y, 0px)); transition: transform .12s ease-out; }
-.chat-orb-eye { display: block; width: calc(var(--chat-orb-size, 64px) * .16); height: calc(var(--chat-orb-size, 64px) * .175); border-radius: 50%; background: #111113; animation: chat-orb-blink 6.4s ease-in-out infinite; }
-.chat-orb-launcher[data-state="open"] .chat-orb-eye { animation-play-state: paused; }
-.chat-orb:is([data-motion="paused"], [data-motion="reduced"]) .chat-orb-eye { animation-play-state: paused; }
-.chat-orb:is([data-motion="paused"], [data-motion="reduced"]) :is(.chat-orb-sphere, .chat-orb-gaze) { transition: none; transform: none; }
+.chat-orb-eye { display: block; width: calc(var(--chat-orb-size, 64px) * .16); height: calc(var(--chat-orb-size, 64px) * .175); border-radius: 50%; background: #351e17; animation: chat-orb-blink 6.4s ease-in-out infinite; }
+.chat-orb-launcher[data-state="open"] :is(.chat-orb-eye, .chat-orb-sphere) { animation-play-state: paused; }
+.chat-orb:is([data-motion="paused"], [data-motion="reduced"]) :is(.chat-orb-eye, .chat-orb-sphere) { animation-play-state: paused; }
+.chat-orb:is([data-motion="paused"], [data-motion="reduced"]) :is(.chat-orb-sphere, .chat-orb-gaze) { transition: none; }
 .chat-orb-panel { z-index: 95; display: flex; flex-direction: column; width: min(380px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: min(520px, calc(100dvh - 24px), var(--radix-popover-content-available-height, 520px)); border: 1px solid var(--line, #ddd); border-radius: var(--ai-radius, 16px); background: var(--surface, #fff); box-shadow: 0 10px 32px #00000016, 0 2px 6px #00000009; overflow: hidden; outline: none; transform-origin: var(--radix-popover-content-transform-origin); animation: chat-orb-open .2s cubic-bezier(.2,.7,.2,1); }
 .chat-orb-heading { display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line, #ddd); }
 .chat-orb-heading h3 { margin: 0; min-width: 0; color: inherit; font-size: 13px; font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; }
@@ -19,11 +20,12 @@
 .chat-orb-body > .ai-chat { height: 420px; max-height: max(140px, calc(var(--radix-popover-content-available-height, 520px) - 54px)); border: 0; border-radius: 0; }
 .chat-orb-panel[data-motion="paused"] { animation: none; }
 .chat-orb-panel[data-appearance="neobrutalism"] { border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-.chat-orb[data-appearance="pixel"] .chat-orb-sphere { border-radius: 25%; background: #ededed; box-shadow: inset -4px -4px 0 #bdbdbd, inset 4px 4px 0 #fff; }
+.chat-orb[data-appearance="pixel"] .chat-orb-sphere { border-radius: 25%; background: #ffac66; box-shadow: inset -4px -4px 0 #d86a2b, inset 4px 4px 0 #ffe3ba; }
 .chat-orb[data-appearance="pixel"] .chat-orb-eye { border-radius: 0; }
 .chat-orb[data-appearance="terminal"] .chat-orb-sphere { background: var(--surface, #fff); border: 1px solid var(--line, #ddd); box-shadow: none; }
 .chat-orb[data-appearance="terminal"] .chat-orb-eye { background: var(--ink, #171717); border-radius: 2px; }
 @keyframes chat-orb-blink { 0%, 43%, 46%, 100% { transform: scaleY(1); } 44.5% { transform: scaleY(.12); } }
+@keyframes chat-orb-breathe { 50% { transform: translateY(-3px) rotate(-3deg); } }
 @keyframes chat-orb-open { from { opacity: 0; transform: translateY(5px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 .pixel-image-generation { margin: 0; border: 1px solid var(--line, #ddd); border-radius: var(--ai-radius, 16px); background: var(--surface, #fff); overflow: hidden; }

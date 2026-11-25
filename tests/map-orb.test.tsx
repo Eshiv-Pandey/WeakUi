@@ -29,6 +29,26 @@ it("fits geographic paths including date-line crossing without a world-sized rou
   expect(projectMapCoordinate({ latitude: 90, longitude: 0 }, 13).y).toBeGreaterThan(-1);
   expect(mapTileUrl("/{z}/{x}/{y}", -1, 5, 3)).toBe("/3/7/5");
 });
+it("uses key-free OpenStreetMap tiles in both themes and preserves custom providers", () => {
+  const { container, rerender } = render(<AgentMap stops={places} theme="dark" />);
+  const urls = () => [...container.querySelectorAll(".agent-map-tiles image")].map(tile => tile.getAttribute("href"));
+  expect(urls().length).toBeGreaterThan(0);
+  expect(urls().every(url => url?.startsWith("https://tile.openstreetmap.org/"))).toBe(true);
+  expect(container.querySelector(".agent-map-tiles")).toHaveAttribute("filter");
+  rerender(<AgentMap stops={places} theme="light" />);
+  expect(urls().every(url => url?.startsWith("https://tile.openstreetmap.org/"))).toBe(true);
+  expect(container.querySelector(".agent-map-tiles")).not.toHaveAttribute("filter");
+  rerender(<AgentMap stops={places} theme="dark" tileUrl="/custom/{z}/{x}/{y}.png" tileAttribution="Custom provider" />);
+  expect(urls().every(url => url?.startsWith("/custom/"))).toBe(true);
+  expect(container.querySelector(".agent-map-tiles")).not.toHaveAttribute("filter");
+  expect(container.querySelector(".agent-map-attribution")).toHaveTextContent("Custom provider");
+});
+it("clears a tile failure when that tile loads successfully", () => {
+  const { container, queryByText } = render(<AgentMap stops={places} />);
+  const tile = container.querySelector(".agent-map-tiles image")!;
+  fireEvent.error(tile); expect(queryByText(/Map tiles unavailable/)).toBeInTheDocument();
+  fireEvent.load(tile); expect(queryByText(/Map tiles unavailable/)).toBeNull();
+});
 it("keeps controlled stop selection and emits actionable reordered places", () => {
   const select = vi.fn(), reorder = vi.fn();
   const { getByRole, rerender } = render(<AgentMap stops={places} value="a" tileUrl={false} onValueChange={select} onReorder={reorder} />);

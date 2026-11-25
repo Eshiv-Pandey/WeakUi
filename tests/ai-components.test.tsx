@@ -109,6 +109,32 @@ describe("AI prompt composer", () => {
 });
 
 describe("streaming message", () => {
+  it("retains the same Markdown nodes and text arrangement when a stream completes", () => {
+    const content = "A first paragraph.\n\nKeep the **primary action** visible and preserve keyboard access.";
+    const view = render(<StreamingMessage content={content} status="streaming" />);
+    const body = view.container.querySelector(".ai-message-content")!, markdown = body.firstElementChild, html = body.innerHTML;
+    view.rerender(<StreamingMessage content={content} status="complete" />);
+    expect(body.firstElementChild).toBe(markdown);
+    expect(body.innerHTML).toBe(html);
+    expect(body).not.toHaveAttribute("aria-busy");
+    view.rerender(<StreamingMessage content={content} status="stopped" />);
+    expect(body.innerHTML).toBe(html);
+  });
+
+  it("selects mutually exclusive feedback without requiring a callback", async () => {
+    const user = userEvent.setup(), view = render(<StreamingMessage content="An answer" />);
+    await user.click(screen.getByRole("button", { name: "Good response" }));
+    expect(screen.getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Bad response" }));
+    expect(screen.getByRole("button", { name: "Bad response" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "false");
+    view.rerender(<StreamingMessage content="A new answer" />);
+    expect(screen.getByRole("button", { name: "Bad response" })).toHaveAttribute("aria-pressed", "false");
+    view.rerender(<StreamingMessage content="An answer" />);
+    expect(screen.getByRole("button", { name: "Bad response" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("keeps growing text outside live announcements and escapes executable Markdown", () => {
     const view = render(<StreamingMessage author="Helper" status="streaming" content={'A **stable** block.\n\n<script>unsafe()</script>'} />);
     const article = screen.getByRole("article", { name: "Helper" });
@@ -220,6 +246,8 @@ describe("images and edits", () => {
   it("shows bounded caller progress, cancellation and image-load recovery", async () => {
     const user = userEvent.setup(), cancel = vi.fn(), retry = vi.fn(), download = vi.fn();
     const view = render(<ImageGeneration src="/result.jpg" alt="A mountain" status="generating" progress={1.8} onCancel={cancel} onRegenerate={retry} onDownload={download} />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    fireEvent.load(screen.getByRole("img"));
     expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
     await user.click(screen.getByRole("button", { name: "Cancel" })); expect(cancel).toHaveBeenCalledOnce();
     fireEvent.error(screen.getByRole("img"));
@@ -228,7 +256,33 @@ describe("images and edits", () => {
     await user.click(screen.getByRole("button", { name: "Try again" })); expect(retry).toHaveBeenCalledOnce();
     expect(screen.getByRole("img", { name: "A mountain" })).toBeInTheDocument();
     view.rerender(<ImageGeneration src="/new.jpg" alt="A lake" status="complete" onDownload={download} />);
+    expect(screen.getByRole("button", { name: "Download image" })).toBeDisabled();
+    fireEvent.load(screen.getByRole("img"));
     await user.click(screen.getByRole("button", { name: "Download image" })); expect(download).toHaveBeenCalledOnce();
+  });
+
+  it("announces image readiness once and resets readiness for each source", () => {
+    const ready = vi.fn(), view = render(<ImageGeneration src="/a.jpg" status="complete" onReady={ready} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading image");
+    fireEvent.load(screen.getByRole("img"));
+    expect(ready).toHaveBeenCalledExactlyOnceWith("/a.jpg");
+    fireEvent.load(screen.getByRole("img"));
+    expect(ready).toHaveBeenCalledOnce();
+    view.rerender(<ImageGeneration src="/b.jpg" status="complete" onReady={ready} />);
+    expect(view.container.querySelector("figure")).toHaveAttribute("data-loaded", "false");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading image");
+    fireEvent.load(screen.getByRole("img"));
+    expect(ready).toHaveBeenLastCalledWith("/b.jpg");
+    expect(ready).toHaveBeenCalledTimes(2);
+  });
+
+  it("notifies playback when an image was already cached before its ref attached", () => {
+    vi.spyOn(HTMLImageElement.prototype, "complete", "get").mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(800);
+    const ready = vi.fn();
+    const view = render(<ImageGeneration src="/cached.jpg" status="complete" onReady={ready} />);
+    expect(view.container.querySelector("figure")).toHaveAttribute("data-loaded", "true");
+    expect(ready).toHaveBeenCalledExactlyOnceWith("/cached.jpg");
   });
 
   it("preserves both exact sides of Unicode, whitespace and large edits", () => {
@@ -263,6 +317,21 @@ describe("images and edits", () => {
     expect(screen.queryByText("Preparing the response")).toBeNull();
     expect(screen.getByText("A caller response")).toBeInTheDocument();
     expect(screen.getByText("Responding").closest('[role="status"]')).toBeInTheDocument();
+  });
+
+  it("routes the full chat action row to the selected stable message ID", async () => {
+    const user = userEvent.setup(), regenerate = vi.fn(), feedback = vi.fn(), override = vi.fn();
+    const messages = [{ id: "first", content: "First answer" }, { id: "second", content: "Second answer", onRegenerate: override }];
+    render(<AIChat messages={messages} value="" onValueChange={vi.fn()} onSubmit={vi.fn()} onRegenerate={regenerate} onFeedback={feedback} />);
+    const articles = screen.getAllByRole("article");
+    expect(within(articles[0]).getByRole("group", { name: "Response actions" }).querySelectorAll("button")).toHaveLength(4);
+    await user.click(within(articles[0]).getByRole("button", { name: "Regenerate response" }));
+    expect(regenerate).toHaveBeenCalledExactlyOnceWith("first");
+    await user.click(within(articles[1]).getByRole("button", { name: "Good response" }));
+    expect(feedback).toHaveBeenCalledExactlyOnceWith("second", "good");
+    expect(within(articles[1]).getByRole("button", { name: "Good response" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(articles[1]).getByRole("button", { name: "Regenerate response" }));
+    expect(override).toHaveBeenCalledOnce(); expect(regenerate).toHaveBeenCalledOnce();
   });
 
   it("keeps chat scroll position when visitors review older messages", () => {

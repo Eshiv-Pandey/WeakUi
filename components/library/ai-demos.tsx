@@ -86,7 +86,13 @@ function useDemoConversation(root: RefObject<HTMLDivElement | null>, active: boo
   const reset = () => { stop(); setMessages([]); setDraft(""); setPaused(false); };
   const replay = () => { setMessages([]); send("Help me review a component."); };
   const example = () => { replyId.current ||= `reply-${++sequence.current}`; updateReply(1, true); setSubmitting(false); };
-  return { draft, setDraft, messages, setMessages, submitting, paused, setPaused, send, stop, reset, replay, example };
+  const regenerate = (id: string) => {
+    timeline.restart(); replyId.current = id;
+    setMessages(current => current.map(item => item.id === id ? { ...item, content: "", status: "streaming", statusLabel: "Responding", feedback: undefined } : item.status === "streaming" ? { ...item, status: "stopped", statusLabel: "Response stopped" } : item));
+    setPaused(false); setSubmitting(true);
+  };
+  const feedback = (id: string, value: "good" | "bad") => setMessages(current => current.map(item => item.id === id ? { ...item, feedback: value } : item));
+  return { draft, setDraft, messages, setMessages, submitting, paused, setPaused, send, stop, reset, replay, example, regenerate, feedback };
 }
 
 function DemoPlayback({ label, replay, paused, setPaused, running }: { label: string; replay: () => void; paused: boolean; setPaused: (value: boolean) => void; running: boolean }) {
@@ -139,11 +145,12 @@ export function StreamingMessageDemo({ appearance, thumbnail = false }: DemoProp
   }, [stream.mode, thumbnail, paused, motion]);
   const content = thumbnail || stream.mode === "idle" ? response : words.slice(0, stream.position).join("");
   const label = stream.mode === "streaming" ? "Responding" : stream.mode === "stopped" ? "Response stopped" : stream.mode === "complete" ? "Response complete" : "Ready to preview";
-  return <AIWorkspace thumbnail={thumbnail} preview={<div ref={root} className="ai-stream-demo" data-ai-demo-scene="streaming-message" data-motion-control={paused ? "paused" : undefined}><StreamingMessage appearance={appearance} content={content} format={format} status={stream.mode === "streaming" ? "streaming" : stream.mode === "stopped" ? "stopped" : "complete"} statusLabel={thumbnail ? "" : label} onRegenerate={thumbnail ? undefined : () => { setPaused(false); dispatch("start"); }} feedback={feedback} onFeedback={thumbnail ? undefined : setFeedback} />{!thumbnail && <DemoPlayback label="response" replay={() => { dispatch("start"); setPaused(false); }} paused={paused} setPaused={setPaused} running={stream.mode === "streaming"} />}</div>}>
+  const start = () => { setFeedback(undefined); setPaused(false); dispatch("start"); };
+  return <AIWorkspace thumbnail={thumbnail} preview={<div ref={root} className="ai-stream-demo" data-ai-demo-scene="streaming-message" data-motion-control={paused ? "paused" : undefined}><StreamingMessage appearance={appearance} content={content} format={format} status={stream.mode === "streaming" ? "streaming" : stream.mode === "stopped" ? "stopped" : "complete"} statusLabel={thumbnail ? "" : label} onRegenerate={thumbnail ? undefined : start} feedback={feedback} onFeedback={thumbnail ? undefined : setFeedback} />{!thumbnail && <DemoPlayback label="response" replay={start} paused={paused} setPaused={setPaused} running={stream.mode === "streaming"} />}</div>}>
     <ShaderSelect label="Message format" value={format} options={["markdown", "plain"]} onChange={setFormat} />
-    <DemoButton onClick={() => { setPaused(false); dispatch("start"); }} disabled={stream.mode === "streaming"}>Start response</DemoButton>
+    <DemoButton onClick={start} disabled={stream.mode === "streaming"}>Start response</DemoButton>
     <DemoButton onClick={() => dispatch("stop")} disabled={stream.mode !== "streaming"}>Stop response</DemoButton>
-    <DemoButton onClick={() => dispatch("reset")} disabled={stream.mode === "idle"}>Reset response</DemoButton>
+    <DemoButton onClick={() => { setFeedback(undefined); dispatch("reset"); }} disabled={stream.mode === "idle"}>Reset response</DemoButton>
     <DemoNote>This local preview reveals a fixed example. It starts on opening, pauses offscreen and completes immediately with reduced motion.</DemoNote>
   </AIWorkspace>;
 }
@@ -153,7 +160,7 @@ function ComposerDemo({ appearance, thumbnail = false }: DemoProps) {
   const [model, setModel] = useState("standard"), [error, setError] = useState(false), [attachments, setAttachments] = useState<AIAttachment[]>([]), sequence = useRef(0);
   const { draft, setDraft, messages, submitting, paused, setPaused } = conversation;
   return <AIWorkspace thumbnail={thumbnail} preview={<div ref={root} data-ai-demo-scene="ai-prompt-composer" data-motion-control={paused ? "paused" : undefined} className="ai-demo-sequence">
-    {!thumbnail && messages.map(({ id, ...message }) => <StreamingMessage key={id} {...message} appearance={appearance} />)}
+    {!thumbnail && messages.map(({ id, ...message }) => <StreamingMessage key={id} {...message} appearance={appearance} onRegenerate={message.role === "user" ? undefined : () => conversation.regenerate(id)} onFeedback={value => conversation.feedback(id, value)} />)}
     {submitting && messages.at(-1)?.role === "user" && <ThinkingIndicator label="Preparing the example response" appearance={appearance} active={!paused} />}
     <AIPromptComposer appearance={appearance} value={draft} onValueChange={setDraft} onSubmit={text => { setAttachments([]); conversation.send(text); }} placeholder="What would you like to build?" models={models} model={model} onModelChange={setModel} attachments={attachments} onFilesSelected={thumbnail ? undefined : files => setAttachments(current => [...current, ...files.map(file => ({ id: String(++sequence.current), name: file.name, detail: `${Math.max(1, Math.ceil(file.size / 1024))} KB` }))])} onRemoveAttachment={id => setAttachments(current => current.filter(file => file.id !== id))} submitting={submitting} onStop={conversation.stop} error={error ? "The example request failed. Edit the draft and try again." : undefined} />
     {!thumbnail && <><p className="ai-demo-feedback">Enter sends. Shift+Enter adds a line.</p><DemoPlayback label="composer" replay={conversation.replay} paused={paused} setPaused={setPaused} running={submitting} /></>}
@@ -200,16 +207,16 @@ function ReasoningDemo({ appearance, thumbnail = false }: DemoProps) {
 
 function ImageDemo({ appearance, thumbnail = false }: DemoProps) {
   const [status, setStatus] = useState<ImageGenerationStatus>(thumbnail ? "complete" : "generating"), [progress, setProgress] = useState(thumbnail ? 1 : 0), [photo, setPhoto] = useState(0), [paused, setPaused] = useState(false);
-  const root = useRef<HTMLDivElement>(null), image = KEEPSAKE_PHOTOS[photo];
-  const timeline = useDemoTimeline(root, !thumbnail && status === "generating" && !paused, 4000, setProgress, () => setStatus("complete"));
+  const root = useRef<HTMLDivElement>(null), image = KEEPSAKE_PHOTOS[photo], [readySrc, setReadySrc] = useState<string | null>(null);
+  const timeline = useDemoTimeline(root, !thumbnail && status === "generating" && readySrc === image.src && !paused, 4000, setProgress, () => setStatus("complete"));
   const replay = () => { timeline.restart(); setProgress(0); setStatus("generating"); setPaused(false); };
-  const changeState = (value: ImageGenerationStatus) => { if (value === "generating") replay(); else setStatus(value); };
+  const changeState = (value: ImageGenerationStatus) => { if (value === "idle") setReadySrc(null); if (value === "generating") replay(); else setStatus(value); };
   const download = () => { const link = document.createElement("a"); link.href = image.src; link.download = `weakui-example-${image.id}.jpg`; link.click(); };
-  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div ref={root} data-ai-demo-scene="image-generation" data-motion-control={paused ? "paused" : undefined} className="ai-image-thread"><StreamingMessage role="user" content="A landscape study at dusk." appearance={appearance} actions={false} /><ImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Landscape study" aspectRatio="2 / 3" status={status} progress={progress} onCancel={thumbnail ? undefined : () => setStatus("cancelled")} onRegenerate={thumbnail ? undefined : () => { setPhoto(current => (current + 1) % 3); replay(); }} onDownload={thumbnail ? undefined : download} />{!thumbnail && <DemoPlayback label="generation" replay={replay} paused={paused} setPaused={setPaused} running={status === "generating"} />}</div>}>
+  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div ref={root} data-ai-demo-scene="image-generation" data-motion-control={paused ? "paused" : undefined} className="ai-image-thread"><StreamingMessage role="user" content="A landscape study at dusk." appearance={appearance} actions={false} /><ImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Landscape study" aspectRatio="2 / 3" status={status} progress={progress} onReady={setReadySrc} onError={() => { setReadySrc(null); setStatus("error"); }} onCancel={thumbnail ? undefined : () => setStatus("cancelled")} onRegenerate={thumbnail ? undefined : () => { setPhoto(current => (current + 1) % 3); replay(); }} onDownload={thumbnail ? undefined : download} />{!thumbnail && <DemoPlayback label="generation" replay={replay} paused={paused} setPaused={setPaused} running={status === "generating"} />}</div>}>
     <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error", "cancelled"]} onChange={changeState} />
     <ShaderRange label="Generation progress" value={progress} onChange={value => { timeline.seek(value); setProgress(value); if (value === 1) setStatus("complete"); }} />
     <DemoButton onClick={() => { setStatus("complete"); setProgress(1); }}>Show completed image</DemoButton>
-    <DemoNote>Local generation preview using a licensed photo. It reveals automatically; Replay starts a new pass. <a href="/photos/keepsakes/NOTICE.md">Photo credits</a>.</DemoNote>
+    <DemoNote>Local generation preview using a licensed photo. The reveal starts once the image is ready; Replay starts a new pass. <a href="/photos/keepsakes/NOTICE.md">Photo credits</a>.</DemoNote>
   </AIWorkspace>;
 }
 
@@ -231,7 +238,7 @@ export function AIChatDemo({ appearance, thumbnail = false }: DemoProps) {
   const root = useRef<HTMLDivElement>(null), conversation = useDemoConversation(root, !thumbnail, thumbnail);
   const { messages, draft, setDraft, submitting, paused, setPaused } = conversation;
   return <AIWorkspace thumbnail={thumbnail} className="ai-conversation-demo" preview={<div ref={root} data-ai-demo-scene="ai-chat" data-motion-control={paused ? "paused" : undefined}>
-    <AIChat appearance={appearance} title="New chat" subtitle="Local example conversation" headerActions={<button className="ai-icon-button" type="button" aria-label="Start new conversation" title="Start new conversation" onClick={conversation.reset}><AIIcon name="refresh" /></button>} messages={messages} value={draft} onValueChange={setDraft} onSubmit={conversation.send} submitting={submitting} onStop={conversation.stop} composerProps={{ models, placeholder: "What would you like to build?" }} />
+    <AIChat appearance={appearance} title="New chat" subtitle="Local example conversation" headerActions={<button className="ai-icon-button" type="button" aria-label="Start new conversation" title="Start new conversation" onClick={conversation.reset}><AIIcon name="refresh" /></button>} messages={messages} value={draft} onValueChange={setDraft} onSubmit={conversation.send} submitting={submitting} onStop={conversation.stop} onRegenerate={thumbnail ? undefined : conversation.regenerate} onFeedback={thumbnail ? undefined : conversation.feedback} composerProps={{ models, placeholder: "What would you like to build?" }} />
     {!thumbnail && <DemoPlayback label="conversation" replay={conversation.replay} paused={paused} setPaused={setPaused} running={submitting} />}
   </div>}>
     <ShaderCheck label="Response in progress" value={submitting} onChange={value => { if (value) conversation.send(draft.trim() || "Help me review a component."); else conversation.stop(); }} />
@@ -274,7 +281,7 @@ function ApprovalDemo({ appearance, thumbnail = false }: DemoProps) {
 function OrbDemo({ appearance, thumbnail = false }: DemoProps) {
   const [open, setOpen] = useState(false), [teaser, setTeaser] = useState(true), [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null), conversation = useDemoConversation(root, open && !thumbnail && !paused, thumbnail);
-  return <AIWorkspace thumbnail={thumbnail} className="ai-orb-demo" preview={<div ref={root} data-ai-demo-scene="chat-orb" data-motion-control={paused || conversation.paused ? "paused" : undefined} className="ai-demo-sequence"><div className="ai-orb-demo-stage"><ChatOrb appearance={appearance} title="Workspace helper" label="Open chat" teaser={teaser ? "Need a hand?" : undefined} open={open} onOpenChange={setOpen} paused={paused || conversation.paused || thumbnail}><AIChat appearance={appearance} title="" messages={conversation.messages} value={conversation.draft} onValueChange={conversation.setDraft} onSubmit={conversation.send} submitting={conversation.submitting} onStop={conversation.stop} /></ChatOrb></div>
+  return <AIWorkspace thumbnail={thumbnail} className="ai-orb-demo" preview={<div ref={root} data-ai-demo-scene="chat-orb" data-motion-control={paused || conversation.paused ? "paused" : undefined} className="ai-demo-sequence"><div className="ai-orb-demo-stage"><ChatOrb appearance={appearance} title="Workspace helper" label="Open chat" teaser={teaser ? "Click me to chat" : ""} open={open} onOpenChange={setOpen} paused={paused || conversation.paused || thumbnail}><AIChat appearance={appearance} title="" messages={conversation.messages} value={conversation.draft} onValueChange={conversation.setDraft} onSubmit={conversation.send} submitting={conversation.submitting} onStop={conversation.stop} onRegenerate={thumbnail ? undefined : conversation.regenerate} onFeedback={thumbnail ? undefined : conversation.feedback} /></ChatOrb></div>
     {!thumbnail && <DemoPlayback label="orb conversation" replay={() => { setOpen(true); setPaused(false); conversation.replay(); }} paused={conversation.paused} setPaused={conversation.setPaused} running={conversation.submitting} />}
   </div>}>
     <ShaderCheck label="Open chat panel" value={open} onChange={setOpen} /><ShaderCheck label="Show teaser" value={teaser} onChange={setTeaser} /><ShaderCheck label="Pause orb motion" value={paused} onChange={setPaused} />
@@ -284,11 +291,11 @@ function OrbDemo({ appearance, thumbnail = false }: DemoProps) {
 
 function PixelImageDemo({ appearance, thumbnail = false }: DemoProps) {
   const [status, setStatus] = useState<"idle" | "generating" | "complete" | "error">(thumbnail ? "complete" : "generating"), [progress, setProgress] = useState(thumbnail ? 1 : 0), [columns, setColumns] = useState(20), [paused, setPaused] = useState(false);
-  const root = useRef<HTMLDivElement>(null), image = KEEPSAKE_PHOTOS[4];
-  const timeline = useDemoTimeline(root, !thumbnail && status === "generating" && !paused, 5000, setProgress, () => setStatus("complete"));
+  const root = useRef<HTMLDivElement>(null), image = KEEPSAKE_PHOTOS[4], [readySrc, setReadySrc] = useState<string | null>(null);
+  const timeline = useDemoTimeline(root, !thumbnail && status === "generating" && readySrc === image.src && !paused, 5000, setProgress, () => setStatus("complete"));
   const replay = () => { timeline.restart(); setProgress(0); setStatus("generating"); setPaused(false); };
-  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div ref={root} data-ai-demo-scene="pixel-image-generation" data-motion-control={paused ? "paused" : undefined} className="ai-image-thread"><StreamingMessage role="user" content="A forest study in soft afternoon light." appearance={appearance} actions={false} /><PixelImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Forest study" aspectRatio="2 / 3" status={status} progress={progress} columns={columns} paused={paused || thumbnail} onRetry={thumbnail ? undefined : replay} />{!thumbnail && <DemoPlayback label="pixel reveal" replay={replay} paused={paused} setPaused={setPaused} running={status === "generating"} />}</div>}>
-    <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error"]} onChange={value => { if (value === "generating") replay(); else setStatus(value); }} />
+  return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div ref={root} data-ai-demo-scene="pixel-image-generation" data-motion-control={paused ? "paused" : undefined} className="ai-image-thread"><StreamingMessage role="user" content="A forest study in soft afternoon light." appearance={appearance} actions={false} /><PixelImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Forest study" aspectRatio="2 / 3" status={status} progress={progress} columns={columns} paused={paused || thumbnail} onReady={setReadySrc} onError={() => { setReadySrc(null); setStatus("error"); }} onRetry={thumbnail ? undefined : replay} />{!thumbnail && <DemoPlayback label="pixel reveal" replay={replay} paused={paused} setPaused={setPaused} running={status === "generating"} />}</div>}>
+    <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error"]} onChange={value => { if (value === "idle") setReadySrc(null); if (value === "generating") replay(); else setStatus(value); }} />
     <ShaderRange label="Reveal progress" value={progress} onChange={value => { timeline.seek(value); setProgress(value); if (value === 1) setStatus("complete"); }} />
     <ShaderRange label="Pixel columns" value={columns} min={8} max={32} step={1} onChange={setColumns} />
     <DemoButton onClick={() => { setStatus("complete"); setProgress(1); }}>Reveal full image</DemoButton>
