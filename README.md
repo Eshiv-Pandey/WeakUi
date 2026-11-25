@@ -25,6 +25,8 @@ Open `http://localhost:3000`. The main routes are:
 | `/scenic` | Preserved forest landing |
 | `/classic` | Original landing, interactive playground, and GamerBoy |
 | `/pricing` | MIT license and free-use information |
+| `/report-issue` | Prepare a report, then review and submit it on GitHub |
+| `/sponsors` | Support the project, with the payment setup status shown explicitly |
 | `/components` | Searchable component catalogue |
 | `/components?style=terminal` | Direct link to an appearance |
 | `/components/[slug]` | Live preview, usage, source, props, and keyboard guidance |
@@ -36,11 +38,16 @@ Open `http://localhost:3000`. The main routes are:
 | `/components/flowing-water` | Flowing teal water with adjustable sun reflections and ripples |
 | `/components/flowing-grass` | Grass with editable wind, blades, colors and pointer interaction |
 | `/components/drifting-clouds` | Cumulus clouds with editable shape, sunlight and drift |
+| `/components/ink-sweep-button` | Native action with an original ink-brush flourish |
+| `/components/origami-switch` | Native form switch illustrated as a folded paper bird |
+| `/components/lantern-checkbox` | Native checklist control with a lit paper lantern |
 | `/portfolio` | Portfolio artwork with a sample footer, animated truck and sticker socials together |
 | `/docs` | Getting started, the four offerings, installation, appearances and theming |
 | `/api/components/[slug]?style=retro-os` | Download a component source ZIP |
 
 ## Project context
+
+The landing, report and sponsors pages share project and support navigation. The report composer opens a GitHub draft for the visitor to review. To connect financial support, set `NEXT_PUBLIC_SPONSORSHIP_URL` to an approved, active GitHub Sponsors profile and rebuild. Until configured, the sponsors page shows its setup status and offers nonfinancial ways to help.
 
 Start with this README, then read:
 

@@ -7,10 +7,12 @@ import { ADAPTIVE_COMPONENT_SLUGS } from "../../lib/adaptive-components";
 import { ATMOSPHERE_SLUGS } from "../../lib/atmosphere-components";
 import { CREATIVE_COMPONENT_SLUGS } from "../../lib/creative-components";
 import { REFERENCE_COMPONENT_SLUGS } from "../../lib/reference-components";
+import { ANIME_COMPONENT_SLUGS } from "../../lib/anime-components";
 import { AI_DEMO_SLUGS, NAVIGATION_DEMO_SLUGS, LAUNCH_FORM_DEMO_SLUGS, MOTORSPORT_DEMO_SLUGS, CHARACTER_DEMO_SLUGS } from "../../lib/demo-groups";
 import "../../styles/component-preview-fit.css";
 
 const PrimitiveDemo = lazy(() => import("./primitive-demo"));
+const AnimeDemos = lazy(() => import("./anime-demos"));
 const AvatarDemo = lazy(() => import("./avatar-demo"));
 const MotorsportPreview = lazy(() => import("./motorsport-preview"));
 const CharacterPreview = lazy(() => import("./character-preview"));
@@ -63,6 +65,7 @@ export function ComponentDemo(props: DemoProps) {
 }
 
 function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
+  if (ANIME_COMPONENT_SLUGS.includes(slug)) return <AnimeDemos slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ADAPTIVE_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing card preview...</div>}><AdaptiveDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "sticker-social-icons") return <StickerSocialDemo appearance={appearance} thumbnail={thumbnail} />;
   if (slug === "sticker-pack") return <StickerPackDemo appearance={appearance} thumbnail={thumbnail} />;

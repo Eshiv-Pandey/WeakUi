@@ -27,6 +27,7 @@ export const OFFERING_LINKS: readonly DocsNavigationEntry[] = [
 ];
 
 const creativeGroups = [
+  { id: "anime", label: "Anime controls", categories: /anime/i, slugs: ["ink-sweep-button", "origami-switch", "lantern-checkbox"] },
   { id: "backgrounds", label: "Backgrounds & shaders", categories: /background|shader/i, slugs: ["electric-bolt", "satin-waves", "contour-landscape", "phosphor-screen", "liquid-metal", "anime-fire", "grain-gradient", "flowing-water", "frosted-glass", "glyph-orb"] },
   { id: "galleries", label: "Photos & galleries", categories: /galler|photograph|keepsake/i, slugs: ["endless-film", "journal-stack", "photo-garland", "film-strip", "focus-cards", "draggable-cards", "custom-stamp", "tilt-stamp-3d", "elastic-cards", "expanding-gallery"] },
   { id: "motion", label: "Motion & nature", categories: /effect|nature|motion|interaction/i, slugs: ["season-tree", "flowing-grass", "drifting-clouds", "bloom-trail", "bubble-wrap", "swing-keychain", "paper-cut"] },

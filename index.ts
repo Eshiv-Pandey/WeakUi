@@ -194,3 +194,6 @@ export * from "./components/ui/dither-flow";
 export * from "./components/ui/dither-cta";
 export * from "./components/ui/masked-heading";
 export * from "./components/ui/moss-text";
+export * from "./components/ui/ink-sweep-button";
+export * from "./components/ui/origami-switch";
+export * from "./components/ui/lantern-checkbox";

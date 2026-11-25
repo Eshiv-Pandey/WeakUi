@@ -32,6 +32,8 @@ The component registry, implemented examples, source download pipeline and exist
 
 ## Product Principles
 
+The support pages let visitors prepare feedback for GitHub and learn how to support the maintainer. Payment availability is explicit until a working provider profile is connected. The landing footer joins discovery, source, feedback and support. InkSweepButton, OrigamiSwitch and LanternCheckbox extend the library with original anime-inspired vector artwork, native form behavior, bounded motion and all five appearances.
+
 - Show working behavior and immediately usable source.
 - Make editing controls clearly interactive and keep the preview visible.
 - Keep component navigation predictable.

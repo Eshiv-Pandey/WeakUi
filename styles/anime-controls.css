@@ -1,0 +1,49 @@
+@import "./library-base.css";
+
+.ink-sweep-button,.origami-switch,.lantern-checkbox { --anime-accent:#e86d43; font:500 15px/1.4 var(--font-body),sans-serif; color:var(--ink); max-width:100%; }
+.ink-sweep-button { position:relative; display:inline-flex; align-items:center; justify-content:space-between; gap:28px; min-height:64px; min-width:220px; padding:14px 22px; border:1.5px solid currentColor; border-radius:14px 4px 14px 4px; background:var(--surface); box-shadow:3px 4px 0 color-mix(in srgb,var(--anime-accent) 35%,transparent); isolation:isolate; cursor:pointer; transition:box-shadow 160ms ease,transform 160ms ease; }
+.ink-sweep-button:hover:not(:disabled) { transform:translateY(-2px); box-shadow:4px 6px 0 color-mix(in srgb,var(--anime-accent) 45%,transparent); }
+.ink-sweep-button:active:not(:disabled) { transform:translateY(1px); }
+.ink-sweep-button:focus-visible { outline:3px solid var(--focus); outline-offset:5px; }
+.ink-sweep-label { position:relative; z-index:2; min-width:0; overflow-wrap:anywhere; }
+.anime-control-label { min-width:0; overflow-wrap:anywhere; }
+.ink-sweep-mark { width:34px; height:28px; flex:none; color:var(--anime-accent); }
+.ink-sweep-stroke { position:absolute; inset:-12px -16px; width:calc(100% + 32px); height:calc(100% + 24px); pointer-events:none; z-index:-1; overflow:visible; }
+.ink-sweep-brush,.ink-sweep-fine { stroke-dasharray:100; stroke-dashoffset:100; animation:ink-sweep-draw 650ms cubic-bezier(.16,.8,.24,1) both; }
+.ink-sweep-fine { animation-delay:60ms; }
+@keyframes ink-sweep-draw { 0% { stroke-dashoffset:100; opacity:0; } 15% { opacity:.8; } 75% { stroke-dashoffset:0; opacity:.65; } 100% { stroke-dashoffset:-100; opacity:0; } }
+.origami-switch,.lantern-checkbox { position:relative; display:inline-flex; align-items:center; gap:18px; cursor:pointer; border-radius:8px; }
+.origami-switch input,.lantern-checkbox input { position:absolute; width:1px; height:1px; opacity:0; }
+.origami-switch:has(input:focus-visible),.lantern-checkbox:has(input:focus-visible) { outline:3px solid var(--focus); outline-offset:6px; }
+.origami-track { display:block; position:relative; width:112px; height:64px; flex:none; border:1px solid var(--line); border-radius:12px; background:var(--surface-soft); color:var(--muted); overflow:hidden; transition:background 260ms ease; }
+.origami-track svg { display:block; width:108px; height:60px; }
+.origami-bird { transform:translateX(-8px); transform-origin:49px 35px; transition:transform 480ms cubic-bezier(.2,.7,.3,1); }
+.origami-paper { fill:color-mix(in srgb,var(--anime-accent) 18%,#fff8e9); stroke:#4b6058; stroke-width:.8; }
+.origami-wing { fill:color-mix(in srgb,var(--anime-accent) 65%,var(--surface)); transform-origin:47px 34px; transition:transform 480ms ease; }
+.origami-fold { fill:color-mix(in srgb,var(--anime-accent) 65%,#fff8e9); }
+.origami-neck { fill:color-mix(in srgb,var(--anime-accent) 18%,#fff8e9); stroke:#4b6058; stroke-width:.8; }
+.origami-setting { position:absolute; right:8px; bottom:5px; font:600 9px/1 var(--font-body),sans-serif; letter-spacing:.08em; }
+.origami-switch[data-checked="true"] .origami-track { background:color-mix(in srgb,var(--anime-accent) 24%,var(--surface)); color:var(--ink); }
+.origami-switch[data-checked="true"] .origami-bird { transform:translateX(19px) rotate(-8deg); }
+.origami-switch[data-checked="true"] .origami-wing { transform:rotate(-22deg); }
+.lantern-checkbox { gap:12px; min-height:76px; }
+.lantern-scene { width:48px; height:70px; overflow:visible; flex:none; color:var(--muted); }
+.lantern-paper { fill:var(--surface-soft); transition:fill 240ms ease,filter 240ms ease; }
+.lantern-tick { opacity:0; transition:opacity 200ms ease; }
+.lantern-sparks { opacity:0; }
+.lantern-checkbox[data-checked="true"] .lantern-scene { color:var(--ink); }
+.lantern-checkbox[data-checked="true"] .lantern-paper { fill:var(--anime-accent); filter:drop-shadow(0 0 8px color-mix(in srgb,var(--anime-accent) 40%,transparent)); }
+.lantern-checkbox[data-checked="true"] .lantern-tick { opacity:1; stroke:#3b2b19; }
+.lantern-checkbox[data-checked="true"] .lantern-sway { transform-origin:34px 6px; animation:lantern-sway 640ms ease-out both; }
+.lantern-checkbox[data-checked="true"] .lantern-sparks { animation:lantern-fireflies 750ms ease-out both; }
+@keyframes lantern-sway { 0% { transform:rotate(-8deg); } 30% { transform:rotate(6deg); } 65% { transform:rotate(-3deg); } 100% { transform:rotate(0); } }
+@keyframes lantern-fireflies { 0% { opacity:0; transform:translateY(8px); } 35% { opacity:1; } 100% { opacity:0; transform:translateY(-10px); } }
+.ink-sweep-button:disabled,.origami-switch[data-disabled="true"],.lantern-checkbox[data-disabled="true"] { opacity:.5; cursor:not-allowed; }
+.ink-sweep-button[data-appearance="pixel"],.origami-switch[data-appearance="pixel"],.lantern-checkbox[data-appearance="pixel"] { font-family:var(--font-display),monospace; }
+.ink-sweep-button[data-appearance="pixel"],.origami-switch[data-appearance="pixel"] .origami-track { border-radius:0; }
+.ink-sweep-button[data-appearance="neobrutalism"] { border-width:3px; box-shadow:5px 5px 0 var(--ink); }
+.origami-switch[data-appearance="neobrutalism"] .origami-track { border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); }
+.ink-sweep-button[data-appearance="retro-os"],.origami-switch[data-appearance="retro-os"] .origami-track { border-radius:3px; box-shadow:inset 2px 2px 0 color-mix(in srgb,var(--surface) 80%,white),inset -2px -2px 0 var(--muted); }
+.ink-sweep-button[data-appearance="terminal"],.origami-switch[data-appearance="terminal"],.lantern-checkbox[data-appearance="terminal"] { font-family:ui-monospace,monospace; }
+.ink-sweep-button[data-appearance="terminal"],.origami-switch[data-appearance="terminal"] .origami-track { border-radius:0; border-style:dashed; box-shadow:none; }
+@media(prefers-reduced-motion:reduce) { .ink-sweep-button,.origami-switch *, .lantern-checkbox * { transition:none!important; animation:none!important; } .ink-sweep-stroke { display:none; } }

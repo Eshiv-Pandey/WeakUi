@@ -1,5 +1,13 @@
 # WeakUi status
 
+## Project support pages, landing footer and illustrated controls
+
+25 November 2026: `/report-issue` prepares bug reports or component ideas for review on GitHub, with native validation, component prefill, a Markdown preview and Copy draft. `/sponsors` explains how support helps and identifies the pending GitHub Sponsors setup. An approved payment profile can be connected through `NEXT_PUBLIC_SPONSORSHIP_URL`. The landing has a full project/support footer, shared page navigation and an accessible mobile menu. The catalogue footer also links to feedback and sponsorship.
+
+InkSweepButton, OrigamiSwitch and LanternCheckbox add original anime-inspired brush, folded-paper and lantern artwork. They retain native button/checkbox semantics, controlled or local form state, keyboard and disabled behavior, five appearances and reduced motion. The reference gallery informed motion intent; its source and artwork are not reused. The catalogue now has 137 entries and an Anime controls navigation group.
+
+Build `i3h5_Oh4PtJ4WK0mEOhh5`, full TypeScript, focused ESLint, copy, bundle and source-trace checks pass. Eight focused behavior tests pass, and the affected source batches compile and bundle 60 examples across five appearances. Sixty-three desktop/mobile browser checks and 27 final confirmation checks cover navigation, report drafts, clipboard, control state, reduced motion, appearances and responsive layouts, with no runtime errors or horizontal overflow. Evidence is in `output/playwright/support-anime/`. Payment activation requires the maintainer's approved profile. Repository publication is tracked separately from implementation verification.
+
 ## MiniDriver waving proportions
 
 25 November 2026: The waving glove is approximately 20% shorter, with shorter fingers and palm seams adjusted to their new proportions. A higher elbow and shorter forearm keep the waving pose compact beside the torso. Shoulder and wrist anchors continue to keep the hand attached during motion.

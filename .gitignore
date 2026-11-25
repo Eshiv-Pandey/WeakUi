@@ -21,6 +21,11 @@ USER_INSTRUCTIONS.md
 /LAUNCH_CHECKLIST.md
 /LAUNCH_OUTREACH.md
 /FUNDING_PLAN.md
+
+# Local evidence, backups and personal handoff notes never ship with source.
+/output/
+*.local.md
+/.codex-tmp/
 out/avatar/browser/test-results/
 out/storybook-avatar-tests/
 out/landing-tests/

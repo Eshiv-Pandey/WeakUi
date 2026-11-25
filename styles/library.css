@@ -85,7 +85,7 @@
 .catalogue-empty { padding: 60px 20px; text-align: center; border: 1px dashed var(--line); border-radius: 16px; }
 .catalogue-empty h2 { font-size: 24px; }
 .catalogue-empty p { color: var(--muted); font-size: 14px; }
-.library-footer { display: flex; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); margin-top: 72px; padding: 28px 0; font-size: 11px; color: var(--muted); }
+.library-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 24px; border-top: 1px solid var(--line); margin-top: 72px; padding: 28px 0; font-size: 11px; color: var(--muted); }
 .library-footer a { text-decoration: none; }
 .detail-heading { margin-bottom: 32px; }
 .detail-heading h1 { display: flex; align-items: center; justify-content: space-between; }
