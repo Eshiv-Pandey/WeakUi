@@ -1,5 +1,11 @@
 # WeakUi status
 
+## MiniDriver waving proportions
+
+25 November 2026: The waving glove is approximately 20% shorter, with shorter fingers and palm seams adjusted to their new proportions. A higher elbow and shorter forearm keep the waving pose compact beside the torso. Shoulder and wrist anchors continue to keep the hand attached during motion.
+
+Build `TRWTiJlJXqsg6Euy8pnAQ` passes full TypeScript, focused ESLint, copy, bundle and source-trace checks. Seventeen focused tests and 20 compiled/bundled appearance examples in the affected source batch pass. Thirty-three desktop/mobile browser checks cover both gestures, replay, keyboard access, pause and reduced motion, with no runtime errors or horizontal overflow. Shoulder and wrist joins stay aligned across 987 moving frames at 120px, 280px and 400px. Local evidence is in `output/playwright/driver-proportions/`; the completed preview runs on port 3118.
+
 ## DitherFlow studies and connected driver gestures
 
 25 November 2026: DitherFlow offers six Color studies using the shared palette shelf: Blue hour, Ember, Sea glass, Rose quartz, Lilac and Monochrome. Background, Ink and Highlight remain individually editable, and custom studies can be named, saved on this device, restored and removed. Palette changes preserve the motion pause state.
