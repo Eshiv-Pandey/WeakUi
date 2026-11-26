@@ -38,9 +38,9 @@ Open `http://localhost:3000`. The main routes are:
 | `/components/flowing-water` | Flowing teal water with adjustable sun reflections and ripples |
 | `/components/flowing-grass` | Grass with editable wind, blades, colors and pointer interaction |
 | `/components/drifting-clouds` | Cumulus clouds with editable shape, sunlight and drift |
-| `/components/ink-sweep-button` | Native action with an original ink-brush flourish |
-| `/components/origami-switch` | Native form switch illustrated as a folded paper bird |
-| `/components/lantern-checkbox` | Native checklist control with a lit paper lantern |
+| `/components/ink-sweep-button` | Press-and-release action with an ink burst and hand-lettered ZIP |
+| `/components/origami-switch` | Form switch with a folded-paper thumb and directional speed lines |
+| `/components/lantern-checkbox` | Lantern stamp with an ink check and a diagonal ember flare |
 | `/portfolio` | Portfolio artwork with a sample footer, animated truck and sticker socials together |
 | `/docs` | Getting started, the four offerings, installation, appearances and theming |
 | `/api/components/[slug]?style=retro-os` | Download a component source ZIP |

@@ -65,7 +65,7 @@ export function ComponentDemo(props: DemoProps) {
 }
 
 function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
-  if (ANIME_COMPONENT_SLUGS.includes(slug)) return <AnimeDemos slug={slug} appearance={appearance} thumbnail={thumbnail} />;
+  if (ANIME_COMPONENT_SLUGS.includes(slug)) return <AnimeDemos key={slug} slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ADAPTIVE_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing card preview...</div>}><AdaptiveDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "sticker-social-icons") return <StickerSocialDemo appearance={appearance} thumbnail={thumbnail} />;
   if (slug === "sticker-pack") return <StickerPackDemo appearance={appearance} thumbnail={thumbnail} />;

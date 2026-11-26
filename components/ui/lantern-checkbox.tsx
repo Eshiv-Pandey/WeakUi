@@ -1,18 +1,67 @@
 "use client";
 
-import { useState, type InputHTMLAttributes, type CSSProperties } from "react";
+import { useState, type CSSProperties, type InputHTMLAttributes } from "react";
 import { uiClass, type AppearanceProps } from "./appearance";
 import "../../styles/anime-controls.css";
 
 export type LanternCheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & AppearanceProps & { label?: string; accent?: string; onCheckedChange?: (checked: boolean) => void };
 
-/** A form checkbox with an original paper-lantern illustration. */
-export function LanternCheckbox({ label = "Sketch the scene", accent = "#ffc165", checked, defaultChecked = false, onCheckedChange, onChange, appearance = "polished", className, style, ...props }: LanternCheckboxProps) {
-  const [local, setLocal] = useState(Boolean(defaultChecked));
-  const active = checked ?? local;
-  return <label className={uiClass("lantern-checkbox", className)} data-appearance={appearance} data-checked={active} data-disabled={Boolean(props.disabled)} style={{ "--anime-accent": accent, ...style } as CSSProperties}>
-    <input {...props} type="checkbox" checked={active} onChange={event => { if (checked === undefined) setLocal(event.target.checked); onCheckedChange?.(event.target.checked); onChange?.(event); }} />
-    <svg className="lantern-scene" viewBox="0 0 68 90" aria-hidden="true"><g className="lantern-sway"><path d="M34 6V17" stroke="currentColor" strokeWidth="2" /><path d="M24 17H44L47 23H21Z" fill="currentColor" /><path className="lantern-paper" d="M22 23C11 35 11 58 23 70H45C57 58 57 35 46 23Z" stroke="currentColor" strokeWidth="2" /><path className="lantern-ribs" d="M18 34H50M16 44H52M17 55H51M21 64H47M28 24Q20 47 28 69M40 24Q48 47 40 69" fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="1" /><path className="lantern-tick" d="M25 46L32 53L44 38" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /><path d="M23 70H45L42 76H26Z" fill="currentColor" /><path d="M34 76V85M29 83H39" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></g><g className="lantern-sparks" fill="var(--anime-accent)"><circle cx="9" cy="28" r="2" /><circle cx="60" cy="38" r="2.5" /><circle cx="7" cy="60" r="1.5" /></g></svg>
-    <span className="anime-control-label">{label}</span>
-  </label>;
+/** A lantern seal that flares diagonally and leaves an ink check in the square. */
+export function LanternCheckbox({
+  label = "Sketch the scene", accent = "#ffc165", checked, defaultChecked = false,
+  onCheckedChange, onChange, appearance = "polished", className, style, ...props
+}: LanternCheckboxProps) {
+  const [hasMoved, setHasMoved] = useState(false);
+  return (
+    <label
+      className={uiClass("lantern-checkbox", className)}
+      data-appearance={appearance}
+      data-moving-effects={hasMoved || undefined}
+      style={{ "--anime-accent": accent, ...style } as CSSProperties}
+    >
+      <input
+        {...props}
+        type="checkbox"
+        checked={checked}
+        defaultChecked={checked === undefined ? defaultChecked : undefined}
+        onChange={event => {
+          onCheckedChange?.(event.currentTarget.checked);
+          onChange?.(event);
+        }}
+      />
+      <span className="lantern-seal" aria-hidden="true">
+        <span className="lantern-face">
+          <svg className="lantern-insignia" viewBox="0 0 36 36">
+            <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 8h6m-7 3h8q7 8 0 14h-8q-7-7 0-14Zm1 17h6m-3-3v5" />
+              <path d="M12 15h12m-13 5h14" />
+            </g>
+          </svg>
+          <svg className="lantern-check" viewBox="0 0 36 36">
+            <path
+              className="lantern-tick" d="m6 19 7 7Q21 13 30 8" pathLength="1"
+              fill="none" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"
+              onTransitionRun={event => {
+                if (event.nativeEvent.propertyName === "stroke-dashoffset") setHasMoved(true);
+              }}
+            />
+          </svg>
+        </span>
+        <svg className="lantern-flare" viewBox="0 0 40 40">
+          <g className="lantern-slash" stroke="var(--anime-key)" strokeWidth="1.4" strokeLinejoin="round">
+            <path d="M-18 47Q13 35 54-12L44 5l15-12Q28 35-18 47Z" fill="var(--anime-accent)" />
+            <path d="M-10 41q33-20 54-44Q25 26-10 41Z" fill="var(--anime-paper)" />
+          </g>
+          <g className="lantern-embers" fill="var(--anime-accent)" stroke="var(--anime-key)" strokeWidth="1.3">
+            <path d="m5 0 2-9 3 6-2 6Zm23-7 4-3-1 5-3 3Zm10 39 7 2-2 3-7-4Zm-40-4-6 3 2-5 5-1Z" />
+            <path d="m-6 5-4-4 5 1Zm31 39 5 5-5-1Z" fill="var(--anime-paper)" />
+          </g>
+          <g className="lantern-release" fill="none" stroke="var(--anime-key)" strokeWidth="2" strokeLinecap="round">
+            <path d="m5 4-4-5m11 1-1-5m-8 17-6-3" />
+          </g>
+        </svg>
+      </span>
+      <span className="anime-control-label">{label}</span>
+    </label>
+  );
 }

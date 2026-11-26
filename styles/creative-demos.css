@@ -31,3 +31,29 @@
 .creative-thumbnail .island-player { width: 280px; padding: 19px; }
 .creative-thumbnail .glass-player-scene { width: 250px; padding: 25px; }
 @media (max-width: 480px) { .detail-demo:has(.creative-demo) { padding: 18px 12px; } }
+
+.anime-demo-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 20rem;
+  padding: 3.25rem clamp(.5rem, 3vw, 2rem);
+}
+.anime-demo-stage[data-thumbnail] { min-height: 13.5rem; padding: 1rem; }
+.anime-demo-checklist {
+  display: grid;
+  gap: 1.25rem;
+  width: max-content;
+  max-width: 100%;
+}
+.anime-demo-status {
+  position: absolute;
+  inset: auto .75rem .75rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.5;
+  text-align: center;
+}

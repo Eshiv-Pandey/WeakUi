@@ -5,6 +5,10 @@ import { InkSweepButton } from "../components/ui/ink-sweep-button";
 import { OrigamiSwitch } from "../components/ui/origami-switch";
 import { LanternCheckbox } from "../components/ui/lantern-checkbox";
 
+function startTransition(element: Element, propertyName: string) {
+  fireEvent(element, Object.assign(new Event("transitionrun", { bubbles: true }), { propertyName }));
+}
+
 describe("illustrated native controls", () => {
   it("activates a named action from the keyboard and honors disabled", async () => {
     const onClick = vi.fn(), user = userEvent.setup();
@@ -40,5 +44,51 @@ describe("illustrated native controls", () => {
     rerender(<Control label="Ready" checked disabled onCheckedChange={change} />);
     expect((input() as HTMLInputElement).checked).toBe(true);
     expect(input()).toBeDisabled();
+  });
+  it.each([OrigamiSwitch, LanternCheckbox])("retains the native reset value when its parent rerenders", async Control => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+    const form = (label: string) => (
+      <form aria-label="Preferences">
+        <Control label={label} name="focus" value="yes" defaultChecked onCheckedChange={onCheckedChange} />
+        <button type="reset">Reset</button>
+      </form>
+    );
+    const { rerender } = render(form("Focus"));
+    const role = Control === OrigamiSwitch ? "switch" : "checkbox";
+    const input = screen.getByRole(role, { name: "Focus" });
+    await user.click(input);
+    expect(input).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    rerender(form("Focus mode"));
+    expect(screen.getByRole(role, { name: "Focus mode" })).toBeChecked();
+    expect(new FormData(screen.getByRole<HTMLFormElement>("form")).get("focus")).toBe("yes");
+    expect(onCheckedChange.mock.calls).toEqual([[false]]);
+  });
+  it("restarts the paper wake only when the carriage begins moving", () => {
+    const { container } = render(<OrigamiSwitch label="Focus" />);
+    const carriage = container.querySelector(".origami-carriage")!;
+    const wake = () => container.querySelector(".origami-flight");
+    fireEvent.click(screen.getByRole("switch"));
+    startTransition(carriage.firstElementChild!, "transform");
+    startTransition(carriage, "opacity");
+    expect(wake()).toBeNull();
+    startTransition(carriage, "transform");
+    const firstWake = wake();
+    expect(firstWake).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch"));
+    startTransition(carriage, "transform");
+    expect(wake()).toBeInTheDocument();
+    expect(wake()).not.toBe(firstWake);
+  });
+  it("arms the lantern flare when the check stroke starts drawing", () => {
+    const { container } = render(<LanternCheckbox label="Draw" />);
+    const tick = container.querySelector(".lantern-tick")!;
+    const checkbox = screen.getByRole("checkbox");
+    fireEvent.click(checkbox);
+    startTransition(tick, "opacity");
+    expect(checkbox.closest("label")).not.toHaveAttribute("data-moving-effects");
+    startTransition(tick, "stroke-dashoffset");
+    expect(checkbox.closest("label")).toHaveAttribute("data-moving-effects");
   });
 });

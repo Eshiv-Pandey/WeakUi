@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Appearance } from "../ui/appearance";
 import { InkSweepButton } from "../ui/ink-sweep-button";
 import { OrigamiSwitch } from "../ui/origami-switch";
@@ -9,13 +9,67 @@ import { CreativeWorkbench } from "../ui/creative-editor-slot";
 import { EditorColor } from "../ui/editor-controls";
 import "../../styles/creative-demos.css";
 
-export default function AnimeDemos({ slug, appearance, thumbnail }: { slug: string; appearance: Appearance; thumbnail?: boolean }) {
-  const [accent, setAccent] = useState(slug === "origami-switch" ? "#68b7a0" : slug === "lantern-checkbox" ? "#ffc165" : "#e86d43");
-  const [label, setLabel] = useState(slug === "origami-switch" ? "Focus mode" : slug === "lantern-checkbox" ? "Sketch the scene" : "Send message");
-  const [checked, setChecked] = useState(false), [disabled, setDisabled] = useState(false), [sent, setSent] = useState(0);
-  const preview = <div style={{ minHeight: thumbnail ? 230 : 300, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: 28 }}>
-    {slug === "ink-sweep-button" ? <><InkSweepButton appearance={appearance} accent={accent} disabled={disabled} onClick={() => setSent(value => value + 1)}>{label}</InkSweepButton>{!thumbnail && <p role="status" style={{ minHeight: 24, margin: 0, color: "var(--muted)", fontSize: 13 }}>{sent ? `Message sent${sent > 1 ? ` (${sent})` : ""}.` : "A little flourish when your message takes flight."}</p>}</> : slug === "origami-switch" ? <OrigamiSwitch appearance={appearance} accent={accent} label={label} checked={checked} onCheckedChange={setChecked} disabled={disabled} /> : <div style={{ display: "grid", gap: 6 }}><LanternCheckbox appearance={appearance} accent={accent} label={label} checked={checked} onCheckedChange={setChecked} disabled={disabled} />{!thumbnail && <><LanternCheckbox appearance={appearance} accent={accent} label="Polish the motion" /><LanternCheckbox appearance={appearance} accent={accent} label="Ship the idea" /></>}</div>}
-  </div>;
+const defaults: Record<string, { label: string; accent: string }> = {
+  "ink-sweep-button": { label: "Send message", accent: "#e86d43" },
+  "origami-switch": { label: "Focus mode", accent: "#68b7a0" },
+  "lantern-checkbox": { label: "Sketch the scene", accent: "#ffc165" },
+};
+
+type AnimeDemoProps = { slug: string; appearance: Appearance; thumbnail?: boolean };
+
+export default function AnimeDemos({ slug, appearance, thumbnail }: AnimeDemoProps) {
+  const [accent, setAccent] = useState(defaults[slug].accent);
+  const [label, setLabel] = useState(defaults[slug].label);
+  const [checked, setChecked] = useState(false);
+  const [disabled, setDisabled] = useState(false);
+  const [sent, setSent] = useState(0);
+  const visibleLabel = label.trim() || defaults[slug].label;
+  const common = { appearance, accent, disabled };
+
+  let control: ReactNode;
+  if (slug === "ink-sweep-button") {
+    control = <>
+      <InkSweepButton {...common} onClick={() => setSent(count => count + 1)}>{visibleLabel}</InkSweepButton>
+      {!thumbnail && (
+        <p className="anime-demo-status" role="status">
+          {sent === 1 ? "Message sent." : sent > 1 ? `Message sent (${sent}).` : ""}
+        </p>
+      )}
+    </>;
+  } else if (slug === "origami-switch") {
+    control = <OrigamiSwitch {...common} label={visibleLabel} checked={checked} onCheckedChange={setChecked} />;
+  } else {
+    control = (
+      <div className="anime-demo-checklist">
+        <LanternCheckbox {...common} label={visibleLabel} checked={checked} onCheckedChange={setChecked} />
+        {!thumbnail && <>
+          <LanternCheckbox {...common} label="Polish the motion" defaultChecked />
+          <LanternCheckbox {...common} label="Ship the idea" />
+        </>}
+      </div>
+    );
+  }
+
+  const preview = <div className="anime-demo-stage" data-thumbnail={thumbnail || undefined}>{control}</div>;
   if (thumbnail) return preview;
-  return <CreativeWorkbench preview={preview}><label>Label<input value={label} maxLength={64} onChange={event => setLabel(event.target.value)} /></label><EditorColor label="Accent" value={accent} onChange={setAccent} />{slug !== "ink-sweep-button" && <label className="creative-check"><input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />Checked</label>}<label className="creative-check"><input type="checkbox" checked={disabled} onChange={event => setDisabled(event.target.checked)} />Disabled</label></CreativeWorkbench>;
+
+  return (
+    <CreativeWorkbench preview={preview}>
+      <label>
+        {slug === "lantern-checkbox" ? "First item label" : "Label"}
+        <input value={label} maxLength={64} onChange={event => setLabel(event.target.value)} />
+      </label>
+      <EditorColor label="Accent" value={accent} onChange={setAccent} />
+      {slug !== "ink-sweep-button" && (
+        <label className="creative-check">
+          <input type="checkbox" checked={checked} onChange={event => setChecked(event.target.checked)} />
+          {slug === "lantern-checkbox" ? "First item checked" : "Checked"}
+        </label>
+      )}
+      <label className="creative-check">
+        <input type="checkbox" checked={disabled} onChange={event => setDisabled(event.target.checked)} />
+        Disabled
+      </label>
+    </CreativeWorkbench>
+  );
 }
