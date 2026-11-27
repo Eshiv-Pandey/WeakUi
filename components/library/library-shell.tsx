@@ -72,7 +72,7 @@ export function LibraryShell({ children }: { children: ReactNode }) {
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
     if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
     const destination = new URL(link.href, window.location.href);
-    if (destination.origin === window.location.origin && destination.pathname.startsWith("/components/") && !destination.hash) {
+    if (destination.origin === window.location.origin && destination.pathname === pathname && pathname.startsWith("/components/") && !destination.hash) {
       window.dispatchEvent(new Event("weakui:open-playground"));
     }
   }}>

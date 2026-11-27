@@ -34,7 +34,7 @@ export function ComponentDetail({ component, source, preview }: { component: Com
   const [inspectorView, setInspectorView] = useState<"edit" | "api">("edit");
   const [surface, setSurface] = useState<"auto" | "light" | "dark">("auto");
   const [scale, setScale] = useState(100);
-  const resetEntryScroll = useRef(true);
+  const workspace = useRef<HTMLElement>(null);
   // Update appearances through props so changing styles preserves edits and GPU programs.
   const previewKey = reset;
   const origin = useSyncExternalStore(subscribeOrigin, () => window.location.origin, () => "http://localhost:3000");
@@ -44,31 +44,32 @@ export function ComponentDetail({ component, source, preview }: { component: Com
   const code = view === "source" ? source : usage;
   const install = `npx shadcn@latest add "${origin}/r/${component.slug}.json?style=${appearance}"`;
   useLayoutEffect(() => {
-    // Next can retain document scroll when the shared layout is already visible.
-    // Every component entry starts at its canvas; deliberate in-page Docs links still work.
-    const previousRestoration = history.scrollRestoration;
-    history.scrollRestoration = "manual";
     const toTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    const enter = () => { resetEntryScroll.current = true; toTop(); setView("preview"); setInspectorView("edit"); };
-    const restore = () => { if (!window.location.hash) enter(); };
-    // An explicit anchor can be followed before hydration. Preserve that intent.
+    const reopen = () => { toTop(); setView("preview"); setInspectorView("edit"); };
     if (!window.location.hash) toTop();
-    const frame = requestAnimationFrame(() => { if (resetEntryScroll.current && !window.location.hash) toTop(); });
-    window.addEventListener("pageshow", enter);
-    window.addEventListener("popstate", restore);
-    window.addEventListener("weakui:open-playground", enter);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("pageshow", enter);
-      window.removeEventListener("popstate", restore);
-      window.removeEventListener("weakui:open-playground", enter);
-      history.scrollRestoration = previousRestoration;
-    };
+    window.addEventListener("weakui:open-playground", reopen);
+    return () => window.removeEventListener("weakui:open-playground", reopen);
+  }, [component.slug]);
+  useLayoutEffect(() => {
+    if (window.location.hash !== "#component-api" || !workspace.current) return;
+    const guide = document.getElementById("component-api");
+    if (!guide) return;
+    const align = () => guide.scrollIntoView({ block: "start", behavior: "instant" });
+    align();
+    if (typeof ResizeObserver === "undefined") return;
+    // On phones the guide moves as the preview and its controls finish loading.
+    const observer = new ResizeObserver(align);
+    observer.observe(workspace.current);
+    const interaction = new AbortController();
+    const stop = () => { observer.disconnect(); interaction.abort(); };
+    for (const event of ["pointerdown", "touchstart", "wheel", "keydown", "hashchange", "popstate"]) {
+      window.addEventListener(event, stop, { capture: true, passive: true, signal: interaction.signal });
+    }
+    return stop;
   }, [component.slug]);
   function readDocumentation(event: MouseEvent<HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    resetEntryScroll.current = false;
     if (window.location.hash === "#component-api") history.replaceState(history.state, "", window.location.pathname + window.location.search);
     document.getElementById("component-api")?.scrollIntoView({ block: "start", behavior: "instant" });
   }
@@ -85,10 +86,11 @@ export function ComponentDetail({ component, source, preview }: { component: Com
     if (nextView === "source" && view !== "source") captureUsage("source_opened", { offering: "components", slug: component.slug, appearance, format: "source" });
     setView(nextView); setCopy(""); setFallback("");
   }
-  return <>
+  // Next scrolls each top-level route element into view. Keep the preview and its guide in one target.
+  return <div>
     <div className="detail-heading sr-only"><h1>{component.displayName ?? component.name}</h1><p>{component.description}</p></div>
     <WorkbenchInspectorProvider value={inspector}>
-      <section className="component-workspace" aria-label={`${component.displayName ?? component.name} playground`}>
+      <section ref={workspace} className="component-workspace" aria-label={`${component.displayName ?? component.name} playground`}>
         <div className="workspace-stage" data-preview-surface={surface} style={{ "--preview-scale": scale / 100 } as CSSProperties}>
           <div role="tabpanel" id="example-panel" aria-labelledby={`tab-${view}`} tabIndex={0} className="workspace-view">
             <div hidden={view !== "preview"} className={`detail-demo demo-${component.slug}`} data-testid="live-demo"><h2 className="sr-only">Live preview</h2><div key={previewKey} className="detail-demo-content" data-main-preview={component.customizerPreview ? undefined : ""}>{preview ?? <ComponentDemo slug={component.slug} appearance={appearance} />}</div></div>
@@ -142,5 +144,5 @@ export function ComponentDetail({ component, source, preview }: { component: Com
     <section className="keyboard-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h1m3 0h1m3 0h1m3 0h1M6 12h1m3 0h1m3 0h1m3 0h1M7 16h10"/></svg><div><h2>At home on a keyboard.</h2><p>{component.keyboard}</p></div></section>
     <nav className="component-pagination" aria-label="Adjacent components">{previous ? <Link href={href(`/components/${previous.slug}`)}><small>PREVIOUS</small>{previous.displayName ?? previous.name}</Link> : <span />}{next ? <Link href={href(`/components/${next.slug}`)}><small>NEXT</small>{next.displayName ?? next.name}</Link> : <Link href={href("/components")}><small>BACK TO THE COLLECTION</small>All components</Link>}</nav>
     </div>
-  </>;
+  </div>;
 }

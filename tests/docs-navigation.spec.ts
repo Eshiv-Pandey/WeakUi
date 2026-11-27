@@ -244,6 +244,32 @@ for (const destination of [
   });
 }
 
+test("component navigation opens the preview and only scrolls to documentation on request", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/components/pixel-image-generation");
+  await page.getByRole("link", { name: "Read component documentation", exact: true }).click();
+  await expect(page.locator("#component-api")).toBeInViewport();
+  // A transient scroll into the guide is visible even if a later frame resets the page.
+  await page.evaluate(() => {
+    const scrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (options) {
+      if (this.closest(".component-documentation")) performance.mark("guide-scroll");
+      scrollIntoView.call(this, options);
+    };
+  });
+  await desktopNavigation(page).getByRole("link", { name: "Image Generation", exact: true }).click();
+  await expectDestination(page, "/components/image-generation", "polished");
+  await expect(page.getByRole("region", { name: "Image Generation playground" })).toBeInViewport({ ratio: 0.9 });
+  expect(await page.evaluate(() => performance.getEntriesByName("guide-scroll").length)).toBe(0);
+
+  await page.getByRole("link", { name: "Read component documentation", exact: true }).click();
+  await expect(page.locator("#component-api")).toBeInViewport();
+  await page.goto("/components/image-generation#component-api");
+  await expect(page.locator("#component-api")).toBeInViewport();
+  await page.reload();
+  await expect(page.locator("#component-api")).toBeInViewport();
+});
+
 test("every catalog component has one destination across the documentation groups", async ({ page }) => {
   await page.goto("/docs?style=polished");
   const navigation = desktopNavigation(page);
