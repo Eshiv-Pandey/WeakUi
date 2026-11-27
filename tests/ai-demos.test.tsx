@@ -89,7 +89,8 @@ describe("automatic AI previews", () => {
     expect(vi.getTimerCount()).toBe(0);
     if (slug === "pixel-image-generation") {
       expect(result).toHaveAttribute("data-loaded", "true");
-      expect(result.querySelectorAll('[data-covered="true"]')).toHaveLength(0);
+      expect(result.querySelector("canvas")).toBeNull();
+      expect(result.querySelector("img")).toHaveAttribute("data-revealed", "true");
     } else expect(within(scene as HTMLElement).getByRole("button", { name: "Download image" })).toBeEnabled();
     replay(scene); advance(80);
     expect(progressAmount(scene)).toBeLessThan(partial);
@@ -112,6 +113,19 @@ describe("automatic AI previews", () => {
     advance(800); expect(progressAmount(scene)).toBeGreaterThan(0); expect(progressAmount(scene)).toBeLessThan(1);
     advance(6000); expect(result).toHaveAttribute("data-status", "complete");
     view.unmount(); expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("lets the visitor inspect a partial pixel reveal after playback finishes", () => {
+    const view = render(<AIDemo slug="pixel-image-generation" appearance="polished" />);
+    const scene = sceneFor(view.container, "pixel-image-generation");
+    fireEvent.load(scene.querySelector("img")!);
+    visible(scene); advance(6000);
+    fireEvent.change(screen.getByRole("slider", { name: "Reveal progress" }), { target: { value: ".25" } });
+    expect(progressAmount(scene)).toBe(.25);
+    advance(800); expect(progressAmount(scene)).toBe(.25);
+    fireEvent.click(screen.getByRole("button", { name: "Resume preview" }));
+    visible(scene); advance(800);
+    expect(progressAmount(scene)).toBeGreaterThan(.25);
   });
 
   it("cancels an image preview without completing it behind the user's back", () => {

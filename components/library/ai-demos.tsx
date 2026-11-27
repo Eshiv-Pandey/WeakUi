@@ -296,9 +296,14 @@ function PixelImageDemo({ appearance, thumbnail = false }: DemoProps) {
   const replay = () => { timeline.restart(); setProgress(0); setStatus("generating"); setPaused(false); };
   return <AIWorkspace thumbnail={thumbnail} className="ai-image-demo" preview={<div ref={root} data-ai-demo-scene="pixel-image-generation" data-motion-control={paused ? "paused" : undefined} className="ai-image-thread"><StreamingMessage role="user" content="A forest study in soft afternoon light." appearance={appearance} actions={false} /><PixelImageGeneration appearance={appearance} src={status === "idle" ? undefined : image.src} alt={image.alt} label="Forest study" aspectRatio="2 / 3" status={status} progress={progress} columns={columns} paused={paused || thumbnail} onReady={setReadySrc} onError={() => { setReadySrc(null); setStatus("error"); }} onRetry={thumbnail ? undefined : replay} />{!thumbnail && <DemoPlayback label="pixel reveal" replay={replay} paused={paused} setPaused={setPaused} running={status === "generating"} />}</div>}>
     <ShaderSelect label="Image state" value={status} options={["idle", "generating", "complete", "error"]} onChange={value => { if (value === "idle") setReadySrc(null); if (value === "generating") replay(); else setStatus(value); }} />
-    <ShaderRange label="Reveal progress" value={progress} onChange={value => { timeline.seek(value); setProgress(value); if (value === 1) setStatus("complete"); }} />
-    <ShaderRange label="Pixel columns" value={columns} min={8} max={32} step={1} onChange={setColumns} />
+    <ShaderRange label="Reveal progress" value={progress} onChange={value => {
+      timeline.seek(value);
+      setProgress(value);
+      if (status !== "generating" && value < 1) setPaused(true);
+      setStatus(value === 1 ? "complete" : "generating");
+    }} />
+    <ShaderRange label="Pixel density" value={columns} min={8} max={32} step={1} onChange={setColumns} />
     <DemoButton onClick={() => { setStatus("complete"); setProgress(1); }}>Reveal full image</DemoButton>
-    <DemoNote>A licensed photo resolves from pixels automatically. Replay or pause the local reveal. <a href="/photos/keepsakes/NOTICE.md">Photo credits</a>.</DemoNote>
+    <DemoNote>Pixels appear across the photo in a fresh random order on each replay. <a href="/photos/keepsakes/NOTICE.md">Photo credits</a>.</DemoNote>
   </AIWorkspace>;
 }

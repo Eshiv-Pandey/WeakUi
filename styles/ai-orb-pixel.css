@@ -32,9 +32,8 @@
 .pixel-image-stage { position: relative; isolation: isolate; width: 100%; min-height: 1px; background: var(--surface-soft, #f2f2f2); overflow: hidden; }
 .pixel-image-result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pixel-image-generation[data-loaded="false"] .pixel-image-result { visibility: hidden; }
-.pixel-image-grid { display: grid; position: absolute; inset: -1px; pointer-events: none; }
-.pixel-image-tile { background: color-mix(in srgb, var(--ink, #171717) var(--ai-pixel-tone, 5%), var(--surface-soft, #f2f2f2)); opacity: 1; transition: opacity .34s ease-out; }
-.pixel-image-tile[data-covered="false"] { opacity: 0; }
+.pixel-image-result[data-revealed="false"] { opacity: 0; }
+.pixel-image-scatter { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 .pixel-image-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; padding: 20px; text-align: center; color: var(--muted, #666); font-size: 12px; }
 .pixel-image-generation figcaption { display: grid; gap: 11px; padding: 14px 16px; }
 .pixel-image-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; min-width: 0; }
@@ -48,7 +47,6 @@
 .pixel-image-error p { margin: 0; color: var(--error, #b32c2c); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .pixel-image-error button { flex: 0 0 auto; }
 .pixel-image-generation:is([data-motion="paused"], [data-motion="reduced"]) .pixel-image-activity { animation-play-state: paused; }
-.pixel-image-generation:is([data-motion="paused"], [data-motion="reduced"]) .pixel-image-tile { transition: none; }
 .pixel-image-generation[data-appearance="neobrutalism"] { border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 @keyframes pixel-image-pulse { 50% { opacity: .25; } }
 @media (prefers-reduced-motion: reduce) { :is(.chat-orb, .chat-orb-panel, .pixel-image-generation) *, :is(.chat-orb-panel) { animation: none !important; transition: none !important; } }

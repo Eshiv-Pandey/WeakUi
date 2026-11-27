@@ -106,15 +106,17 @@ describe("PixelImageGeneration", () => {
     const load = vi.fn(), view = render(<PixelImageGeneration src="/a.jpg" alt="A mountain landscape" label="Landscape" status="generating" progress={.5} onLoad={load} />);
     const image = screen.getByRole("img", { name: "A mountain landscape" }), root = view.container.querySelector("figure")!;
     expect(root).toHaveAttribute("data-loaded", "false");
-    expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(0);
+    expect(view.container.querySelector("canvas")).toBeNull();
     expect(screen.queryByRole("progressbar", { name: "Landscape generation progress" })).toBeNull();
     fireEvent.load(image);
     expect(screen.getByRole("progressbar", { name: "Landscape generation progress" })).toHaveAttribute("value", "0.5");
     expect(load).toHaveBeenCalledOnce();
     expect(root).toHaveAttribute("data-loaded", "true");
-    expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(200);
+    expect(view.container.querySelector("canvas")).toHaveAttribute("aria-hidden", "true");
+    expect(image).toHaveAttribute("data-revealed", "false");
     view.rerender(<PixelImageGeneration src="/a.jpg" alt="A mountain landscape" status="complete" progress={.2} />);
-    expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(400);
+    expect(view.container.querySelector("canvas")).toBeNull();
+    expect(image).toHaveAttribute("data-revealed", "true");
     expect(screen.getByRole("status")).toHaveTextContent("Ready");
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
@@ -128,7 +130,7 @@ describe("PixelImageGeneration", () => {
     expect(view.container.querySelector("figure")).toHaveAttribute("data-loaded", "false");
     view.rerender(<PixelImageGeneration src="/a.jpg" alt="Result" status="complete" />);
     expect(view.container.querySelector("figure")).toHaveAttribute("data-loaded", "false");
-    expect(view.container.querySelectorAll('[data-covered="false"]')).toHaveLength(0);
+    expect(view.container.querySelector("canvas")).toBeNull();
     fireEvent.load(screen.getByRole("img"));
     expect(screen.getByRole("status")).toHaveTextContent("Ready");
   });
@@ -162,17 +164,57 @@ describe("PixelImageGeneration", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Request interrupted.");
   });
 
-  it("handles absent progress, clamps invalid input and bounds grid work", () => {
+  it("handles absent progress and clamps invalid input without drawing before load", () => {
     const view = render(<PixelImageGeneration alt="Result" status="generating" columns={1000} progress={Number.NaN} />);
-    expect(view.container.querySelectorAll(".pixel-image-tile").length).toBeLessThanOrEqual(512);
+    expect(view.container.querySelector("canvas")).toBeNull();
     expect(screen.getByRole("progressbar")).not.toHaveAttribute("value");
     expect(screen.getByText("Waiting for preview")).toBeVisible();
     view.rerender(<PixelImageGeneration alt="Result" status="generating" progress={10} columns={Number.NaN} />);
     expect(screen.getByRole("progressbar")).toHaveAttribute("value", "1");
-    expect(view.container.querySelectorAll(".pixel-image-tile")).toHaveLength(400);
+    expect(view.container.querySelector("canvas")).toBeNull();
     view.rerender(<PixelImageGeneration alt="Result" status="idle" />);
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.getByText("Your image will appear here")).toBeVisible();
+  });
+
+  it("reveals individual scattered pixels once per pass, preserves them as progress advances, and reshuffles on replay", () => {
+    const width = 100, height = 80;
+    vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ width, height } as DOMRect);
+    vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(800);
+    vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(640);
+    let pixels = new Uint8ClampedArray();
+    const context = {
+      createImageData: (w: number, h: number) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+      putImageData: (mask: ImageData) => { pixels = new Uint8ClampedArray(mask.data); },
+      drawImage: vi.fn(),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
+    const frame = (progress: number) => <PixelImageGeneration src="/photo.jpg" alt="Forest" status="generating" progress={progress} />;
+    const view = render(frame(.25));
+    fireEvent.load(screen.getByRole("img"));
+    const alpha = () => pixels.filter((_, index) => index % 4 === 3);
+    const first = alpha();
+    expect(first.filter(Boolean)).toHaveLength(2000);
+    // A band or chunky tile can meet the total while failing the spatial checks.
+    for (let quadrant = 0; quadrant < 4; quadrant++) {
+      const shown = first.filter((pixel, index) => pixel && Number(index % width >= width / 2) + 2 * Number(index >= width * height / 2) === quadrant).length;
+      expect(shown).toBeGreaterThan(350);
+      expect(shown).toBeLessThan(650);
+    }
+    const adjacent = first.filter((pixel, index) => pixel && index % width > 0 && first[index - 1]).length;
+    expect(adjacent).toBeGreaterThan(350);
+    expect(adjacent).toBeLessThan(650);
+    view.rerender(frame(.6));
+    const later = alpha();
+    expect(later.filter(Boolean)).toHaveLength(4800);
+    expect(first.every((pixel, index) => !pixel || later[index] === 255)).toBe(true);
+    view.rerender(frame(.25));
+    expect(alpha()).toEqual(first);
+    view.rerender(frame(0));
+    expect(view.container.querySelector("canvas")).toBeNull();
+    view.rerender(frame(.25));
+    expect(alpha().filter(Boolean)).toHaveLength(2000);
+    expect(alpha()).not.toEqual(first);
   });
 
   it("observes preview pause and reduced motion without a generation timer or frame loop", async () => {
