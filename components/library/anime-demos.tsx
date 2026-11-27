@@ -1,12 +1,10 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Appearance } from "../ui/appearance";
 import { InkSweepButton } from "../ui/ink-sweep-button";
 import { OrigamiSwitch } from "../ui/origami-switch";
 import { LanternCheckbox } from "../ui/lantern-checkbox";
-import { CometSlider } from "../ui/comet-slider";
-import { EclipseRadio } from "../ui/eclipse-radio";
 import { PaperFanDisclosure } from "../ui/paper-fan-disclosure";
 import { CreativeWorkbench } from "../ui/creative-editor-slot";
 import { EditorColor } from "../ui/editor-controls";
@@ -16,8 +14,6 @@ const defaults: Record<string, { label: string; accent: string }> = {
   "ink-sweep-button": { label: "Send message", accent: "#e86d43" },
   "origami-switch": { label: "Focus mode", accent: "#68b7a0" },
   "lantern-checkbox": { label: "Sketch the scene", accent: "#ffc165" },
-  "comet-slider": { label: "Frame rate", accent: "#81bcdd" },
-  "eclipse-radio": { label: "Moonlight", accent: "#bba5ef" },
   "paper-fan-disclosure": { label: "Scene notes", accent: "#f19d78" },
 };
 
@@ -29,9 +25,7 @@ export default function AnimeDemos({ slug, appearance, thumbnail }: AnimeDemoPro
   const [checked, setChecked] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [sent, setSent] = useState(0);
-  const [frameRate, setFrameRate] = useState(12);
   const [sceneNote, setSceneNote] = useState("Let the last drawing hold for three frames before the cut.");
-  const radioGroup = useId();
   const visibleLabel = label.trim() || defaults[slug].label;
   const common = { appearance, accent, disabled };
 
@@ -47,17 +41,6 @@ export default function AnimeDemos({ slug, appearance, thumbnail }: AnimeDemoPro
     </>;
   } else if (slug === "origami-switch") {
     control = <OrigamiSwitch {...common} label={visibleLabel} checked={checked} onCheckedChange={setChecked} />;
-  } else if (slug === "comet-slider") {
-    control = <CometSlider {...common} label={visibleLabel} min={1} max={24} value={frameRate}
-      aria-valuetext={`${frameRate} fps`} onValueChange={setFrameRate} />;
-  } else if (slug === "eclipse-radio") {
-    control = (
-      <fieldset className="anime-demo-radios">
-        <legend>Scene lighting</legend>
-        <EclipseRadio {...common} name={radioGroup} label={visibleLabel} value="moonlight" defaultChecked />
-        <EclipseRadio {...common} name={radioGroup} label="Daybreak" value="daybreak" />
-      </fieldset>
-    );
   } else if (slug === "paper-fan-disclosure") {
     control = <PaperFanDisclosure appearance={appearance} accent={accent} label={visibleLabel}>{sceneNote}</PaperFanDisclosure>;
   } else {
@@ -78,16 +61,12 @@ export default function AnimeDemos({ slug, appearance, thumbnail }: AnimeDemoPro
   return (
     <CreativeWorkbench preview={preview}>
       <label>
-        {slug === "lantern-checkbox" || slug === "eclipse-radio" ? "First item label" : "Label"}
+        {slug === "lantern-checkbox" ? "First item label" : "Label"}
         <input value={label} maxLength={64} onChange={event => setLabel(event.target.value)} />
       </label>
       <EditorColor label="Accent" value={accent} onChange={setAccent} />
       {slug === "paper-fan-disclosure" && (
         <label>Note<textarea value={sceneNote} maxLength={360} onChange={event => setSceneNote(event.target.value)} /></label>
-      )}
-      {slug === "comet-slider" && (
-        <label>Frame rate<input type="range" min={1} max={24} value={frameRate} aria-valuetext={`${frameRate} fps`}
-          onChange={event => setFrameRate(event.target.valueAsNumber)} /></label>
       )}
       {(slug === "origami-switch" || slug === "lantern-checkbox") && (
         <label className="creative-check">

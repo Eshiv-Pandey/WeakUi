@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Refresh the component, block and sticker cards and navigation feedback. Rework the comet, eclipse and ink controls, restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
-- Add CometSlider, EclipseRadio and PaperFanDisclosure to the anime controls. All six include keyboard interaction, reduced motion and source downloads across five appearances.
+- Refresh the component, block and sticker cards and navigation feedback. Restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
+- Restore Ink Sweep Button's press-and-release brush burst. Add PaperFanDisclosure with keyboard interaction, reduced motion and source downloads across five appearances.
 - Add a privacy notice, explicit analytics preferences and private security reporting instructions.
 
 - Animate chat activity and agent progress with blue step paths. Restore the full response action row with colored icon fills, transparent selected buttons and fresh feedback on regeneration. Keep streaming text and touch footers stable at completion, wait for image readiness before demo reveals, add an orange clickable ChatOrb, and use OpenStreetMap tiles in both map themes without a provider key.

@@ -17,7 +17,7 @@ const newSlugs = [
   "label", "kbd", "form", "combobox", "calendar", "date-picker", "input-otp", "file-upload", "rating", "stepper",
   "navigation-menu", "navbar", "sidebar", "context-menu", "hover-card", "scroll-area", "carousel", "code-block",
   "thinking-indicator", "ai-prompt-composer", "streaming-message", "reasoning-trace", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation", "emberling",
-  "ink-sweep-button", "origami-switch", "lantern-checkbox", "comet-slider", "eclipse-radio", "paper-fan-disclosure",
+  "ink-sweep-button", "origami-switch", "lantern-checkbox", "paper-fan-disclosure",
 ] as const;
 const newComponents = components.filter(({ slug }) => newSlugs.includes(slug as typeof newSlugs[number]));
 const chunks = <T,>(items: readonly T[], size = 5) => Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
@@ -218,7 +218,7 @@ async function captureGroup(page: Page, info: TestInfo, group: readonly Componen
 }
 
 test("launch inventory contains unique components and every launch addition", () => {
-  expect(components.length).toBeGreaterThanOrEqual(140);
+  expect(components.length).toBeGreaterThanOrEqual(138);
   expect(new Set(components.map(({ slug }) => slug)).size).toBe(components.length);
   expect(newComponents.map(({ slug }) => slug).sort()).toEqual([...newSlugs].sort());
 });

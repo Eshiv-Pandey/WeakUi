@@ -42,8 +42,6 @@ Open `http://localhost:3000`. The main routes are:
 | `/components/ink-sweep-button` | Press-and-release action with an ink burst and hand-lettered ZIP |
 | `/components/origami-switch` | Form switch with a folded-paper thumb and directional speed lines |
 | `/components/lantern-checkbox` | Lantern stamp with an ink check and a diagonal ember flare |
-| `/components/comet-slider` | Native range slider with a directional comet trail |
-| `/components/eclipse-radio` | Native radio input with an orbital selection effect |
 | `/components/paper-fan-disclosure` | Native disclosure with a folding paper fan |
 | `/portfolio` | Portfolio artwork with a sample footer, animated truck and sticker socials together |
 | `/docs` | Getting started, the four offerings, installation, appearances and theming |

@@ -197,6 +197,4 @@ export * from "./components/ui/moss-text";
 export * from "./components/ui/ink-sweep-button";
 export * from "./components/ui/origami-switch";
 export * from "./components/ui/lantern-checkbox";
-export * from "./components/ui/comet-slider";
-export * from "./components/ui/eclipse-radio";
 export * from "./components/ui/paper-fan-disclosure";

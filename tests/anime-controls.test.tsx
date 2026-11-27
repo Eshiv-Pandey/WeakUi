@@ -4,8 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { InkSweepButton } from "../components/ui/ink-sweep-button";
 import { OrigamiSwitch } from "../components/ui/origami-switch";
 import { LanternCheckbox } from "../components/ui/lantern-checkbox";
-import { CometSlider } from "../components/ui/comet-slider";
-import { EclipseRadio } from "../components/ui/eclipse-radio";
 import { PaperFanDisclosure } from "../components/ui/paper-fan-disclosure";
 
 function startTransition(element: Element, propertyName: string) {
@@ -13,15 +11,21 @@ function startTransition(element: Element, propertyName: string) {
 }
 
 describe("illustrated native controls", () => {
-  it("activates a named action from the keyboard and honors disabled", async () => {
+  it("replays the Ink Sweep burst on keyboard activation and honors disabled", async () => {
     const onClick = vi.fn(), user = userEvent.setup();
     const { rerender } = render(<InkSweepButton onClick={onClick}>Send scene</InkSweepButton>);
     const button = screen.getByRole("button", { name: "Send scene" });
     button.focus(); await user.keyboard("{Enter}");
     expect(onClick).toHaveBeenCalledTimes(1);
+    const firstBurst = button.querySelector(".ink-sweep-burst");
+    expect(firstBurst).toBeInTheDocument();
+    await user.keyboard(" ");
+    expect(onClick).toHaveBeenCalledTimes(2);
+    expect(firstBurst).not.toBeInTheDocument();
+    expect(button.querySelector(".ink-sweep-burst")).toBeInTheDocument();
     rerender(<InkSweepButton onClick={onClick} disabled>Send scene</InkSweepButton>);
     await user.click(button);
-    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(2);
   });
   it("defaults to a non-submitting button inside a form", () => {
     render(<form><InkSweepButton>Send scene</InkSweepButton></form>);
@@ -93,45 +97,6 @@ describe("illustrated native controls", () => {
     expect(checkbox.closest("label")).not.toHaveAttribute("data-moving-effects");
     startTransition(tick, "stroke-dashoffset");
     expect(checkbox.closest("label")).toHaveAttribute("data-moving-effects");
-  });
-
-  it("registers the direction and release of a fractional range without taking over its form value", () => {
-    const onValueChange = vi.fn();
-    const { container } = render(<form><CometSlider min={-1} max={1} step={0.25} defaultValue={0.25}
-      name="bias" label="Exposure" onValueChange={onValueChange} /></form>);
-    const input = screen.getByRole("slider", { name: "Exposure" });
-    const form = container.querySelector("form")!;
-    fireEvent.keyDown(input, { key: "ArrowLeft" });
-    fireEvent.input(input, { target: { value: "-0.5" } });
-    expect(onValueChange).toHaveBeenCalledWith(-0.5);
-    expect(new FormData(form).get("bias")).toBe("-0.5");
-    expect(container.querySelector(".comet-flight")).toHaveAttribute("data-toward-start");
-    fireEvent.keyUp(input, { key: "ArrowLeft" });
-    expect(container.querySelector(".comet-flight")).toHaveAttribute("data-landed");
-    fireEvent.animationEnd(container.querySelector(".comet-sparks")!);
-    expect(container.querySelector(".comet-flight")).toBeNull();
-    form.reset();
-    expect(new FormData(form).get("bias")).toBe("0.25");
-  });
-
-  it("follows native radio grouping, disabled selection and form reset", async () => {
-    const user = userEvent.setup();
-    const { container } = render(<form><fieldset><legend>Lighting</legend>
-      <EclipseRadio name="light" label="Day" value="day" defaultChecked />
-      <EclipseRadio name="light" label="Night" value="night" />
-      <EclipseRadio name="light" label="Dusk" value="dusk" disabled />
-    </fieldset><button type="reset">Reset</button></form>);
-    const form = container.querySelector("form")!;
-    const night = screen.getByRole("radio", { name: "Night" });
-    await user.click(night);
-    await user.click(screen.getByRole("radio", { name: "Dusk" }));
-    expect(screen.getByRole("radio", { name: "Day" })).not.toBeChecked();
-    expect(night).toBeChecked();
-    expect(new FormData(form).get("light")).toBe("night");
-    startTransition(night.closest("label")!.querySelector(".eclipse-moon")!, "transform");
-    expect(night.closest("label")).toHaveAttribute("data-animated");
-    await user.click(screen.getByRole("button", { name: "Reset" }));
-    expect(new FormData(form).get("light")).toBe("day");
   });
 
   it("opens a native disclosure from its summary and keeps nested content interactive", async () => {
