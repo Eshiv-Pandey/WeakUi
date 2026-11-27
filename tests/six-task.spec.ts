@@ -28,13 +28,12 @@ for (const width of [1440, 390]) test(`landscape catalogue entry and licensing w
   await expect(page.getByRole("link", { name: "Components", exact: true })).toBeVisible();
 });
 
-test("the photographic landing and licensing remain usable without JavaScript", async ({ browser, baseURL }) => {
+test("the scenic landing and licensing remain usable without JavaScript", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.goto(new URL("/", baseURL!).href);
-    await expect(page.locator(".reference-background")).toHaveAttribute("data-renderer", "fallback");
-    await expect(page.locator(".reference-static")).toHaveCSS("background-image", /sunset-scene\.png/);
+    await page.goto(new URL("/scenic", baseURL!).href);
+    await expect(page.locator(".scenic-engraving")).toHaveCSS("background-image", /blue-hour-landscape/);
     await expect(page.getByRole("link", { name: "Components", exact: true })).toBeVisible();
     await page.getByRole("link", { name: "Components", exact: true }).click();
     await expect(page).toHaveURL(/\/components$/);

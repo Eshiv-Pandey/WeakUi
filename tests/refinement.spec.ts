@@ -11,13 +11,12 @@ for (const width of [320, 390, 768, 1440]) for (const theme of ["light", "dark"]
     await page.addInitScript(value => localStorage.setItem("weakui-palette", value), theme);
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const slug of ["landing", "audio-orb", "liquid-metal", "helmet", "character-avatar"]) {
-      await page.goto(slug === "landing" ? "/" : `/components/${slug}`);
+      await page.goto(slug === "landing" ? "/scenic" : `/components/${slug}`);
       if (slug === "landing") {
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("WeakUi");
         await expect(page.getByRole("link", { name: "Components", exact: true })).toBeVisible();
         await expect(page.getByRole("link", { name: "Get started", exact: true })).toHaveCount(0);
-        await expect(page.locator(".reference-background")).toHaveAttribute("data-renderer", "webgl2");
-        await expect(page.locator(".reference-canvas")).toHaveAttribute("data-motion", "reduced");
+        await expect(page.locator(".scenic-engraving")).toHaveCSS("background-image", /blue-hour-landscape/);
       } else if (slug === "audio-orb" || slug === "liquid-metal") {
         await expect(page.locator(".shader-canvas").first()).toHaveAttribute("data-renderer", "webgl2");
         if (slug === "liquid-metal") {

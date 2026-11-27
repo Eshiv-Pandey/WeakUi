@@ -1,5 +1,18 @@
 # Third-party notices
 
+## Artwork, photographs, audio and type
+
+The root MIT license covers WeakUi's code and original artwork. When copying or adapting a component, retain the notices for the assets it includes.
+
+| Asset | Terms and credits |
+| --- | --- |
+| Blue Hour, Hillside, illustrated footers, and woven section artwork | Original WeakUi artwork under MIT. The scenic page uses the Blue Hour engraving and paper texture. Credits accompany the files in `public/art/footer/NOTICE.md` and `public/art/sections/NOTICE.md`. |
+| AgentMap photographs | The Wikimedia images retain their individual CC BY-SA 3.0 or 2.0 licenses. Keep attribution, identify changes and apply the applicable share-alike terms to adaptations. Authors, original pages and license links are in `public/photos/agent-map/LICENSE.txt`. The map credits OpenStreetMap contributors on screen. |
+| Keepsake photos and sample testimonial portraits | The images retain the Unsplash license. Source URLs and terms accompany the photographs in `public/photos/keepsakes/NOTICE.md` and `TESTIMONIAL_PHOTOS.md`. The depicted people have supplied no endorsements. Use images and testimonials for which you have the necessary permissions before publishing a real customer story. |
+| Portfolio truck illustration | The credited illustration is used by permission in this project. See `public/portfolio/NOTICE.md` for the source and credit. Supply your own image or obtain the appropriate rights for other uses. |
+| Sunroom, Blue hour, Pocket garden | Original synthesized recordings dedicated under CC0 1.0. The dedication and full terms are in `public/audio/weakui/`. |
+| Self-hosted fonts | The SIL Open Font License 1.1 notices for Geist, Pixelify Sans, Yatra One, Cormorant Garamond, Pacifico, Doto, Geist Mono, Noto Sans Devanagari, Barlow Condensed and Bricolage Grotesque are stored beside their binaries under `public/fonts/`. Include the corresponding OFL notices when redistributing a font. |
+
 ## AnimeFire shader
 
 `components/ui/anime-fire-shader.ts` adapts **Shader Anime Fire** by **jay sharma (@radiumcoders)**.
