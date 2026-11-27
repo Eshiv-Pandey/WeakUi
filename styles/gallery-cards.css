@@ -1,0 +1,45 @@
+.gallery-card {
+  --gallery-rail: color-mix(in srgb, var(--surface) 96%, var(--ink));
+  --gallery-edge: color-mix(in srgb, var(--ink) 19%, var(--surface));
+  --gallery-ease: cubic-bezier(.2,.75,.22,1);
+  isolation: isolate;
+}
+.gallery-card .gallery-card-caption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: var(--gallery-rail);
+  border-top: 1px solid var(--gallery-edge);
+  color: var(--ink);
+}
+.gallery-card-arrow {
+  display: inline-grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  flex: none;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--muted);
+}
+.gallery-card-arrow svg { display: block; overflow: hidden; }
+.gallery-card:is(:focus-visible, :focus-within) .gallery-card-arrow {
+  color: var(--surface);
+  background: var(--ink);
+}
+.gallery-card:active .gallery-card-caption { background-color: color-mix(in srgb, var(--ink) 12%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) {
+  .gallery-card:hover .gallery-card-arrow { color: var(--surface); background: var(--ink); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-card .gallery-card-caption,
+  .gallery-card-arrow {
+    transition: background-color 180ms ease-out, color 180ms ease-out;
+  }
+  .gallery-card-arrow g { transition: transform 270ms var(--gallery-ease); }
+  .gallery-card:is(:focus-visible, :focus-within) .gallery-card-arrow g { transform: translate(16px, -16px); }
+  @media (hover: hover) and (pointer: fine) {
+    .gallery-card:hover .gallery-card-arrow g { transform: translate(16px, -16px); }
+  }
+}

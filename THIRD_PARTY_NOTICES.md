@@ -40,11 +40,17 @@ geometry of **Live Orb** by **jay sharma (@radiumcoders)**.
 
 - Component and MIT designation: https://21st.dev/@radiumcoders/components/live-orb
 - Author's source registry: https://www.23rd.dev/r/live-orb.json
+- Verified registry snapshot: https://github.com/radiumcoders/23rd.dev/blob/02f0e399d6cef96da57cd93e729764616bb02d18/public/r/live-orb.json
 - Integrated on 7 November 2026. Local changes add audio energy, a coral/mint/blue
   palette, smaller capsule eyes, bounded rendering and the shared renderer.
   Playback, microphone input and lifecycle integration remain local.
 
 The registry does not state a copyright year. No year is inferred here.
+
+## GamerBoy handheld design
+
+WeakUi's MIT license covers its own contributions to the handheld game. The source
+and reuse terms of the visual reference for its casing and controls are unverified.
 
 ## MIT License for Shader Anime Fire, Shader Sky and Live Orb
 

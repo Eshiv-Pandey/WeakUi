@@ -38,17 +38,37 @@
 .catalogue-group-title { grid-column: 1 / -1; margin-top: 26px; }
 .catalogue-group-title:first-child { margin-top: 0; }
 .catalogue-group-title h2 { font-size: 16px; font-weight: 600; letter-spacing: -.02em; margin: 0; }
-.component-tile { contain: layout style; transition: border-color 180ms, box-shadow 180ms; }
-.component-tile .component-thumbnail { background-image: none; background-color: var(--surface-soft); }
-.component-tile:has(.demo-preview) .component-tile-copy { position: static; }
+.component-tile.gallery-card {
+  contain: layout style;
+  border-color: var(--gallery-edge);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.component-tile .component-thumbnail {
+  height: auto;
+  aspect-ratio: 1.64;
+  min-height: 170px;
+  max-height: 295px;
+  border: 0;
+  background: var(--surface-soft);
+}
+.component-tile.gallery-card:hover { border-color: color-mix(in srgb, var(--ink) 42%, var(--surface)); }
+.component-tile .component-tile-copy { min-height: 49px; padding: 0 13px 0 16px; }
+.component-tile .component-tile-copy h2 { width: 100%; margin: 0; font-size: 15px; line-height: 1.25; }
+.component-tile .component-tile-copy h2 a { align-items: center; gap: 12px; min-height: 47px; color: var(--ink); }
 .component-tile h2 a::after { z-index: 2; }
-.component-tile:hover h2 a { color: var(--primary-text); }
-.component-tile h2 a > span { transition: color 180ms, transform 180ms; }
-.component-tile:hover h2 a > span { color: var(--primary-text); transform: translate(2px, -2px); }
 .component-tile:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 3px; border-color: var(--focus); }
-.component-tile-copy p { font-size: 12px; line-height: 1.7; margin-bottom: 18px; }
-.component-tile-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 10px; }
-.component-tile-meta .tile-category { font-size: inherit; letter-spacing: 0; }
+.component-tile:is(.tile-open-wheel-car, .tile-superbike) .component-thumbnail {
+  align-items: end;
+  padding: 0;
+  background: linear-gradient(to bottom, light-dark(#edf1ec,#18222b) 78%, light-dark(#d0d7d3,#273138) 78%);
+}
+.component-tile:is(.tile-open-wheel-car, .tile-superbike) .thumbnail-inner { width: 100%; transform: none; }
+.component-tile:is(.tile-open-wheel-car, .tile-superbike) .preview-still { align-items: end; }
+.component-tile:is(.tile-open-wheel-car, .tile-superbike) .motorsport-vehicle { width: 100%; border-radius: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .catalogue-filters button, .appearance-showcase-demo summary svg { transition: background-color 150ms ease, color 150ms ease, transform 200ms ease-out; }
+}
 :is(.appearance-showcase, .catalogue-controls, .catalogue-filters) :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 @media (max-width: 1250px) { .catalogue-toolbar { grid-template-columns: minmax(0, 1fr) auto; } .catalogue-toolbar .catalogue-controls { grid-row: 1; grid-column: 1 / -1; } .catalogue-count { grid-column: 2; } }
 @media (max-width: 1200px) { .catalogue-featured-row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 22px) / 2); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-bottom: 12px; } .catalogue-featured-row > .component-tile { scroll-snap-align: start; } }
@@ -70,4 +90,4 @@
   .catalogue-count { grid-column: 1 / -1; font-size: 10px; }
 }
 @media (max-width: 480px) { .catalogue-featured-row { grid-auto-columns: calc(100% - 26px); gap: 16px; } }
-@media (prefers-reduced-motion: reduce) { .component-tile, .component-tile h2 a > span, .appearance-showcase-choice { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .component-tile, .appearance-showcase-choice { transition: none; } }

@@ -7,6 +7,7 @@ import { CascadeMenu } from "../components/ui/cascade-menu";
 import { ChoiceDial } from "../components/ui/choice-dial";
 import { ApertureGallery } from "../components/ui/aperture-gallery";
 import { KineticImage } from "../components/ui/kinetic-elements";
+import * as wheelSounds from "../components/ui/wheel-select-sound";
 
 const photos = [{ id: "lake", image: "/lake.jpg", alt: "A still lake", title: "Lake", description: "A quiet afternoon." }, { id: "forest", image: "/forest.jpg", alt: "A green forest", title: "Forest", description: "Off the clock." }, { id: "coast", image: "/coast.jpg", alt: "A blue coast", title: "Coast" }];
 const choices = [{ id: "design", label: "Design" }, { id: "code", label: "Code", disabled: true }, { id: "photo", label: "Photography" }, { id: "writing", label: "Writing" }];
@@ -20,6 +21,26 @@ beforeEach(() => {
 afterEach(() => { vi.unstubAllGlobals(); document.body.style.overflow = ""; });
 
 describe("original kinetic components", () => {
+  it("sounds only an enabled selection change and releases the dial when muted", () => {
+    const sound = { play: vi.fn(), destroy: vi.fn() };
+    const create = vi.spyOn(wheelSounds, "createWheelSelectSound").mockReturnValue(sound);
+    try {
+      const { rerender } = render(<ChoiceDial options={choices} />);
+      const wheel = screen.getByRole("listbox");
+      fireEvent.keyDown(wheel, { key: "Home" });
+      expect(create).not.toHaveBeenCalled();
+      fireEvent.keyDown(wheel, { key: "ArrowDown" });
+      expect(screen.getByRole("option", { name: "Photography" })).toHaveAttribute("aria-selected", "true");
+      expect(sound.play).toHaveBeenCalledTimes(1);
+      rerender(<ChoiceDial options={choices} sound={false} />);
+      expect(sound.destroy).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole("button", { name: "Next option" }));
+      expect(screen.getByRole("option", { name: "Writing" })).toHaveAttribute("aria-selected", "true");
+      expect(sound.play).toHaveBeenCalledTimes(1);
+    } finally {
+      create.mockRestore();
+    }
+  });
   it("renders useful initial content without a browser animation loop", () => {
     expect(renderToString(<SpringDeck items={photos} />)).toContain("A quiet afternoon.");
     expect(renderToString(<ChoiceDial options={choices} />)).toContain("aria-activedescendant");

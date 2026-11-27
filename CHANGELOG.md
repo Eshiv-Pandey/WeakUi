@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Refresh the component, block and sticker cards and navigation feedback. Rework the comet, eclipse and ink controls, restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
 - Add CometSlider, EclipseRadio and PaperFanDisclosure to the anime controls. All six include keyboard interaction, reduced motion and source downloads across five appearances.
 - Add a privacy notice, explicit analytics preferences and private security reporting instructions.
 
@@ -74,4 +75,4 @@
 ## 0.1.0
 
 - Initial React 19 and TypeScript source library with five appearances, component documentation and source downloads.
-- Add deterministic SVG avatars, a controlled avatar editor and the original GamerBoy demo.
+- Add deterministic SVG avatars, a controlled avatar editor and the four-star GamerBoy demo.

@@ -17,7 +17,7 @@ import { AudioOrb } from "../ui/audio-orb";
 import { VinylPlayer } from "../ui/vinyl-player";
 import { WavePlayer } from "../ui/wave-player";
 import { KEEPSAKE_PHOTOS } from "../ui/keepsake-photos";
-import { AnimeFire } from "../ui/anime-fire";
+import { AnimeFire, FIRE_PIXEL_SIZE } from "../ui/anime-fire";
 import { GrainGradient, GRAIN_PRESETS, type GrainGradientProps } from "../ui/grain-gradient";
 import { FrostedGlass } from "../ui/frosted-glass";
 import { CREATIVE_PLAYLIST } from "../ui/creative-playlist";
@@ -82,7 +82,11 @@ function NeonDemo({ appearance }: { appearance: Appearance }) {
   return <Panel preview={<NeonPillPlayer appearance={appearance} tracks={CREATIVE_PLAYLIST} glowColor={color} expandOn={expand} volume={volume} />}><Color label="Glow color" value={color} onChange={setColor} /><Select label="Expand on" value={expand} onChange={setExpand} options={["hover", "click"]} /><Range label="Player volume" value={volume} onChange={setVolume} /><p className="creative-feedback">Hover or focus to open. On touch, tap to expand and tap outside to close.</p></Panel>;
 }
 function FireDemo({ appearance }: { appearance: Appearance }) {
-  const [colors, setColors] = useState(["#e44322", "#ff881a", "#ffd34b"]), [speed, setSpeed] = useState(0.6), [intensity, setIntensity] = useState(1), [height, setHeight] = useState(0.45), [dither, setDither] = useState(appearance === "retro-os"), [interactive, setInteractive] = useState(true), [volume, setVolume] = useState(0.3), [pixel, setPixel] = useState(appearance === "pixel" ? 5 : appearance === "terminal" ? 3 : 1);
+  const [colors, setColors] = useState(["#e44322", "#ff881a", "#ffd34b"]), [speed, setSpeed] = useState(0.6), [intensity, setIntensity] = useState(1), [height, setHeight] = useState(0.45), [interactive, setInteractive] = useState(true), [volume, setVolume] = useState(0.3);
+  const [edits, setEdits] = useState<Partial<Record<Appearance, { pixel: number; dither: boolean }>>>({});
+  const { pixel, dither } = edits[appearance] ?? { pixel: FIRE_PIXEL_SIZE[appearance], dither: appearance === "retro-os" };
+  const setPixel = (value: number) => setEdits(current => ({ ...current, [appearance]: { pixel: value, dither } }));
+  const setDither = (value: boolean) => setEdits(current => ({ ...current, [appearance]: { pixel, dither: value } }));
   return <Panel preview={<AnimeFire appearance={appearance} colors={colors} speed={speed} intensity={intensity} height={height} dither={dither} interactive={interactive} volume={volume} pixelSize={pixel} />}><PaletteShelf id="fire" presets={[{ name: "Cinder", colors: ["#e44322", "#ff881a", "#ffd34b"] }, { name: "Blue hour", colors: ["#273fa8", "#50a4ee", "#d3f8ff"] }, { name: "Rose quartz", colors: ["#923961", "#e26a9b", "#ffe1b7"] }, { name: "Jade lantern", colors: ["#287b5b", "#66be7e", "#eff2ab"] }]} colors={colors} onChange={setColors} /><Range label="Fire speed" value={speed} onChange={setSpeed} max={2} /><Range label="Fire intensity" value={intensity} onChange={setIntensity} max={2} /><Range label="Flame height" value={height} onChange={setHeight} min={0.1} max={0.9} /><Range label="Crackle volume" value={volume} onChange={setVolume} />{colors.map((color, index) => <Color key={index} label={["Ember", "Flame", "Core"][index]} value={color} onChange={(value) => setColors(colors.map((previous, i) => index === i ? value : previous))} />)}<Range label="Fire pixel size" value={pixel} onChange={setPixel} min={1} max={8} step={1} /><Check label="Bayer print" value={dither} onChange={setDither} /><Check label="Follow pointer" value={interactive} onChange={setInteractive} /></Panel>;
 }
 function GradientDemo({ appearance }: { appearance: Appearance }) {

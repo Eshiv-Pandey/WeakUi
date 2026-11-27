@@ -10,6 +10,15 @@
 .anime-fire canvas, .grain-gradient canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
 .anime-fire-fallback, .grain-gradient-fallback { position: absolute; inset: 0; }
 .anime-fire-fallback { background: radial-gradient(24% 18% at 50% 100%, var(--fire-core) 0%, transparent 70%), radial-gradient(36% 30% at 24% 100%, var(--fire-flame) 0%, transparent 72%), radial-gradient(34% 28% at 76% 100%, var(--fire-flame) 0%, transparent 72%), radial-gradient(90% 50% at 50% 110%, var(--fire-ember) 0%, transparent 72%); }
+.anime-fire:is([data-appearance="pixel"], [data-appearance="retro-os"]) .anime-fire-fallback { background: none; }
+.anime-fire:is([data-appearance="pixel"], [data-appearance="retro-os"]) .anime-fire-fallback::before,
+.anime-fire:is([data-appearance="pixel"], [data-appearance="retro-os"]) .anime-fire-fallback::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 48%;
+  background: linear-gradient(to top, var(--fire-flame), var(--fire-ember) 64%);
+  clip-path: polygon(0 55%,4% 55%,4% 35%,8% 35%,8% 14%,11% 14%,11% 45%,15% 45%,15% 60%,21% 60%,21% 45%,24% 45%,24% 28%,28% 28%,28% 48%,33% 48%,33% 67%,39% 67%,39% 40%,43% 40%,43% 17%,46% 17%,46% 3%,49% 3%,49% 35%,53% 35%,53% 53%,60% 53%,60% 40%,64% 40%,64% 25%,67% 25%,67% 48%,72% 48%,72% 61%,76% 61%,76% 37%,80% 37%,80% 15%,83% 15%,83% 34%,87% 34%,87% 57%,93% 57%,93% 42%,97% 42%,97% 25%,100% 25%,100% 100%,0 100%);
+}
+.anime-fire:is([data-appearance="pixel"], [data-appearance="retro-os"]) .anime-fire-fallback::after { height: 32%; transform: scaleX(-1); background: linear-gradient(to top, var(--fire-core), var(--fire-flame) 70%); }
+.anime-fire[data-appearance="retro-os"] .anime-fire-fallback::before { mask: repeating-conic-gradient(#000 0 25%, #0007 0 50%) 0 0 / 4px 4px; }
 .anime-fire[data-renderer="webgl"] .anime-fire-fallback, .grain-gradient[data-renderer="webgl"] .grain-gradient-fallback { visibility: hidden; }
 .anime-fire[data-renderer="fallback"] canvas, .grain-gradient[data-renderer="fallback"] canvas { visibility: hidden; }
 .grain-gradient-fallback { background: var(--gradient-fallback, linear-gradient(25deg, #df7a73, #f3ba80, #9f9cc7, #6b88ad)); }

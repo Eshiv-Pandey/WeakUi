@@ -10,6 +10,22 @@
 .effect-nav-links { display: flex; align-items: center; gap: 28px; }
 .effect-nav-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #bfc0c6; font-size: 13px; text-decoration: none; transition: color 160ms ease; }
 .effect-nav-links a:hover { color: #fff; }
+.effect-nav-links a, .effect-footer-main nav a { position: relative; }
+.effect-nav-links a::after, .effect-footer-main nav a::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 1px;
+  background: currentColor; transform: scaleX(0); transform-origin: right;
+}
+.effect-nav-links a:focus-visible::after, .effect-footer-main nav a:focus-visible::after,
+.effect-nav-links a[aria-current="page"]::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) and (pointer: fine) {
+  .effect-nav-links a:hover::after, .effect-footer-main nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .effect-nav-links a::after, .effect-footer-main nav a::after { transition: transform 190ms cubic-bezier(.2,.75,.22,1); }
+  .effect-mobile-menu summary > span { transition: transform 180ms ease-out; }
+  .effect-mobile-menu[open] > div { animation: effect-menu-unfold 180ms cubic-bezier(.2,.75,.22,1) both; transform-origin: top right; }
+  @keyframes effect-menu-unfold { from { opacity: 0; transform: translateY(-4px) scale(.985); } to { opacity: 1; transform: none; } }
+}
 .effect-main-hero { width: min(1280px, calc(100% - 64px)); min-height: min(650px, 76svh); margin: 32px auto 0; }
 .effect-main-hero .dither-cta-content { max-width: 1020px; padding-block: 100px; }
 .effect-main-hero h1 { max-width: 15ch; margin-inline: auto; font-size: clamp(44px, 7.4vw, 100px); font-weight: 650; line-height: 1.03; letter-spacing: -.04em; }

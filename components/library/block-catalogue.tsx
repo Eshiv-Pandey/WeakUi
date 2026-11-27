@@ -6,6 +6,7 @@ import { Search, ArrowUpRight } from "lucide-react";
 import { blocks, blockCategories, blockCategoryHref, type BlockCategory } from "../../lib/blocks";
 import { Input } from "../ui/input";
 import { BlockThumbnail } from "./block-thumbnail";
+import { GalleryCardArrow } from "./gallery-card-arrow";
 import "../../styles/blocks-library.css";
 
 const sections = blockCategories.map(category => ({ category, entries: blocks.filter(block => block.category === category) })).filter(section => section.entries.length);
@@ -23,8 +24,16 @@ export function BlockCatalogue() {
       <div className="blocks-filters"><Input type="search" label="Search blocks" hideLabel icon={<Search size={15} />} placeholder="Search blocks..." value={query} onChange={event => setQuery(event.target.value)} /><label className="blocks-category-picker"><span className="blocks-visually-hidden">Open a section</span><select aria-label="Block category" value="All" onChange={event => { if (event.target.value !== "All") router.push(blockCategoryHref(event.target.value as BlockCategory)); }}><option value="All">All sections</option>{sections.map(({ category }) => <option key={category}>{category}</option>)}</select></label></div>
       {showExamples && <label className="blocks-family-picker"><span className="blocks-visually-hidden">Block family</span><select aria-label="Block family" value={family} onChange={event => setFamily(event.target.value)}>{["All", "Marketing", "Content", "Workspace", "Templates"].map(item => <option value={item} key={item}>{item === "All" ? "All families" : item}</option>)}</select></label>}
     </div>
-    {showExamples ? <><div className="blocks-grid">{examples.map((block, index) => <Link className="block-card" key={block.slug} href={`/blocks/${block.slug}`}><BlockThumbnail block={block} eager={index < 4} /><div className="block-card-copy"><h2>{block.title}<ArrowUpRight size={17} aria-hidden="true" /></h2><span>{block.category}</span><p>{block.description}</p></div></Link>)}</div>{!examples.length && <div className="blocks-empty"><h2>No matching examples.</h2><p>Try another name or explore every section.</p><button type="button" onClick={clear}>Clear filters</button></div>}</>
-      : <div className="blocks-grid block-categories-grid">{sections.map(({ category, entries }, index) => <Link className="block-card block-category-card" key={category} href={blockCategoryHref(category)}><BlockThumbnail block={entries[0]} eager={index < 4} /><div className="block-category-label"><h2>{category}</h2><span>{entries.length} {entries.length === 1 ? "example" : "examples"}</span><ArrowUpRight size={17} aria-hidden="true" /></div></Link>)}</div>}
+    {showExamples ? <><div className="blocks-grid">{examples.map((block, index) =>
+      <Link className="gallery-card block-card" key={block.slug} href={`/blocks/${block.slug}`}>
+        <div className="block-card-stage"><BlockThumbnail block={block} eager={index < 4} /></div>
+        <div className="gallery-card-caption block-card-label"><h2>{block.title}</h2><GalleryCardArrow /></div>
+      </Link>)}</div>{!examples.length && <div className="blocks-empty"><h2>No matching examples.</h2><p>Try another name or explore every section.</p><button type="button" onClick={clear}>Clear filters</button></div>}</>
+      : <div className="blocks-grid block-categories-grid">{sections.map(({ category, entries }, index) =>
+        <Link className="gallery-card block-card block-category-card" key={category} href={blockCategoryHref(category)}>
+          <div className="block-card-stage"><BlockThumbnail block={entries[0]} eager={index < 4} /></div>
+          <div className="gallery-card-caption block-card-label"><h2>{category}</h2><span className="block-card-count">{entries.length} {entries.length === 1 ? "example" : "examples"}</span><GalleryCardArrow /></div>
+        </Link>)}</div>}
     <div className="blocks-catalogue-note"><Link href="/docs">Setup guide <ArrowUpRight size={16} /></Link></div>
   </div>;
 }

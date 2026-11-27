@@ -401,6 +401,31 @@ test.describe("animated renderer lifecycle", () => {
   });
 });
 
+test("Anime Fire uses the selected appearance and remembers its edits", async ({ page }) => {
+  const demo = await open(page, "anime-fire");
+  const style = page.getByRole("combobox", { name: "Component style" });
+  const size = page.getByRole("slider", { name: "Fire pixel size" });
+  const dither = page.getByRole("checkbox", { name: "Bayer print" });
+  await expect(size).toHaveValue("1");
+  await expect(dither).not.toBeChecked();
+
+  await style.selectOption("pixel");
+  await expect(demo.locator(".anime-fire")).toHaveAttribute("data-appearance", "pixel");
+  await expect(size).toHaveValue("5");
+  await expect(dither).not.toBeChecked();
+  await changeRange(size, 7);
+
+  await style.selectOption("retro-os");
+  await expect(size).toHaveValue("2");
+  await expect(dither).toBeChecked();
+  await dither.uncheck();
+
+  await style.selectOption("pixel");
+  await expect(size).toHaveValue("7");
+  await style.selectOption("retro-os");
+  await expect(dither).not.toBeChecked();
+});
+
 test("CSS shader fallback and gradient controls remain exportable without WebGL", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;

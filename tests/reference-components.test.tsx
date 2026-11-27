@@ -36,11 +36,14 @@ describe("reference collection", () => {
   });
 
   it("plants and clears flowers through keyboard-equivalent controls", () => {
-    const onBloom = vi.fn(), { container } = render(<BloomTrail density={2} onBloom={onBloom} />);
+    const onBloom = vi.fn(), { container, rerender } = render(<BloomTrail density={2} onBloom={onBloom} />);
+    expect(container.querySelector(".bloom-trail-content")).toBeNull();
     expect(container.querySelectorAll(".bloom-trail-art > g")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Plant a flower" })); expect(onBloom).toHaveBeenLastCalledWith(3);
     fireEvent.click(screen.getByRole("button", { name: "Clear flowers" })); expect(container.querySelectorAll(".bloom-trail-art > g")).toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Plant a flower" })); expect(onBloom).toHaveBeenLastCalledWith(1);
+    rerender(<BloomTrail density={2}><a href="#flowers">My flowers</a></BloomTrail>);
+    expect(screen.getByRole("link", { name: "My flowers" })).toHaveAttribute("href", "#flowers");
   });
 
   it("pops once per cell, navigates the sheet, and resets without starting audio", () => {

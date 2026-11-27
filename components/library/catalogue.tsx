@@ -10,6 +10,7 @@ import { useLibrary } from "./library-shell";
 import { PreviewCard, AUTONOMOUS_PREVIEWS, STATIC_PREVIEWS } from "./preview-card";
 import { AppearanceShowcase } from "./appearance-showcase";
 import { IntentLink } from "./intent-link";
+import { GalleryCardArrow } from "./gallery-card-arrow";
 import "../../styles/catalogue.css";
 
 const orderedComponents = orderCatalogueComponents(components);
@@ -25,9 +26,12 @@ const browseOptions = [
 ] as const;
 
 const CatalogueTile = memo(function CatalogueTile({ component, appearance, destination, eager = false }: { component: ComponentDefinition; appearance: ReturnType<typeof useLibrary>["appearance"]; destination: string; eager?: boolean }) {
-  return <article className={`component-tile tile-${component.slug}`} data-component={component.slug} data-primitive={isPrimitiveComponent(component)}>
+  return <article className={`gallery-card component-tile tile-${component.slug}`} data-component={component.slug} data-primitive={isPrimitiveComponent(component)}>
     <PreviewCard label={`${component.displayName ?? component.name} preview`} demo={component.demo} staticPreview={STATIC_PREVIEWS.has(component.slug)} autonomous={AUTONOMOUS_PREVIEWS.has(component.slug)} pixel={appearance === "pixel"} interactive={false} intentOnly eager={eager}><ComponentDemo slug={component.slug} appearance={appearance} thumbnail /></PreviewCard>
-    <div className="component-tile-copy"><h2><IntentLink href={destination}>{component.displayName ?? component.name}<span aria-hidden="true">↗</span></IntentLink></h2><p>{component.description}</p><div className="component-tile-meta"><span className="tile-category">{component.category}</span><span>5 UI styles</span></div></div>
+    <div className="gallery-card-caption component-tile-copy">
+      <h2><IntentLink href={destination}>{component.displayName ?? component.name}<GalleryCardArrow /></IntentLink></h2>
+      <span className="sr-only tile-category">{component.category}</span>
+    </div>
   </article>;
 });
 

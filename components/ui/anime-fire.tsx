@@ -16,10 +16,11 @@ export type AnimeFireProps = {
   sound?: boolean; volume?: number; muted?: boolean; appearance?: Appearance;
 };
 const FIRE_COLORS = ["#e44322", "#ff881a", "#ffd34b"] as const;
+export const FIRE_PIXEL_SIZE: Record<Appearance, number> = { polished: 1, pixel: 5, neobrutalism: 1, "retro-os": 2, terminal: 3 };
 const linearColor = (color: string) => creativeColor(color).map((channel) => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4);
 
 export function AnimeFire({ colors = FIRE_COLORS, speed = 0.6, intensity = 1, height = 0.45, interactive = true, dither, pixelSize, theme = "auto", className, sound = false, volume = 0.3, muted = false, appearance = "polished" }: AnimeFireProps) {
-  const resolvedPixel = pixelSize ?? (appearance === "pixel" ? 5 : appearance === "terminal" ? 3 : 1);
+  const resolvedPixel = pixelSize ?? FIRE_PIXEL_SIZE[appearance];
   const resolvedDither = dither ?? appearance === "retro-os";
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), pointer = useRef({ x: .5, y: .5, tx: .5, ty: .5, pull: 0, targetPull: 0 });
   const [enabled, setEnabled] = usePropPreference(sound), [isMuted, setMuted] = usePropPreference(muted), [started, setStarted] = useState(false), resolved = useCreativeTheme(theme);

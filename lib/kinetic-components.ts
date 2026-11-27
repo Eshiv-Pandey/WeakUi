@@ -48,6 +48,7 @@ export const KINETIC_COMPONENTS: ComponentDefinition[] = [
     props: [
       { name: "options", type: "readonly WheelSelectOption[]", defaultValue: "Required", description: "Stable id and label, optional description, icon and disabled state. All unavailable options show an explicit empty state." },
       ...selectionProps,
+      { name: "sound", type: "boolean", defaultValue: "true", description: "Play a short mechanical click as the wheel turns and a softer latch as it settles. Set to false to mute." },
       { name: "loop / curve / visibleOptions", type: "boolean / number / number", defaultValue: "false / 1 / 5", description: "Wrap at the ends, curve strength from 0 to 1.6 and three to nine visible choices. Without looping, wheel events at an edge return to page scrolling." },
       { name: "label", type: "string", defaultValue: '"Choose an option"', description: "Visible and accessible listbox label." },
     ],

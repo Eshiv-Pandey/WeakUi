@@ -47,7 +47,7 @@ export function BloomTrail({ seed = "wildflower", colors = COLORS, density = 65,
       <svg viewBox={`0 0 ${bounds.width} ${bounds.height}`} aria-hidden="true" className="bloom-trail-art">{flowers.map((flower) => <g key={flower.id} transform={`translate(${flower.x * bounds.width} ${flower.y * bounds.height}) rotate(${flower.spin})`}><g className={flower.id >= 1000 ? "bloom-new" : undefined} style={{ "--bloom-scale": flower.size / 12 } as CSSProperties}>
         {Array.from({ length: 8 }, (_, petal) => <ellipse key={petal} cx="0" cy="-6.3" rx="3.5" ry="5.8" fill={flower.color} transform={`rotate(${petal * 45})`} />)}<circle r="3.6" fill="#f5e5aa" /><circle r="1.1" fill="#685e35" />
       </g></g>)}</svg>
-      <div className="bloom-trail-content">{children ?? <div className="bloom-note"><span className="bloom-note-bar"><i /><i /><i /></span><p>Leave a little<br />color behind.</p></div>}</div>
+      {children != null && <div className="bloom-trail-content">{children}</div>}
     </div>
     {showControls && <div className="bloom-trail-footer"><p className="ix-caption">Move around. Let something grow.</p><div className="ix-controls"><button className="ix-icon" type="button" aria-label="Plant a flower" onClick={() => { const random = seededRandom(serial.current); plant(.05 + random() * .9, .05 + random() * .8); }}><InteractionIcon name="plus" /></button><button className="ix-icon" type="button" aria-label="Clear flowers" onClick={() => { setPlanted([]); setCleared(true); onBloom?.(0); }}><InteractionIcon name="reset" /></button></div></div>}
     <span className="ix-sr">An interactive field of colorful flowers. Use Plant a flower to add one with the keyboard.</span>

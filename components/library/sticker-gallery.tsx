@@ -7,6 +7,7 @@ import { Check, Copy, Download, Search, X, ArrowUpRight, ChevronDown, SlidersHor
 import { Sticker, STICKERS, STICKER_CATEGORIES, getSticker, stickerSvg, type StickerName, type StickerCategory } from "../ui/sticker-pack";
 import { WiggleText } from "../ui/wiggle-text";
 import { StickerControls } from "./sticker-controls";
+import { GalleryCardArrow } from "./gallery-card-arrow";
 import { DEFAULT_STICKER_OPTIONS, stickerReactCode, stickerMotionExtent, type StickerOptions } from "../../lib/sticker-options";
 import "../../styles/sticker-gallery.css";
 
@@ -20,7 +21,13 @@ const catalogueStickers = [...STICKERS].sort((a, b) => Number(b.category === "Ev
 const categoryCounts = Object.fromEntries(STICKER_CATEGORIES.map(category => [category, STICKERS.filter(sticker => sticker.category === category).length]));
 const subscribeOrigin = () => () => {};
 const StickerCard = memo(function StickerCard({ name, title, index, selected, pulse, options, onSelect }: { name: StickerName; title: string; index: number; selected: boolean; pulse: number; options: StickerOptions; onSelect: (name: StickerName, control: HTMLButtonElement) => void }) {
-  return <button type="button" className="sticker-card" aria-label={`Preview ${title}`} aria-pressed={selected} onClick={event => onSelect(name, event.currentTarget)}><Sticker name={name} size={104} finish={options.finish} motion={options.motion} duration={options.duration} intensity={options.intensity} shadow={options.shadow} animationKey={pulse} rotate={[-4, 3, 0, -2][index % 4]} decorative /><span>{title}</span>{selected && <Check className="sticker-card-check" size={15} aria-hidden="true" />}</button>;
+  return <button type="button" className="gallery-card sticker-card" aria-label={`Preview ${title}`} aria-pressed={selected} onClick={event => onSelect(name, event.currentTarget)}>
+    <span className="sticker-card-stage"><Sticker name={name} size={104} finish={options.finish} motion={options.motion} duration={options.duration} intensity={options.intensity} shadow={options.shadow} animationKey={pulse} rotate={[-4, 3, 0, -2][index % 4]} decorative /></span>
+    <span className="gallery-card-caption sticker-card-caption">
+      <span>{title}</span>
+      {selected ? <span className="sticker-card-check" aria-hidden="true"><Check size={14} /></span> : <GalleryCardArrow />}
+    </span>
+  </button>;
 });
 function downloadBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob), link = document.createElement("a");

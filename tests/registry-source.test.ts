@@ -8,6 +8,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { expect, it } from "vitest";
 import { componentFiles, componentZip, collectComponentSource } from "../lib/source-bundle";
 import { componentRegistryItem, registryBaseCss } from "../lib/component-registry";
+import { findComponent } from "../lib/components";
 import { font, withSourceFixture } from "./registry-fixture";
 
 it("follows only approved aliases and publishes exact package dependencies", async () => {
@@ -69,6 +70,17 @@ it("does not add a third-party notice to unrelated components", async () => {
   await withSourceFixture({ "THIRD_PARTY_NOTICES.md": "Shader Sky attribution" }, async (_directory, component) => {
     expect(Object.keys(await componentFiles(component, "polished"))).not.toContain("THIRD_PARTY_NOTICES.md");
   });
+});
+
+it("carries GamerBoy's design notice in its ZIP and registry installation", async () => {
+  const handheld = findComponent("gamer-boy")!;
+  const notice = await readFile("THIRD_PARTY_NOTICES.md", "utf8");
+  const zip = unzipSync(await componentZip(handheld, "polished"));
+  expect(strFromU8(zip["THIRD_PARTY_NOTICES.md"])).toBe(notice);
+  expect(strFromU8(zip["README.md"])).toContain(handheld.licenseNote);
+  const registry = await componentRegistryItem(handheld, "polished");
+  expect(registry.docs).toContain(handheld.licenseNote);
+  expect(registry.files.find(file => file.target === "~/weakui/licenses/THIRD_PARTY_NOTICES.md")?.content).toBe(notice);
 });
 
 it("includes the adapted fire shader's license in both download formats", async () => {

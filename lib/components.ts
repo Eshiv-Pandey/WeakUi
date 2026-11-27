@@ -23,7 +23,7 @@ import { categoryForComponent, componentCategories, type ComponentCategory } fro
 export { componentCategories } from "./component-categories";
 export type { ComponentCategory } from "./component-categories";
 export type PropDoc = { name: string; type: string; defaultValue: string; description: string };
-export type ComponentDefinition = { slug: string; name: string; displayName?: string; keywords?: readonly string[]; category: ComponentCategory; description: string; props: PropDoc[]; keyboard: string; usage: string; file: string; customizerPreview?: boolean; usageImports?: string[]; usageSetup?: string; collection?: Appearance; notes?: string[]; demo?: DemoStep[] };
+export type ComponentDefinition = { slug: string; name: string; displayName?: string; keywords?: readonly string[]; category: ComponentCategory; description: string; props: PropDoc[]; keyboard: string; usage: string; file: string; customizerPreview?: boolean; usageImports?: string[]; usageSetup?: string; collection?: Appearance; licenseNote?: string; notes?: string[]; demo?: DemoStep[] };
 const componentDefinitions: ComponentDefinition[] = [
   {
     "slug": "button",
@@ -1116,6 +1116,7 @@ const componentDefinitions: ComponentDefinition[] = [
     "name": "GamerBoy",
     "category": "Play",
     "description": "The purple handheld from the landing page, ready to play anywhere.",
+    "licenseNote": "Reuse terms for the visual reference used for the handheld casing and controls are unverified.",
     "props": [
       {
         "name": "label",

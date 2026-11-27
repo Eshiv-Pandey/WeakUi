@@ -29,9 +29,10 @@ export function LayeredMenuDemo({ appearance, thumbnail = false }: DemoProps) {
 }
 
 export function WheelSelectDemo({ appearance, thumbnail = false }: DemoProps) {
+  const [sound, setSound] = useState(true);
   const [value, setValue] = useState("writing"), [curve, setCurve] = useState(1), [visible, setVisible] = useState(5), [loop, setLoop] = useState(false), [accent, setAccent] = useState("#46765b");
-  const preview = <WheelSelect options={OPTIONS} value={value} onValueChange={setValue} curve={curve} visibleOptions={visible} loop={loop} accent={accent} label="Where will you start?" appearance={appearance} />;
-  return thumbnail ? preview : <div className="creative-demo kinetic-demo"><CreativeWorkbench preview={preview}><ShaderRange label="Curve" value={curve} onChange={setCurve} max={1.6} step={.1} /><ShaderRange label="Visible choices" value={visible} onChange={setVisible} min={3} max={9} step={2} /><ShaderColor label="Accent" value={accent} onChange={setAccent} /><ShaderCheck label="Loop choices" value={loop} onChange={setLoop} /><p className="creative-help">Scroll or drag vertically to choose. Arrow keys, Home, End and typing the beginning of a choice also work. At the ends, scrolling returns to the page.</p></CreativeWorkbench></div>;
+  const preview = <WheelSelect sound={sound && !thumbnail} options={OPTIONS} value={value} onValueChange={setValue} curve={curve} visibleOptions={visible} loop={loop} accent={accent} label="Where will you start?" appearance={appearance} />;
+  return thumbnail ? preview : <div className="creative-demo kinetic-demo"><CreativeWorkbench preview={preview}><ShaderRange label="Curve" value={curve} onChange={setCurve} max={1.6} step={.1} /><ShaderRange label="Visible choices" value={visible} onChange={setVisible} min={3} max={9} step={2} /><ShaderColor label="Accent" value={accent} onChange={setAccent} /><ShaderCheck label="Loop choices" value={loop} onChange={setLoop} /><ShaderCheck label="Dial sound" value={sound} onChange={setSound} /><p className="creative-help">Scroll or drag vertically to choose. Arrow keys, Home, End and typing the beginning of a choice also work. At the ends, scrolling returns to the page.</p></CreativeWorkbench></div>;
 }
 
 export function ExpandingGalleryDemo({ appearance, thumbnail = false }: DemoProps) {

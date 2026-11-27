@@ -6,8 +6,18 @@
 .library-shell .wordmark svg { width: 32px; height: 32px; }
 .library-shell .wordmark-dot { color: var(--primary-text); }
 .library-header > nav { display: flex; gap: 28px; font-size: 14px; }
-.library-header > nav a { color: var(--muted); text-decoration: none; }
-.library-header > nav a[aria-current] { color: var(--ink); }
+.library-header > nav a {
+  color: var(--muted);
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) right bottom 5px / 0 1px no-repeat;
+}
+.library-header > nav a:is([aria-current], :focus-visible) { color: var(--ink); background-position-x: left; background-size: 100% 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .library-header > nav a:hover { color: var(--ink); background-position-x: left; background-size: 100% 1px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library-header > nav a { transition: background-size 180ms ease-out, color 160ms ease-out; }
+}
 .library-header-actions { margin-left: auto; display: flex; align-items: center; gap: 12px; }
 .library-shell .theme-toggle { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 100px; background: var(--surface); color: var(--ink); padding: 10px 14px; min-height: 44px; }
 .library-shell .theme-toggle svg { width: 16px; height: 16px; }
@@ -62,7 +72,6 @@
 .component-tile h2 a:focus-visible, .component-tile .demo-preview:focus-visible { outline: none; box-shadow: none; }
 .component-tile:has(:focus-visible) { outline: 2px solid var(--primary-text); outline-offset: -2px; border-color: var(--primary-text); }
 .component-tile h2 span { color: var(--muted); }
-.component-tile-copy p { font-size: 11px; color: var(--muted); line-height: 1.7; min-height: 38px; margin-bottom: 20px; }
 .tile-category { font-size: 9px; letter-spacing: .04em; color: var(--muted); }
 .tile-stat-card .thumbnail-inner { width: 220px; transform: scale(.4); }
 .tile-gamer-boy .thumbnail-inner { width: 380px; transform: scale(.38); }
@@ -145,7 +154,7 @@
 @media (max-width: 1200px) { .library-main { padding: 28px 32px 0; } .component-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .library-header { gap: 40px; } }
 @media (max-width: 900px) { .library-layout { grid-template-columns: 215px minmax(0, 1fr); } .library-sidebar { padding: 24px 14px; } .library-main { padding: 24px; } .library-header { padding: 0 24px; gap: 24px; } .library-topline > span { display: none; } .library-topline { justify-content: flex-end; } .detail-demo { padding: 40px 24px; } .detail-caption > span:last-child { display: none; } .detail-section-title { align-items: flex-start; flex-direction: column; margin-bottom: 20px; } }
 @media (max-width: 720px) { .library-header { height: 72px; padding: 0 20px; gap: 16px; } .library-header > nav, .library-sidebar { display: none; } .library-layout { display: block; } .library-main { padding: 22px 20px 0; } .library-mobile-menu { display: block; } .library-header .wordmark { font-size: 21px; gap: 7px; } .library-header .wordmark svg { width: 25px; } .library-header .theme-toggle { padding: 10px; min-width: 44px; } .library-header .theme-toggle .pixel-button__content > span { display: none; } .library-heading { margin-top: 32px; } .library-heading h1 { font-size: 42px; } .library-heading > p:not(.library-kicker) { font-size: 14px; } .desktop-break { display: none; } .library-topline { justify-content: space-between; } .library-topline > span { display: block; font-size: 8px; max-width: 80px; } .appearance-picker button { padding: 8px 10px; } .component-grid { gap: 16px; } .catalogue-controls { gap: 12px; } .catalogue-controls > p { font-size: 10px; white-space: nowrap; } .catalogue-filters { margin-top: 16px; } .library-footer { flex-direction: column; gap: 10px; margin-top: 48px; } .ui-sheet .library-nav a { min-height: 40px; } .ui-sheet .library-nav { font-size: 14px; } .detail-demo { padding: 40px 20px; } .detail-toolbar { padding: 8px; gap: 2px; } .detail-toolbar button { padding: 9px 10px; } .detail-caption { padding: 12px 16px; } .code-block { padding: 20px; font-size: 11px; } .keyboard-note { padding: 20px; gap: 14px; } }
-@media (max-width: 480px) { .component-grid { grid-template-columns: minmax(0, 1fr); } .component-thumbnail { height: 230px; } .component-tile-copy p { min-height: 0; } .library-heading h1 { font-size: 38px; } .detail-mark { font-size: 24px; } .detail-demo.demo-gamer-boy { padding: 24px 10px; } .detail-demo.demo-table { padding: 30px 12px; } .detail-demo.demo-pagination { padding: 40px 10px; } }
+@media (max-width: 480px) { .component-grid { grid-template-columns: minmax(0, 1fr); } .component-thumbnail { height: 230px; } .library-heading h1 { font-size: 38px; } .detail-mark { font-size: 24px; } .detail-demo.demo-gamer-boy { padding: 24px 10px; } .detail-demo.demo-table { padding: 30px 12px; } .detail-demo.demo-pagination { padding: 40px 10px; } }
 
 /* Five appearances remain fully visible on narrow screens. */
 .library-topline { flex-wrap: wrap; }

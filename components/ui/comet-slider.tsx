@@ -51,12 +51,20 @@ export function CometSlider({
 
   return (
     <label className={uiClass("anime-instrument comet-slider", className)} data-appearance={appearance} dir={dir}
-      style={{ "--anime-accent": accent, ...style } as CSSProperties}>
+      data-toward-start={wake?.towardStart || undefined} style={{ "--anime-accent": accent, ...style } as CSSProperties}>
       <span className="comet-heading">
         <span className="anime-control-label">{label}</span>
         {props["aria-valuetext"] && <span className="comet-readout" aria-hidden="true">{props["aria-valuetext"]}</span>}
       </span>
       <span className="comet-course">
+        <svg className="comet-chart" aria-hidden="true" viewBox="0 0 260 44" preserveAspectRatio="none">
+          <path d="M-6 42Q44 4 90 13T171 31t94-27M-8 47Q40 14 87 18" />
+          <g>
+            <path d="m28 23 17-12 20 5 14-9m99 16 20-17 21 4" />
+            <circle cx="28" cy="23" r="1.2" /><circle cx="45" cy="11" r="1.7" /><circle cx="65" cy="16" r="1.1" />
+            <circle cx="79" cy="7" r="1.3" /><circle cx="178" cy="23" r="1.2" /><circle cx="198" cy="6" r="1.5" /><circle cx="219" cy="10" r="1.2" />
+          </g>
+        </svg>
         <span className="comet-rail" aria-hidden="true" />
         <input {...props} type="range"
           onPointerDown={event => {
@@ -101,6 +109,7 @@ export function CometSlider({
           </span>
         )}
       </span>
+      <span className="comet-scale" aria-hidden="true"><span>{props.min ?? 0}</span><i /><span>{props.max ?? 100}</span></span>
     </label>
   );
 }

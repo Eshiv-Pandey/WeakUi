@@ -126,6 +126,7 @@ export function ComponentDetail({ component, source, preview }: { component: Com
     <div id="component-api" className="workspace-documentation-intro"><h2>{component.displayName ?? component.name}</h2><p>{component.description}</p></div>
     <section className="detail-section component-installation">
       <div className="detail-section-title"><h2>Add to your project.</h2></div>
+      {component.licenseNote && <p className="component-install-description">{component.licenseNote} <a href="/license/notices">Read the rights notice</a>.</p>}
       <p className="component-install-description">Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in a <code>weakui/</code> folder so they stay together.</p>
       <div className="component-install-block">
         <div className="component-install-header"><span>Registry install</span><div className="component-install-actions"><Button variant="ghost" appearance={appearance} onClick={() => copyText("install")}><DocumentationIcon action={copy === "Install command copied." ? "check" : "copy"} /><span>{copy === "Install command copied." ? "Copied" : "Copy install command"}</span></Button><Button asChild variant="ghost"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}><DocumentationIcon action="download" /><span>Download source</span></a></Button></div></div>

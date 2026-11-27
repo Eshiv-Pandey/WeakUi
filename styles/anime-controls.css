@@ -6,86 +6,85 @@
   outline-offset: 6px;
 }
 
-/* The button stays put under the pointer while its printed face compresses. */
+/* Dry ink catches the edge of the paper. The button's hit area stays still. */
 .ink-sweep-button {
+  --sweep-sheet: #fffaee;
+  --sweep-ink: #242027;
   display: inline-grid;
-  padding: 0 4px 5px 0;
+  padding: 0 0 3px;
   min-height: 48px;
   border: 0;
-  border-radius: var(--anime-radius);
+  border-radius: 7px;
   background: transparent;
-  color: var(--anime-key);
+  color: var(--sweep-ink);
   cursor: pointer;
   vertical-align: middle;
   -webkit-tap-highlight-color: transparent;
 }
 .ink-sweep-face {
-  color: var(--anime-key);
-  display: inline-flex;
   position: relative;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 13px;
   min-width: 0;
-  min-height: 54px;
-  padding: 9px 20px;
-  border: var(--anime-edge) solid var(--anime-key);
-  border-radius: var(--anime-radius);
-  background: var(--anime-paper);
-  box-shadow: 1px 2px 0 var(--anime-accent), 3px 5px 0 var(--anime-accent), 4px 6px 0 var(--anime-key);
-  transform-origin: 50% 88%;
-  transition: transform 340ms var(--anime-rebound), box-shadow 170ms ease, background-color 120ms;
+  min-height: 55px;
+  padding-inline-start: 22px;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1.5px solid var(--sweep-ink);
+  border-radius: inherit;
+  background: var(--sweep-sheet);
+  box-shadow: 0 2px 0 var(--anime-accent), 0 3px 0 var(--sweep-ink);
+  transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+}
+.ink-sweep-face::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0 auto 8px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sweep-ink) 18%, transparent) 18%, transparent 69%);
 }
 .ink-sweep-label {
+  position: relative;
+  z-index: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font: italic 850 20px/1.12 var(--ui-font), sans-serif;
+  color: var(--sweep-ink);
+  font: italic 720 21px/1.12 Georgia, var(--ui-font), serif;
   letter-spacing: -.035em;
+  padding-block: 10px;
 }
-.ink-sweep-nib { width: 29px; height: 26px; flex: none; transition: transform 260ms var(--anime-rebound); }
-@media (hover: hover) {
-  .ink-sweep-button:hover:enabled .ink-sweep-face { transform: translateY(-1px) rotate(-1deg); }
-  .ink-sweep-button:hover:enabled .ink-sweep-nib { transform: translate(2px, -1px) rotate(5deg); }
+.ink-sweep-mark { position: relative; align-self: stretch; display: grid; place-items: center; width: 63px; min-height: 48px; flex: none; }
+.ink-sweep-bristles { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ink-sweep-nib { position: relative; width: 32px; height: 32px; margin-inline-start: 12px; transition: transform 220ms ease-out; }
+.ink-sweep-effects, .ink-sweep-effects svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ink-sweep-effects { z-index: -1; }
+.ink-sweep-ribbon {
+  fill: none;
+  stroke: color-mix(in srgb, var(--anime-accent) 65%, var(--sweep-sheet));
+  stroke-width: 27px;
+  stroke-linecap: round;
+  stroke-dasharray: .52 1.5;
+  stroke-dashoffset: .55;
+  animation: ink-sweep-whip 560ms cubic-bezier(.3,.04,.18,1) both;
 }
-.ink-sweep-button:active:enabled .ink-sweep-face {
-  transform: translate(2px, 5px) scale(1.055, .70);
-  box-shadow: 1px 1px 0 var(--anime-key);
-  background-color: var(--anime-tint);
-  transition-duration: 85ms;
-  transition-timing-function: ease-out;
-}
-.ink-sweep-effects, .ink-sweep-burst { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.ink-sweep-burst { z-index: -1; }
-.ink-sweep-rays { transform-origin: 100px 27px; animation: ink-sweep-impact 520ms both; }
-@keyframes ink-sweep-impact {
-  0% { opacity: 0; transform: scale(.55, .4) rotate(-7deg); }
-  11% { opacity: 1; transform: scale(1.15, 1.38) rotate(1deg); }
-  35% { opacity: 1; transform: scale(1.04, 1.16); }
-  100% { opacity: 0; transform: scale(1.18, 1.42); }
-}
-.ink-sweep-ribbon path { stroke-dasharray: 1; animation: ink-sweep-whip 520ms cubic-bezier(.24,.76,.26,1) both; }
+.ink-sweep-fiber { stroke: var(--anime-accent); stroke-width: 2px; stroke-dasharray: .36 1.5; animation-delay: 30ms; }
 @keyframes ink-sweep-whip {
-  0% { stroke-dashoffset: 1; opacity: 0; }
-  12% { opacity: 1; }
-  55% { stroke-dashoffset: 0; opacity: 1; }
-  100% { stroke-dashoffset: -1; opacity: 0; }
+  from { stroke-dashoffset: .56; }
+  to { stroke-dashoffset: -1.01; }
 }
-.ink-sweep-word {
-  position: absolute;
-  width: 84px;
-  height: 45px;
-  right: -6px;
-  bottom: calc(100% - 5px);
-  overflow: visible;
-  transform-origin: 12% 95%;
-  animation: ink-sweep-lettering 570ms both;
+@media (hover: hover) {
+  .ink-sweep-button:hover:enabled .ink-sweep-face { transform: translateY(-1px); box-shadow: 0 3px 0 var(--anime-accent), 0 4px 0 var(--sweep-ink); }
+  .ink-sweep-button:hover:enabled .ink-sweep-nib { transform: translate(2px, -2px); }
 }
-@keyframes ink-sweep-lettering {
-  0%, 6% { opacity: 0; transform: translate(-8px, 9px) rotate(-15deg) scale(.36); }
-  22% { opacity: 1; transform: translate(2px, -3px) rotate(-6deg) scale(1.12); }
-  36%, 63% { opacity: 1; transform: rotate(-6deg); }
-  100% { opacity: 0; transform: translate(7px, -8px) rotate(-9deg) scale(.98); }
-}
+.ink-sweep-button:active:enabled .ink-sweep-face { transform: translateY(2px); box-shadow: 0 1px 0 var(--sweep-ink); transition-duration: 70ms; }
+.ink-sweep-button:dir(rtl) .ink-sweep-mark { transform: scaleX(-1); }
+.ink-sweep-button:dir(rtl) .ink-sweep-effects { transform: scaleX(-1); }
+.ink-sweep-button[data-appearance="pixel"] { border-radius: 0; }
+.ink-sweep-button[data-appearance="pixel"] .ink-sweep-label { font-family: var(--font-display), monospace; font-style: normal; }
+.ink-sweep-button[data-appearance="neobrutalism"] .ink-sweep-face { border-width: 3px; box-shadow: 4px 4px 0 var(--sweep-ink); }
+.ink-sweep-button[data-appearance="retro-os"] { border-radius: 2px; }
+.ink-sweep-button[data-appearance="terminal"] { border-radius: 0; }
+.ink-sweep-button[data-appearance="terminal"] .ink-sweep-label { font: 600 16px/1.3 var(--font-mono), monospace; }
 
 /* The native input owns the state, including a reset from an enclosing form. */
 .origami-switch, .lantern-checkbox {

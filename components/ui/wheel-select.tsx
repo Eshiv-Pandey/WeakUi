@@ -6,19 +6,35 @@ import { useCreativeTheme, type CreativeTheme } from "./creative-surface";
 import { bounded } from "./interaction-utils";
 import { useKineticValue } from "./kinetic-state";
 import { KineticArrow } from "./kinetic-elements";
+import { createWheelSelectSound } from "./wheel-select-sound";
 import "../../styles/kinetic-components.css";
 
 export type WheelSelectOption = { id: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean };
 export type WheelSelectProps = AppearanceProps & {
   options: readonly WheelSelectOption[]; value?: string; defaultValue?: string; onValueChange?: (id: string) => void;
-  loop?: boolean; curve?: number; visibleOptions?: number; accent?: string; label?: string; theme?: CreativeTheme;
+  sound?: boolean; loop?: boolean; curve?: number; visibleOptions?: number; accent?: string; label?: string; theme?: CreativeTheme;
 };
 
 /** Large type follows a curved wheel, settling into sharp focus at its center. */
-export function WheelSelect({ options, value, defaultValue, onValueChange, loop = false, curve = 1, visibleOptions = 5, accent = "#46765b", label = "Choose an option", theme = "auto", appearance = "polished", className }: WheelSelectProps) {
-  const enabled = options.filter(option => !option.disabled), [selected, choose] = useKineticValue(enabled.map(option => option.id), value, defaultValue, onValueChange);
+export function WheelSelect({ options, value, defaultValue, onValueChange, sound = true, loop = false, curve = 1, visibleOptions = 5, accent = "#46765b", label = "Choose an option", theme = "auto", appearance = "polished", className }: WheelSelectProps) {
+  const enabled = options.filter(option => !option.disabled), [selected, setChoice] = useKineticValue(enabled.map(option => option.id), value, defaultValue, onValueChange);
   const index = Math.max(0, options.findIndex(option => option.id === selected)), enabledIndex = enabled.findIndex(option => option.id === selected), current = options[index];
   const root = useRef<HTMLDivElement>(null), gesture = useRef<{ y: number; index: number; option?: string } | null>(null), moved = useRef(false), wheelDelta = useRef(0), typeahead = useRef({ text: "", time: 0 });
+  const audio = useRef<ReturnType<typeof createWheelSelectSound>>(null);
+  useEffect(() => () => {
+    audio.current?.destroy();
+    audio.current = null;
+  }, [sound]);
+  function choose(next: string) {
+    if (next === selected || !enabled.some(option => option.id === next)) return;
+    setChoice(next);
+    // A wheel can scroll before the browser allows sound. Never queue that tick.
+    if (!sound || navigator.userActivation?.hasBeenActive === false) return;
+    try {
+      audio.current ??= createWheelSelectSound();
+      audio.current?.play();
+    } catch { /* Selection also works when the device has no audio output. */ }
+  }
   const latest = useRef({ enabled, selected, loop, choose }), id = useId(), resolved = useCreativeTheme(theme), radius = Math.floor(bounded(visibleOptions, 3, 9, 5) / 2);
   useEffect(() => { latest.current = { enabled, selected, loop, choose }; });
   function targetAt(position: number) { return enabled[loop && enabled.length ? ((position % enabled.length) + enabled.length) % enabled.length : Math.max(0, Math.min(enabled.length - 1, position))]; }
