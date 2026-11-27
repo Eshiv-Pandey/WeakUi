@@ -30,7 +30,7 @@ jobs:
                       raise RuntimeError(f"{path} returned HTTP {response.status}")
                   return response.read()
 
-          for path, expected in [("/", b"WeakUi"), ("/components", b"WeakUi"), ("/privacy", b"Privacy")]:
+          for path, expected in [("/", b"WeakUi"), ("/components", b"WeakUi"), ("/docs", b"Getting started"), ("/privacy", b"Privacy")]:
               if expected not in read(path):
                   raise RuntimeError(f"Missing page content at {path}")
           item = json.loads(read("/r/button.json"))

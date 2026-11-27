@@ -33,7 +33,8 @@ for (const entry of cases) {
     expect(colors.accent).toBe("#2563eb");
     expect(colors.buttonBackground).toBe("rgb(37, 99, 235)");
     expect(colors.surface).toBe(entry.dark ? "#171717" : "#f2f2f2");
-    expect(colors.focus).toBe(colors.text);
+    expect(colors.focus).toBe(entry.dark ? "#d4d4d4" : "#525252");
+    expect(contrastRatio(colors.focus, colors.surface)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(colors.text, colors.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(colors.foreground, colors.accent)).toBeGreaterThanOrEqual(4.5);
   });

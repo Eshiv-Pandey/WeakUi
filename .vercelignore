@@ -13,7 +13,7 @@ output
 .codex-tmp
 .githooks
 references
-docs
+/docs/
 tests
 playwright*.config.ts
 vitest.config.ts
