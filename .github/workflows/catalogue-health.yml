@@ -1,0 +1,41 @@
+name: Catalogue health
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 */6 * * *"
+
+permissions: {}
+
+jobs:
+  public-catalogue:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the public site and source downloads
+        shell: python
+        run: |
+          from io import BytesIO
+          import json
+          from urllib.request import Request, urlopen
+          from zipfile import ZipFile
+
+          def read(path):
+              request = Request("https://weakui.vercel.app" + path, headers={
+                  "User-Agent": "WeakUi availability check", "DNT": "1",
+              })
+              with urlopen(request, timeout=15) as response:
+                  if response.status != 200:
+                      raise RuntimeError(f"{path} returned HTTP {response.status}")
+                  return response.read()
+
+          for path, expected in [("/", b"WeakUi"), ("/components", b"WeakUi"), ("/privacy", b"Privacy")]:
+              if expected not in read(path):
+                  raise RuntimeError(f"Missing page content at {path}")
+          item = json.loads(read("/r/button.json"))
+          if not item.get("files"):
+              raise RuntimeError("The Button registry response has no source files")
+          with ZipFile(BytesIO(read("/api/components/button"))) as archive:
+              if "Example.tsx" not in archive.namelist() or archive.testzip() is not None:
+                  raise RuntimeError("The Button ZIP is incomplete")

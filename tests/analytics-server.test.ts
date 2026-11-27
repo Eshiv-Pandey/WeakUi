@@ -24,7 +24,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 describe("aggregate successful source responses", () => {
   it("returns a successful ZIP before sending a bounded event without the caller's identity", async () => {
     const { GET } = await import("../app/api/components/[slug]/route");
-    const request = new Request("https://weakui.vercel.app/api/components/button?style=terminal&token=private", { headers: { "user-agent": "shadcn/3.0 private-user", cookie: "private-session", "x-forwarded-for": "203.0.113.1", referer: "https://private.example/account" } });
+    const request = new Request("https://weakui.vercel.app/api/components/button?style=terminal&token=private", { headers: { "user-agent": "shadcn/3.0 private-user", cookie: "private-session=fixture; weakui-analytics=allow", "x-forwarded-for": "203.0.113.1", referer: "https://private.example/account" } });
     const response = await GET(request, { params: Promise.resolve({ slug: "button" }) });
     expect(response.status).toBe(200); expect(response.headers.get("Content-Type")).toBe("application/zip");
     expect(response.headers.get("Cache-Control")).toBe("no-store");
@@ -42,7 +42,7 @@ describe("aggregate successful source responses", () => {
   it("tracks component and block registry responses as source requests with independent aggregate IDs", async () => {
     const { GET } = await import("../app/r/[name]/route");
     for (const name of ["button.json", "block-sample-hero.json", "button.json"]) {
-      const response = await GET(new Request(`https://weakui.vercel.app/r/${name}`), { params: Promise.resolve({ name }) });
+      const response = await GET(new Request(`https://weakui.vercel.app/r/${name}`, { headers: {cookie: "weakui-analytics=allow"} }), { params: Promise.resolve({ name }) });
       expect(response.status).toBe(200); expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
     }
     expect(background.registry).toHaveBeenCalledTimes(2);
@@ -68,13 +68,17 @@ describe("aggregate successful source responses", () => {
 
   it("does not collect preview, local or Do Not Track requests and survives an unavailable analytics endpoint", async () => {
     const { captureServerResponse } = await import("../lib/analytics-server");
-    for (const url of ["http://localhost:3000/api/components/button", "https://weakui-preview.vercel.app/api/components/button"]) captureServerResponse(new Request(url), "source_zip_downloaded", { offering: "components", slug: "button" });
-    captureServerResponse(new Request("https://weakui.vercel.app/api/components/button", { headers: { dnt: "1" } }), "source_zip_downloaded", { offering: "components", slug: "button" });
-    captureServerResponse(new Request("https://weakui.vercel.app/api/components/button", { method: "HEAD" }), "source_zip_downloaded", { offering: "components", slug: "button" });
+    for (const url of ["http://localhost:3000/api/components/button", "https://weakui-preview.vercel.app/api/components/button"]) captureServerResponse(new Request(url, { headers: { cookie: "weakui-analytics=allow" } }), "source_zip_downloaded", { offering: "components", slug: "button" });
+    for (const headers of [
+      new Headers(), new Headers({ cookie: "unrelated=allow" }),
+      new Headers({ cookie: "weakui-analytics=allow", dnt: "1" }),
+      new Headers({ cookie: "weakui-analytics=allow", "sec-gpc": "1" }),
+    ]) captureServerResponse(new Request("https://weakui.vercel.app/api/components/button", { headers }), "source_zip_downloaded", { offering: "components", slug: "button" });
+    captureServerResponse(new Request("https://weakui.vercel.app/api/components/button", { method: "HEAD", headers: { cookie: "weakui-analytics=allow" } }), "source_zip_downloaded", { offering: "components", slug: "button" });
     expect(background.callbacks).toHaveLength(0);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("Analytics unavailable"));
     const { GET } = await import("../app/api/components/[slug]/route");
-    expect((await GET(new Request("https://weakui.vercel.app/api/components/button"), { params: Promise.resolve({ slug: "button" }) })).status).toBe(200);
+    expect((await GET(new Request("https://weakui.vercel.app/api/components/button", { headers: {cookie: "weakui-analytics=allow"} }), { params: Promise.resolve({ slug: "button" }) })).status).toBe(200);
     await expect(background.callbacks[0]()).resolves.toBeUndefined();
   });
 });

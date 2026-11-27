@@ -1,19 +1,4 @@
-@import "./library-base.css";
-
-/* The painted faces carry their own paper and ink in both page themes. */
-.ink-sweep-button, .origami-switch, .lantern-checkbox {
-  --anime-key: #292332;
-  --anime-paper: #fff9e9;
-  --anime-tint: color-mix(in srgb, var(--anime-accent) 60%, var(--anime-paper));
-  --anime-edge: 3px;
-  --anime-radius: 12px;
-  --anime-shadow: 3px 4px 0 var(--anime-key);
-  --anime-rebound: cubic-bezier(.2, 1.52, .44, 1);
-  position: relative;
-  box-sizing: border-box;
-  max-width: 100%;
-  isolation: isolate;
-}
+@import "./anime-paper.css";
 .ink-sweep-button:focus-visible,
 .origami-switch:has(> input:focus-visible),
 .lantern-checkbox:has(> input:focus-visible) {
@@ -35,6 +20,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ink-sweep-face {
+  color: var(--anime-key);
   display: inline-flex;
   position: relative;
   align-items: center;
@@ -121,7 +107,6 @@
   clip-path: inset(50%);
   overflow: hidden;
 }
-.anime-control-label { min-width: 0; overflow-wrap: anywhere; color: var(--ink); font: 650 16px/1.35 var(--ui-font), sans-serif; }
 .origami-track {
   display: block;
   position: relative;
@@ -237,10 +222,6 @@
   100% { opacity: 0; transform: scale(1.45) rotate(5deg); }
 }
 
-:is(.ink-sweep-button, .origami-switch, .lantern-checkbox)[data-appearance="pixel"] { --anime-radius: 0px; }
-:is(.ink-sweep-button, .origami-switch, .lantern-checkbox)[data-appearance="neobrutalism"] { --anime-edge: 4px; --anime-radius: 6px; --anime-shadow: 4px 5px 0 var(--anime-key); }
-:is(.ink-sweep-button, .origami-switch, .lantern-checkbox)[data-appearance="retro-os"] { --anime-radius: 3px; --anime-shadow: 2px 3px 0 var(--anime-key), inset 2px 2px 0 #fff; }
-:is(.ink-sweep-button, .origami-switch, .lantern-checkbox)[data-appearance="terminal"] { --anime-edge: 2px; --anime-radius: 2px; --anime-shadow: 2px 2px 0 var(--anime-key); --ui-font: var(--font-mono); }
 :is([data-appearance="pixel"], [data-appearance="retro-os"], [data-appearance="terminal"]) > .origami-track,
 :is([data-appearance="pixel"], [data-appearance="retro-os"], [data-appearance="terminal"]) .origami-knob { border-radius: var(--anime-radius); }
 .ink-sweep-button[data-appearance="retro-os"] .ink-sweep-face { box-shadow: inset 2px 2px 0 white, inset -2px -2px 0 #b5afa6, 2px 3px 0 var(--anime-key); }

@@ -37,7 +37,7 @@ export function sanitizeUsageProperties(input: Record<string, unknown>): Record<
 }
 
 function cataloguePath(pathname: string) {
-  if (["/", "/components", "/blocks", "/stickers", "/docs", "/pricing", "/portfolio", "/classic"].includes(pathname)) return pathname;
+  if (["/", "/components", "/blocks", "/stickers", "/docs", "/pricing", "/portfolio", "/classic", "/privacy", "/license", "/report-issue", "/sponsors"].includes(pathname)) return pathname;
   if (/^\/(?:components|blocks|blocks\/category|preview\/blocks)\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(pathname) && pathname.length <= 120) return pathname.replace(/\/$/, "");
   return "/404";
 }
@@ -70,27 +70,4 @@ export function pageviewProperties(href: string, referrer: string): Record<strin
     if (value && safeLabel.test(value)) properties[campaign] = value;
   }
   return properties;
-}
-
-const sdkStrings = new Set(["distinct_id", "$device_id", "$session_id", "$window_id", "$anon_distinct_id", "$browser", "$browser_language", "$browser_language_prefix", "$os", "$device_type", "$lib", "$lib_version", "$insert_id", "$referring_domain", "$initial_referring_domain", "$session_entry_referrer_host", "$session_entry_host", "$host"]);
-const sdkNumbers = new Set(["$browser_version", "$screen_height", "$screen_width", "$viewport_height", "$viewport_width", "$os_version"]);
-const sdkUrls = new Set(["$current_url", "$initial_current_url", "$session_entry_url"]);
-const sdkReferrers = new Set(["$referrer", "$initial_referrer", "$session_entry_referrer"]);
-const sdkPaths = new Set(["$pathname", "$initial_pathname", "$session_entry_pathname"]);
-
-/** SDK defaults also pass through this boundary, including persisted attribution. */
-export function sanitizeBrowserProperties(input: Record<string, unknown>): Record<string, unknown> {
-  const output: Record<string, unknown> = { ...sanitizeUsageProperties(input), channel: "browser", environment: "production", "$process_person_profile": false, "$geoip_disable": true };
-  for (const [key, value] of Object.entries(input)) {
-    // PostHog injects its public project token and drops events if it is removed.
-    if (key === "token" && typeof value === "string" && value.length <= 160 && /^phc_[a-zA-Z0-9_-]+$/.test(value)) output.token = value;
-    else if (sdkStrings.has(key) && typeof value === "string" && value.length <= 160) output[key] = value;
-    else if (sdkNumbers.has(key) && (typeof value === "string" && value.length <= 30 || typeof value === "number" && Number.isFinite(value))) output[key] = value;
-    else if (sdkUrls.has(key) || sdkReferrers.has(key)) {
-      const clean = cleanUrl(value, sdkReferrers.has(key));
-      if (clean) output[key] = clean;
-    } else if (sdkPaths.has(key) && typeof value === "string") output[key] = cataloguePath(value);
-    else if (campaigns.some(campaign => key === campaign || key === `$initial_${campaign}`) && typeof value === "string" && safeLabel.test(value)) output[key] = value;
-  }
-  return output;
 }

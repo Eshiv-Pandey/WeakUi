@@ -4,7 +4,7 @@ Reusable React components, five distinct appearances, and a little personality. 
 
 The shared palette uses vivid orange, neutral light surfaces, and OLED black in dark mode. Illustrated StatCards and the purple GamerBoy display keep their own artwork colors.
 
-Getting started lives in the header and mobile book link. The sidebar starts with one green Installation heading, followed by Components, Blocks, Morphing icons and Stickers with morphing icons and white waves that pause on hover or focus. Installation contains the guide sections. Everyday controls live under Primitives; expressive components are grouped by purpose with smoothly curved tree branches. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. See [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md) for navigation and component-name compatibility.
+Getting started lives in the header and mobile book link. The sidebar starts with one green Installation heading, followed by Components, Blocks, Morphing icons and Stickers with morphing icons and white waves that pause on hover or focus. Installation contains the guide sections. Everyday controls live under Primitives; expressive components are grouped by purpose with smoothly curved tree branches. Hover or focus a component link to see its preview, then open the page to interact, or use Ctrl+K / Command+K to search. [Browse the catalogue](https://weakui.vercel.app/components)
 
 The stickers also ship as a standalone npm package: `npm install weakui-stickers@0.1.2`. Its published package and versioned gallery download have matching integrity.
 
@@ -22,10 +22,11 @@ Open `http://localhost:3000`. The main routes are:
 | Route | Purpose |
 | --- | --- |
 | `/` | Blue dither landing with expressive React component previews |
-| `/scenic` | Preserved forest landing |
+| `/scenic` | Blue Hour engraving and paper-texture landing |
 | `/classic` | Original landing, interactive playground, and GamerBoy |
 | `/pricing` | MIT license and free-use information |
 | `/report-issue` | Prepare a report, then review and submit it on GitHub |
+| `/privacy` | Privacy notice and optional analytics preference |
 | `/sponsors` | Support the project, with the payment setup status shown explicitly |
 | `/components` | Searchable component catalogue |
 | `/components?style=terminal` | Direct link to an appearance |
@@ -41,6 +42,9 @@ Open `http://localhost:3000`. The main routes are:
 | `/components/ink-sweep-button` | Press-and-release action with an ink burst and hand-lettered ZIP |
 | `/components/origami-switch` | Form switch with a folded-paper thumb and directional speed lines |
 | `/components/lantern-checkbox` | Lantern stamp with an ink check and a diagonal ember flare |
+| `/components/comet-slider` | Native range slider with a directional comet trail |
+| `/components/eclipse-radio` | Native radio input with an orbital selection effect |
+| `/components/paper-fan-disclosure` | Native disclosure with a folding paper fan |
 | `/portfolio` | Portfolio artwork with a sample footer, animated truck and sticker socials together |
 | `/docs` | Getting started, the four offerings, installation, appearances and theming |
 | `/api/components/[slug]?style=retro-os` | Download a component source ZIP |
@@ -49,17 +53,7 @@ Open `http://localhost:3000`. The main routes are:
 
 The landing, report and sponsors pages share project and support navigation. The report composer opens a GitHub draft for the visitor to review. To connect financial support, set `NEXT_PUBLIC_SPONSORSHIP_URL` to an approved, active GitHub Sponsors profile and rebuild. Until configured, the sponsors page shows its setup status and offers nonfinancial ways to help.
 
-Start with this README, then read:
-
-1. [THEMES_AVATAR_PLAN.md](THEMES_AVATAR_PLAN.md) for the five-appearance and Infinite Avatar scope.
-2. [STATUS.md](STATUS.md) for measured verification results, saved evidence, and outstanding work.
-3. [LIBRARY_PLAN.md](LIBRARY_PLAN.md) for the earlier component-library architecture and discovery flow.
-4. [REVAMP_PLAN.md](REVAMP_PLAN.md) for the landing-page design history.
-5. [COMPONENT_FOLLOWUP.md](COMPONENT_FOLLOWUP.md) for the sidebar, five-appearance fire/tree and artwork follow-up.
-6. [SIX_TASK_UPDATE.md](SIX_TASK_UPDATE.md) for the playground, editor, nature materials and landscape landing update.
-7. [PORTFOLIO_COMPONENTS.md](PORTFOLIO_COMPONENTS.md) for the four portfolio exports, installation, typed props and validation.
-
-The older plans describe earlier milestones. The current catalogue spans five appearances, with new work tracked in STATUS.md.
+Visit the [installation guide](https://weakui.vercel.app/docs), read the [changelog](CHANGELOG.md) or see [how to contribute](CONTRIBUTING.md). For a potential security issue, use the [private reporting instructions](SECURITY.md).
 
 | Location | What lives there |
 | --- | --- |
@@ -79,13 +73,13 @@ The older plans describe earlier milestones. The current catalogue spans five ap
 
 This repository distributes editable source files. Every component page includes a shadcn registry install command, Copy prompt, Copy code, a live preview, prop documentation and a source ZIP.
 
-With the catalogue running locally, an example installation is:
+From a React 19 and TypeScript project configured for the shadcn CLI, run:
 
 ```sh
-npx shadcn@latest add "http://localhost:3000/r/button.json?style=terminal"
+npx shadcn@latest add "https://weakui.vercel.app/r/button.json?style=terminal"
 ```
 
-Use the origin of your hosted catalogue when it is deployed. The command on each component page includes the current origin and chosen appearance. Registry files stay together in a project-root `weakui/` folder, with examples in `weakui/examples/`. Import `./weakui/components/ui/button` from a file at your project root, or adjust the relative path from `src/`. Existing shadcn component aliases and your root license are preserved. Registry fonts are embedded in CSS; permit `data:` fonts in your Content Security Policy or extract them and update the font URLs.
+The command on each component page includes the current origin and chosen appearance. Registry files stay together in a project-root `weakui/` folder, with examples in `weakui/examples/`. Import `./weakui/components/ui/button` from a file at your project root, or adjust the relative path from `src/`. Existing shadcn component aliases and your root license are preserved. Registry fonts are embedded in CSS; permit `data:` fonts in your Content Security Policy or extract them and update the font URLs.
 
 The ZIP contains an `Example.tsx`, the component's local dependencies, CSS, fonts, licenses, and setup instructions.
 
@@ -144,7 +138,7 @@ The docs header provides custom accent colors, readable palette tokens and Copy 
 
 The table above summarizes the core inventory. Table already provides sorting and pagination. Form uses Zod validation; FileUpload selects local files and leaves uploading to the consuming app. AI components expose application-owned callbacks. Their previews use local examples and make no model request. StreamingMessage and AIChat use internal safe Markdown rendering with GFM, safe URL handling and raw HTML omitted.
 
-The latest reference backgrounds are ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen. ElasticCards, LayeredMenu, WheelSelect and ExpandingGallery cover photo selection, navigation, options and expanding image panels. FilmStrip and EndlessFilm provide two distinct photographic film compositions. Use the current exports for new code; previous names remain compatible through the repository's deprecated re-exports. [DOCS_NAVIGATION.md](DOCS_NAVIGATION.md#component-names) lists the name mappings and saved-link behavior.
+The latest reference backgrounds are ElectricBolt, SatinWaves, ContourLandscape and PhosphorScreen. ElasticCards, LayeredMenu, WheelSelect and ExpandingGallery cover photo selection, navigation, options and expanding image panels. FilmStrip and EndlessFilm provide two distinct photographic film compositions. Use the current exports for new code; previous names remain compatible through the repository's deprecated re-exports.
 
 ### Creative components
 
@@ -154,9 +148,7 @@ All four players share real playback, seeking and audio state through useAudioPl
 
 Stamp editors export standalone SVG or PNG. ChaiBreak404 retains its licensed Yatra One recovery-heading font and complete SIL OFL notice in public/fonts/desi/.
 
-The Batch 2 references guided layout and materials. That batch's shipped illustrations, decals, shader code and audio are original; its reference artwork, characters, lettering and brand marks are excluded. See BATCH_2_PLAN.md and the component pages for APIs, keyboard guidance and license details.
-
-The landscape landing uses the owner's supplied base image, cleaned to remove the original interface, with derived flower, cloud, grass and person masks. [LANDING_SCENE.md](LANDING_SCENE.md) documents its configuration, asset origins, mask export recipe and rendering limits. The reusable nature components use procedural shaders; their public APIs are described in [FLOWING_GRASS.md](FLOWING_GRASS.md) and [DRIFTING_CLOUDS.md](DRIFTING_CLOUDS.md).
+The catalogue pages include APIs, keyboard guidance and licenses for the creative controls. FlowingGrass and DriftingClouds use procedural shaders.
 
 Emberling is an original folded-flame character with a curious gaze, softly floating cinders and customizable facets. It renders as SVG before hydration and respects reduced motion. The former LiveOrb page redirects to Emberling. The `LiveOrb` and `createLiveOrb` exports and `components/ui/live-orb` import path have been removed. Update component imports to `Emberling` from `components/ui/emberling`, replace `<LiveOrb />` with `<Emberling />`, and use the new `ember`, `custom` or `prism` variants. Old source-download and registry slugs resolve to the replacement, not an API compatibility wrapper.
 
@@ -361,7 +353,7 @@ Both vehicles accept a saved `VehicleConfig` from `generateVehicleConfig(seed)`,
 
 `LiveryEditor` controls `value: VehicleConfig` and `onChange`. Omit its `vehicle` prop to offer both vehicles, or set `car` or `bike` to fix the preview. Motion and scene choices are local preferences, separate from saved livery. `HelmetEditor` similarly controls `HelmetConfig`, including visor clicks. Both editors randomize, reset from `seed`, copy normalized JSON, and export settled SVG/PNG. Vehicle exports are 640x260; helmet exports are 512x512. Pure `openWheelCarToSvgString` and `superbikeToSvgString` helpers work on the server and accept explicit `appearance`, `theme`, and `track` options. Superbike also accepts `rider` to include or hide the rider in its preview and export.
 
-These editor APIs remain reusable. Their duplicate catalogue pages redirect to OpenWheelCar and Helmet; the component pages host the editing controls beside the preview. The site defaults to dark and preserves an explicit saved light preference. See [COMPONENT_REWORK.md](COMPONENT_REWORK.md) for the October 2026 artwork and editor rework.
+These editor APIs remain reusable. Their duplicate catalogue pages redirect to OpenWheelCar and Helmet; the component pages host the editing controls beside the preview. The site defaults to dark and preserves an explicit saved light preference.
 
 Motion freezes off screen and in hidden tabs, resumes without catching up hidden time, and settles under reduced motion. No animation library is required. The pure `vehicle-motion` module exposes the travel and suspension model separately from the `useVehicleMotion` React adapter.
 
@@ -402,8 +394,8 @@ The viewport and avatar-redesign suites run their own production server on port 
 
 The launch suite also uses port 3108 with one worker. Keep the production build unchanged while a browser suite is running. Set `NEXT_PUBLIC_SITE_URL` to your deployed catalogue origin for canonical metadata and the sitemap; deployments on Vercel can use its production-domain fallback.
 
-Verify production builds as well as development previews: Next.js may order and combine CSS differently in production. Browser checks cover component interactions, keyboard behavior, active overlays, themes, responsive layouts, downloads, and avatar exports. See [STATUS.md](STATUS.md) for the latest measured results.
+Verify production builds as well as development previews: Next.js may order and combine CSS differently in production. Browser checks cover component interactions, keyboard behavior, active overlays, themes, responsive layouts, downloads, and avatar exports.
 
 ## License
 
-MIT. Keep [LICENSE](LICENSE) with redistributed source. Bundled fonts retain their OFL notices in `public/fonts/`.
+WeakUi source code uses the [MIT license](LICENSE). Fonts, photographs, audio and third-party artwork have their own terms. Keep the relevant notices with any redistributed files. [Third-party notices](THIRD_PARTY_NOTICES.md)

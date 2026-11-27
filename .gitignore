@@ -26,6 +26,15 @@ USER_INSTRUCTIONS.md
 /output/
 *.local.md
 /.codex-tmp/
+/out/
+/references/
+/docs/screenshots/
+/.impeccable/
+/.githooks/
+/*_PLAN.md
+/STATUS.md
+/PRODUCT.md
+/DESIGN.md
 out/avatar/browser/test-results/
 out/storybook-avatar-tests/
 out/landing-tests/

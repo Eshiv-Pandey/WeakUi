@@ -30,11 +30,11 @@ export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
     <div className="docs-content">
       <section id="installation">
         <h2>Install what you need.</h2>
-        <p>Open a component and try its preview. Copy its shadcn install command to add the source, styles and dependencies to your project. The registry puts files inside an weakui/ folder, with runnable examples in weakui/examples/.</p>
+        <p>In a React 19 and TypeScript app configured for the shadcn CLI, open a component and copy its install command. The CLI adds the source, styles and dependencies to your project in <code>weakui/</code>. Import the runnable example from <code>weakui/examples/</code>.</p>
         <p>You can also download a ZIP containing the component, its local imports, styles, fonts and licenses. Source stays in your project, ready to read and change.</p>
         <Link className="text-link" prefetch={false} href={href("/components")}>Explore all {components.length} components</Link>
         <h3>The sticker package.</h3>
-        <p>Install the sticker package, then use the playground to arrange stickers and export React, HTML or JSON for your composition.</p>
+        <p>Stickers also have a standalone npm package. Use the playground to arrange them and export React, HTML or JSON for your composition.</p>
         <pre className="install-command" tabIndex={0}><code>{STICKER_PACKAGE_INSTALL}</code></pre>
         <Link className="text-link" prefetch={false} href="/stickers">Open the sticker playground</Link>
         <h3>Morphing icons and blocks.</h3>

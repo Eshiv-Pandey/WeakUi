@@ -1047,6 +1047,7 @@ const componentDefinitions: ComponentDefinition[] = [
   },
   {
     "slug": "mascot-avatar",
+    "customizerPreview": true,
     "name": "MascotAvatar",
     "category": "Play",
     "description": "Eight original SVG companions with curious eyes and expressive chat states.",

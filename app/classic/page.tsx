@@ -27,6 +27,6 @@ export default function Home() {
         <HandheldConsole />
       </div></section>
     </main>
-    <footer className="site-footer page-width"><div><a className="wordmark" href="#" aria-label="WeakUi home"><PixelLogo /><span>WeakUi<span className="wordmark-dot">.</span></span></a><p>A pixel soul. A polished finish.</p></div><div className="footer-links"><a href={`${github}/blob/main/LICENSE`}>MIT license</a><a href={github}>GitHub<Icon name="arrow" /></a><span>Made for the joy of building.<Icon name="heart" /></span></div></footer>
+    <footer className="site-footer page-width"><div><a className="wordmark" href="#" aria-label="WeakUi home"><PixelLogo /><span>WeakUi<span className="wordmark-dot">.</span></span></a><p>A pixel soul. A polished finish.</p></div><div className="footer-links"><a href="/license">MIT license</a><a href={github}>GitHub<Icon name="arrow" /></a><span>Made for the joy of building.<Icon name="heart" /></span></div></footer>
   </>;
 }

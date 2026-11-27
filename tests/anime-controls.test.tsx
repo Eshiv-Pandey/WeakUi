@@ -4,6 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { InkSweepButton } from "../components/ui/ink-sweep-button";
 import { OrigamiSwitch } from "../components/ui/origami-switch";
 import { LanternCheckbox } from "../components/ui/lantern-checkbox";
+import { CometSlider } from "../components/ui/comet-slider";
+import { EclipseRadio } from "../components/ui/eclipse-radio";
+import { PaperFanDisclosure } from "../components/ui/paper-fan-disclosure";
 
 function startTransition(element: Element, propertyName: string) {
   fireEvent(element, Object.assign(new Event("transitionrun", { bubbles: true }), { propertyName }));
@@ -90,5 +93,58 @@ describe("illustrated native controls", () => {
     expect(checkbox.closest("label")).not.toHaveAttribute("data-moving-effects");
     startTransition(tick, "stroke-dashoffset");
     expect(checkbox.closest("label")).toHaveAttribute("data-moving-effects");
+  });
+
+  it("registers the direction and release of a fractional range without taking over its form value", () => {
+    const onValueChange = vi.fn();
+    const { container } = render(<form><CometSlider min={-1} max={1} step={0.25} defaultValue={0.25}
+      name="bias" label="Exposure" onValueChange={onValueChange} /></form>);
+    const input = screen.getByRole("slider", { name: "Exposure" });
+    const form = container.querySelector("form")!;
+    fireEvent.keyDown(input, { key: "ArrowLeft" });
+    fireEvent.input(input, { target: { value: "-0.5" } });
+    expect(onValueChange).toHaveBeenCalledWith(-0.5);
+    expect(new FormData(form).get("bias")).toBe("-0.5");
+    expect(container.querySelector(".comet-flight")).toHaveAttribute("data-toward-start");
+    fireEvent.keyUp(input, { key: "ArrowLeft" });
+    expect(container.querySelector(".comet-flight")).toHaveAttribute("data-landed");
+    fireEvent.animationEnd(container.querySelector(".comet-sparks")!);
+    expect(container.querySelector(".comet-flight")).toBeNull();
+    form.reset();
+    expect(new FormData(form).get("bias")).toBe("0.25");
+  });
+
+  it("follows native radio grouping, disabled selection and form reset", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<form><fieldset><legend>Lighting</legend>
+      <EclipseRadio name="light" label="Day" value="day" defaultChecked />
+      <EclipseRadio name="light" label="Night" value="night" />
+      <EclipseRadio name="light" label="Dusk" value="dusk" disabled />
+    </fieldset><button type="reset">Reset</button></form>);
+    const form = container.querySelector("form")!;
+    const night = screen.getByRole("radio", { name: "Night" });
+    await user.click(night);
+    await user.click(screen.getByRole("radio", { name: "Dusk" }));
+    expect(screen.getByRole("radio", { name: "Day" })).not.toBeChecked();
+    expect(night).toBeChecked();
+    expect(new FormData(form).get("light")).toBe("night");
+    startTransition(night.closest("label")!.querySelector(".eclipse-moon")!, "transform");
+    expect(night.closest("label")).toHaveAttribute("data-animated");
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(new FormData(form).get("light")).toBe("day");
+  });
+
+  it("opens a native disclosure from its summary and keeps nested content interactive", async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PaperFanDisclosure label="Notes"><a href="#timing">Timing</a></PaperFanDisclosure>);
+    const details = container.querySelector("details")!;
+    const summary = container.querySelector("summary")!;
+    await user.click(summary);
+    expect(details.open).toBe(true);
+    expect(screen.getByRole("link", { name: "Timing" })).toBeVisible();
+    startTransition(container.querySelectorAll(".paper-fan-leaf")[4], "transform");
+    expect(details).toHaveAttribute("data-animated");
+    await user.click(summary);
+    expect(details.open).toBe(false);
   });
 });

@@ -1,11 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { components, componentsInCollection, type ComponentDefinition } from "../lib/components";
+import { blockCategories, blockCategoryHref, blocks } from "../lib/blocks";
+import { components, type ComponentDefinition } from "../lib/components";
 import { APPEARANCE_VALUES, type Appearance } from "../components/ui/appearance";
 import { editColor } from "./browser-artwork-helpers";
 
-const evidence = "out/iteration/launch";
+const evidence = process.env.WEAKUI_EVIDENCE_DIR ?? "out/iteration/launch";
 const viewports = [
   { width: 1366, height: 768 },
   { width: 1440, height: 900 },
@@ -16,6 +17,7 @@ const newSlugs = [
   "label", "kbd", "form", "combobox", "calendar", "date-picker", "input-otp", "file-upload", "rating", "stepper",
   "navigation-menu", "navbar", "sidebar", "context-menu", "hover-card", "scroll-area", "carousel", "code-block",
   "thinking-indicator", "ai-prompt-composer", "streaming-message", "reasoning-trace", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation", "emberling",
+  "ink-sweep-button", "origami-switch", "lantern-checkbox", "comet-slider", "eclipse-radio", "paper-fan-disclosure",
 ] as const;
 const newComponents = components.filter(({ slug }) => newSlugs.includes(slug as typeof newSlugs[number]));
 const chunks = <T,>(items: readonly T[], size = 5) => Array.from({ length: Math.ceil(items.length / size) }, (_, index) => items.slice(index * size, (index + 1) * size));
@@ -30,24 +32,50 @@ async function open(page: Page, slug: string, appearance: Appearance = "polished
   return page.getByTestId("live-demo");
 }
 
-async function geometryOf(primary: Locator) {
-  return primary.evaluate((element) => {
+async function geometryOf(primary: Locator, documentGallery = false) {
+  return primary.evaluate((element, documentGallery) => {
     const rect = element.getBoundingClientRect();
+    // Long galleries can scroll inside the canvas. Verify both ends are reachable
+    // there, then test the visible canvas against the header and its ancestors.
+    const canvas = element.parentElement?.closest<HTMLElement>(".workspace-view");
+    const canvasRect = canvas?.getBoundingClientRect();
+    let visibleRect = rect;
+    let scrollablePreview = false;
+    if (canvas && canvasRect && /auto|scroll/.test(getComputedStyle(canvas).overflowY) && rect.height > canvas.clientHeight + 1 && canvas.scrollHeight > canvas.clientHeight) {
+      const initialTop = canvas.scrollTop;
+      canvas.scrollTop = canvas.scrollHeight;
+      const bottom = element.getBoundingClientRect().bottom;
+      canvas.scrollTop = initialTop;
+      scrollablePreview = rect.top >= canvasRect.top - 1 && rect.top < canvasRect.bottom && bottom <= canvasRect.bottom + 1;
+      if (scrollablePreview) visibleRect = new DOMRect(rect.x, rect.y, rect.width, canvasRect.bottom - rect.y);
+    }
+    if (documentGallery && !scrollablePreview && rect.top >= 0 && rect.top < innerHeight && rect.bottom > innerHeight) {
+      // The mobile stage grows with long galleries and scrolls with the document.
+      const initialTop = scrollY;
+      window.scrollTo({ top: initialTop + rect.bottom - innerHeight, behavior: "instant" });
+      const bottom = element.getBoundingClientRect().bottom;
+      window.scrollTo({ top: initialTop, behavior: "instant" });
+      scrollablePreview = bottom > 0 && bottom <= innerHeight + 1;
+      if (scrollablePreview) visibleRect = new DOMRect(rect.x, rect.y, rect.width, innerHeight - rect.y);
+    }
     const header = document.querySelector(".library-header")?.getBoundingClientRect();
+    const overlapsHeader = !!header && visibleRect.left < header.right - 1 && visibleRect.right > header.left + 1 && visibleRect.top < header.bottom - 1 && visibleRect.bottom > header.top + 1;
     const clippedBy: string[] = [];
     for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
       const style = getComputedStyle(ancestor), bounds = ancestor.getBoundingClientRect();
-      if (/(hidden|clip|auto|scroll)/.test(style.overflowY) && (rect.top < bounds.top - 1 || rect.bottom > bounds.bottom + 1)) clippedBy.push(`${ancestor.tagName}.${ancestor.className}:vertical`);
+      const part = canvas && (canvas === ancestor || ancestor.contains(canvas)) ? visibleRect : rect;
+      if (/(hidden|clip|auto|scroll)/.test(style.overflowY) && (part.top < bounds.top - 1 || part.bottom > bounds.bottom + 1)) clippedBy.push(`${ancestor.tagName}.${ancestor.className}:vertical`);
       if (/(hidden|clip|auto|scroll)/.test(style.overflowX) && (rect.left < bounds.left - 1 || rect.right > bounds.right + 1)) clippedBy.push(`${ancestor.tagName}.${ancestor.className}:horizontal`);
     }
     return {
       x: rect.x, y: rect.y, width: rect.width, height: rect.height,
-      fullyVisible: rect.width > 0 && rect.height > 0 && rect.top >= (header?.bottom ?? 0) - 1 && rect.bottom <= innerHeight + 1 && rect.left >= -1 && rect.right <= innerWidth + 1,
+      fullyVisible: visibleRect.width > 0 && visibleRect.height > 0 && visibleRect.top >= -1 && visibleRect.bottom <= innerHeight + 1 && visibleRect.left >= -1 && visibleRect.right <= innerWidth + 1 && !overlapsHeader,
+      overlapsHeader, scrollablePreview,
       clippedBy,
       horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
       initialScroll: scrollY,
     };
-  });
+  }, documentGallery);
 }
 
 async function audit(page: Page, selector?: string) {
@@ -71,17 +99,18 @@ async function metadata(page: Page, pathname: string, name?: string) {
 }
 
 async function copyAvailability(page: Page, component: ComponentDefinition, appearance: Appearance) {
-  const playground = page.getByRole("region", { name: `${component.name} playground`, exact: true });
-  const actions = playground.locator(".detail-actions");
+  const playground = page.getByRole("region", { name: `${component.displayName ?? component.name} playground`, exact: true });
+  const actions = playground.getByRole("complementary", { name: "Preview settings" });
   const tabs = playground.getByRole("tablist", { name: "Example view", exact: true });
   await expect(actions.getByRole("button", { name: "Copy prompt", exact: true })).toBeEnabled();
   await expect(actions.getByRole("button", { name: "Copy code", exact: true })).toBeEnabled();
-  await expect(page.getByRole("button", { name: "Copy install command", exact: true })).toBeEnabled();
-  await expect(page.locator(".install-command code")).toHaveText(`npx shadcn@latest add "${new URL(page.url()).origin}/r/${component.slug}.json?style=${appearance}"`);
-  await expect(page.getByRole("link", { name: "Download source", exact: true })).toHaveAttribute("href", `/api/components/${component.slug}?style=${appearance}`);
+  const install = `npx shadcn@latest add "${new URL(page.url()).origin}/r/${component.slug}.json?style=${appearance}"`;
+  await expect(actions.getByRole("button", { name: `Copy install command: ${install}`, exact: true })).toBeEnabled();
+  await expect(page.locator(".component-installation .install-command code")).toHaveText(install);
+  await expect(actions.getByRole("link", { name: "Download source", exact: true })).toHaveAttribute("href", `/api/components/${component.slug}?style=${appearance}`);
   for (const label of ["Usage", "Source"] as const) {
     await tabs.getByRole("tab", { name: label, exact: true }).click();
-    await expect(playground.locator("pre code")).not.toBeEmpty();
+    await expect(playground.getByRole("tabpanel", { name: label }).locator(":scope > pre code")).not.toBeEmpty();
     await expect(actions.getByRole("button", { name: "Copy code", exact: true })).toBeEnabled();
   }
 }
@@ -153,11 +182,20 @@ async function captureGroup(page: Page, info: TestInfo, group: readonly Componen
       await page.evaluate(() => scrollTo(0, 0));
       const primary = demo.locator("[data-main-preview]");
       await expect(primary, `${component.slug} has one complete primary preview`).toHaveCount(1);
-      const geometry = await geometryOf(primary);
+      const documentGallery = viewport.width <= 800 && ["morphing-icons", "endless-film", "film-strip", "sticker-social-icons", "adaptive-input"].includes(component.slug);
+      const geometry = await geometryOf(primary, documentGallery);
       expect.soft(geometry.initialScroll, `${component.slug}: initial scroll`).toBe(0);
       expect.soft(geometry.fullyVisible, `${component.slug}: ${JSON.stringify(geometry)}`).toBe(true);
       expect.soft(geometry.clippedBy, `${component.slug}: clipping ancestors`).toEqual([]);
       expect.soft(geometry.horizontalOverflow, `${component.slug}: horizontal overflow`).toBe(false);
+      if (documentGallery && (component.slug === "sticker-social-icons" || component.slug === "adaptive-input")) {
+        // Both galleries include a caption below the controls. Check the actual
+        // first and last actions as well as the scroll reach of the full host.
+        const controls = component.slug === "sticker-social-icons"
+          ? [primary.getByRole("link", { name: "GitHub profile" }), primary.getByRole("link", { name: "Patreon profile" })]
+          : [primary.getByRole("textbox").first(), primary.getByRole("button", { name: "Clear", exact: true })];
+        for (const control of controls) await expect(control).toBeInViewport({ ratio: 1 });
+      }
       const cells = component.slug === "input-otp" ? await otpGeometry(demo) : undefined;
       const checkAccessibility = viewport.width === 1366 && newComponents.some(({ slug }) => slug === component.slug);
       const violations = checkAccessibility ? await audit(page, '[data-testid="live-demo"]') : [];
@@ -179,14 +217,28 @@ async function captureGroup(page: Page, info: TestInfo, group: readonly Componen
   }
 }
 
-test("launch inventory contains 70 unique components and the 26 new routes", () => {
-  expect(components).toHaveLength(70);
-  expect(new Set(components.map(({ slug }) => slug)).size).toBe(70);
+test("launch inventory contains unique components and every launch addition", () => {
+  expect(components.length).toBeGreaterThanOrEqual(140);
+  expect(new Set(components.map(({ slug }) => slug)).size).toBe(components.length);
   expect(newComponents.map(({ slug }) => slug).sort()).toEqual([...newSlugs].sort());
 });
 
 // Four complete size inventories, plus the remaining appearance/theme pairs
 // only for launch additions. Each group is bounded to five routes.
+test("launch creative previews follow the selected component style", async ({ page }) => {
+  const slugs = [
+    "retro-camera", "retro-player", "swing-keychain", "custom-stamp", "tilt-stamp-3d",
+    "island-player", "glass-player", "neon-pill-player", "grain-gradient", "frosted-glass",
+  ];
+  for (const slug of slugs) {
+    const demo = await open(page, slug, "pixel");
+    const artwork = demo.locator("[data-main-preview] [data-appearance]").first();
+    await expect(artwork, slug).toHaveAttribute("data-appearance", "pixel");
+    await page.getByRole("combobox", { name: "Component style" }).selectOption("terminal");
+    await expect(artwork, slug).toHaveAttribute("data-appearance", "terminal");
+  }
+});
+
 for (const viewport of viewports) for (const group of chunks(components)) {
   test(`launch inventory ${viewport.width}x${viewport.height} ${group.map(({ slug }) => slug).join(",")}`, async ({ page }, info) => {
     await captureGroup(page, info, group, viewport, "polished", "light", true);
@@ -219,12 +271,16 @@ for (const viewport of viewports) for (const route of ["/", "/components", "/doc
   await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   if (route === "/components") {
-    await expect(page.locator(".component-tile")).toHaveCount(componentsInCollection("polished").length);
-    await expect(page.locator(".creative-thumbnail")).toHaveCount(componentsInCollection("polished").filter((component) => component.collection).length);
-    const tiles = await page.locator(".component-thumbnail .thumbnail-inner").evaluateAll((items) => items.map((item) => {
-      const frame = item.parentElement!.getBoundingClientRect(), rect = item.getBoundingClientRect();
-      return { name: item.closest(".component-tile")?.querySelector("h2")?.textContent, visible: rect.width > 0 && rect.height > 0, fits: rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1, width: rect.width, height: rect.height, frameWidth: frame.width, frameHeight: frame.height };
+    await expect(page.locator(".catalogue-count")).toHaveText(`${components.length} of ${components.length} components`);
+    const frames = page.locator(".component-tile > .component-thumbnail");
+    await expect(frames).toHaveCount(components.length);
+    const tiles = await frames.evaluateAll(items => items.map(item => {
+      const tile = item.parentElement!, frame = tile.getBoundingClientRect(), rect = item.getBoundingClientRect();
+      const link = tile.querySelector<HTMLAnchorElement>("h2 a");
+      return { slug: tile.dataset.component, path: link?.pathname, visible: rect.width > 0 && rect.height > 0, fits: rect.left >= frame.left - 1 && rect.right <= frame.right + 1 && rect.top >= frame.top - 1 && rect.bottom <= frame.bottom + 1 };
     }));
+    expect(tiles.map(tile => tile.slug).sort()).toEqual(components.map(component => component.slug).sort());
+    expect(tiles.filter(tile => tile.path !== `/components/${tile.slug}`)).toEqual([]);
     expect(tiles.filter(({ visible, fits }) => !visible || !fits)).toEqual([]);
   }
   if (viewport.width === 1366) {
@@ -239,7 +295,10 @@ for (const viewport of viewports) for (const route of ["/", "/components", "/doc
     await mkdir(folder, { recursive: true });
     for (const slug of ["command", "table", "mascot-avatar", "calendar", "carousel", "avatar-editor", "tilt-stamp-3d"]) {
       const tileScreenshot = `${folder}/${slug}.png`;
-      await page.locator(`.component-tile.tile-${slug}`).screenshot({ path: tileScreenshot, animations: "disabled" });
+      const tile = page.locator(`.component-tile.tile-${slug}`);
+      await tile.scrollIntoViewIfNeeded();
+      await expect(tile.locator(".thumbnail-inner > :first-child, .preview-still:not([hidden]) > :first-child").first()).toBeVisible();
+      await tile.screenshot({ path: tileScreenshot, animations: "disabled" });
       await info.attach(`${slug} catalogue tile ${viewport.width}`, { path: tileScreenshot, contentType: "image/png" });
     }
   }
@@ -251,12 +310,12 @@ for (const [index, slug] of ["form", "date-picker", "navbar", "code-block", "ai-
   const component = components.find((entry) => entry.slug === slug)!;
   await open(page, slug, appearance);
   await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(page.url()).origin });
-  const playground = page.getByRole("region", { name: `${component.name} playground`, exact: true });
-  const actions = playground.locator(".detail-actions");
+  const playground = page.getByRole("region", { name: `${component.displayName ?? component.name} playground`, exact: true });
+  const actions = playground.getByRole("complementary", { name: "Preview settings" });
   const tabs = playground.getByRole("tablist", { name: "Example view", exact: true });
   const clipboard = async () => normalizeLines(await page.evaluate(() => navigator.clipboard.readText()));
   await actions.getByRole("button", { name: "Copy prompt", exact: true }).click();
-  await expect(playground.locator(".detail-caption").getByRole("status")).toHaveText("Prompt copied to clipboard.");
+  await expect(page.locator(".workspace-feedback[role=status]")).toHaveText("Prompt copied to clipboard.");
   const prompt = await clipboard();
   expect(prompt).toContain(component.name);
   expect(prompt).toContain(component.description);
@@ -266,18 +325,18 @@ for (const [index, slug] of ["form", "date-picker", "navbar", "code-block", "ai-
   await tabs.getByRole("tab", { name: "Preview", exact: true }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "Usage", exact: true })).toBeFocused();
-  const usage = normalizeLines((await playground.locator("pre code").textContent())!);
+  const usage = normalizeLines((await playground.getByRole("tabpanel", { name: "Usage" }).locator(":scope > pre code").textContent())!);
   expect(prompt).toContain(usage);
   await actions.getByRole("button", { name: "Copy code", exact: true }).click();
   expect(await clipboard()).toBe(usage);
   await tabs.getByRole("tab", { name: "Usage", exact: true }).press("End");
   await expect(tabs.getByRole("tab", { name: "Source", exact: true })).toBeFocused();
-  const source = normalizeLines((await playground.locator("pre code").textContent())!);
+  const source = normalizeLines((await playground.getByRole("tabpanel", { name: "Source" }).locator(":scope > pre code").textContent())!);
   expect(source).toBe(normalizeLines(await readFile(component.file, "utf8")));
   await actions.getByRole("button", { name: "Copy code", exact: true }).click();
   expect(await clipboard()).toBe(source);
-  const install = (await page.locator(".install-command code").textContent())!;
-  await page.getByRole("button", { name: "Copy install command", exact: true }).click();
+  const install = (await page.locator(".component-installation .install-command code").textContent())!;
+  await actions.getByRole("button", { name: `Copy install command: ${install}`, exact: true }).click();
   expect(await clipboard()).toBe(install);
   expect(prompt).toContain(install);
 });
@@ -286,8 +345,9 @@ test("launch clipboard failure exposes selectable text for all three copy action
   await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("Clipboard unavailable for fallback test"); } } }));
   await open(page, "form");
   const fallback = page.getByRole("textbox", { name: "Text to copy", exact: true });
-  for (const action of ["Copy prompt", "Copy code", "Copy install command"]) {
-    await page.getByRole("button", { name: action, exact: true }).click();
+  const actions = page.getByRole("complementary", { name: "Preview settings" });
+  for (const action of [/^Copy prompt$/, /^Copy code$/, /^Copy install command:/]) {
+    await actions.getByRole("button", { name: action }).click();
     await expect(fallback).toBeVisible();
     await expect(fallback).not.toHaveValue("");
     await fallback.focus();
@@ -303,7 +363,7 @@ for (const viewport of [viewports[0], viewports[3]]) test(`launch global theme a
   await trigger.press("Enter");
   const panel = page.getByRole("dialog", { name: "Make it yours", exact: true });
   await expect(panel).toBeVisible();
-  await expect(panel).toHaveAttribute("data-appearance", "pixel");
+  await expect(panel).toHaveAttribute("data-appearance", "polished");
   await panel.getByRole("button", { name: "Violet accent", exact: true }).click();
   await expect(panel.getByRole("button", { name: "Violet accent", exact: true })).toHaveAttribute("aria-pressed", "true");
   const color = panel.locator('input[type="color"]');
@@ -342,7 +402,7 @@ for (const viewport of [viewports[0], viewports[3]]) test(`launch global theme a
     await page.keyboard.press(shortcut);
     const searchDialog = page.getByRole("dialog", { name: "Search docs", exact: true });
     await expect(searchDialog).toBeVisible();
-    const search = searchDialog.getByRole("combobox", { name: "Search all components", exact: true });
+    const search = searchDialog.getByRole("combobox", { name: "Search the library", exact: true });
     await expect(search).toBeFocused();
     await search.fill("no-such-launch-component");
     await expect(searchDialog.getByText("No results found.", { exact: true })).toBeVisible();
@@ -357,9 +417,9 @@ for (const viewport of [viewports[0], viewports[3]]) test(`launch global theme a
     await expect(page).toHaveURL(/\/components\/calendar\?style=pixel$/);
   }
   if (viewport.width === 390) {
-    await page.getByRole("button", { name: "Open component navigation menu", exact: true }).click();
-    const navigation = page.getByRole("dialog", { name: "Find your building block", exact: true });
-    await navigation.getByRole("searchbox", { name: "Search navigation", exact: true }).fill("streaming");
+    await page.getByRole("button", { name: "Open documentation navigation", exact: true }).click();
+    const navigation = page.getByRole("dialog", { name: "WeakUi navigation", exact: true });
+    await navigation.getByRole("button", { name: "AI & chat", exact: true }).click();
     await navigation.getByRole("link", { name: "Streaming Message", exact: true }).click();
     await expect(navigation).not.toBeVisible();
     await expect(page).toHaveURL(/\/components\/streaming-message\?style=pixel$/);
@@ -391,6 +451,13 @@ test("launch Emberling follows the pointer and pauses when hidden", async ({ pag
   await page.mouse.move(bounds.x + bounds.width + 40, bounds.y + bounds.height / 2);
   await expect.poll(async () => face.getAttribute("transform")).toMatch(/translate\([1-7]/);
   await page.getByRole("checkbox", { name: "Follow pointer", exact: true }).uncheck();
+  // The idle pose drifts up to 3.5 units. Follow mode can look eight units to either side.
+  await page.mouse.move(bounds.x + bounds.width + 60, bounds.y + bounds.height / 2);
+  await expect.poll(async () => {
+    const value = await face.getAttribute("transform");
+    return Math.abs(Number(value?.match(/translate\(([-\d.]+)/)?.[1]));
+  }).toBeLessThanOrEqual(3.5);
+  await page.getByRole("checkbox", { name: "Animate elements", exact: true }).uncheck();
   await expect.poll(async () => face.getAttribute("transform")).toBe("translate(0.00 0.00)");
   await character.evaluate((element) => { element.style.visibility = 'hidden'; element.style.position = 'fixed'; element.style.top = '-1000px'; });
   await expect(character).toHaveAttribute("data-motion", "paused");
@@ -406,16 +473,19 @@ test("launch Emberling reduced motion keeps the artwork and editable colors", as
   const before = await face.getAttribute("transform");
   await page.mouse.move(600, 200);
   expect(await face.getAttribute("transform")).toBe(before);
+  await page.getByText("Make another friend", { exact: true }).click();
+  await page.getByLabel("Third friend").selectOption("custom");
   await editColor(page.getByLabel("Body color", { exact: true }).filter({ visible: true }), "#ee8844");
-  await expect(characters.nth(1)).toHaveCSS("--ember-color", "#ee8844");
+  await expect(characters.nth(2)).toHaveCSS("--ember-color", "#ee8844");
+  await page.getByRole("checkbox", { name: "Custom eye color" }).check();
   await editColor(page.getByLabel("Eye color", { exact: true }).filter({ visible: true }), "#123456");
   await expect(characters.nth(1).locator('.emberling-eyes')).toHaveAttribute("fill", "#123456");
   const size = page.getByRole("slider", { name: "Character size", exact: true });
   await size.press("Home"); await size.press("ArrowRight");
-  await expect(size).toHaveValue("68");
-  await expect(characters.first()).toHaveCSS("width", "68px");
+  await expect(size).toHaveValue("84");
+  await expect(characters.first()).toHaveCSS("width", "84px");
   await page.getByRole("button", { name: "Reset demo", exact: true }).click();
-  await expect(page.getByRole("slider", { name: "Character size", exact: true })).toHaveValue("180");
+  await expect(page.getByRole("slider", { name: "Character size", exact: true })).toHaveValue("232");
 });
 
 test("launch Emberling stays visible without JavaScript and its former page redirects", async ({ browser, baseURL, request }) => {
@@ -425,7 +495,7 @@ test("launch Emberling stays visible without JavaScript and its former page redi
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   await page.goto('/components/emberling');
-  const characters = page.getByRole('img', { name: 'Emberling, a curious folded-flame character', exact: true });
+  const characters = page.getByRole('img', { name: 'Fire elemental with a happy expression', exact: true });
   await expect(characters.first()).toBeVisible();
   await expect(characters.first().locator('svg')).toBeVisible();
   await context.close();
@@ -438,7 +508,14 @@ test("launch SEO serves the complete sitemap robots and a 1200 by 630 OG image",
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
-  expect(urls.sort()).toEqual(["/", "/components", "/docs", ...components.map(({ slug }) => `/components/${slug}`)].sort());
+  expect(urls.sort()).toEqual([
+    "/", "/components", "/blocks", "/stickers", "/docs", "/portfolio", "/pricing", "/classic", "/report-issue", "/sponsors", "/privacy", "/license",
+    ...components.map(({ slug }) => `/components/${slug}`), ...blockCategories.map(blockCategoryHref), ...blocks.map(({ slug }) => `/blocks/${slug}`),
+  ].sort());
+  const license = await request.get("/license");
+  expect(license.status()).toBe(200);
+  expect(license.headers()["content-type"]).toContain("text/plain");
+  expect((await license.text()).replace(/\r\n/g, "\n")).toBe((await readFile("LICENSE", "utf8")).replace(/\r\n/g, "\n"));
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain("Sitemap:");

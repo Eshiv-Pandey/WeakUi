@@ -7,7 +7,7 @@ Original SVG stickers for React 18 and 19. Includes a playful collection, a shar
 Install the versioned package:
 
 ```sh
-npm install https://raw.githubusercontent.com/Eshiv-Pandey/WeakUi/main/public/downloads/weakui-stickers-0.1.2.tgz
+npm install weakui-stickers@0.1.2
 ```
 
 You can also download the versioned package from the sticker gallery, or pack this repository and install its tarball:

@@ -4,6 +4,8 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { components, findComponent } from "../../../lib/components";
 import { ComponentDetail } from "../../../components/library/component-detail";
+import { EmberlingPagePreview } from "../../../components/library/emberling-preview";
+
 export const dynamicParams = false;
 export function generateStaticParams() { return components.map(({ slug }) => ({ slug })); }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -20,5 +22,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ComponentPage({ params }: { params: Promise<{ slug: string }> }) {
   const component = findComponent((await params).slug); if (!component) notFound();
   const source = await readFile(path.join(process.cwd(), "components/ui", `${component.slug}.tsx`), "utf8");
-  return <ComponentDetail key={component.slug} component={component} source={source} />;
+  return <ComponentDetail key={component.slug} component={component} source={source} preview={component.slug === "emberling" ? <EmberlingPagePreview /> : undefined} />;
 }

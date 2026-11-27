@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { componentUsage, components, type ComponentDefinition } from "../../lib/components";
 import { captureUsage } from "../../lib/analytics-client";
 import { APPEARANCES, APPEARANCE_VALUES, parseAppearance } from "../ui/appearance";
@@ -24,7 +24,7 @@ function DocumentationIcon({ action }: { action: "copy" | "check" | "download" |
   return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{action === "copy" ? <><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M13 7V2H2v11h5"/></> : action === "check" ? <path d="m4 10 4 4 8-8"/> : action === "download" ? <><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></> : <><path d="m5 15 10-10M5 5h10v10"/></>}</svg>;
 }
 
-export function ComponentDetail({ component, source }: { component: ComponentDefinition; source: string }) {
+export function ComponentDetail({ component, source, preview }: { component: ComponentDefinition; source: string; preview?: ReactNode }) {
   const { appearance, chooseAppearance, href } = useLibrary();
   const [view, setView] = useState<View>("preview");
   const [reset, setReset] = useState(0);
@@ -91,7 +91,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
       <section className="component-workspace" aria-label={`${component.displayName ?? component.name} playground`}>
         <div className="workspace-stage" data-preview-surface={surface} style={{ "--preview-scale": scale / 100 } as CSSProperties}>
           <div role="tabpanel" id="example-panel" aria-labelledby={`tab-${view}`} tabIndex={0} className="workspace-view">
-            <div hidden={view !== "preview"} className={`detail-demo demo-${component.slug}`} data-testid="live-demo"><h2 className="sr-only">Live preview</h2><div className="detail-demo-content" data-main-preview={component.customizerPreview ? undefined : ""}><ComponentDemo key={previewKey} slug={component.slug} appearance={appearance} /></div></div>
+            <div hidden={view !== "preview"} className={`detail-demo demo-${component.slug}`} data-testid="live-demo"><h2 className="sr-only">Live preview</h2><div key={previewKey} className="detail-demo-content" data-main-preview={component.customizerPreview ? undefined : ""}>{preview ?? <ComponentDemo slug={component.slug} appearance={appearance} />}</div></div>
             {view !== "preview" && <pre className="code-block" tabIndex={0}><code>{code}</code></pre>}
           </div>
           <div className="workspace-stage-toolbar" aria-label="Playground views">
@@ -128,7 +128,7 @@ export function ComponentDetail({ component, source }: { component: ComponentDef
       <div className="detail-section-title"><h2>Add to your project.</h2></div>
       <p className="component-install-description">Install the component, dependencies, styles and licensed fonts through the shadcn registry. Files are placed in a <code>weakui/</code> folder so they stay together.</p>
       <div className="component-install-block">
-        <div className="component-install-header"><span>Registry install</span><div className="component-install-actions"><Button variant="ghost" appearance={appearance} onClick={() => copyText("install")} aria-label="Copy install command"><DocumentationIcon action={copy === "Install command copied." ? "check" : "copy"} /><span>{copy === "Install command copied." ? "Copied" : "Copy command"}</span></Button><Button asChild variant="ghost"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}><DocumentationIcon action="download" /><span>Download source</span></a></Button></div></div>
+        <div className="component-install-header"><span>Registry install</span><div className="component-install-actions"><Button variant="ghost" appearance={appearance} onClick={() => copyText("install")}><DocumentationIcon action={copy === "Install command copied." ? "check" : "copy"} /><span>{copy === "Install command copied." ? "Copied" : "Copy install command"}</span></Button><Button asChild variant="ghost"><a href={`/api/components/${component.slug}?style=${appearance}`} download={`weakui-${component.slug}.zip`}><DocumentationIcon action="download" /><span>Download source</span></a></Button></div></div>
         <pre className="install-command" tabIndex={0}><code>{install}</code></pre>
         <div className="component-install-footer"><p>The ZIP also includes an <code>Example.tsx</code> and editable source folders.</p><Link className="text-link" href={href("/docs")}>Full installation and theming guide<DocumentationIcon action="guide" /></Link></div>
       </div>

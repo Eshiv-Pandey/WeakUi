@@ -24,6 +24,23 @@ const nonPublicSources = Object.entries(traceScopes).flatMap(([folder, retained]
   }),
 );
 const privateFiles = ["./AGENTS.md", "./USER_INSTRUCTIONS.md", "./CONTRIBUTION_RULES.md", "./.env*", "./.git/**/*", "./out/**/*", "./references/**/*", "./*.tsbuildinfo", "./next-env.d.ts", ...nonPublicSources];
+
+function contentSecurityPolicy(embeddable: boolean) {
+  const development = process.env.NODE_ENV === "development";
+  const configuredHost = URL.parse(process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://us.i.posthog.com");
+  const analyticsOrigin = configuredHost?.protocol === "https:" ? configuredHost.origin : "";
+  return [
+    "default-src 'self'", "base-uri 'none'", "object-src 'none'", "form-action 'self'",
+    embeddable ? "frame-ancestors 'self' https:" : "frame-ancestors 'self'",
+    // Static Next pages include inline hydration scripts and live CSS variables.
+    `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
+    "script-src-attr 'none'", "style-src 'self' 'unsafe-inline'", "font-src 'self' data:",
+    "img-src 'self' data: blob: https:", "media-src 'self' blob: data: https:", "worker-src 'self' blob:",
+    `connect-src 'self' blob: data: https://github-contributions-api.jogruber.de ${analyticsOrigin}${development ? " ws: wss:" : ""}`,
+    "frame-src 'self' blob:",
+  ].join("; ");
+}
+
 const config: NextConfig = {
   // Optional recovery for interrupted local Webpack caches without deleting files.
   ...(process.env.WEAKUI_UNCACHED_BUILD === "1" ? { webpack: (webpackConfig: Record<string, unknown>) => { webpackConfig.cache = false; return webpackConfig; } } : {}),
@@ -33,6 +50,25 @@ const config: NextConfig = {
     ...(process.env.WEAKUI_BUILD_WORKERS ? { cpus: Math.max(1, Number(process.env.WEAKUI_BUILD_WORKERS) || 2) } : {}),
   },
   poweredByHeader: false,
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(), usb=()" },
+        { key: "Content-Security-Policy", value: contentSecurityPolicy(false) },
+        ...(process.env.VERCEL_ENV === "preview" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+      ],
+    },
+    {
+      source: "/preview/blocks/:path*",
+      headers: [
+        { key: "Content-Security-Policy", value: contentSecurityPolicy(true) },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ],
+    },
+  ],
   // Production checks application/public API types; npm run typecheck also checks tests and stories.
   typescript: { tsconfigPath: process.env.NODE_ENV === "production" ? "tsconfig.build.json" : "tsconfig.json" },
   redirects: async () => [

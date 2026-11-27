@@ -136,7 +136,7 @@ test("form install command copies the current registry URL and download includes
   await expect(page.getByRole("status").filter({ hasText: "Install command copied." })).toBeVisible();
   await page.getByRole("tab", { name: "Source", exact: true }).click();
   await expect(page.getByRole("tabpanel").locator("code")).toContainText("export function Form");
-  const downloadReady = page.waitForEvent("download"); await page.getByRole("link", { name: "Download source", exact: true }).click();
+  const downloadReady = page.waitForEvent("download"); await page.getByRole("complementary", {name: "Preview settings"}).getByRole("link", { name: "Download source", exact: true }).click();
   const download = await downloadReady, file = await download.path(); expect(file).not.toBeNull();
   const source = unzipSync(await readFile(file!));
   expect(Object.keys(source)).toEqual(expect.arrayContaining(["components/ui/form.tsx", "styles/launch-forms.css", "styles/library-base.css", "public/fonts/geist-latin.woff2", "LICENSE"]));

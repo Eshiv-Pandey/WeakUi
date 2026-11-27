@@ -139,32 +139,44 @@ test("code block keeps display controls separate from the exact clipboard fallba
 });
 
 test("streaming messages preserve stopped content and complete the local example", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
   const demo = await openDemo(page, "streaming-message");
-  const message = demo.getByRole("article", { name: "Workspace helper", exact: true }), content = message.locator(".ai-message-content");
-  await demo.getByRole("button", { name: "Start response", exact: true }).click();
+  const properties = page.getByRole("complementary", { name: "Component properties" });
+  const message = demo.getByRole("article", { name: "Assistant", exact: true }), content = message.locator(".ai-message-content");
+  await demo.getByRole("button", { name: "Replay response", exact: true }).waitFor();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  await demo.getByRole("button", { name: "Replay response", exact: true }).click();
   await expect(content).toHaveAttribute("aria-busy", "true");
+  await page.clock.runFor(640);
   await expect(content).toContainText("smallest useful");
-  await demo.getByRole("button", { name: "Stop response", exact: true }).click();
+  await properties.getByRole("button", { name: "Stop response", exact: true }).click();
   await expect(message.getByRole("status")).toHaveText("Response stopped");
   const partial = await content.innerText();
-  await page.waitForTimeout(250); await expect(content).toHaveText(partial);
+  await page.clock.runFor(250); await expect(content).toHaveText(partial);
   await expect(content).not.toHaveAttribute("aria-live"); await expect(content).not.toHaveAttribute("aria-busy");
-  await demo.getByRole("button", { name: "Reset response", exact: true }).click();
+  await properties.getByRole("button", { name: "Reset response", exact: true }).click();
   await expect(message.getByRole("status")).toHaveText("Ready to preview");
-  await demo.getByRole("button", { name: "Start response", exact: true }).click();
+  await properties.getByRole("button", { name: "Start response", exact: true }).click();
+  await page.clock.runFor(3200);
   await expect(message.getByRole("status")).toHaveText("Response complete", { timeout: 10_000 });
   await expect(content).toContainText("viewport shrinks.");
 });
 
 test("prompt composer preserves composition, files, models and exact drafts", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
   const demo = await openDemo(page, "ai-prompt-composer"), input = demo.getByRole("textbox", { name: "Message", exact: true });
   await input.fill("First line");
   await input.dispatchEvent("keydown", { key: "Enter", code: "Enter", isComposing: true }); await expect(input).toHaveValue("First line");
   await input.press("Shift+Enter"); await input.pressSequentially("Second line"); await expect(input).toHaveValue("First line\nSecond line");
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await input.press("Enter"); await expect(input).toHaveValue("");
-  await expect(demo.locator(".ai-demo-feedback")).toContainText("Draft received locally: First line");
+  await page.clock.runFor(800);
+  await expect(demo.getByRole("article", { name: "You" }).locator(".ai-message-content")).toHaveText("First line Second line");
+  await expect(demo.getByRole("article", { name: "Assistant" }).getByRole("status")).toHaveText("Responding");
   await demo.getByRole("button", { name: "Stop response", exact: true }).click();
-  await expect(demo.locator(".ai-demo-feedback")).toHaveText("Response stopped in this preview.");
+  await expect(demo.getByRole("article", { name: "Assistant" }).getByRole("status")).toHaveText("Response stopped");
   await demo.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Local attachment") });
   await expect(demo.getByText("notes.txt", { exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Remove notes.txt", exact: true }).click();
@@ -174,48 +186,64 @@ test("prompt composer preserves composition, files, models and exact drafts", as
 });
 
 test("tool receipts expose named data and controlled recovery", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const demo = await openDemo(page, "tool-call-card");
+  await demo.getByRole("button", { name: /^Search component files/ }).click();
   await expect(demo.getByRole("region", { name: "Search component files input", exact: true })).toContainText("theme tokens");
   await expect(demo.getByRole("region", { name: "Search component files output", exact: true })).toContainText("tokens.css");
-  await demo.getByRole("combobox", { name: "Tool state", exact: true }).selectOption("error");
+  await page.getByRole("complementary", {name: "Component properties"}).getByRole("combobox", { name: "Tool state", exact: true }).selectOption("error");
   await expect(demo.getByRole("alert")).toHaveText("The source is unavailable. Try the example again.");
   await demo.getByRole("button", { name: "Retry search", exact: true }).click();
   await expect(demo.locator(".ai-tool-state")).toHaveText("Running");
   await expect(demo.getByRole("alert")).toHaveCount(0);
+  await expect(demo.locator(".ai-tool-state")).toHaveText("Complete");
 });
 
 test("thinking loader honors live motion preference and explicit pause", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const demo = await openDemo(page, "thinking-indicator"), indicator = demo.locator(".ui-thinking-indicator");
   await indicator.scrollIntoViewIfNeeded(); await expect(indicator).toHaveAttribute("data-motion", "running");
-  await demo.getByRole("checkbox", { name: "Animate indicator", exact: true }).click();
+  const animate = page.getByRole("complementary", {name: "Component properties"}).getByRole("checkbox", { name: "Animate indicator", exact: true });
+  await animate.uncheck();
   await expect(indicator).toHaveAttribute("data-motion", "paused"); await expect(indicator).toHaveText("Thinking paused");
-  await demo.getByRole("checkbox", { name: "Animate indicator", exact: true }).click();
+  await animate.check();
   await page.emulateMedia({ reducedMotion: "reduce" }); await expect(indicator).toHaveAttribute("data-motion", "reduced");
   expect(await indicator.locator(".ui-thinking-dots > span").first().evaluate(element => getComputedStyle(element).animationName)).toBe("none");
 });
 
-test("plans and approvals respond only to explicit decisions", async ({ page }) => {
+test("plans replay and stop while approvals wait for explicit decisions", async ({ page }) => {
   let demo = await openDemo(page, "agent-plan");
-  await demo.getByRole("checkbox", { name: /Refine the layout/ }).click();
+  await expect(demo.getByRole("status")).toHaveText("3 of 3 steps complete");
+  await demo.getByRole("checkbox", { name: /Refine the layout/ }).uncheck();
   await expect(demo.getByRole("status")).toContainText("2 of 3 steps complete");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await demo.getByRole("button", { name: "Run plan", exact: true }).click();
   await expect(demo.getByRole("button", { name: "Stop plan", exact: true })).toBeVisible();
   await demo.getByRole("button", { name: "Stop plan", exact: true }).click();
   demo = await openDemo(page, "approval-card");
-  await demo.getByRole("button", { name: "Allow", exact: true }).click(); await expect(demo.getByRole("status")).toHaveText("Allowed");
-  await demo.getByRole("button", { name: "Reset decision", exact: true }).click();
-  await demo.getByRole("button", { name: "Deny", exact: true }).click(); await expect(demo.getByRole("status")).toHaveText("Denied");
+  const decision = demo.locator(".approval-card");
+  await expect(decision).toHaveAttribute("data-status", "pending");
+  await decision.getByRole("button", { name: "Allow", exact: true }).click(); await expect(decision.getByRole("status")).toHaveText("Allowed");
+  await page.getByRole("complementary", {name: "Component properties"}).getByRole("button", { name: "Reset decision", exact: true }).click();
+  await decision.getByRole("button", { name: "Deny", exact: true }).click(); await expect(decision.getByRole("status")).toHaveText("Denied");
 });
 
 test("image previews reveal supplied progress and edits keep exact decisions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   let demo = await openDemo(page, "image-generation");
-  await expect(demo.getByRole("progressbar")).toHaveAttribute("value", "0.56");
-  await demo.getByRole("button", { name: "Show completed image", exact: true }).click();
+  await demo.getByRole("button", {name: "Replay generation"}).click();
+  const progress = demo.getByRole("progressbar");
+  await expect.poll(async () => Number(await progress.getAttribute("value"))).toBeGreaterThan(0);
+  await demo.getByRole("button", {name: "Pause preview", exact: true}).click();
+  const paused = await progress.getAttribute("value");
+  await page.waitForTimeout(200);
+  await expect(progress).toHaveAttribute("value", paused!);
+  const properties = page.getByRole("complementary", {name: "Component properties"});
+  await properties.getByRole("button", { name: "Show completed image", exact: true }).click();
   await expect(demo.getByRole("button", { name: "Download image", exact: true })).toBeEnabled();
   demo = await openDemo(page, "inline-diff");
   await demo.getByRole("button", { name: "Accept", exact: true }).click(); await expect(demo.getByRole("status")).toHaveText("Edit accepted");
-  await demo.getByRole("button", { name: "Reset edit", exact: true }).click();
+  await properties.getByRole("button", { name: "Reset edit", exact: true }).click();
   await demo.getByRole("button", { name: "Reject", exact: true }).click(); await expect(demo.getByRole("status")).toHaveText("Edit rejected");
 });
 
@@ -224,7 +252,7 @@ test("chat appends caller-owned messages and an explicit example reply", async (
   await demo.getByRole("textbox", { name: "Message", exact: true }).fill("Review this component");
   await demo.getByRole("button", { name: "Send message", exact: true }).click();
   await expect(demo.getByRole("region", { name: "Conversation", exact: true })).toContainText("Review this component");
-  await demo.getByRole("button", { name: "Add example reply", exact: true }).click();
+  await page.getByRole("complementary", {name: "Component properties"}).getByRole("button", { name: "Add example reply", exact: true }).click();
   await expect(demo.getByRole("region", { name: "Conversation", exact: true })).toContainText("viewport shrinks.");
 });
 
@@ -234,6 +262,6 @@ test("orb opens a chat panel with Escape focus return and pixel result exposes s
   await trigger.click(); const panel = page.getByRole("dialog", { name: "Workspace helper", exact: true });
   await expect(panel).toBeVisible(); await page.keyboard.press("Escape"); await expect(panel).toHaveCount(0); await expect(trigger).toBeFocused();
   demo = await openDemo(page, "pixel-image-generation");
-  await demo.getByRole("button", { name: "Reveal full image", exact: true }).click();
+  await page.getByRole("complementary", {name: "Component properties"}).getByRole("button", { name: "Reveal full image", exact: true }).click();
   await expect(demo.getByRole("img", { name: "Sunlight passing through a green forest", exact: true })).toBeVisible();
 });

@@ -18,7 +18,7 @@ export default function PaperCutDemo({ appearance = "polished", thumbnail = fals
   const ratio = composition === "banner" ? 2 : composition === "card" ? 1 : 1.55;
   const reset = () => { setPalette("ocean"); setSeed(7); setLayers(8); setDepth(.8); setStrength(.7); setComposition("banner"); setHeading("Your next chapter."); setDescription("A layered paper background for your portfolio, collection or announcement."); setInteractive(true); setPaused(false); };
   return <section className="paper-cut-demo artwork-customizer" data-appearance={appearance}>
-    <div className="artwork-customizer-preview paper-cut-demo-preview"><div className="paper-cut-demo-art" data-composition={composition}><PaperCut palette={palette} seed={seed} layers={layers} depth={depth} strength={strength} aspectRatio={ratio} interactive={interactive} paused={paused} appearance={appearance}>
+    <div className="artwork-customizer-preview paper-cut-demo-preview"><div className="paper-cut-demo-art" data-main-preview="" data-composition={composition}><PaperCut palette={palette} seed={seed} layers={layers} depth={depth} strength={strength} aspectRatio={ratio} interactive={interactive} paused={paused} appearance={appearance}>
       {composition !== "artwork" && <div className="paper-cut-demo-copy"><h2>{heading}</h2><p>{description}</p><Link href="/components">Explore components<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" /></svg></Link></div>}
     </PaperCut></div>
       <p className="paper-cut-demo-caption">Try it as a banner or card. Move over the paper to see its depth.</p></div>

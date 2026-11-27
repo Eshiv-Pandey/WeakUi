@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add CometSlider, EclipseRadio and PaperFanDisclosure to the anime controls. All six include keyboard interaction, reduced motion and source downloads across five appearances.
+- Add a privacy notice, explicit analytics preferences and private security reporting instructions.
+
 - Animate chat activity and agent progress with blue step paths. Restore the full response action row with colored icon fills, transparent selected buttons and fresh feedback on regeneration. Keep streaming text and touch footers stable at completion, wait for image readiness before demo reveals, add an orange clickable ChatOrb, and use OpenStreetMap tiles in both map themes without a provider key.
 
 - Add MaskedHeading with continuous photo or video lettering, word reveals, pointer movement, media fallback and editable previews. Rebuild FlipBoard with individual mechanical tiles, cascading character turns, hinge details and responsive sizing.

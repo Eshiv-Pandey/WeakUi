@@ -1,65 +1,103 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { hasAnalyticsConsent } from "../lib/analytics-consent";
 
-const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn() }));
-vi.mock("posthog-js/no-external", () => ({ default: sdk }));
+const site = "https://weakui.vercel.app";
+const project = "phc_test_ingest_only";
+const href = site + "/components/button?style=polished&text=private#secret";
+let cookie = "";
+let send = vi.fn<typeof fetch>();
 
 beforeEach(() => {
-  vi.resetModules(); sdk.init.mockReset(); sdk.capture.mockReset();
+  vi.resetModules();
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "true");
-  vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", "phc_test_ingest_only");
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
+  vi.stubEnv("NEXT_PUBLIC_POSTHOG_KEY", project);
   vi.stubEnv("NEXT_PUBLIC_POSTHOG_HOST", "https://us.i.posthog.com");
-  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://weakui.vercel.app");
-  vi.stubGlobal("window", { location: { origin: "https://weakui.vercel.app", href: "https://weakui.vercel.app/components/button?style=polished&text=private" } });
-  vi.stubGlobal("document", { referrer: "https://github.com/WeakUi/WeakUi?token=secret" });
   vi.stubGlobal("navigator", { doNotTrack: "0" });
+  const target = new EventTarget();
+  const location = new URL(href);
+  vi.stubGlobal("location", location);
+  vi.stubGlobal("window", Object.assign(target, { location, localStorage: new Map(), sessionStorage: new Map() }));
+  cookie = "";
+  vi.stubGlobal("document", {
+    get cookie() { return cookie; },
+    set cookie(value: string) { cookie = value.includes("Max-Age=0;") ? "" : value.split(";")[0]; },
+    referrer: "https://github.com/WeakUi/WeakUi?token=secret",
+  });
+  send = vi.fn<typeof fetch>().mockResolvedValue(new Response("1"));
+  vi.stubGlobal("fetch", send);
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-describe("deferred PostHog browser capture", () => {
-  it("initializes once with anonymous-only options and captures sanitized page and usage metadata", async () => {
+describe("consented browser analytics", () => {
+  it("sends the ingestion token, random visit and only catalogue metadata after explicit opt-in", async () => {
     const { capturePageview, captureUsage } = await import("../lib/analytics-client");
+    const { setAnalyticsConsent } = await import("../lib/analytics-consent");
     capturePageview();
-    captureUsage("code_copied", { offering: "components", slug: "button", appearance: "polished", format: "usage" });
-    await vi.waitFor(() => expect(sdk.capture).toHaveBeenCalledTimes(2));
-    expect(sdk.init).toHaveBeenCalledTimes(1);
-    expect(sdk.init).toHaveBeenCalledWith("phc_test_ingest_only", expect.objectContaining({ autocapture: false, capture_pageview: false, capture_pageleave: false, disable_session_recording: true, capture_heatmaps: false, capture_exceptions: false, person_profiles: "never", persistence: "localStorage", respect_dnt: true, advanced_disable_flags: true, disable_external_dependency_loading: true }));
-    expect(sdk.capture).toHaveBeenCalledWith("$pageview", expect.objectContaining({ "$current_url": "https://weakui.vercel.app/components/button", "$referrer": "https://github.com/" }));
-    expect(JSON.stringify(sdk.capture.mock.calls)).not.toMatch(/private|secret/);
+    expect(send).not.toHaveBeenCalled();
+    expect(setAnalyticsConsent(true)).toBe(true);
+    capturePageview();
+    captureUsage("code_copied", { offering: "components", slug: "button", format: "usage" });
+    expect(send).toHaveBeenCalledTimes(2);
+    const [endpoint, options] = send.mock.calls[0];
+    expect(endpoint).toBe("https://us.i.posthog.com/capture/");
+    expect(options).toMatchObject({ method: "POST", credentials: "omit", referrerPolicy: "no-referrer" });
+    const page = JSON.parse(String(options?.body));
+    const copy = JSON.parse(String(send.mock.calls[1][1]?.body));
+    expect(page).toMatchObject({ api_key: project, event: "$pageview", properties: {
+      "$current_url": site + "/components/button", "$referrer": "https://github.com/",
+      "$process_person_profile": false, "$geoip_disable": true, distinct_id: expect.stringMatching(/^[a-f\d-]{36}$/),
+    } });
+    expect(copy.properties.distinct_id).toBe(page.properties.distinct_id);
+    expect(copy.properties.$session_id).toBe(page.properties.$session_id);
+    expect(JSON.stringify(send.mock.calls)).not.toMatch(/private|secret/);
   });
 
-  it("does not load the SDK when disabled, outside production or when Do Not Track is enabled", async () => {
-    const { captureUsage } = await import("../lib/analytics-client");
+  it("stops collection after withdrawal, cancels pending sends and starts a fresh visit on re-enrollment", async () => {
+    const { capturePageview, captureUsage } = await import("../lib/analytics-client");
+    const { setAnalyticsConsent } = await import("../lib/analytics-consent");
+    setAnalyticsConsent(true);
+    capturePageview();
+    setAnalyticsConsent(false);
+    expect(hasAnalyticsConsent(cookie)).toBe(false);
+    captureUsage("source_opened", { offering: "components" });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][1]?.signal?.aborted).toBe(true);
+    setAnalyticsConsent(true);
+    capturePageview();
+    expect(JSON.parse(String(send.mock.calls[1][1]?.body)).properties.distinct_id)
+      .not.toBe(JSON.parse(String(send.mock.calls[0][1]?.body)).properties.distinct_id);
+  });
+
+  it("honors Do Not Track and Global Privacy Control, even with a previous affirmative cookie", async () => {
+    const { capturePageview } = await import("../lib/analytics-client");
+    const { setAnalyticsConsent, browserPreference } = await import("../lib/analytics-consent");
+    setAnalyticsConsent(true);
+    for (const signal of [{ doNotTrack: "1" }, { globalPrivacyControl: true }]) {
+      vi.stubGlobal("navigator", signal);
+      expect(browserPreference()).toBe("protected");
+      expect(setAnalyticsConsent(true)).toBe(false);
+      capturePageview();
+    }
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("ignores disabled, unconfigured, local and preview deployments and tolerates network failure", async () => {
+    const { capturePageview } = await import("../lib/analytics-client");
+    cookie = "weakui-analytics=allow";
     vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "false");
-    captureUsage("code_copied", { offering: "components", slug: "button" });
-    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "true"); vi.stubEnv("NODE_ENV", "development");
-    captureUsage("code_copied", { offering: "components", slug: "button" });
-    vi.stubEnv("NODE_ENV", "production"); vi.stubGlobal("navigator", { doNotTrack: "1" });
-    captureUsage("code_copied", { offering: "components", slug: "button" });
-    await Promise.resolve();
-    expect(sdk.init).not.toHaveBeenCalled(); expect(sdk.capture).not.toHaveBeenCalled();
-  });
-
-  it("drops unconfigured SDK events, recording payloads and unexpected properties at send time", async () => {
-    const { browserAnalyticsOptions } = await import("../lib/analytics-client");
-    const beforeSend = browserAnalyticsOptions.before_send;
-    expect(typeof beforeSend).toBe("function");
-    if (typeof beforeSend !== "function") throw new Error("Missing analytics send boundary");
-    for (const event of ["$autocapture", "$snapshot", "$identify", "$exception"]) expect(beforeSend({ uuid: "event-id", event, properties: { text: "private" } })).toBeNull();
-    const sent = beforeSend({ uuid: "event-id", event: "code_copied", properties: { offering: "components", slug: "button", code: "private" }, "$set": { email: "private@example.com" }, "$set_once": { name: "Private" } });
-    expect(sent?.properties).toEqual({ offering: "components", slug: "button", channel: "browser", environment: "production", "$process_person_profile": false, "$geoip_disable": true });
-    expect(sent).not.toHaveProperty("$set"); expect(sent).not.toHaveProperty("$set_once");
-  });
-
-  it("swallows SDK initialization and capture failures", async () => {
-    sdk.init.mockImplementationOnce(() => { throw new Error("SDK unavailable"); });
-    let { captureUsage } = await import("../lib/analytics-client");
-    expect(() => captureUsage("install_command_copied", { offering: "components", slug: "button", format: "registry" })).not.toThrow();
-    await vi.waitFor(() => expect(sdk.init).toHaveBeenCalledOnce());
-    expect(sdk.capture).not.toHaveBeenCalled();
-    vi.resetModules(); sdk.capture.mockImplementationOnce(() => { throw new Error("Blocked network"); });
-    ({ captureUsage } = await import("../lib/analytics-client"));
-    expect(() => captureUsage("install_command_copied", { offering: "components", slug: "button", format: "registry" })).not.toThrow();
-    await vi.waitFor(() => expect(sdk.capture).toHaveBeenCalledOnce());
+    capturePageview();
+    vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "true");
+    vi.stubEnv("NODE_ENV", "development");
+    capturePageview();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://preview.vercel.app");
+    capturePageview();
+    expect(send).not.toHaveBeenCalled();
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", site);
+    send.mockRejectedValueOnce(new Error("network unavailable"));
+    expect(capturePageview).not.toThrow();
+    expect(send).toHaveBeenCalledOnce();
   });
 });
