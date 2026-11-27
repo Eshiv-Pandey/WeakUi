@@ -183,7 +183,7 @@
 }
 
 .lantern-checkbox { gap: 14px; }
-.lantern-seal { position: relative; flex: none; width: 38px; height: 38px; color: var(--anime-key); }
+.lantern-seal { position: relative; flex: none; width: 42px; height: 42px; color: var(--anime-key); }
 .lantern-face {
   position: absolute;
   inset: 0;
@@ -193,28 +193,38 @@
   box-shadow: var(--anime-shadow);
   transition: background-color 170ms, transform 230ms var(--anime-rebound);
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lantern-checkbox:hover:not(:has(> input:disabled)) .lantern-face { transform: translateY(-1px); }
+}
 .lantern-checkbox:active:not(:has(> input:disabled)) .lantern-face { transform: translate(2px, 2px) scale(.92); }
-.lantern-checkbox:has(> input:checked) .lantern-face { background: var(--anime-tint); }
-.lantern-insignia, .lantern-check, .lantern-flare { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.lantern-insignia { opacity: .40; transition: opacity 110ms; }
-.lantern-checkbox:has(> input:checked) .lantern-insignia { opacity: 0; }
+.lantern-checkbox:has(> input:checked) .lantern-face { background-color: var(--anime-tint); }
+.lantern-art, .lantern-flare { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.lantern-shell { fill: color-mix(in srgb, var(--anime-accent) 9%, var(--anime-paper)); transition: fill 170ms ease-out; }
+.lantern-ribs { opacity: .64; transition: opacity 140ms; }
+.lantern-checkbox:has(> input:checked) .lantern-shell { fill: color-mix(in srgb, var(--anime-accent) 50%, #fff2b7); }
+.lantern-checkbox:has(> input:checked) .lantern-ribs { opacity: .19; }
 .lantern-tick {
   /* Park both rounded stroke caps outside the visible path when unchecked. */
   stroke-dasharray: 1 1.4;
   stroke-dashoffset: 1.2;
   transition: stroke-dashoffset 120ms ease-in;
 }
-.lantern-checkbox:has(> input:checked) .lantern-tick { stroke-dashoffset: 0; transition: stroke-dashoffset 230ms cubic-bezier(.3,.05,.14,1); }
+.lantern-checkbox:has(> input:checked) .lantern-tick { stroke-dashoffset: 0; transition: stroke-dashoffset 210ms cubic-bezier(.3,.05,.14,1); }
 .lantern-flare { overflow: visible; pointer-events: none; }
 .lantern-slash, .lantern-embers, .lantern-release { opacity: 0; transform-origin: 20px 20px; }
-.lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-slash { animation: lantern-cut 395ms both; }
-.lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-embers { animation: lantern-pop 480ms ease-out both; }
+.lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-paper { transform-origin: 20px 7px; animation: lantern-sway 380ms ease-out; }
+.lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-slash { animation: lantern-cut 310ms both; }
+.lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-embers { animation: lantern-pop 380ms ease-out both; }
 .lantern-checkbox[data-moving-effects]:has(> input:not(:checked)) .lantern-release { animation: lantern-pop 260ms ease-out both; }
+@keyframes lantern-sway {
+  0%, 100% { transform: rotate(0); }
+  22% { transform: rotate(-8deg); }
+  58% { transform: rotate(3deg); }
+}
 @keyframes lantern-cut {
-  0% { opacity: 0; transform: translate(-8px,7px) scale(.25); }
-  18% { opacity: 1; transform: scale(1.08); }
-  48% { opacity: 1; transform: translate(1px,-1px) scale(.98); }
-  100% { opacity: 0; transform: translate(11px,-9px) scale(.72); }
+  0% { opacity: 0; transform: translate(-4px,4px) scale(.55); }
+  24% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translate(6px,-5px) scale(.8); }
 }
 @keyframes lantern-pop {
   0% { opacity: 0; transform: scale(.55) rotate(-6deg); }
@@ -232,9 +242,14 @@
   .ink-sweep-button:is(:hover, :active):enabled .ink-sweep-face,
   .ink-sweep-button:hover:enabled .ink-sweep-nib,
   .lantern-checkbox:active:not(:has(> input:disabled)) .lantern-face { transform: none; }
+  .lantern-checkbox[data-moving-effects]:has(> input:checked) .lantern-paper { animation: none; }
+  .lantern-checkbox .lantern-face, .lantern-checkbox .lantern-shell,
+  .lantern-checkbox .lantern-ribs, .lantern-checkbox:has(> input) .lantern-tick { transition: none; }
 }
 @media (forced-colors: active) {
   .ink-sweep-face, .origami-track, .origami-knob, .lantern-face { color: ButtonText; border-color: ButtonText; background: ButtonFace; }
   .lantern-checkbox:has(> input:checked) .lantern-tick { stroke: Highlight; }
+  .lantern-checkbox .lantern-art { color: ButtonText; forced-color-adjust: none; }
+  .lantern-checkbox:has(> input) .lantern-shell { fill: Canvas; }
   .ink-sweep-effects, .origami-flight, .lantern-flare { display: none; }
 }

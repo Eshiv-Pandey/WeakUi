@@ -14,7 +14,7 @@ import { InlineDiff } from "../ui/inline-diff";
 import { ApprovalCard } from "../ui/approval-card";
 import { AIChat, type AIChatMessage } from "../ui/ai-chat";
 import { ChatOrb } from "../ui/chat-orb";
-import { PixelImageGeneration } from "../ui/pixel-image-generation";
+import { DEFAULT_PIXEL_DENSITY, PixelImageGeneration } from "../ui/pixel-image-generation";
 import { KEEPSAKE_PHOTOS } from "../ui/keepsake-photos";
 import { CreativeWorkbench } from "../ui/creative-editor-slot";
 import { useCreativeTheme } from "../ui/creative-surface";
@@ -290,7 +290,7 @@ function OrbDemo({ appearance, thumbnail = false }: DemoProps) {
 }
 
 function PixelImageDemo({ appearance, thumbnail = false }: DemoProps) {
-  const [status, setStatus] = useState<"idle" | "generating" | "complete" | "error">(thumbnail ? "complete" : "generating"), [progress, setProgress] = useState(thumbnail ? 1 : 0), [columns, setColumns] = useState(20), [paused, setPaused] = useState(false);
+  const [status, setStatus] = useState<"idle" | "generating" | "complete" | "error">(thumbnail ? "complete" : "generating"), [progress, setProgress] = useState(thumbnail ? 1 : 0), [columns, setColumns] = useState(DEFAULT_PIXEL_DENSITY), [paused, setPaused] = useState(false);
   const root = useRef<HTMLDivElement>(null), image = KEEPSAKE_PHOTOS[4], [readySrc, setReadySrc] = useState<string | null>(null);
   const timeline = useDemoTimeline(root, !thumbnail && status === "generating" && readySrc === image.src && !paused, 5000, setProgress, () => setStatus("complete"));
   const replay = () => { timeline.restart(); setProgress(0); setStatus("generating"); setPaused(false); };

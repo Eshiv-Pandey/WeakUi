@@ -157,7 +157,7 @@ export const AI_COMPONENTS: ComponentDefinition[] = [
     props: [
       prop("src / alt / label", "string", "Required alt", "The result image, meaningful alternative and preview title."),
       prop("status / progress / error / onRetry", "idle | generating | complete | error / number / string / callback", "idle / 0", "Actual application state and normalized progress from 0 to 1."),
-      prop("columns / aspectRatio / paused", "number / string / boolean", "20 / 1 / 1 / false", "Pixel density from 8 to 32, frame proportion and explicit motion pause. At the default density, each speck is one CSS pixel in standard previews."),
+      prop("columns / aspectRatio / paused", "number / string / boolean", "14 / 1 / 1 / false", "Pixel density from 8 to 32, frame proportion and explicit motion pause. Default reveal pixels are about 1.4 CSS pixels wide. Higher density makes them finer."),
       prop("onReady / onLoad / onError", "callbacks", "Not set", "onReady receives the loaded source once, including cached images, so playback can wait for readiness. Native events support recovery."),
     ],
     keyboard: "Tab reaches retry when available. Broken sources expose a readable error. Pixel reveal uses the supplied progress and does not invent a generation request.",

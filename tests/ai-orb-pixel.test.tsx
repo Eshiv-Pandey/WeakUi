@@ -179,7 +179,8 @@ describe("PixelImageGeneration", () => {
 
   it("reveals individual scattered pixels once per pass, preserves them as progress advances, and reshuffles on replay", () => {
     const width = 100, height = 80;
-    vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue({ width, height } as DOMRect);
+    const bounds = { width: 143, height: 114 } as DOMRect;
+    vi.spyOn(HTMLCanvasElement.prototype, "getBoundingClientRect").mockReturnValue(bounds);
     vi.spyOn(HTMLImageElement.prototype, "naturalWidth", "get").mockReturnValue(800);
     vi.spyOn(HTMLImageElement.prototype, "naturalHeight", "get").mockReturnValue(640);
     let pixels = new Uint8ClampedArray();
@@ -189,9 +190,11 @@ describe("PixelImageGeneration", () => {
       drawImage: vi.fn(),
     };
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
-    const frame = (progress: number) => <PixelImageGeneration src="/photo.jpg" alt="Forest" status="generating" progress={progress} />;
+    const frame = (progress: number, columns?: number) => <PixelImageGeneration src="/photo.jpg" alt="Forest" status="generating" progress={progress} columns={columns} />;
     const view = render(frame(.25));
     fireEvent.load(screen.getByRole("img"));
+    const canvas = view.container.querySelector("canvas")!;
+    expect([canvas.width, canvas.height]).toEqual([width, height]);
     const alpha = () => pixels.filter((_, index) => index % 4 === 3);
     const first = alpha();
     expect(first.filter(Boolean)).toHaveLength(2000);
@@ -215,6 +218,9 @@ describe("PixelImageGeneration", () => {
     view.rerender(frame(.25));
     expect(alpha().filter(Boolean)).toHaveLength(2000);
     expect(alpha()).not.toEqual(first);
+    view.rerender(frame(.25, 20));
+    const fine = view.container.querySelector("canvas")!;
+    expect([fine.width, fine.height]).toEqual([bounds.width, bounds.height]);
   });
 
   it("observes preview pause and reduced motion without a generation timer or frame loop", async () => {

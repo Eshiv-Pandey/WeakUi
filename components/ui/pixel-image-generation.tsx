@@ -6,6 +6,8 @@ import { AIIcon, aiNumber, useAIActivity } from "./ai-shared";
 import "../../styles/ai-suite.css";
 import "../../styles/ai-orb-pixel.css";
 
+export const DEFAULT_PIXEL_DENSITY = 14;
+
 export type PixelImageGenerationStatus = "idle" | "generating" | "complete" | "error";
 export type PixelImageGenerationProps = AppearanceProps & {
   src?: string;
@@ -39,7 +41,7 @@ function PixelScatter({ image, amount, columns }: { image: HTMLImageElement; amo
     if (!context) return;
     const bounds = surface.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    const density = Number.isFinite(columns) ? Math.max(8, Math.min(32, columns)) : 20;
+    const density = Number.isFinite(columns) ? Math.max(8, Math.min(32, columns)) : DEFAULT_PIXEL_DENSITY;
     const scale = Math.min(density / 20, 768 / Math.max(bounds.width, bounds.height));
     const width = Math.max(1, Math.round(bounds.width * scale)), height = Math.max(1, Math.round(bounds.height * scale));
     if (!scatter.current || surface.width !== width || surface.height !== height) {
@@ -78,7 +80,7 @@ function PixelScatter({ image, amount, columns }: { image: HTMLImageElement; amo
   return <canvas ref={canvas} className="pixel-image-scatter" aria-hidden="true" />;
 }
 
-function PixelImageFrame({ src, alt, progress, status = "idle", label = "Image", error, onRetry, onReady, onLoad, onError, columns = 20, aspectRatio = "1 / 1", paused = false, appearance = "polished", className }: PixelImageGenerationProps) {
+function PixelImageFrame({ src, alt, progress, status = "idle", label = "Image", error, onRetry, onReady, onLoad, onError, columns = DEFAULT_PIXEL_DENSITY, aspectRatio = "1 / 1", paused = false, appearance = "polished", className }: PixelImageGenerationProps) {
   const id = useId(), root = useRef<HTMLElement>(null), notified = useRef(false);
   const [imageElement, setImageElement] = useState<HTMLImageElement | null>(null);
   const [resource, setResource] = useState<"pending" | "ready" | "error">("pending"), [attempt, setAttempt] = useState(0);
