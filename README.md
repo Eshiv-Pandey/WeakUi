@@ -1,54 +1,54 @@
-# <img src="public/icon.svg" width="40" height="40" alt="WeakUi logo" align="middle"> WeakUi
+<p align="center">
+  <img src="public/icon.svg" width="88" height="88" alt="WeakUi logo">
+</p>
 
-[Live site](https://weakui.vercel.app) · [Components](https://weakui.vercel.app/components) · [Blocks](https://weakui.vercel.app/blocks) · [Installation guide](https://weakui.vercel.app/docs)
+<h1 align="center">WeakUi</h1>
+
+<p align="center"><strong>Expressive React components, page blocks, and original artwork.</strong></p>
+
+<p align="center">
+  <a href="https://github.com/Eshiv-Pandey/WeakUi/stargazers"><img src="https://img.shields.io/github/stars/Eshiv-Pandey/WeakUi?style=flat-square&amp;logo=github&amp;label=Stars&amp;labelColor=24292f&amp;color=f97835" alt="Live GitHub star count"></a>
+  <img src="https://img.shields.io/badge/React-19-24292f?style=flat-square&amp;logo=react&amp;logoColor=61dafb" alt="React 19">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Eshiv-Pandey/WeakUi?style=flat-square&amp;labelColor=24292f&amp;color=5b6472" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="https://weakui.vercel.app/components">Components</a> ·
+  <a href="https://weakui.vercel.app/blocks">Blocks</a> ·
+  <a href="https://weakui.vercel.app/components/morphing-icons">Icons</a> ·
+  <a href="https://weakui.vercel.app/stickers">Stickers</a> ·
+  <a href="docs/README.md">Docs</a>
+</p>
+
+---
 
 ## About
 
-WeakUi is an open-source React 19 and TypeScript library for building interfaces with character. Explore everyday controls, animated components, page blocks, morphing icons, and original stickers.
+WeakUi is an open-source library for React 19 and TypeScript. Try components in the catalogue, adjust their props, and take the editable source into your project.
 
-Try components in the catalogue before installing them. Each component page includes a live preview, usage examples, props, and editable source.
+| Collection | What you can use |
+| --- | --- |
+| **Components** | Form controls, avatar builders, motion effects, and interactive artwork |
+| **Blocks** | Complete sections for heroes, pricing, testimonials, and footers |
+| **Morphing icons** | Animated transitions between paired icon states |
+| **Stickers** | Original artwork in Playful and Sharp finishes, with SVG exports |
 
-[![WeakUi homepage with a blue dithered hero](docs/images/home.webp)](https://weakui.vercel.app)
-
-## What’s inside
-
-- **Components** include form controls, carousels, avatar builders, motorsport artwork, and interactive effects. [Browse components](https://weakui.vercel.app/components)
-- **Blocks** give you complete layouts for heroes, pricing, testimonials, and footers. [Browse blocks](https://weakui.vercel.app/blocks)
-- **Morphing icons** animate between related shapes. [Explore the icon playground](https://weakui.vercel.app/components/morphing-icons)
-- **Stickers** come in Playful and Sharp finishes with SVG export and a standalone npm package. [Open the sticker gallery](https://weakui.vercel.app/stickers)
-
-Shared controls offer Polished, Pixelated, Neobrutalism, Retro OS, and Terminal appearances. Light and dark palettes work independently of the selected appearance.
-
-[![Component catalogue showing motorsport, character, and paper-cut previews](docs/images/catalogue.webp)](https://weakui.vercel.app/components)
+Shared controls offer five appearances, **Polished**, **Pixelated**, **Neobrutalism**, **Retro OS**, and **Terminal**, with separate light and dark palettes.
 
 ## Install a component
 
-From a React and TypeScript project configured for shadcn, run the command from a component page. This command installs Button.
+Use the shadcn command from a component page, or download its source ZIP. This command installs Button into a React and TypeScript project configured for shadcn.
 
 ```sh
 npx shadcn@latest add https://weakui.vercel.app/r/button.json
 ```
 
-The registry installs editable source and an example under `weakui/`. You can also download a ZIP from the component page. [Installation and theming](docs/installation.md)
+The registry puts editable files and a working example under `weakui/`. [Installation and theming](docs/installation.md)
 
-## Run locally
+## Contribute
 
-Use Node.js 22 LTS and npm.
-
-```sh
-npm ci
-npm run dev
-```
-
-Open <http://localhost:3000> for the catalogue. Run `npm run storybook` for component stories. [Development and checks](docs/development.md)
-
-## Project docs
-
-- [Documentation index](docs/README.md)
-- [Changelog](docs/CHANGELOG.md)
-- [Contributing](docs/CONTRIBUTING.md)
-- [Security reporting](docs/SECURITY.md)
+Use Node.js 22 and npm to work on the catalogue and Storybook. The development guide covers setup, repository layout, and how to verify changes. [Development guide](docs/development.md) · [Contributing](docs/CONTRIBUTING.md)
 
 ## License
 
-WeakUi’s source is MIT licensed. Keep any applicable font, artwork, and third-party notices when redistributing components. [MIT license](LICENSE) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
+WeakUi is MIT licensed. Keep any applicable font, artwork, and third-party notices with redistributed source. [MIT license](LICENSE) · [Third-party notices](docs/THIRD_PARTY_NOTICES.md)
