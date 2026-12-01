@@ -8,3 +8,12 @@
 - [Forest landing notes](landing/landing-scene.md)
 - [Sticker artwork provenance](stickers/stickers-provenance.md)
 - [Earlier plans and implementation notes](archive/)
+
+## Project
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Product](PRODUCT.md)
+- [Design system](DESIGN.md)
+- [Security reporting](SECURITY.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)

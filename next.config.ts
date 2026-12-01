@@ -4,13 +4,14 @@ import path from "node:path";
 import { COMPONENT_RENAMES } from "./lib/component-aliases";
 
 // Keep downloadable source traces scoped to public library files.
-const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./THIRD_PARTY_NOTICES.md"];
+const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./docs/THIRD_PARTY_NOTICES.md"];
 // Turbopack can conservatively trace the project around dynamic fs paths.
 // Enumerate only shallow directory entries at config time, then exclude exact
 // non-public paths. Runtime chunks and installed packages remain untouched.
 const traceScopes: Record<string, readonly string[]> = {
-  "": ["node_modules", ".next", "components", "lib", "styles", "public", "LICENSE", "THIRD_PARTY_NOTICES.md", "package.json"],
+  "": ["node_modules", ".next", "components", "docs", "lib", "styles", "public", "LICENSE", "package.json"],
   components: ["ui"],
+  docs: ["THIRD_PARTY_NOTICES.md"],
   lib: ["avatar", "utils.ts"],
   public: ["fonts", "audio", "photos", "portfolio", "art"],
   "public/art": ["footer", "sections"],
@@ -42,6 +43,8 @@ function contentSecurityPolicy(embeddable: boolean) {
 }
 
 const config: NextConfig = {
+  // The repository maintains its own instructions in AGENTS.md.
+  agentRules: false,
   // Optional recovery for interrupted local Webpack caches without deleting files.
   ...(process.env.WEAKUI_UNCACHED_BUILD === "1" ? { webpack: (webpackConfig: Record<string, unknown>) => { webpackConfig.cache = false; return webpackConfig; } } : {}),
   experimental: {

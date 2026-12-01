@@ -8,6 +8,8 @@ import { FOOTER_ASSETS } from "./footer-assets";
 import { SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
 import { sourceTransport } from "./source-transport-cache";
 
+const NOTICE_SOURCE = "docs/THIRD_PARTY_NOTICES.md";
+
 export type ComponentSourceBundle = { files: Record<string, Uint8Array>; dependencies: string[]; devDependencies: string[] };
 export const BUNDLED_FONTS = ["geist-latin.woff2", "pixelify-sans-latin.woff2", "OFL-Geist.txt", "OFL-PixelifySans.txt"] as const;
 export const CREATIVE_FONT_ASSETS = ["public/fonts/desi/yatra-one.woff2", "public/fonts/desi/OFL-yatra-one.txt", "public/fonts/desi/README.md"] as const;
@@ -23,7 +25,7 @@ function allowedSource(relative: string): boolean {
     || relative === "lib/utils.ts"
     || BUNDLED_FONTS.some((name) => relative === `public/fonts/${name}`)
     || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS].some((name) => relative === name)
-    || relative === "LICENSE" || relative === "THIRD_PARTY_NOTICES.md";
+    || relative === "LICENSE" || relative === NOTICE_SOURCE;
 }
 
 function sourceScope(relative: string): string {
@@ -82,7 +84,8 @@ export async function collectComponentSource(component: ComponentDefinition, app
   async function include(relative: string): Promise<void> {
     const normalized = path.posix.normalize(relative.replaceAll("\\", "/"));
     if (!allowedSource(normalized)) throw new Error("Source dependency outside component folders");
-    if (files[normalized]) return;
+    const bundlePath = normalized === NOTICE_SOURCE ? "THIRD_PARTY_NOTICES.md" : normalized;
+    if (files[bundlePath]) return;
     // A symlink/junction cannot turn an approved source path into a private read.
     const actual = normalized.startsWith("components/ui/")
       ? await realpath(path.join(root, "components/ui", normalized.slice("components/ui/".length)))
@@ -104,8 +107,8 @@ export async function collectComponentSource(component: ComponentDefinition, app
                 ? await realpath(path.join(root, "public/art/sections", normalized.slice("public/art/sections/".length)))
               : normalized.startsWith("public/photos/keepsakes/")
                 ? await realpath(path.join(root, "public/photos/keepsakes", normalized.slice("public/photos/keepsakes/".length)))
-              : normalized === "THIRD_PARTY_NOTICES.md"
-                ? await realpath(path.join(root, "THIRD_PARTY_NOTICES.md"))
+              : normalized === NOTICE_SOURCE
+                ? await realpath(path.join(root, NOTICE_SOURCE))
                 : await realpath(path.join(root, "LICENSE"));
     const scope = sourceScope(normalized);
     // This containment calculation does not read files. Explicit tracing
@@ -135,10 +138,10 @@ export async function collectComponentSource(component: ComponentDefinition, app
                 ? await readFile(path.join(root, "public/art/sections", normalized.slice("public/art/sections/".length)))
             : normalized.startsWith("public/photos/keepsakes/")
                 ? await readFile(path.join(root, "public/photos/keepsakes", normalized.slice("public/photos/keepsakes/".length)))
-              : normalized === "THIRD_PARTY_NOTICES.md"
-                ? await readFile(path.join(root, "THIRD_PARTY_NOTICES.md"))
+              : normalized === NOTICE_SOURCE
+                ? await readFile(path.join(root, NOTICE_SOURCE))
                 : await readFile(path.join(root, "LICENSE"));
-    files[normalized] = new Uint8Array(data);
+    files[bundlePath] = new Uint8Array(data);
     if (!/\.(tsx?|css)$/.test(normalized)) return;
     if (normalized.endsWith(".css")) for (const match of data.toString("utf8").matchAll(/url\(["']?(\/fonts\/[^"')?]+)["']?\)/g)) {
       const asset = "public" + match[1];
@@ -170,7 +173,7 @@ export async function collectComponentSource(component: ComponentDefinition, app
   files["Example.tsx"] = strToU8(example);
   await include("LICENSE");
   const attributedComponents = [files["components/ui/anime-fire-shader.ts"] && "Shader Anime Fire", files["components/ui/shader-canvas/clouds-field.ts"] && "Shader Sky", files["components/ui/github-graph.tsx"] && "Unlumen UI GitHub Graph", files["components/ui/shader-canvas/audio-orb.ts"] && "Live Orb"].filter(Boolean);
-  if (attributedComponents.length || files["styles/gamer-boy.css"] || component.licenseNote) await include("THIRD_PARTY_NOTICES.md");
+  if (attributedComponents.length || files["styles/gamer-boy.css"] || component.licenseNote) await include(NOTICE_SOURCE);
   const dependencies = [...external].sort();
   const devDependencies = external.has("three") ? ["@types/three"] : [];
   const avatarReadme = isAvatarBundle ? `## Avatar seeds, saved configs, and exports

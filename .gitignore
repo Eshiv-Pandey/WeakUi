@@ -23,6 +23,7 @@ coverage/
 /.codex/
 /.codex-tmp/
 AGENTS.md
+!/AGENTS.md
 CONTRIBUTION_RULES.md
 USER_INSTRUCTIONS.md
 *.local.md

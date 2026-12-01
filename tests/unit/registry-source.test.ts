@@ -57,7 +57,7 @@ it("carries the full borrowed shader notice through transitive bundles and regis
   await withSourceFixture({
     "components/ui/fixture.tsx": 'export { cloudField as Fixture } from "./shader-canvas/clouds-field";',
     "components/ui/shader-canvas/clouds-field.ts": 'import { cn } from "@/lib/utils"; import "../../../styles/library-base.css"; export function cloudField() { return cn("cloud"); }',
-    "lib/utils.ts": 'export function cn(value: string) { return value; }', "THIRD_PARTY_NOTICES.md": notice,
+    "lib/utils.ts": 'export function cn(value: string) { return value; }', "docs/THIRD_PARTY_NOTICES.md": notice,
   }, async (_directory, component) => {
     const files = await componentFiles(component, "polished"); expect(strFromU8(files["THIRD_PARTY_NOTICES.md"])).toBe(notice);
     expect(strFromU8(files["README.md"])).toContain("including its attribution and complete MIT permission notice");
@@ -67,14 +67,14 @@ it("carries the full borrowed shader notice through transitive bundles and regis
 });
 
 it("does not add a third-party notice to unrelated components", async () => {
-  await withSourceFixture({ "THIRD_PARTY_NOTICES.md": "Shader Sky attribution" }, async (_directory, component) => {
+  await withSourceFixture({ "docs/THIRD_PARTY_NOTICES.md": "Shader Sky attribution" }, async (_directory, component) => {
     expect(Object.keys(await componentFiles(component, "polished"))).not.toContain("THIRD_PARTY_NOTICES.md");
   });
 });
 
 it("carries GamerBoy's design notice in its ZIP and registry installation", async () => {
   const handheld = findComponent("gamer-boy")!;
-  const notice = await readFile("THIRD_PARTY_NOTICES.md", "utf8");
+  const notice = await readFile("docs/THIRD_PARTY_NOTICES.md", "utf8");
   const zip = unzipSync(await componentZip(handheld, "polished"));
   expect(strFromU8(zip["THIRD_PARTY_NOTICES.md"])).toBe(notice);
   expect(strFromU8(zip["README.md"])).toContain(handheld.licenseNote);
@@ -88,7 +88,7 @@ it("includes the adapted fire shader's license in both download formats", async 
   await withSourceFixture({
     "components/ui/fixture.tsx": 'export { ANIME_FIRE_FRAGMENT } from "./anime-fire-shader";',
     "components/ui/anime-fire-shader.ts": 'export const ANIME_FIRE_FRAGMENT = "void main() {}";',
-    "THIRD_PARTY_NOTICES.md": notice,
+    "docs/THIRD_PARTY_NOTICES.md": notice,
   }, async (_directory, component) => {
     const files = await componentFiles(component, "polished");
     expect(strFromU8(files["THIRD_PARTY_NOTICES.md"])).toBe(notice);

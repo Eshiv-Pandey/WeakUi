@@ -8,4 +8,4 @@ For a change to a control, preserve its public props, native keyboard and form b
 
 For a security concern, contact the maintainer privately. [Security policy](SECURITY.md)
 
-See the [development guide](docs/development.md) for browser suites, Storybook and production checks.
+See the [development guide](development.md) for browser suites, Storybook and production checks.

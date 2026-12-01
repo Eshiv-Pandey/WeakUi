@@ -16,7 +16,8 @@ output
 .codex-tmp
 .githooks
 references
-/docs/
+/docs/*
+!/docs/THIRD_PARTY_NOTICES.md
 tests
 playwright.config.ts
 vitest.config.ts
@@ -39,11 +40,6 @@ FUNDING_PLAN.md
 .npmrc
 .pypirc
 
-# Only public-facing root documentation belongs in deployment inputs.
+# Keep the repository README in deployment inputs.
 /*.md
 !/README.md
-!/CHANGELOG.md
-!/THIRD_PARTY_NOTICES.md
-!/SECURITY.md
-!/CONTRIBUTING.md
-!/CODE_OF_CONDUCT.md
