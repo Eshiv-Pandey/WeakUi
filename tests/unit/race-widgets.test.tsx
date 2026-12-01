@@ -3,9 +3,9 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APPEARANCE_VALUES } from "@/components/ui/appearance";
-import { RaceStartLights } from "../../components/ui/race-start-lights";
-import { RaceProgress } from "../../components/ui/race-progress";
-import { raceStartInterval, raceStartSnapshot } from "../../components/ui/race-start-sequence";
+import { RaceStartLights } from "../../src/components/ui/race-start-lights";
+import { RaceProgress } from "../../src/components/ui/race-progress";
+import { raceStartInterval, raceStartSnapshot } from "../../src/components/ui/race-start-sequence";
 
 function browserMotion() {
   let hidden = false;

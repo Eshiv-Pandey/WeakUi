@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AVATAR_TONE_COLORS, DEFAULT_AVATAR_SEED, generateAvatarConfig, getGlyphTone, normalizeAvatarConfig } from "../../lib/avatar/generator";
-import { avatarGlyphs } from "../../lib/avatar/glyphs";
-import { avatarPalettes } from "../../lib/avatar/palettes";
-import { avatarSvgBody, avatarToDataUrl, avatarToSvgString } from "../../lib/avatar/render";
-import { avatarToPng } from "../../lib/avatar/png";
-import type { AvatarConfig } from "../../lib/avatar/types";
+import { AVATAR_TONE_COLORS, DEFAULT_AVATAR_SEED, generateAvatarConfig, getGlyphTone, normalizeAvatarConfig } from "../../src/lib/avatar/generator";
+import { avatarGlyphs } from "../../src/lib/avatar/glyphs";
+import { avatarPalettes } from "../../src/lib/avatar/palettes";
+import { avatarSvgBody, avatarToDataUrl, avatarToSvgString } from "../../src/lib/avatar/render";
+import { avatarToPng } from "../../src/lib/avatar/png";
+import type { AvatarConfig } from "../../src/lib/avatar/types";
 
 afterEach(() => vi.unstubAllGlobals());
 

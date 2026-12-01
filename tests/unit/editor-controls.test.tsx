@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { EditorColor, EditorRange } from "../../components/ui/editor-controls";
+import { EditorColor, EditorRange } from "../../src/components/ui/editor-controls";
 
 function RangeDemo() { const [value, setValue] = useState(.5); return <EditorRange label="Wind" value={value} min={0} max={2} step={.05} onChange={setValue} />; }
 function ColorDemo() { const [value, setValue] = useState("#66aa22"); return <EditorColor label="Grass" value={value} onChange={setValue} />; }

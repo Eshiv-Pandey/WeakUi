@@ -1,15 +1,15 @@
 // @vitest-environment node
 import { strFromU8 } from "fflate";
 import { expect, it } from "vitest";
-import { AI_COMPONENTS } from "../../lib/ai-components";
-import { findComponent } from "../../lib/components";
-import { AI_DEMO_SLUGS } from "../../lib/demo-groups";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { AI_COMPONENTS } from "../../src/lib/ai-components";
+import { findComponent } from "../../src/lib/components";
+import { AI_DEMO_SLUGS } from "../../src/lib/demo-groups";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
-it("offers all twelve AI roles while preserving ThinkingIndicator and AgentMap", () => {
+it("offers the thirteen AI roles while preserving ThinkingIndicator and AgentMap", () => {
   expect(AI_COMPONENTS.map(item => item.slug)).toEqual([...AI_DEMO_SLUGS]);
-  expect(AI_COMPONENTS).toHaveLength(12);
+  expect(AI_COMPONENTS).toHaveLength(13);
   for (const item of AI_COMPONENTS) expect(findComponent(item.slug)?.category).toBe("AI & chat");
   expect(findComponent("thinking-indicator")?.name).toBe("ThinkingIndicator");
   expect(findComponent("agent-map")?.category).toBe("AI & chat");

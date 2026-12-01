@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 it("packages all scene implementations, palette CSS and the licensed poster font", async () => {
   for (const slug of ["neon-sign-404", "chai-break-404", "pavilion-footer", "wall-switch"]) {

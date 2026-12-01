@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
-import { StatCard, statCardPropsSchema, type StatCardProps } from "../../components/ui/stat-card";
+import { StatCard, statCardPropsSchema, type StatCardProps } from "../../src/components/ui/stat-card";
 
 const props: StatCardProps = { accent: "lime", counter: "01 / 05", art: <svg viewBox="0 0 8 8"><rect width="8" height="8" /></svg>, title: "Button", subtitle: "A small solid foundation", stats: [{ label: "Variants", value: 3 }, { label: "States", value: 6 }], footer: "Ready to use" };
 

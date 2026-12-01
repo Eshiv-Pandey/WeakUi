@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceChaiFlow, chaiFlowSpans, chaiJet, createChaiFlow } from '../../components/ui/chai-pour-physics';
+import { advanceChaiFlow, chaiFlowSpans, chaiJet, createChaiFlow } from '../../src/components/ui/chai-pour-physics';
 
 describe('chai liquid travel and retained volume', () => {
   it('delays the interior stream and volume until the leading edge reaches each destination', () => {

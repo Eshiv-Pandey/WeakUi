@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import { strFromU8 } from "fflate";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource } from "../../lib/source-bundle";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource } from "../../src/lib/source-bundle";
 
 it("ships Substack, every new palette and the optional profile-card API", async () => {
   const bundle = await collectComponentSource(findComponent("sticker-social-icons")!, "polished");

@@ -1,15 +1,15 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AdaptiveInput } from "../../components/ui/adaptive-input";
-import { ChecklistCard } from "../../components/ui/checklist-card";
-import { FocusTimerCard } from "../../components/ui/focus-timer-card";
-import { PollCard } from "../../components/ui/poll-card";
-import { CalculatorCard } from "../../components/ui/calculator-card";
-import { ColorCard } from "../../components/ui/color-card";
-import { BillSplitCard } from "../../components/ui/bill-split-card";
-import { UnitConverterCard } from "../../components/ui/unit-converter-card";
-import { NoteCard } from "../../components/ui/note-card";
-import type { AdaptiveClassifier, AdaptiveIntent } from "../../components/ui/adaptive/types";
+import { AdaptiveInput } from "../../src/components/ui/adaptive-input";
+import { ChecklistCard } from "../../src/components/ui/checklist-card";
+import { FocusTimerCard } from "../../src/components/ui/focus-timer-card";
+import { PollCard } from "../../src/components/ui/poll-card";
+import { CalculatorCard } from "../../src/components/ui/calculator-card";
+import { ColorCard } from "../../src/components/ui/color-card";
+import { BillSplitCard } from "../../src/components/ui/bill-split-card";
+import { UnitConverterCard } from "../../src/components/ui/unit-converter-card";
+import { NoteCard } from "../../src/components/ui/note-card";
+import type { AdaptiveClassifier, AdaptiveIntent } from "../../src/components/ui/adaptive/types";
 
 vi.mock("framer-motion", async () => {
   const React = await import("react");

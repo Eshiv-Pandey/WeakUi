@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { components } from "../../lib/components";
+import { components } from "../../src/lib/components";
 
 test("catalogue leads with artwork, shows actual styles and keeps primitive previews quiet", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("weakui-palette", "light"));

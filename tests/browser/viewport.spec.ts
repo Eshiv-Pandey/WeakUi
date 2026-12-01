@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { components } from "../../lib/components";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { components } from "../../src/lib/components";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 const viewports = [
   { width: 1366, height: 768 },

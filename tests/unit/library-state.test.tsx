@@ -1,17 +1,17 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { Command } from "../../components/ui/command";
-import { Pagination } from "../../components/ui/pagination";
-import { Progress } from "../../components/ui/progress";
-import { Table } from "../../components/ui/table";
-import { Alert } from "../../components/ui/alert";
-import { Checkbox } from "../../components/ui/checkbox";
-import { Switch } from "../../components/ui/switch";
-import { APPEARANCES, APPEARANCE_VALUES, isAppearance, parseAppearance } from "../../components/ui/appearance";
-import { buttonPropsSchema } from "../../components/ui/button";
-import { inputPropsSchema } from "../../components/ui/input";
-import { statCardPropsSchema } from "../../components/ui/stat-card";
+import { Command } from "../../src/components/ui/command";
+import { Pagination } from "../../src/components/ui/pagination";
+import { Progress } from "../../src/components/ui/progress";
+import { Table } from "../../src/components/ui/table";
+import { Alert } from "../../src/components/ui/alert";
+import { Checkbox } from "../../src/components/ui/checkbox";
+import { Switch } from "../../src/components/ui/switch";
+import { APPEARANCES, APPEARANCE_VALUES, isAppearance, parseAppearance } from "../../src/components/ui/appearance";
+import { buttonPropsSchema } from "../../src/components/ui/button";
+import { inputPropsSchema } from "../../src/components/ui/input";
+import { statCardPropsSchema } from "../../src/components/ui/stat-card";
 
 describe.each(APPEARANCE_VALUES)("library state boundaries in %s", (appearance) => {
   // Radix observes the hidden native input's size; these tests exercise form state, not layout.

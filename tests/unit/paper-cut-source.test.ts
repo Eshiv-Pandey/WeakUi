@@ -4,9 +4,9 @@ import path from "node:path";
 import { strFromU8 } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { PAPER_CUT_COMPONENT } from "../../lib/paper-cut-component";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { PAPER_CUT_COMPONENT } from "../../src/lib/paper-cut-component";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 it("ships original portable geometry, local CSS, fonts and a compiling React example", async () => {
   const root = path.resolve("out/iteration/cursor-reactive/install");

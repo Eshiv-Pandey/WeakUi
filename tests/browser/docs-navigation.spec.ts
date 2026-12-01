@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { components } from "../../lib/components";
+import { components } from "../../src/lib/components";
 
 function desktopNavigation(page: Page) {
   return page.getByRole("complementary", { name: "Documentation sidebar", exact: true })

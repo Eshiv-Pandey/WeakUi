@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { COMPONENT_RENAMES } from "../../lib/component-aliases";
+import { COMPONENT_RENAMES } from "../../src/lib/component-aliases";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {

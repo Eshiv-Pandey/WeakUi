@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { blocks } from "../../lib/blocks";
+import { blocks } from "../../src/lib/blocks";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 const captures = path.resolve(".impeccable/review/blocks");
@@ -22,7 +22,7 @@ test("registry and download routes work in the production build without private 
   const filename = path.resolve(".next/server/app/api/blocks/[slug]/route.js.nft.json"); const trace = JSON.parse(await readFile(filename, "utf8"));
   const files: string[] = trace.files.map((file: string) => path.relative(process.cwd(), path.resolve(path.dirname(filename), file)).replaceAll("\\", "/"));
   expect(files.some(file => /^(out\/|references\/|\.git\/|\.env)|USER_INSTRUCTIONS|AGENTS\.md|CONTRIBUTION_RULES/.test(file))).toBe(false);
-  for (const file of ["components/ui/blocks/auth.tsx", "styles/blocks.css", "public/photos/keepsakes/forest.jpg", "public/photos/keepsakes/NOTICE.md"]) expect(files).toContain(file);
+  for (const file of ["src/components/ui/blocks/auth.tsx", "src/styles/blocks.css", "public/photos/keepsakes/forest.jpg", "public/photos/keepsakes/NOTICE.md"]) expect(files).toContain(file);
 });
 test("auth demo recovers from service failure and supports signup and verification", async ({ page }) => {
   await page.goto("/preview/blocks/auth-panel"); await page.getByLabel("Callback result").selectOption("failure"); await page.getByLabel(/^Email address/).fill("alex@example.com"); await page.getByLabel(/^Password/).fill("long-enough"); await page.locator("form").getByRole("button", { name: "Sign in", exact: true }).click(); await expect(page.locator(".block-demo").getByRole("alert")).toContainText("demo error");

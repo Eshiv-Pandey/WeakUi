@@ -8,6 +8,19 @@ const AI_CATEGORY = "AI & chat" as const;
 /** Original components with caller-owned provider state and portable source. */
 export const AI_COMPONENTS: ComponentDefinition[] = [
   {
+    slug: "thinking-states", name: "ThinkingStates", displayName: "Thinking States", category: AI_CATEGORY, customizerPreview: true,
+    description: "36 animated dot-matrix thinking patterns, from orbit and ripple to waveform, radar and gathering lights.",
+    file: "components/ui/thinking-states.tsx", usage: '<ThinkingStates pattern="orbit" label="Considering your request" color="#5889d4" size={64} />',
+    props: [
+      prop("pattern", "ThinkingPattern", '"orbit"', "Choose any of the 36 exported THINKING_PATTERNS. Invalid runtime patterns use orbit."),
+      prop("label / showLabel / announce", "string / boolean / boolean", '"Thinking" / true / true', "Visible label and polite status announcement. Set announce=false for decorative repeated samples."),
+      prop("color / size / speed", "string / number / number", "Accent / 64 / 1", "Hexadecimal foreground, 24-256px size and motion speed from 0.1 to 3."),
+      prop("active", "boolean", "true", "Pause native SVG animation. Offscreen, hidden-page, reduced-motion and playground pause preferences also apply."),
+    ],
+    keyboard: "Adds no focus stop. The label remains readable when motion is paused or reduced. The demo's native buttons and select switch patterns.",
+    notes: ["Original light-field geometry informed by the supplied public thinking-state video. No external animation code, video or assets are included. The existing ThinkingIndicator and its props remain available.", "A bounded 8 by 8 SVG uses native animation, with no JavaScript animation frame loop or runtime dependency. Each instance pauses when hidden or offscreen; reduced motion keeps a still pattern."],
+  },
+  {
     slug: "thinking-indicator", name: "ThinkingIndicator", displayName: "Thinking Loader", category: AI_CATEGORY,
     description: "A quiet thinking loader with a small, animated dot matrix.",
     props: [

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { createFireAudio } from "../../components/ui/fire-audio";
-import { GrainGradient } from "../../components/ui/grain-gradient";
+import { createFireAudio } from "../../src/components/ui/fire-audio";
+import { GrainGradient } from "../../src/components/ui/grain-gradient";
 
 afterEach(() => vi.unstubAllGlobals());
 

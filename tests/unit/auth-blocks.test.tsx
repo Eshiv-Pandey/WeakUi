@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
-import { AuthPanel, type AuthMode } from "../../components/ui/blocks/auth";
-import { ContrastAuth, PlayfulAuth, QuietAuth, StudioAuth } from "../../components/ui/blocks/auth-variants";
+import { AuthPanel, type AuthMode } from "../../src/components/ui/blocks/auth";
+import { ContrastAuth, PlayfulAuth, QuietAuth, StudioAuth } from "../../src/components/ui/blocks/auth-variants";
 
 function authForm() {
   return screen.getByLabelText(/^Email address/).closest("form")!;

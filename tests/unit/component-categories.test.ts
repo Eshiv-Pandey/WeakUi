@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { components } from "../../lib/components";
-import { componentCategories } from "../../lib/component-categories";
+import { components } from "../../src/lib/components";
+import { componentCategories } from "../../src/lib/component-categories";
 
 describe("shared component discovery", () => {
   it("assigns every entry exactly once and places related controls in their expected group", () => {

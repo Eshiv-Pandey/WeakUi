@@ -1,18 +1,19 @@
 import type { NextConfig } from "next";
 import { readdirSync } from "node:fs";
 import path from "node:path";
-import { COMPONENT_RENAMES } from "./lib/component-aliases";
+import { COMPONENT_RENAMES } from "./src/lib/component-aliases";
 
 // Keep downloadable source traces scoped to public library files.
-const downloadableSource = ["./components/ui/**/*", "./lib/avatar/**/*", "./lib/utils.ts", "./styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./docs/THIRD_PARTY_NOTICES.md"];
+const downloadableSource = ["./src/components/ui/**/*", "./src/lib/avatar/**/*", "./src/lib/utils.ts", "./src/styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./docs/THIRD_PARTY_NOTICES.md"];
 // Turbopack can conservatively trace the project around dynamic fs paths.
 // Enumerate only shallow directory entries at config time, then exclude exact
 // non-public paths. Runtime chunks and installed packages remain untouched.
 const traceScopes: Record<string, readonly string[]> = {
-  "": ["node_modules", ".next", "components", "docs", "lib", "styles", "public", "LICENSE", "package.json"],
-  components: ["ui"],
+  "": ["node_modules", ".next", "src", "docs", "public", "LICENSE", "package.json"],
+  src: ["components", "lib", "styles"],
+  "src/components": ["ui"],
   docs: ["THIRD_PARTY_NOTICES.md"],
-  lib: ["avatar", "utils.ts"],
+  "src/lib": ["avatar", "utils.ts"],
   public: ["fonts", "audio", "photos", "portfolio", "art"],
   "public/art": ["footer", "sections"],
   "public/photos": ["keepsakes"],
@@ -73,7 +74,7 @@ const config: NextConfig = {
     },
   ],
   // Production checks application/public API types; npm run typecheck also checks tests and stories.
-  typescript: { tsconfigPath: process.env.NODE_ENV === "production" ? "tsconfig.build.json" : "tsconfig.json" },
+  typescript: { tsconfigPath: process.env.NODE_ENV === "production" ? "tools/tsconfig.build.json" : "tsconfig.json" },
   redirects: async () => [
     { source: "/audio/orangeui/:path*", destination: "/audio/weakui/:path*", permanent: true },
     ...["0.1.0", "0.1.1", "0.1.2"].map(version => ({ source: `/downloads/orangeui-stickers-${version}.tgz`, destination: "/downloads/weakui-stickers-0.1.2.tgz", permanent: true })),

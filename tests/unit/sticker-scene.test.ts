@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import ts from "typescript";
-import { DEFAULT_STICKER_OPTIONS } from "../../lib/sticker-options";
-import { boundStickerPlacement, moveStickerLayer, normalizeStickerScene, stickerCanvasCaptionColor, stickerCanvasIsDark, stickerSceneHtml, stickerSceneJson, stickerSceneReact, type StickerPlacement, type StickerScene } from "../../lib/sticker-scene";
+import { DEFAULT_STICKER_OPTIONS } from "../../src/lib/sticker-options";
+import { boundStickerPlacement, moveStickerLayer, normalizeStickerScene, stickerCanvasCaptionColor, stickerCanvasIsDark, stickerSceneHtml, stickerSceneJson, stickerSceneReact, type StickerPlacement, type StickerScene } from "../../src/lib/sticker-scene";
 
 const placement: StickerPlacement = { ...DEFAULT_STICKER_OPTIONS, id: "first", name: "woven-heart", x: 32.5, y: 44, size: 192, rotate: 15, motion: "wiggle", duration: 900, intensity: 1.5, shadow: false };
 const scene: StickerScene = { caption: "A canvas of my own.", background: "#eeeaff", placements: [placement, { ...placement, id: "second", name: "side-b-vinyl", x: 72, y: 54, motion: "spin", finish: "playful" }] };

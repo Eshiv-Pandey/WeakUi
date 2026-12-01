@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { hasAnalyticsConsent } from "../../lib/analytics-consent";
+import { hasAnalyticsConsent } from "../../src/lib/analytics-consent";
 
 const site = "https://weakui.vercel.app";
 const project = "phc_test_ingest_only";
@@ -32,8 +32,8 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("consented browser analytics", () => {
   it("sends the ingestion token, random visit and only catalogue metadata after explicit opt-in", async () => {
-    const { capturePageview, captureUsage } = await import("../../lib/analytics-client");
-    const { setAnalyticsConsent } = await import("../../lib/analytics-consent");
+    const { capturePageview, captureUsage } = await import("../../src/lib/analytics-client");
+    const { setAnalyticsConsent } = await import("../../src/lib/analytics-consent");
     capturePageview();
     expect(send).not.toHaveBeenCalled();
     expect(setAnalyticsConsent(true)).toBe(true);
@@ -55,8 +55,8 @@ describe("consented browser analytics", () => {
   });
 
   it("stops collection after withdrawal, cancels pending sends and starts a fresh visit on re-enrollment", async () => {
-    const { capturePageview, captureUsage } = await import("../../lib/analytics-client");
-    const { setAnalyticsConsent } = await import("../../lib/analytics-consent");
+    const { capturePageview, captureUsage } = await import("../../src/lib/analytics-client");
+    const { setAnalyticsConsent } = await import("../../src/lib/analytics-consent");
     setAnalyticsConsent(true);
     capturePageview();
     setAnalyticsConsent(false);
@@ -71,8 +71,8 @@ describe("consented browser analytics", () => {
   });
 
   it("honors Do Not Track and Global Privacy Control, even with a previous affirmative cookie", async () => {
-    const { capturePageview } = await import("../../lib/analytics-client");
-    const { setAnalyticsConsent, browserPreference } = await import("../../lib/analytics-consent");
+    const { capturePageview } = await import("../../src/lib/analytics-client");
+    const { setAnalyticsConsent, browserPreference } = await import("../../src/lib/analytics-consent");
     setAnalyticsConsent(true);
     for (const signal of [{ doNotTrack: "1" }, { globalPrivacyControl: true }]) {
       vi.stubGlobal("navigator", signal);
@@ -84,7 +84,7 @@ describe("consented browser analytics", () => {
   });
 
   it("ignores disabled, unconfigured, local and preview deployments and tolerates network failure", async () => {
-    const { capturePageview } = await import("../../lib/analytics-client");
+    const { capturePageview } = await import("../../src/lib/analytics-client");
     cookie = "weakui-analytics=allow";
     vi.stubEnv("NEXT_PUBLIC_ANALYTICS_ENABLED", "false");
     capturePageview();

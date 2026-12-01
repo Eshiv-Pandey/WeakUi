@@ -5,14 +5,14 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import { Avatar, AVATAR_SIZES, avatarSizePixels } from "../../components/ui/avatar";
-import { AvatarGroup } from "../../components/ui/avatar-group";
-import { AvatarEditor } from "../../components/ui/avatar-editor";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { DEFAULT_AVATAR_SEED, generateAvatarConfig, normalizeAvatarConfig } from "../../lib/avatar/generator";
-import { avatarGlyphs } from "../../lib/avatar/glyphs";
-import { avatarPalettes } from "../../lib/avatar/palettes";
-import type { AvatarConfig } from "../../lib/avatar/types";
+import { Avatar, AVATAR_SIZES, avatarSizePixels } from "../../src/components/ui/avatar";
+import { AvatarGroup } from "../../src/components/ui/avatar-group";
+import { AvatarEditor } from "../../src/components/ui/avatar-editor";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { DEFAULT_AVATAR_SEED, generateAvatarConfig, normalizeAvatarConfig } from "../../src/lib/avatar/generator";
+import { avatarGlyphs } from "../../src/lib/avatar/glyphs";
+import { avatarPalettes } from "../../src/lib/avatar/palettes";
+import type { AvatarConfig } from "../../src/lib/avatar/types";
 import * as WeakUi from "../../index";
 
 function glyphPaths(config: AvatarConfig) {

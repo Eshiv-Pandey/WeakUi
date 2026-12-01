@@ -3,8 +3,8 @@ import { renderToString } from "react-dom/server";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ArtworkCustomizer, CustomizerColor, CustomizerRange, CustomizerSelect, CustomizerToggle } from "../../components/ui/artwork-customizer";
-import { downloadArtwork, escapeSvgText, normalizeSvgColor, prepareSvgExport, stableConfigJson, svgToPng } from "../../components/ui/svg-export";
+import { ArtworkCustomizer, CustomizerColor, CustomizerRange, CustomizerSelect, CustomizerToggle } from "../../src/components/ui/artwork-customizer";
+import { downloadArtwork, escapeSvgText, normalizeSvgColor, prepareSvgExport, stableConfigJson, svgToPng } from "../../src/components/ui/svg-export";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><rect width="240" height="120" fill="#ff7700"/></svg>';

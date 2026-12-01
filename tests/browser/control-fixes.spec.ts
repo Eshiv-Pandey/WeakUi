@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-import { generateHelmetConfig, helmetToSvgString } from "../../components/ui/helmet-art";
+import { generateHelmetConfig, helmetToSvgString } from "../../src/components/ui/helmet-art";
 
 const evidence = ".impeccable/review/control-fixes";
 test.beforeAll(async () => { await mkdir(evidence, { recursive: true }); });

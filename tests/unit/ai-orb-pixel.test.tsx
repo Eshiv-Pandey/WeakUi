@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ChatOrb } from "../../components/ui/chat-orb";
-import { AIChat } from "../../components/ui/ai-chat";
-import { PixelImageGeneration } from "../../components/ui/pixel-image-generation";
+import { ChatOrb } from "../../src/components/ui/chat-orb";
+import { AIChat } from "../../src/components/ui/ai-chat";
+import { PixelImageGeneration } from "../../src/components/ui/pixel-image-generation";
 import { aiTestBrowser } from "../support/ai-browser";
 
 let browser: ReturnType<typeof aiTestBrowser>;

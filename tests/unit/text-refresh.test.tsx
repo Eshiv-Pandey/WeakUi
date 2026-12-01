@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FlipBoard } from "../../components/ui/flip-board";
-import { MaskedHeading } from "../../components/ui/masked-heading";
+import { FlipBoard } from "../../src/components/ui/flip-board";
+import { MaskedHeading } from "../../src/components/ui/masked-heading";
 
 let reduced = false;
 beforeEach(() => {

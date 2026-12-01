@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { TrailHero } from "../../components/ui/trail-hero";
-import { DitherCta } from "../../components/ui/dither-cta";
-import { DitherFlow } from "../../components/ui/dither-flow";
+import { TrailHero } from "../../src/components/ui/trail-hero";
+import { DitherCta } from "../../src/components/ui/dither-cta";
+import { DitherFlow } from "../../src/components/ui/dither-flow";
 
 let frames: Map<number, FrameRequestCallback>, next: number, clock: number, reduced: boolean;
 beforeEach(() => {

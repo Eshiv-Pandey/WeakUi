@@ -2,9 +2,9 @@ import { StrictMode, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { advancePointerGaze, createPointerGaze, pointerFromRect } from "../../components/ui/pointer-gaze";
-import { createMotionActivity } from "../../components/ui/use-motion-activity";
-import { usePointerGaze } from "../../components/ui/use-pointer-gaze";
+import { advancePointerGaze, createPointerGaze, pointerFromRect } from "../../src/components/ui/pointer-gaze";
+import { createMotionActivity } from "../../src/components/ui/use-motion-activity";
+import { usePointerGaze } from "../../src/components/ui/use-pointer-gaze";
 
 afterEach(() => vi.unstubAllGlobals());
 

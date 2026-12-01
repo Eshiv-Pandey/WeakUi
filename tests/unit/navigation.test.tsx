@@ -1,12 +1,12 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { NavigationMenu, type NavigationMenuItem } from "../../components/ui/navigation-menu";
-import { Navbar } from "../../components/ui/navbar";
-import { Sidebar } from "../../components/ui/sidebar";
-import { ContextMenu } from "../../components/ui/context-menu";
-import { HoverCard } from "../../components/ui/hover-card";
-import { ScrollArea } from "../../components/ui/scroll-area";
+import { NavigationMenu, type NavigationMenuItem } from "../../src/components/ui/navigation-menu";
+import { Navbar } from "../../src/components/ui/navbar";
+import { Sidebar } from "../../src/components/ui/sidebar";
+import { ContextMenu } from "../../src/components/ui/context-menu";
+import { HoverCard } from "../../src/components/ui/hover-card";
+import { ScrollArea } from "../../src/components/ui/scroll-area";
 import { navigationTestBrowser } from "../support/navigation-browser";
 
 let browser: ReturnType<typeof navigationTestBrowser>;

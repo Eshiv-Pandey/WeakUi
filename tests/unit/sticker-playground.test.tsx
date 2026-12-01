@@ -1,9 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { StickerPlayground } from "../../components/library/sticker-playground";
+import { StickerPlayground } from "../../src/components/library/sticker-playground";
 
-vi.mock("../../components/ui/sticker-pack", async importOriginal => {
-  const original = await importOriginal<typeof import("../../components/ui/sticker-pack")>();
+vi.mock("../../src/components/ui/sticker-pack", async importOriginal => {
+  const original = await importOriginal<typeof import("../../src/components/ui/sticker-pack")>();
   return { ...original, Sticker: ({ label, onClick, decorative }: { label?: string; onClick?: () => void; decorative?: boolean }) => decorative ? <span /> : <button className="orange-sticker" type="button" aria-label={label} onClick={onClick}>Sticker</button> };
 });
 

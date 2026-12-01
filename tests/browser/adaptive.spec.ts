@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-import { componentsInCollection } from "../../lib/components";
+import { componentsInCollection } from "../../src/lib/components";
 const evidence = ".impeccable/review/adaptive-cleanup/after";
 const slugs = ["adaptive-input", "checklist-card", "focus-timer-card", "poll-card"];
 test.beforeAll(() => mkdir(evidence, { recursive: true }).then(() => {}));

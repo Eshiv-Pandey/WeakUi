@@ -1,8 +1,8 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { PaperCut } from "../../components/ui/paper-cut";
-import { createPaperCutArt } from "../../components/ui/paper-cut-art";
+import { PaperCut } from "../../src/components/ui/paper-cut";
+import { createPaperCutArt } from "../../src/components/ui/paper-cut-art";
 
 let callbacks: Map<number, FrameRequestCallback>, clock: number, next: number;
 let media: EventTarget & { matches: boolean; addListener: () => void; removeListener: () => void };

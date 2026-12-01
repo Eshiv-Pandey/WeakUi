@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
-import { RevenueBento, StudioBento, WildseedBento } from "../../components/ui/blocks/bento-variants";
+import { RevenueBento, StudioBento, WildseedBento } from "../../src/components/ui/blocks/bento-variants";
 
 it("changes the actual trend, users and revenue together and handles replaced period data", async () => {
   const user = userEvent.setup();

@@ -1,11 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { StackedTestimonials, PortraitTestimonials, InfiniteTestimonials, CollageTestimonials } from "../../components/ui/blocks/testimonial-variants";
-import { GlassPricing, TicketPricing } from "../../components/ui/blocks/pricing-variants";
-import { AccordionFaq, FolderFaq, BubbleFaq, PosterFaq } from "../../components/ui/blocks/faq-variants";
-import { blocks } from "../../lib/blocks";
-import { components, findComponent } from "../../lib/components";
+import { StackedTestimonials, PortraitTestimonials, InfiniteTestimonials, CollageTestimonials } from "../../src/components/ui/blocks/testimonial-variants";
+import { GlassPricing, TicketPricing } from "../../src/components/ui/blocks/pricing-variants";
+import { AccordionFaq, FolderFaq, BubbleFaq, PosterFaq } from "../../src/components/ui/blocks/faq-variants";
+import { blocks } from "../../src/lib/blocks";
+import { components, findComponent } from "../../src/lib/components";
 
 const stories = [{ name: "First Person", role: "Designer", quote: "First story." }, { name: "Second Person", role: "Developer", quote: "Second story." }];
 beforeEach(() => vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))));

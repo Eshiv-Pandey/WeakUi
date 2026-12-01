@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { CREATIVE_COMPONENTS } from "../../lib/creative-components";
-import { componentsInCollection } from "../../lib/components";
-import type { Appearance } from "../../components/ui/appearance";
+import { CREATIVE_COMPONENTS } from "../../src/lib/creative-components";
+import { componentsInCollection } from "../../src/lib/components";
+import type { Appearance } from "../../src/components/ui/appearance";
 
 const evidence = process.env.WEAKUI_EVIDENCE_DIR ?? "out/batch-2/browser";
 type Observation = { slug: string; [key: string]: unknown };

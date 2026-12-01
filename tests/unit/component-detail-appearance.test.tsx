@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState, type ComponentProps } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { ComponentDetail } from "../../components/library/component-detail";
-import { APPEARANCES, APPEARANCE_VALUES, type Appearance } from "../../components/ui/appearance";
-import { findComponent } from "../../lib/components";
+import { ComponentDetail } from "../../src/components/library/component-detail";
+import { APPEARANCES, APPEARANCE_VALUES, type Appearance } from "../../src/components/ui/appearance";
+import { findComponent } from "../../src/lib/components";
 
 const library = vi.hoisted(() => ({ appearance: "polished" as Appearance, choose: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, ...props }: ComponentProps<"a"> & { href: string }) => <a href={href} {...props} /> }));
-vi.mock("../../components/library/library-shell", () => ({ useLibrary: () => ({ appearance: library.appearance, chooseAppearance: library.choose, href: (path: string) => path }) }));
-vi.mock("../../lib/analytics-client", () => ({ captureUsage: vi.fn() }));
-vi.mock("../../components/library/component-demo", () => ({
+vi.mock("../../src/components/library/library-shell", () => ({ useLibrary: () => ({ appearance: library.appearance, chooseAppearance: library.choose, href: (path: string) => path }) }));
+vi.mock("../../src/lib/analytics-client", () => ({ captureUsage: vi.fn() }));
+vi.mock("../../src/components/library/component-demo", () => ({
   ComponentDemo: function Demo({ appearance }: { appearance: Appearance }) {
     const [note, setNote] = useState("Initial edit");
     return <div data-testid="style-demo" data-appearance={appearance}><label>Demo edit<input value={note} onChange={event => setNote(event.target.value)} /></label></div>;

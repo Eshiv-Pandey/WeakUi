@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GitHubGraph } from "../../components/ui/github-graph";
-import { buildContributionWeeks, contributionDate, contributionLabel, createSampleContributions, isContributionData, loadPublicGitHubContributions, normalizeGitHubAccount, type GitHubContribution } from "../../components/ui/github-graph-data";
+import { GitHubGraph } from "../../src/components/ui/github-graph";
+import { buildContributionWeeks, contributionDate, contributionLabel, createSampleContributions, isContributionData, loadPublicGitHubContributions, normalizeGitHubAccount, type GitHubContribution } from "../../src/components/ui/github-graph-data";
 
 const days: GitHubContribution[] = [{ date: "2026-07-01", count: 3 }, { date: "2026-07-15", count: 9, level: 4 }];
 beforeEach(() => {

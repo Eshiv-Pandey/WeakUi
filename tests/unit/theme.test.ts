@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accentTokens, contrastRatio, normalizeAccent, themeCss } from "../../lib/theme";
+import { accentTokens, contrastRatio, normalizeAccent, themeCss } from "../../src/lib/theme";
 
 describe("custom accent readability", () => {
   it("keeps labels readable on accents and hover colors, including midtone gaps", () => {

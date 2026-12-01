@@ -240,7 +240,7 @@ Component appearances are independent of palette. Polished, Pixelated, Neobrutal
 
 ## Colors
 
-The shared palette places warm orange against near-neutral paper, charcoal and black. The frontmatter records the baseline CSS values from `styles/tokens.css`; component token entries show the default polished light treatment. At runtime, semantic CSS variables select the active palette, while `lib/theme.ts` derives hover, accent text and on-accent foreground values and keeps focus neutral in each palette. Preserve those live bindings in new components.
+The shared palette places warm orange against near-neutral paper, charcoal and black. The frontmatter records the baseline CSS values from `src/styles/tokens.css`; component token entries show the default polished light treatment. At runtime, semantic CSS variables select the active palette, while `src/lib/theme.ts` derives hover, accent text and on-accent foreground values and keeps focus neutral in each palette. Preserve those live bindings in new components.
 
 ### Primary
 
@@ -259,9 +259,9 @@ The shared palette places warm orange against near-neutral paper, charcoal and b
 - **Focus:** a neutral keyboard outline in each palette, independent of the selected accent. Components with their own material may inherit their readable foreground for focus.
 - **Reference white, soft, rule, ground and sky:** scoped scenic and pricing text, boundary and backdrop roles. The retained token values remain unchanged. Their glass colors retain the source CSS alpha values rather than becoming opaque surface colors.
 
-The current landing's blue dither field, near-black page and pale content are local artwork roles in `styles/effect-landing.css` and `components/ui/dither-cta.tsx`. MossText's brown serif ink, sage leaves and tiny pale flowers are one botanical component treatment. These values do not replace shared accent, palette or focus bindings. The landing's exact local colors belong to its surface brief.
+The current landing's blue dither field, near-black page and pale content are local artwork roles in `src/styles/effect-landing.css` and `src/components/ui/dither-cta.tsx`. MossText's brown serif ink, sage leaves and tiny pale flowers are one botanical component treatment. These values do not replace shared accent, palette or focus bindings. The landing's exact local colors belong to its surface brief.
 
-The portfolio exports preserve the source palette in `styles/portfolio-tokens.css`, under their own `--portfolio-*` variables. Marigold, indigo, teal, rose, maroon and cream keep their source light and dark pairs. The footer retains its terracotta frame, printed card, ink, rules and monument colors. Its light-mode muted copy has a component-only accessibility override (`--portfolio-fx-muted: #5b3e35`) for readable small links and contact text over the animated card. The source token file remains unchanged. These are component artwork materials and a scoped readability correction; they do not replace or extend the shared workspace palette.
+The portfolio exports preserve the source palette in `src/styles/portfolio-tokens.css`, under their own `--portfolio-*` variables. Marigold, indigo, teal, rose, maroon and cream keep their source light and dark pairs. The footer retains its terracotta frame, printed card, ink, rules and monument colors. Its light-mode muted copy has a component-only accessibility override (`--portfolio-fx-muted: #5b3e35`) for readable small links and contact text over the animated card. The source token file remains unchanged. These are component artwork materials and a scoped readability correction; they do not replace or extend the shared workspace palette.
 
 **The Appearance and Palette Rule.** Choose component appearance separately from light or dark palette; preserve both controls and their independent effects.
 
@@ -273,7 +273,7 @@ The portfolio exports preserve the source palette in `styles/portfolio-tokens.cs
 
 Geist is the shared interface family. The app serves it through `next/font` and `--font-body`; downloadable library CSS also supplies the local `WeakUi Geist` face. Pixelify Sans uses `--font-display` with the local `WeakUi Pixel` alias in library CSS. The terminal stack is Cascadia Code, SFMono-Regular, Consolas, Liberation Mono and monospace. Retro OS uses Arial and Helvetica.
 
-The `portfolio-*` typography entries are source-specific roles and aliases. Portfolio components use the existing `WeakUi Geist` body and `WeakUi Pixel` Pixelify Sans face, Doto for the clock, and `Portfolio Geist Mono` for profile handles. The source's Noto Sans Devanagari asset is served as `Portfolio Devanagari` through `--portfolio-font-devanagari`; it is retained for supplied Devanagari content without inventing another shared type scale. `styles/portfolio-fonts.css` records the exact self-hosted aliases. Font-detector warnings for these required source faces are intentional component use, not a new generic workspace family.
+The `portfolio-*` typography entries are source-specific roles and aliases. Portfolio components use the existing `WeakUi Geist` body and `WeakUi Pixel` Pixelify Sans face, Doto for the clock, and `Portfolio Geist Mono` for profile handles. The source's Noto Sans Devanagari asset is served as `Portfolio Devanagari` through `--portfolio-font-devanagari`; it is retained for supplied Devanagari content without inventing another shared type scale. `src/styles/portfolio-fonts.css` records the exact self-hosted aliases. Font-detector warnings for these required source faces are intentional component use, not a new generic workspace family.
 
 | Role | Application |
 | --- | --- |
@@ -285,7 +285,7 @@ The `portfolio-*` typography entries are source-specific roles and aliases. Port
 | Pixel display | Established pixel branding and the Pixelated appearance. |
 | Terminal | Monospaced controls in the Terminal appearance. |
 
-The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `styles/reference-landing.css`. The dither landing and oversized photographic heading use the existing body family with their own fluid scales. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
+The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `src/styles/reference-landing.css`. The dither landing and oversized photographic heading use the existing body family with their own fluid scales. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
 
 **The Readable Controls Rule.** Keep editor labels, values and documentation readable at working density. Pixel typography belongs to the pixel appearance, established brand treatments and source-specific authored components that require it.
 
@@ -334,7 +334,7 @@ Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain
 | Scenic controls | Thin outlined pills above the photograph; the logo keeps its original stepped silhouette. |
 | Dither landing | A softly rounded effect stage, compact rectangular link actions and quiet ruled exhibit captions. |
 
-The canonical primitive radii are in the frontmatter. Appearance-specific tokens in `styles/library-base.css` and `styles/appearances.css` continue to govern subcomponents.
+The canonical primitive radii are in the frontmatter. Appearance-specific tokens in `src/styles/library-base.css` and `src/styles/appearances.css` continue to govern subcomponents.
 
 **The Distinct Appearance Rule.** Preserve each appearance's complete combination of corners, borders, type and depth; a radius change alone does not express the existing system.
 
@@ -428,7 +428,7 @@ TrailHero lets photographs follow pointer travel, with at most twelve active ima
 
 MossText contains one Leaf Wreath-inspired floral treatment. Original seeded sage leaves, stems and daisies root in the actual rasterized serif strokes, including counters and explicit line breaks. Text automatically fits its available width; the maximum size and density remain bounded, and density zero leaves plain lettering. The existing normal Cormorant Garamond asset at `public/fonts/footer/cormorant-garamond-latin.woff2` and `OFL-cormorant-garamond.txt` travel with the component. A semantic text span remains available with no JavaScript or canvas. Glyph ink and seeded plant geometry are cached after font readiness, setting changes and resize. Pointer proximity bends nearby stems and leaves away from the pointer and opens flowers slightly; the letterforms stay fixed. Foliage follows and returns smoothly at a 30fps paint ceiling, then stops its frame loop when settled. Explicit pause, ancestor playback, hidden and offscreen states suspend it; reduced motion keeps the drawing still. Thumbnails remain paused. The botanical palette and font alias remain local to this one text style.
 
-The November 24 composed catalogue contains 134 public component entries. The AI and chat collection has twelve reference roles in `lib/ai-components.ts`: ThinkingIndicator, AIPromptComposer, StreamingMessage, ReasoningTrace, ImageGeneration, ToolCallCard, AgentPlan, AIChat, InlineDiff, ApprovalCard, ChatOrb and PixelImageGeneration. AgentMap remains its separate geographic component in the same category. Provider state, uploads, generated content, approvals and execution remain application-owned, with original local demonstrations. These additions use the shared neutral workspace and preserve their explicit AI category even when a slug also names an image or tool role.
+The November 24 composed catalogue contains 134 public component entries. The AI and chat collection has twelve reference roles in `src/lib/ai-components.ts`: ThinkingIndicator, AIPromptComposer, StreamingMessage, ReasoningTrace, ImageGeneration, ToolCallCard, AgentPlan, AIChat, InlineDiff, ApprovalCard, ChatOrb and PixelImageGeneration. AgentMap remains its separate geographic component in the same category. Provider state, uploads, generated content, approvals and execution remain application-owned, with original local demonstrations. These additions use the shared neutral workspace and preserve their explicit AI category even when a slug also names an image or tool role.
 
 The same local refinement removes Hindi and Hinglish from the public offering presentation, restores block preview loading and reachable toolbars, restores footer star presentation and gives ContourLandscape rolling hills, cursor lift and click waves. These are component and discovery behaviors within the existing surface worlds, with no replacement shared palette, typography scale or primitive tokens.
 

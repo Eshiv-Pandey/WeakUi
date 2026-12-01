@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { components } from "../../lib/components";
+import { components } from "../../src/lib/components";
 
 type StoryEntry = { id: string; title: string; name: string; type: string };
 type StoryObservation = {

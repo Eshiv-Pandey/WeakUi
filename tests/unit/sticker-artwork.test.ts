@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STICKERS, STICKER_CATEGORIES, STICKER_FINISHES, stickerMarkup, stickerSvg } from "../../components/ui/sticker-artwork";
+import { STICKERS, STICKER_CATEGORIES, STICKER_FINISHES, stickerMarkup, stickerSvg } from "../../src/components/ui/sticker-artwork";
 
 describe("expanded sticker artwork", () => {
   it("keeps seventy distinct designs across the original six collections", () => {

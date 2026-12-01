@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { PORTFOLIO_COMPONENTS } from "../../lib/portfolio-components";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { PORTFOLIO_COMPONENTS } from "../../src/lib/portfolio-components";
 import { strFromU8 } from "fflate";
 for(const component of PORTFOLIO_COMPONENTS) it(`${component.name} installs with complete support files and portable assets`,async()=>{
   const bundle=await collectComponentSource(component,"polished");

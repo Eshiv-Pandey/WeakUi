@@ -1,8 +1,8 @@
 ﻿import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MorphIconsDemo } from "../../components/library/morph-icons-demo";
-import type { MorphIconName } from "../../components/ui/morphing-icons";
+import { MorphIconsDemo } from "../../src/components/library/morph-icons-demo";
+import type { MorphIconName } from "../../src/components/ui/morphing-icons";
 
 type ObserverRecord = { callback: IntersectionObserverCallback; elements: Set<Element>; disconnected: boolean };
 let observers: ObserverRecord[];

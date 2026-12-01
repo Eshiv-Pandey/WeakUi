@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { strFromU8 } from "fflate";
 import { expect, it } from "vitest";
-import { blocks, findBlock } from "../../lib/blocks";
-import { blockSource, blockRegistryItem } from "../../lib/block-source";
+import { blocks, findBlock } from "../../src/lib/blocks";
+import { blockSource, blockRegistryItem } from "../../src/lib/block-source";
 
 it("places all new Bento compositions above the original in reference order", () => {
   expect(blocks.filter(block => block.category === "Bento").map(block => block.slug)).toEqual(["wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento", "bento-overview"]);

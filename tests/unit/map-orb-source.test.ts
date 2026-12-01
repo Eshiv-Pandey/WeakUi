@@ -4,9 +4,9 @@ import path from "node:path";
 import { strFromU8 } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 const evidence = path.resolve("out/iteration/map-orb/install");
 async function compile(files: Readonly<Record<string, Uint8Array | string>>, folder: string, entry: string) {

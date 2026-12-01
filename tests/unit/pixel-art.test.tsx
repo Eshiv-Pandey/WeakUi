@@ -1,8 +1,8 @@
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mascotPixels, PixelMascot } from "../../components/art/pixel-mascot";
-import { gamerBoyPixels, GamerBoy } from "../../components/art/gamer-boy";
-import { PixelGrass } from "../../components/art/pixel-grass";
+import { mascotPixels, PixelMascot } from "../../src/components/art/pixel-mascot";
+import { gamerBoyPixels, GamerBoy } from "../../src/components/art/gamer-boy";
+import { PixelGrass } from "../../src/components/art/pixel-grass";
 
 afterEach(() => vi.restoreAllMocks());
 

@@ -2,10 +2,10 @@
 import { Buffer } from "node:buffer";
 import { expect, it } from "vitest";
 import { strFromU8 } from "fflate";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource, KEEPSAKE_PHOTO_ASSETS } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { liquidMetal } from "../../components/ui/shader-canvas/liquid-metal";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource, KEEPSAKE_PHOTO_ASSETS } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { liquidMetal } from "../../src/components/ui/shader-canvas/liquid-metal";
 
 it('ships the film renderer, its dependency and licensed display font in portable installs', async () => {
   const component = findComponent('endless-film')!;

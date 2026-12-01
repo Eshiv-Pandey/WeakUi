@@ -1,8 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { BlueHourFooter } from "../../components/ui/blocks/landscape-footers";
-import { blocks } from "../../lib/blocks";
-import { blockRegistryItem, blockSource } from "../../lib/block-source";
+import { BlueHourFooter } from "../../src/components/ui/blocks/landscape-footers";
+import { blocks } from "../../src/lib/blocks";
+import { blockRegistryItem, blockSource } from "../../src/lib/block-source";
 
 afterEach(cleanup);
 

@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { externalPackage, relocateSource, sourceAlias, sourceImports } from "../../lib/source-imports";
+import { externalPackage, relocateSource, sourceAlias, sourceImports } from "../../src/lib/source-imports";
 
 describe("literal source imports", () => {
   it("reads actual imports, exports and dynamic references without following comment or string examples", () => {

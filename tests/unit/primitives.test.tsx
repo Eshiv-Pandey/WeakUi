@@ -3,8 +3,8 @@ import { createRef } from "react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { describe, expect, it, vi } from "vitest";
-import { Button, buttonPropsSchema } from "../../components/ui/button";
-import { Input, inputPropsSchema } from "../../components/ui/input";
+import { Button, buttonPropsSchema } from "../../src/components/ui/button";
+import { Input, inputPropsSchema } from "../../src/components/ui/input";
 
 describe("Button", () => {
   it("defaults to a non-submitting button and activates from the keyboard", async () => {

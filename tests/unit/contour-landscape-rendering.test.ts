@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { contourTerrainShader } from "../../components/ui/atmosphere-shaders";
-import { HEADER, VERTEX } from "../../components/ui/shader-canvas/common";
+import { contourTerrainShader } from "../../src/components/ui/atmosphere-shaders";
+import { HEADER, VERTEX } from "../../src/components/ui/shader-canvas/common";
 
 type ContourProbe = { gl: WebGL2RenderingContext; program: WebGLProgram; canvas: HTMLCanvasElement };
 declare global { interface Window { __contourRenderingProbe: ContourProbe } }

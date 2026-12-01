@@ -1,8 +1,8 @@
 ﻿import { describe, expect, it } from "vitest";
-import { MORPH_MEDIA_ICONS } from "../../components/ui/morph-icons-media";
-import { MORPH_NAVIGATION_ICONS } from "../../components/ui/morph-icons-navigation";
-import { compileMorphPath, morphActivityFrame, morphEase, morphPathFrame } from "../../components/ui/morph-icon-motion";
-import type { MorphIconPath } from "../../components/ui/morph-icon-geometry";
+import { MORPH_MEDIA_ICONS } from "../../src/components/ui/morph-icons-media";
+import { MORPH_NAVIGATION_ICONS } from "../../src/components/ui/morph-icons-navigation";
+import { compileMorphPath, morphActivityFrame, morphEase, morphPathFrame } from "../../src/components/ui/morph-icon-motion";
+import type { MorphIconPath } from "../../src/components/ui/morph-icon-geometry";
 
 const definitions = [...MORPH_NAVIGATION_ICONS, ...MORPH_MEDIA_ICONS];
 const coordinates = (path: string) => (path.match(/[-+]?(?:\d*\.\d+|\d+\.?\d*)(?:e[-+]?\d+)?/gi) || []).map(Number);

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import packageInfo from "../../package.json";
+import packageInfo from "../../../package.json";
 import type { ReactNode } from "react";
 import { components } from "../../lib/components";
 import { DOC_SECTIONS, OFFERING_LINKS } from "../../lib/docs-navigation";

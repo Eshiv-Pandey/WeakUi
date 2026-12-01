@@ -1,8 +1,8 @@
 import { StrictMode, useState } from "react";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { StickerEditorDialog } from "../../components/library/sticker-editor-dialog";
-import { DEFAULT_STICKER_OPTIONS, stickerReactCode } from "../../lib/sticker-options";
+import { StickerEditorDialog } from "../../src/components/library/sticker-editor-dialog";
+import { DEFAULT_STICKER_OPTIONS, stickerReactCode } from "../../src/lib/sticker-options";
 
 const closeDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "close");
 const showDescriptor = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, "showModal");

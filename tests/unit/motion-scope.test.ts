@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createMotionActivity } from "../../components/ui/use-motion-activity";
+import { createMotionActivity } from "../../src/components/ui/use-motion-activity";
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -1,17 +1,17 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { components } from "../../lib/components";
-import { Catalogue } from "../../components/library/catalogue";
-import { IntentLink } from "../../components/library/intent-link";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { components } from "../../src/lib/components";
+import { Catalogue } from "../../src/components/library/catalogue";
+import { IntentLink } from "../../src/components/library/intent-link";
 
 const state = vi.hoisted(() => ({ appearance: "polished", choose: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, prefetch, ...props }: ComponentProps<"a"> & { href: string; prefetch?: boolean | null }) => <a href={href} data-prefetch={prefetch === false ? "disabled" : "enabled"} {...props} /> }));
-vi.mock("../../components/library/library-shell", () => ({ useLibrary: () => ({ appearance: state.appearance, chooseAppearance: state.choose, href: (path: string) => path }) }));
-vi.mock("../../components/library/component-demo", () => ({ ComponentDemo: ({ slug }: { slug: string }) => <span>{slug}</span> }));
-vi.mock("../../components/library/preview-card", async importOriginal => {
-  const original = await importOriginal<typeof import("../../components/library/preview-card")>();
+vi.mock("../../src/components/library/library-shell", () => ({ useLibrary: () => ({ appearance: state.appearance, chooseAppearance: state.choose, href: (path: string) => path }) }));
+vi.mock("../../src/components/library/component-demo", () => ({ ComponentDemo: ({ slug }: { slug: string }) => <span>{slug}</span> }));
+vi.mock("../../src/components/library/preview-card", async importOriginal => {
+  const original = await importOriginal<typeof import("../../src/components/library/preview-card")>();
   return { ...original, PreviewCard: ({ eager, intentOnly }: { eager?: boolean; intentOnly?: boolean }) => <div className="component-thumbnail" data-eager={eager} data-intent-only={intentOnly} aria-hidden="true" /> };
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });

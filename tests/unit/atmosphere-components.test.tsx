@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ArcField } from "../../components/ui/arc-field";
-import { SatinFlow } from "../../components/ui/satin-flow";
-import { ContourTerrain } from "../../components/ui/contour-terrain";
-import { SignalLens } from "../../components/ui/signal-lens";
-import { arcFieldShader, satinFlowShader, contourTerrainShader, signalLensShader } from "../../components/ui/atmosphere-shaders";
+import { ArcField } from "../../src/components/ui/arc-field";
+import { SatinFlow } from "../../src/components/ui/satin-flow";
+import { ContourTerrain } from "../../src/components/ui/contour-terrain";
+import { SignalLens } from "../../src/components/ui/signal-lens";
+import { arcFieldShader, satinFlowShader, contourTerrainShader, signalLensShader } from "../../src/components/ui/atmosphere-shaders";
 
 const modules = [arcFieldShader, satinFlowShader, contourTerrainShader, signalLensShader];
 describe("original atmosphere components", () => {

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { generateMascotConfig, mascotToSvgString, MASCOT_PALETTES, type MascotConfig } from "../../components/ui/mascot-art";
+import { generateMascotConfig, mascotToSvgString, MASCOT_PALETTES, type MascotConfig } from "../../src/components/ui/mascot-art";
 
 const evidence = "out/iteration/mascot-browser";
 const sizes = [{ width: 1366, height: 768 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 }, { width: 390, height: 844 }];

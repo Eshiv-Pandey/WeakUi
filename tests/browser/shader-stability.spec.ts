@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 const evidence = "out/iteration/effects-fix";
 declare global {

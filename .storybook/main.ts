@@ -3,11 +3,11 @@ import { fileURLToPath } from "node:url";
 import { mergeConfig } from "vite";
 
 const config: StorybookConfig = {
-  stories: ["../stories/**/*.stories.tsx"],
+  stories: ["../src/stories/**/*.stories.tsx"],
   addons: ["@storybook/addon-a11y"],
   framework: "@storybook/react-vite",
   viteFinal: (config) => mergeConfig(config, {
-    resolve: { alias: { "@": fileURLToPath(new URL("../", import.meta.url)) } },
+    resolve: { alias: { "@": fileURLToPath(new URL("../src/", import.meta.url)) } },
   }),
   staticDirs: ["../public"],
 };

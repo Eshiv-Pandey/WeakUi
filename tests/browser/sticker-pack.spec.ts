@@ -1,6 +1,6 @@
 ﻿import { expect, test } from "@playwright/test";
 import { unzipSync, strFromU8 } from "fflate";
-import { STICKERS, STICKER_FINISHES, stickerSvg } from "../../components/ui/sticker-artwork";
+import { STICKERS, STICKER_FINISHES, stickerSvg } from "../../src/components/ui/sticker-artwork";
 
 test("all seventy designs in both finishes export transparently and install with complete source", async ({ page, request }) => {
   await page.goto("/stickers");

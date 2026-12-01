@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { COMPONENT_RENAMES, canonicalComponentSlug } from "../../lib/component-aliases";
-import { components, findComponent } from "../../lib/components";
-import { createDocsNavigation, matchesDocsEntry, OFFERING_LINKS } from "../../lib/docs-navigation";
-import { createFilmPath } from "../../components/ui/endless-film-path";
+import { COMPONENT_RENAMES, canonicalComponentSlug } from "../../src/lib/component-aliases";
+import { components, findComponent } from "../../src/lib/components";
+import { createDocsNavigation, matchesDocsEntry, OFFERING_LINKS } from "../../src/lib/docs-navigation";
+import { createFilmPath } from "../../src/components/ui/endless-film-path";
 
 describe("component discovery and compatibility", () => {
   it.each(COMPONENT_RENAMES)("keeps $previous discoverable as $displayName", rename => {

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { mkdir, writeFile } from "node:fs/promises";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 const evidence = "out/rework-followup";
 test.beforeAll(async () => { await mkdir(evidence, { recursive: true }); });

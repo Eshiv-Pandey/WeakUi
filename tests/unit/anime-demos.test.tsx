@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
-import AnimeDemos from "../../components/library/anime-demos";
+import AnimeDemos from "../../src/components/library/anime-demos";
 
 it("applies Disabled to every sample while preserving the independent checklist values", async () => {
   const user = userEvent.setup();

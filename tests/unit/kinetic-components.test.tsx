@@ -2,12 +2,12 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SpringDeck } from "../../components/ui/spring-deck";
-import { CascadeMenu } from "../../components/ui/cascade-menu";
-import { ChoiceDial } from "../../components/ui/choice-dial";
-import { ApertureGallery } from "../../components/ui/aperture-gallery";
-import { KineticImage } from "../../components/ui/kinetic-elements";
-import * as wheelSounds from "../../components/ui/wheel-select-sound";
+import { SpringDeck } from "../../src/components/ui/spring-deck";
+import { CascadeMenu } from "../../src/components/ui/cascade-menu";
+import { ChoiceDial } from "../../src/components/ui/choice-dial";
+import { ApertureGallery } from "../../src/components/ui/aperture-gallery";
+import { KineticImage } from "../../src/components/ui/kinetic-elements";
+import * as wheelSounds from "../../src/components/ui/wheel-select-sound";
 
 const photos = [{ id: "lake", image: "/lake.jpg", alt: "A still lake", title: "Lake", description: "A quiet afternoon." }, { id: "forest", image: "/forest.jpg", alt: "A green forest", title: "Forest", description: "Off the clock." }, { id: "coast", image: "/coast.jpg", alt: "A blue coast", title: "Coast" }];
 const choices = [{ id: "design", label: "Design" }, { id: "code", label: "Code", disabled: true }, { id: "photo", label: "Photography" }, { id: "writing", label: "Writing" }];

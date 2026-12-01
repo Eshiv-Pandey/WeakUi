@@ -4,12 +4,12 @@ import path from "node:path";
 import ts from "typescript";
 import { strFromU8, unzipSync } from "fflate";
 import { expect, it } from "vitest";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import * as icons from "../../components/ui/morphing-icons";
-import { AUTONOMOUS_PREVIEWS } from "../../components/library/preview-card";
-import { componentUsage, components, findComponent } from "../../lib/components";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { componentZip } from "../../lib/source-bundle";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import * as icons from "../../src/components/ui/morphing-icons";
+import { AUTONOMOUS_PREVIEWS } from "../../src/components/library/preview-card";
+import { componentUsage, components, findComponent } from "../../src/lib/components";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { componentZip } from "../../src/lib/source-bundle";
 
 const coreFiles = [
   "components/ui/morphing-icons.tsx",
@@ -43,7 +43,7 @@ it("registers the collection and exposes all forty named controlled icons", asyn
   expect(new Set(icons.MORPH_ICONS.map(icon => icon.name)).size).toBe(40);
   expect(namedExportNames).toHaveLength(40);
   for (const name of namedExportNames) expect(typeof icons[name as keyof typeof icons]).toBe("function");
-  expect(await readFile("index.ts", "utf8")).toContain('export * from "./components/ui/morphing-icons";');
+  expect(await readFile("index.ts", "utf8")).toContain('export * from "./src/components/ui/morphing-icons";');
   expect(AUTONOMOUS_PREVIEWS.has(component.slug)).toBe(true);
 });
 

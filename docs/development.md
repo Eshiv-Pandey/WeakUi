@@ -15,19 +15,20 @@ Open `http://localhost:3000`.
 
 | Location | What lives there |
 | --- | --- |
-| `components/ui/` | Reusable components and their typed props |
-| `components/ui/appearance.ts` | Appearance values, labels, types, and URL parsing |
-| `components/library/` | Catalogue, documentation, and interactive examples |
-| `components/landing/` | Landing-page composition and hero scene |
-| `lib/components.ts` | Component registry, API descriptions, and downloadable examples |
-| `lib/source-bundle.ts` | ZIP generation with transitive local imports and styles |
-| `lib/avatar/` | Deterministic avatar data, generation, normalization, and exports |
-| `styles/` | Shared tokens, appearance rules, and component styles |
-| `stories/` | Storybook examples |
+| `src/app/` | Next.js routes and layouts |
+| `src/components/ui/` | Reusable components and their typed props |
+| `src/components/ui/appearance.ts` | Appearance values, labels, types, and URL parsing |
+| `src/components/library/` | Catalogue, documentation, and interactive examples |
+| `src/components/landing/` | Landing-page composition and hero scene |
+| `src/lib/components.ts` | Component registry, API descriptions, and downloadable examples |
+| `src/lib/source-bundle.ts` | ZIP generation with transitive local imports and styles |
+| `src/lib/avatar/` | Deterministic avatar data, generation, normalization, and exports |
+| `src/styles/` | Shared tokens, appearance rules, and component styles |
+| `src/stories/` | Storybook examples |
 | `tests/` | Unit, source-bundle, browser, and accessibility checks |
 | `index.ts` | Public component and avatar-helper exports |
 
-Browser specs are in `tests/browser/`, Vitest suites are in `tests/unit/`, and suite-specific Playwright configs are in `tests/playwright/`. Reports and screenshots are written to ignored output directories. The assets used on the repository front page live in `docs/images/`.
+Browser specs are in `tests/browser/`, Vitest suites are in `tests/unit/`, and suite-specific Playwright configs are in `tests/playwright/`. Reports and screenshots are written to ignored output directories.
 
 ## Checks
 

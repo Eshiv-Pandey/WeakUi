@@ -1,10 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
-import { AuthPanel } from "../../components/ui/blocks/auth";
-import { PricingSection, IntegrationDirectory } from "../../components/ui/blocks/marketing";
-import { UploadSection, ContactSection, NewsletterSection } from "../../components/ui/blocks/forms";
-import { AppShell, WorkspaceOverview, SettingsPanel, NotificationInbox, FocusWidget } from "../../components/ui/blocks/workspace";
+import { AuthPanel } from "../../src/components/ui/blocks/auth";
+import { PricingSection, IntegrationDirectory } from "../../src/components/ui/blocks/marketing";
+import { UploadSection, ContactSection, NewsletterSection } from "../../src/components/ui/blocks/forms";
+import { AppShell, WorkspaceOverview, SettingsPanel, NotificationInbox, FocusWidget } from "../../src/components/ui/blocks/workspace";
 afterEach(() => vi.useRealTimers());
 
 it("requires application callbacks for service-backed actions", () => {

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APPEARANCE_VALUES } from "@/components/ui/appearance";
 import { generateHelmetConfig, HELMET_PALETTES, type HelmetConfig } from "@/components/ui/helmet-art";
 import * as exportTools from "@/components/ui/svg-export";
-import { HelmetEditor } from "../../components/ui/helmet-editor";
+import { HelmetEditor } from "../../src/components/ui/helmet-editor";
 
 beforeEach(() => {
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));

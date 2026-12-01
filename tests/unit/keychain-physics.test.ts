@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createKeychainWorld, stepKeychain, grabKeychain, moveKeychain, releaseKeychain } from "../../components/ui/keychain-physics";
+import { createKeychainWorld, stepKeychain, grabKeychain, moveKeychain, releaseKeychain } from "../../src/components/ui/keychain-physics";
 
 describe("keychain release dynamics", () => {
   it("integrates the same released swing at 30, 60 and 120 Hz", () => {

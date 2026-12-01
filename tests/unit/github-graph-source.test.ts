@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { strFromU8 } from "fflate";
 import { expect, it } from "vitest";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 it("ships the graph with a working example, transitive styles, dependencies and MIT attribution", async () => {
   const component = findComponent("github-graph")!;

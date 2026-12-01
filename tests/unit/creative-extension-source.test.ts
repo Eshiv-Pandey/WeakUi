@@ -4,10 +4,10 @@ import path from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { ATMOSPHERE_COMPONENTS } from "../../lib/atmosphere-components";
-import { KINETIC_COMPONENTS } from "../../lib/kinetic-components";
-import { collectComponentSource, componentZip } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { ATMOSPHERE_COMPONENTS } from "../../src/lib/atmosphere-components";
+import { KINETIC_COMPONENTS } from "../../src/lib/kinetic-components";
+import { collectComponentSource, componentZip } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 const evidence = path.resolve("out/iteration/creative-extension/install");
 const entries = [...ATMOSPHERE_COMPONENTS, ...KINETIC_COMPONENTS];

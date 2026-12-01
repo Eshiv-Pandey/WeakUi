@@ -4,10 +4,10 @@ import path from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { blocks, blockCategories, findBlock } from "../../lib/blocks";
-import { blockSource, blockRegistryItem, blockZip } from "../../lib/block-source";
-import { GET as sourceGet } from "../../app/api/blocks/[slug]/route";
-import { GET as registryGet } from "../../app/r/[name]/route";
+import { blocks, blockCategories, findBlock } from "../../src/lib/blocks";
+import { blockSource, blockRegistryItem, blockZip } from "../../src/lib/block-source";
+import { GET as sourceGet } from "../../src/app/api/blocks/[slug]/route";
+import { GET as registryGet } from "../../src/app/r/[name]/route";
 
 it("covers every researched section with unique, trusted original entries", () => {
   expect(blocks).toHaveLength(75); expect(new Set(blocks.map(block => block.slug)).size).toBe(75);

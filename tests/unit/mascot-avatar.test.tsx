@@ -5,9 +5,9 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MascotAvatar } from "../../components/ui/mascot-avatar";
-import { generateMascotConfig, mascotSvgBody, mascotToSvgString, normalizeMascotConfig, MASCOT_OPTIONS, MASCOT_PALETTES } from "../../components/ui/mascot-art";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { MascotAvatar } from "../../src/components/ui/mascot-avatar";
+import { generateMascotConfig, mascotSvgBody, mascotToSvgString, normalizeMascotConfig, MASCOT_OPTIONS, MASCOT_PALETTES } from "../../src/components/ui/mascot-art";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 afterEach(() => vi.unstubAllGlobals());
 

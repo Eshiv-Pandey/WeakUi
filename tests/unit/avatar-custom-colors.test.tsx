@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderToString } from "react-dom/server";
 import { hydrateRoot } from "react-dom/client";
 import { act } from "@testing-library/react";
-import { Avatar } from "../../components/ui/avatar";
-import { generateAvatarConfig, getGlyphTone, normalizeAvatarColors, normalizeAvatarConfig } from "../../lib/avatar/generator";
-import { avatarPalettes } from "../../lib/avatar/palettes";
-import { avatarToDataUrl, avatarToSvgString } from "../../lib/avatar/render";
-import type { AvatarConfig } from "../../lib/avatar/types";
+import { Avatar } from "../../src/components/ui/avatar";
+import { generateAvatarConfig, getGlyphTone, normalizeAvatarColors, normalizeAvatarConfig } from "../../src/lib/avatar/generator";
+import { avatarPalettes } from "../../src/lib/avatar/palettes";
+import { avatarToDataUrl, avatarToSvgString } from "../../src/lib/avatar/render";
+import type { AvatarConfig } from "../../src/lib/avatar/types";
 
 afterEach(() => vi.unstubAllGlobals());
 

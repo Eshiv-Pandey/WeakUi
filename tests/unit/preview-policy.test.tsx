@@ -1,10 +1,10 @@
 import { act, render } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
-import { PreviewCard, STATIC_PREVIEWS } from "../../components/library/preview-card";
-import { PRIMITIVE_COMPONENT_SLUGS } from "../../lib/component-presentation";
+import { PreviewCard, STATIC_PREVIEWS } from "../../src/components/library/preview-card";
+import { PRIMITIVE_COMPONENT_SLUGS } from "../../src/lib/component-presentation";
 
 const playback = vi.hoisted(() => vi.fn());
-vi.mock("../../components/library/use-demo-player", () => ({ useDemoPlayer: playback }));
+vi.mock("../../src/components/library/use-demo-player", () => ({ useDemoPlayer: playback }));
 
 it("shows simple previews without playback, a cursor or interactive descendants", () => {
   vi.stubGlobal("IntersectionObserver", class { constructor(private notify: IntersectionObserverCallback) {} observe() { this.notify([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver); } disconnect() {} });

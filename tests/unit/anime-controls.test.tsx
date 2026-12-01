@@ -1,10 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { InkSweepButton } from "../../components/ui/ink-sweep-button";
-import { OrigamiSwitch } from "../../components/ui/origami-switch";
-import { LanternCheckbox } from "../../components/ui/lantern-checkbox";
-import { PaperFanDisclosure } from "../../components/ui/paper-fan-disclosure";
+import { InkSweepButton } from "../../src/components/ui/ink-sweep-button";
+import { OrigamiSwitch } from "../../src/components/ui/origami-switch";
+import { LanternCheckbox } from "../../src/components/ui/lantern-checkbox";
+import { PaperFanDisclosure } from "../../src/components/ui/paper-fan-disclosure";
 
 function startTransition(element: Element, propertyName: string) {
   fireEvent(element, Object.assign(new Event("transitionrun", { bubbles: true }), { propertyName }));

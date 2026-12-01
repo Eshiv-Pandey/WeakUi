@@ -1,9 +1,9 @@
 import { StrictMode } from "react";
 import { act, render, screen, cleanup } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { NeonSign404, useNeonFlicker } from "../../components/ui/neon-sign-404";
-import { ChaiBreak404 } from "../../components/ui/chai-break-404";
-import { PavilionFooter } from "../../components/ui/pavilion-footer";
+import { NeonSign404, useNeonFlicker } from "../../src/components/ui/neon-sign-404";
+import { ChaiBreak404 } from "../../src/components/ui/chai-break-404";
+import { PavilionFooter } from "../../src/components/ui/pavilion-footer";
 
 let reduced = false;
 let mediaChange: (() => void) | undefined;

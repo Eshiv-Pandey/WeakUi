@@ -2,8 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { lazy, Suspense, useEffect, useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PreviewCard } from "../../components/library/preview-card";
-import { copyCanvasFrame, registerCanvasFrame } from "../../components/ui/canvas-frame";
+import { PreviewCard } from "../../src/components/library/preview-card";
+import { copyCanvasFrame, registerCanvasFrame } from "../../src/components/ui/canvas-frame";
 
 let observers: { node: Element; change: (entries: IntersectionObserverEntry[]) => void }[], reduced: boolean;
 const visible = (index: number, value = true) => observers[index].change([{ isIntersecting: value } as IntersectionObserverEntry]);

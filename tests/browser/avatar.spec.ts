@@ -1,12 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { APPEARANCE_VALUES, type Appearance } from "../../components/ui/appearance";
-import { generateAvatarConfig } from "../../lib/avatar/generator";
-import { avatarGlyphs } from "../../lib/avatar/glyphs";
-import { avatarPalettes } from "../../lib/avatar/palettes";
-import { avatarToSvgString } from "../../lib/avatar/render";
-import type { AvatarConfig } from "../../lib/avatar/types";
+import { APPEARANCE_VALUES, type Appearance } from "../../src/components/ui/appearance";
+import { generateAvatarConfig } from "../../src/lib/avatar/generator";
+import { avatarGlyphs } from "../../src/lib/avatar/glyphs";
+import { avatarPalettes } from "../../src/lib/avatar/palettes";
+import { avatarToSvgString } from "../../src/lib/avatar/render";
+import type { AvatarConfig } from "../../src/lib/avatar/types";
 
 test.use({ reducedMotion: "reduce" });
 test.beforeAll(async () => { await mkdir("out/avatar/browser", { recursive: true }); });

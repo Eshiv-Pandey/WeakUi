@@ -4,11 +4,11 @@ import path from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { components, componentCategories, findComponent } from "../../lib/components";
-import { ADAPTIVE_CARD_SPECS, ADAPTIVE_COMPONENT_SLUGS } from "../../lib/adaptive-components";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { collectComponentSource, componentZip } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
+import { components, componentCategories, findComponent } from "../../src/lib/components";
+import { ADAPTIVE_CARD_SPECS, ADAPTIVE_COMPONENT_SLUGS } from "../../src/lib/adaptive-components";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { collectComponentSource, componentZip } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
 
 it("publishes three task cards and one explicit experiment, without standalone recipe entries", () => {
   expect(ADAPTIVE_COMPONENT_SLUGS).toEqual(["adaptive-input", "checklist-card", "focus-timer-card", "poll-card"]);

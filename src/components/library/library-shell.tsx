@@ -10,7 +10,7 @@ import { ThemeToggle } from "../landing/theme-toggle";
 import { PixelLogo } from "../landing/pixel-icon";
 import { CommandSearch } from "./command-search";
 import { ThemeTools } from "./theme-tools";
-import packageInfo from "../../package.json";
+import packageInfo from "../../../package.json";
 import "../../styles/library.css";
 import "../../styles/launch-docs.css";
 import "../../styles/component-workbench.css";

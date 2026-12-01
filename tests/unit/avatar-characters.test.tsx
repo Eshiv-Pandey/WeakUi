@@ -2,12 +2,12 @@ import { useState } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AvatarEditor } from "../../components/ui/avatar-editor";
-import { generateMascotConfig, normalizeMascotConfig, MASCOT_OPTIONS, MASCOT_PALETTES, type MascotConfig } from "../../components/ui/mascot-art";
-import { downloadArtwork, svgToPng } from "../../components/ui/svg-export";
-import { generateAvatarConfig, normalizeAvatarConfig } from "../../lib/avatar/generator";
-import { avatarGlyphs } from "../../lib/avatar/glyphs";
-import type { AvatarConfig } from "../../lib/avatar/types";
+import { AvatarEditor } from "../../src/components/ui/avatar-editor";
+import { generateMascotConfig, normalizeMascotConfig, MASCOT_OPTIONS, MASCOT_PALETTES, type MascotConfig } from "../../src/components/ui/mascot-art";
+import { downloadArtwork, svgToPng } from "../../src/components/ui/svg-export";
+import { generateAvatarConfig, normalizeAvatarConfig } from "../../src/lib/avatar/generator";
+import { avatarGlyphs } from "../../src/lib/avatar/glyphs";
+import type { AvatarConfig } from "../../src/lib/avatar/types";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 

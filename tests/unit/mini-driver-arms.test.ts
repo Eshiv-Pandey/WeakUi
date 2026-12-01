@@ -1,6 +1,6 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { generateMiniDriverConfig, miniDriverToSvgString } from "../../components/ui/mini-driver-art";
+import { generateMiniDriverConfig, miniDriverToSvgString } from "../../src/components/ui/mini-driver-art";
 
 const width = 240, height = 320;
 async function mask(group: Element, selector: string) {

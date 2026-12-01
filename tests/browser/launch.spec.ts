@@ -1,9 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { blockCategories, blockCategoryHref, blocks } from "../../lib/blocks";
-import { components, type ComponentDefinition } from "../../lib/components";
-import { APPEARANCE_VALUES, type Appearance } from "../../components/ui/appearance";
+import { blockCategories, blockCategoryHref, blocks } from "../../src/lib/blocks";
+import { components, type ComponentDefinition } from "../../src/lib/components";
+import { APPEARANCE_VALUES, type Appearance } from "../../src/components/ui/appearance";
 import { editColor } from "../support/browser-artwork-helpers";
 
 const evidence = process.env.WEAKUI_EVIDENCE_DIR ?? "out/iteration/launch";
@@ -332,7 +332,7 @@ for (const [index, slug] of ["form", "date-picker", "navbar", "code-block", "ai-
   await tabs.getByRole("tab", { name: "Usage", exact: true }).press("End");
   await expect(tabs.getByRole("tab", { name: "Source", exact: true })).toBeFocused();
   const source = normalizeLines((await playground.getByRole("tabpanel", { name: "Source" }).locator(":scope > pre code").textContent())!);
-  expect(source).toBe(normalizeLines(await readFile(component.file, "utf8")));
+  expect(source).toBe(normalizeLines(await readFile("src/" + component.file, "utf8")));
   await actions.getByRole("button", { name: "Copy code", exact: true }).click();
   expect(await clipboard()).toBe(source);
   const install = (await page.locator(".component-installation .install-command code").textContent())!;

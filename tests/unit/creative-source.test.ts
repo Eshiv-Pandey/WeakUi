@@ -2,11 +2,11 @@
 import { readFile } from "node:fs/promises";
 import { strFromU8 } from "fflate";
 import { expect, it } from "vitest";
-import { components, componentsInCollection, findComponent } from "../../lib/components";
-import { CREATIVE_COMPONENTS } from "../../lib/creative-components";
-import { collectComponentSource, CREATIVE_AUDIO_ASSETS } from "../../lib/source-bundle";
-import { componentRegistryItem, registryAssetSource } from "../../lib/component-registry";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { components, componentsInCollection, findComponent } from "../../src/lib/components";
+import { CREATIVE_COMPONENTS } from "../../src/lib/creative-components";
+import { collectComponentSource, CREATIVE_AUDIO_ASSETS } from "../../src/lib/source-bundle";
+import { componentRegistryItem, registryAssetSource } from "../../src/lib/component-registry";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 for (const appearance of APPEARANCE_VALUES) for (const slug of ["anime-fire", "season-tree"]) it(`${slug} remains portable in ${appearance}`, async () => {
   const component = components.find((item) => item.slug === slug)!;

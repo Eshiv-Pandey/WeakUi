@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyticsConfig, pageviewProperties, sanitizeUsageProperties } from "../../lib/analytics";
+import { analyticsConfig, pageviewProperties, sanitizeUsageProperties } from "../../src/lib/analytics";
 
 const production = { enabled: "true", environment: "production", key: "phc_test_ingest_only", site: "https://weakui.vercel.app", host: "https://us.i.posthog.com" };
 

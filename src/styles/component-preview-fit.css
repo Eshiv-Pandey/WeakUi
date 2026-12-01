@@ -49,3 +49,14 @@
 /* The planet is a canvas interaction; give its renderer the available stage rather than a fixed sample height. */
 .workspace-view .demo-glyph-orb .creative-demo-preview { padding: 0; }
 .workspace-view .demo-glyph-orb .creative-demo-preview > .glyph-orb { width: 100%; height: var(--workbench-height) !important; max-height: none; border-radius: 0; }
+
+/* Spatial galleries own the canvas; the global dock keeps its own clear space. */
+.workspace-view .detail-demo:is(.demo-glass-sphere-slider,.demo-image-ribbon,.demo-thinking-states) .creative-workbench > .creative-demo-preview { padding: 0; }
+.workspace-view .demo-glass-sphere-slider .glass-sphere-slider { display: flex; flex-direction: column; height: var(--workbench-height); min-height: 420px; border-radius: 0; padding-bottom: 74px; }
+.workspace-view .demo-glass-sphere-slider .glass-sphere-rail { flex: 1; min-height: 230px; }
+.workspace-view .demo-image-ribbon .image-ribbon { height: var(--workbench-height); min-height: 420px; border-radius: 0; padding-bottom: 74px; }
+.workspace-view .thinking-states-demo-stage { width: 100%; min-height: var(--workbench-height); padding-bottom: 84px; }
+
+/* Conversation demos use the available width while preserving a readable line length. */
+.workspace-view .demo-ai-chat .ai-demo-live { width: 100%; max-width: 760px; }
+.workspace-view .demo-ai-chat .ai-chat { width: 100%; height: max(420px, calc(var(--workbench-height) - 180px)); max-height: none; }

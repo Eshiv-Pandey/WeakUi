@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AIDemo, StreamingMessageDemo, AIChatDemo } from "../../components/library/ai-demos";
-import { AI_DEMO_SLUGS } from "../../lib/demo-groups";
+import { AIDemo, StreamingMessageDemo, AIChatDemo } from "../../src/components/library/ai-demos";
+import { AI_DEMO_SLUGS } from "../../src/lib/demo-groups";
 import { aiTestBrowser } from "../support/ai-browser";
 
 let browser: ReturnType<typeof aiTestBrowser>;
@@ -204,9 +204,9 @@ describe("automatic AI previews", () => {
     view.unmount(); expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("keeps all twelve catalogue thumbnails timer-free and makes no provider requests", () => {
+  it("keeps all thirteen catalogue thumbnails timer-free and makes no provider requests", () => {
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
-    expect(AI_DEMO_SLUGS).toHaveLength(12);
+    expect(AI_DEMO_SLUGS).toHaveLength(13);
     for (const slug of AI_DEMO_SLUGS) {
       const view = render(<AIDemo slug={slug} appearance="polished" thumbnail />);
       expect(view.container.firstElementChild).toBeInTheDocument();

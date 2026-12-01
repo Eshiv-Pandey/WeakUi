@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { isAdaptiveIntent, parseAdaptiveInput, validDate } from "../../components/ui/adaptive/parser";
-import { calculateExpression, convertUnit, parseColor, safeBookmarkUrl } from "../../components/ui/adaptive/math";
-import { ADAPTIVE_EXAMPLES } from "../../components/ui/adaptive/samples";
+import { isAdaptiveIntent, parseAdaptiveInput, validDate } from "../../src/components/ui/adaptive/parser";
+import { calculateExpression, convertUnit, parseColor, safeBookmarkUrl } from "../../src/components/ui/adaptive/math";
+import { ADAPTIVE_EXAMPLES } from "../../src/components/ui/adaptive/samples";
 
 const now = new Date(2026, 10, 6, 12);
 describe("offline adaptive interpretation", () => {

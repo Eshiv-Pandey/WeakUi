@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
-import { Markdown } from "../../components/ui/markdown";
+import { Markdown } from "../../src/components/ui/markdown";
 
 afterEach(cleanup);
 

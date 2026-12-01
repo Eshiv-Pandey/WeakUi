@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { RetroCamera } from "../../components/ui/retro-camera";
+import { RetroCamera } from "../../src/components/ui/retro-camera";
 
 const stop = vi.fn(), getUserMedia = vi.fn();
 const media = { getTracks: () => [{ stop }] } as unknown as MediaStream;

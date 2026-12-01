@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it, vi } from "vitest";
-import { createSourceTransportCache } from "../../lib/source-transport-cache";
+import { createSourceTransportCache } from "../../src/lib/source-transport-cache";
 
 it("shares concurrent builds and keeps appearance transports separate", async () => {
   const cached = createSourceTransportCache({ enabled: () => true });

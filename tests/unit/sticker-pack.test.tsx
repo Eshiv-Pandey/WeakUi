@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { fireEvent } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { describe, expect, it, vi } from "vitest";
-import * as pack from "../../components/ui/sticker-pack";
+import * as pack from "../../src/components/ui/sticker-pack";
 
 describe("original sticker pack", () => {
   it("provides seventy distinct designs and twenty Everyday favorites", () => {

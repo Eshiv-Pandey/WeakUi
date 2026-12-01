@@ -3,8 +3,8 @@ import path from "node:path";
 import { fireEvent, render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
-import { BlockThumbnail } from "../../components/library/block-thumbnail";
-import { blocks } from "../../lib/blocks";
+import { BlockThumbnail } from "../../src/components/library/block-thumbnail";
+import { blocks } from "../../src/lib/blocks";
 
 it("shows useful loading and failed-image states and resets them when the block changes", () => {
   const hero = blocks.find(block => block.slug === "playground-hero")!;

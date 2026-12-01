@@ -1,9 +1,9 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { AgentMap, type AgentMapStop } from "../../components/ui/agent-map";
-import { fitMapCoordinates, mapTileUrl, pointNearCenter, projectMapCoordinate } from "../../components/ui/agent-map-geometry";
-import { GlyphOrb, GLYPH_ORB_DEFAULTS } from "../../components/ui/glyph-orb";
-import { drawGlyphOrb } from "../../components/ui/glyph-orb-renderer";
+import { AgentMap, type AgentMapStop } from "../../src/components/ui/agent-map";
+import { fitMapCoordinates, mapTileUrl, pointNearCenter, projectMapCoordinate } from "../../src/components/ui/agent-map-geometry";
+import { GlyphOrb, GLYPH_ORB_DEFAULTS } from "../../src/components/ui/glyph-orb";
+import { drawGlyphOrb } from "../../src/components/ui/glyph-orb-renderer";
 
 const places: AgentMapStop[] = [
   { id: "a", name: "Museum", latitude: 51.5194, longitude: -.127 },

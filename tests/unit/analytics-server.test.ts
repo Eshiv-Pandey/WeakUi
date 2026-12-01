@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const background = vi.hoisted(() => ({ callbacks: [] as (() => Promise<void>)[], after: vi.fn(), zip: vi.fn(), registry: vi.fn() }));
 vi.mock("next/server", () => ({ after: background.after }));
-vi.mock("../../lib/components", () => ({ findComponent: (slug: string) => slug === "button" ? { slug } : undefined }));
-vi.mock("../../lib/source-bundle", () => ({ componentZip: background.zip }));
-vi.mock("../../lib/component-registry", () => ({ componentRegistryItem: background.registry }));
-vi.mock("../../lib/blocks", () => ({ findBlock: (slug: string) => slug === "sample-hero" ? { slug } : undefined }));
-vi.mock("../../lib/block-source", () => ({ blockZip: background.zip, blockRegistryItem: background.registry }));
+vi.mock("../../src/lib/components", () => ({ findComponent: (slug: string) => slug === "button" ? { slug } : undefined }));
+vi.mock("../../src/lib/source-bundle", () => ({ componentZip: background.zip }));
+vi.mock("../../src/lib/component-registry", () => ({ componentRegistryItem: background.registry }));
+vi.mock("../../src/lib/blocks", () => ({ findBlock: (slug: string) => slug === "sample-hero" ? { slug } : undefined }));
+vi.mock("../../src/lib/block-source", () => ({ blockZip: background.zip, blockRegistryItem: background.registry }));
 
 beforeEach(() => {
   vi.resetModules();
@@ -23,7 +23,7 @@ afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("aggregate successful source responses", () => {
   it("returns a successful ZIP before sending a bounded event without the caller's identity", async () => {
-    const { GET } = await import("../../app/api/components/[slug]/route");
+    const { GET } = await import("../../src/app/api/components/[slug]/route");
     const request = new Request("https://weakui.vercel.app/api/components/button?style=terminal&token=private", { headers: { "user-agent": "shadcn/3.0 private-user", cookie: "private-session=fixture; weakui-analytics=allow", "x-forwarded-for": "203.0.113.1", referer: "https://private.example/account" } });
     const response = await GET(request, { params: Promise.resolve({ slug: "button" }) });
     expect(response.status).toBe(200); expect(response.headers.get("Content-Type")).toBe("application/zip");
@@ -40,7 +40,7 @@ describe("aggregate successful source responses", () => {
   });
 
   it("tracks component and block registry responses as source requests with independent aggregate IDs", async () => {
-    const { GET } = await import("../../app/r/[name]/route");
+    const { GET } = await import("../../src/app/r/[name]/route");
     for (const name of ["button.json", "block-sample-hero.json", "button.json"]) {
       const response = await GET(new Request(`https://weakui.vercel.app/r/${name}`, { headers: {cookie: "weakui-analytics=allow"} }), { params: Promise.resolve({ name }) });
       expect(response.status).toBe(200); expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
@@ -55,8 +55,8 @@ describe("aggregate successful source responses", () => {
   });
 
   it("does not record missing, invalid or failed source responses", async () => {
-    const { GET: zip } = await import("../../app/api/components/[slug]/route");
-    const { GET: registry } = await import("../../app/r/[name]/route");
+    const { GET: zip } = await import("../../src/app/api/components/[slug]/route");
+    const { GET: registry } = await import("../../src/app/r/[name]/route");
     expect((await zip(new Request("https://weakui.vercel.app/api/components/missing"), { params: Promise.resolve({ slug: "missing" }) })).status).toBe(404);
     expect((await registry(new Request("https://weakui.vercel.app/r/button.json?style=missing"), { params: Promise.resolve({ name: "button.json" }) })).status).toBe(400);
     background.registry.mockRejectedValueOnce(new Error("Source read failed"));
@@ -67,7 +67,7 @@ describe("aggregate successful source responses", () => {
   });
 
   it("does not collect preview, local or Do Not Track requests and survives an unavailable analytics endpoint", async () => {
-    const { captureServerResponse } = await import("../../lib/analytics-server");
+    const { captureServerResponse } = await import("../../src/lib/analytics-server");
     for (const url of ["http://localhost:3000/api/components/button", "https://weakui-preview.vercel.app/api/components/button"]) captureServerResponse(new Request(url, { headers: { cookie: "weakui-analytics=allow" } }), "source_zip_downloaded", { offering: "components", slug: "button" });
     for (const headers of [
       new Headers(), new Headers({ cookie: "unrelated=allow" }),
@@ -77,7 +77,7 @@ describe("aggregate successful source responses", () => {
     captureServerResponse(new Request("https://weakui.vercel.app/api/components/button", { method: "HEAD", headers: { cookie: "weakui-analytics=allow" } }), "source_zip_downloaded", { offering: "components", slug: "button" });
     expect(background.callbacks).toHaveLength(0);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("Analytics unavailable"));
-    const { GET } = await import("../../app/api/components/[slug]/route");
+    const { GET } = await import("../../src/app/api/components/[slug]/route");
     expect((await GET(new Request("https://weakui.vercel.app/api/components/button", { headers: {cookie: "weakui-analytics=allow"} }), { params: Promise.resolve({ slug: "button" }) })).status).toBe(200);
     await expect(background.callbacks[0]()).resolves.toBeUndefined();
   });

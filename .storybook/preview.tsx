@@ -1,7 +1,7 @@
 import type { Preview } from "@storybook/react-vite";
 import { useEffect, type ReactNode } from "react";
-import "../styles/globals.css";
-import "../styles/storybook-fonts.css";
+import "../src/styles/globals.css";
+import "../src/styles/storybook-fonts.css";
 
 function ThemeSurface({ palette, children }: { palette: string; children: ReactNode }) {
   useEffect(() => { document.documentElement.dataset.theme = palette; }, [palette]);

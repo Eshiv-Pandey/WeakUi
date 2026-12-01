@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { beforeEach, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ find: vi.fn(), item: vi.fn() }));
-vi.mock("../../lib/component-source-definition", () => ({ findComponentSource: mocks.find }));
-vi.mock("../../lib/component-registry", () => ({ componentRegistryItem: mocks.item }));
-import { GET } from "../../app/r/[name]/route";
+vi.mock("../../src/lib/component-source-definition", () => ({ findComponentSource: mocks.find }));
+vi.mock("../../src/lib/component-registry", () => ({ componentRegistryItem: mocks.item }));
+import { GET } from "../../src/app/r/[name]/route";
 
 beforeEach(() => { vi.clearAllMocks(); mocks.find.mockImplementation((name: string) => name === "button" ? { slug: "button" } : undefined); mocks.item.mockResolvedValue({ name: "weakui-button", type: "registry:item", files: [] }); });
 const request = (name: string, search = "") => GET(new Request(`https://example.test/r/${encodeURIComponent(name)}${search}`), { params: Promise.resolve({ name }) });

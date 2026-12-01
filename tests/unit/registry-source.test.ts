@@ -6,9 +6,9 @@ import Ajv from "ajv";
 import draft7Schema from "ajv/lib/refs/json-schema-draft-07.json";
 import { strFromU8, unzipSync } from "fflate";
 import { expect, it } from "vitest";
-import { componentFiles, componentZip, collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem, registryBaseCss } from "../../lib/component-registry";
-import { findComponent } from "../../lib/components";
+import { componentFiles, componentZip, collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem, registryBaseCss } from "../../src/lib/component-registry";
+import { findComponent } from "../../src/lib/components";
 import { font, withSourceFixture } from "../support/registry-fixture";
 
 it("follows only approved aliases and publishes exact package dependencies", async () => {
@@ -101,7 +101,7 @@ it("includes the adapted fire shader's license in both download formats", async 
 it("rejects path traversal, unapproved aliases and root source probes", async () => {
   await withSourceFixture({}, async (directory, component) => {
     for (const dependency of ["../../private", "@/lib/private", "@/app/page", "../../USER_INSTRUCTIONS.md", "@/components/ui/../../../private"]) {
-      await writeFile(path.join(directory, component.file), `import "${dependency}"; export function Fixture() { return null; }`);
+      await writeFile(path.join(directory, "src", component.file), `import "${dependency}"; export function Fixture() { return null; }`);
       await expect(componentFiles(component, "polished")).rejects.toThrow("Source dependency outside component folders");
     }
     await expect(componentFiles({ ...component, file: "USER_INSTRUCTIONS.md" }, "polished")).rejects.toThrow("Source dependency outside component folders");
@@ -110,9 +110,9 @@ it("rejects path traversal, unapproved aliases and root source probes", async ()
 
 it("rejects a source directory junction that resolves outside the public source scope", async () => {
   await withSourceFixture({ "private/secret.ts": 'export const secret = "private sentinel";' }, async (directory, component) => {
-    const target = path.join(directory, "private"), junction = path.join(directory, "components/ui/escape");
+    const target = path.join(directory, "private"), junction = path.join(directory, "src/components/ui/escape");
     await symlink(target, junction, process.platform === "win32" ? "junction" : "dir");
-    await writeFile(path.join(directory, component.file), 'import "./escape/secret"; export function Fixture() { return null; }');
+    await writeFile(path.join(directory, "src", component.file), 'import "./escape/secret"; export function Fixture() { return null; }');
     await expect(componentFiles(component, "polished")).rejects.toThrow("Source dependency outside component folders");
   });
 });

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
-import { components } from "../../lib/components";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { components } from "../../src/lib/components";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 import { strFromU8, unzipSync } from "fflate";
 
 const artifacts = "out/iteration/six-task/browser";

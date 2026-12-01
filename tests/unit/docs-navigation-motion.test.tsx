@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DocsGroupIcon, DocsInstallationLabel, DocsOfferingIcon } from "../../components/library/docs-navigation-motion";
+import { DocsGroupIcon, DocsInstallationLabel, DocsOfferingIcon } from "../../src/components/library/docs-navigation-motion";
 
 let frames: Map<number, FrameRequestCallback>, nextFrame: number, time: number, reduced: boolean;
 let mediaListeners: Set<() => void>;

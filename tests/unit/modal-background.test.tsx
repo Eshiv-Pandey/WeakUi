@@ -1,8 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { createPortal } from "react-dom";
 import { expect, it, vi } from "vitest";
-import { useModalBackground } from "../../components/ui/modal-background";
-import { Select } from "../../components/ui/select";
+import { useModalBackground } from "../../src/components/ui/modal-background";
+import { Select } from "../../src/components/ui/select";
 
 function Layer({ name, modal = true }: { name: string; modal?: boolean }) {
   const ref = useModalBackground(modal);

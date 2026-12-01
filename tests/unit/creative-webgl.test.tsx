@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { AnimeFire } from "../../components/ui/anime-fire";
-import { createCreativeWebGL } from "../../components/ui/creative-webgl";
+import { AnimeFire } from "../../src/components/ui/anime-fire";
+import { createCreativeWebGL } from "../../src/components/ui/creative-webgl";
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 

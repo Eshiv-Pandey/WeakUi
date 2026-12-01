@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { OddkinHero, PlaygroundHero, WovenHero } from "../../components/ui/blocks/hero-variants";
+import { OddkinHero, PlaygroundHero, WovenHero } from "../../src/components/ui/blocks/hero-variants";
 
 it("keeps supplied navigation and primary destinations and exposes one readable title", () => {
   render(<PlaygroundHero title={"Make\nsomething."} brand="Our studio" navigation={[{ label: "Work", href: "/work" }]} primaryAction={{ label: "Get in touch", href: "/contact" }} secondaryAction={{ label: "Our team", href: "/team" }} />);

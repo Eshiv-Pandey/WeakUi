@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { issueDraftUrl, issueMarkdown, type IssueDraft } from "../../lib/issue-draft";
+import { issueDraftUrl, issueMarkdown, type IssueDraft } from "../../src/lib/issue-draft";
 
 const draft: IssueDraft = { kind: "bug", title: " Menu: हिंदी & animation? ", component: "OrigamiSwitch", details: "Open the page.\nUse Space & resize.", expected: "The state stays visible.", environment: "Chrome, React 19" };
 describe("GitHub report drafts", () => {

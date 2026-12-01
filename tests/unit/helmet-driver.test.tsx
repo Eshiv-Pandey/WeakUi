@@ -2,11 +2,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { Helmet } from "../../components/ui/helmet";
-import { MiniDriver } from "../../components/ui/mini-driver";
-import { generateHelmetConfig, helmetSvgBody, helmetToSvgString, normalizeHelmetConfig } from "../../components/ui/helmet-art";
-import { generateMiniDriverConfig, miniDriverToSvgString, normalizeMiniDriverConfig } from "../../components/ui/mini-driver-art";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { Helmet } from "../../src/components/ui/helmet";
+import { MiniDriver } from "../../src/components/ui/mini-driver";
+import { generateHelmetConfig, helmetSvgBody, helmetToSvgString, normalizeHelmetConfig } from "../../src/components/ui/helmet-art";
+import { generateMiniDriverConfig, miniDriverToSvgString, normalizeMiniDriverConfig } from "../../src/components/ui/mini-driver-art";
 
 const intersections: Array<(visible: boolean) => void> = [];
 beforeEach(() => {

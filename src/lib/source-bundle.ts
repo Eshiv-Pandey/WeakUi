@@ -88,13 +88,13 @@ export async function collectComponentSource(component: ComponentDefinition, app
     if (files[bundlePath]) return;
     // A symlink/junction cannot turn an approved source path into a private read.
     const actual = normalized.startsWith("components/ui/")
-      ? await realpath(path.join(root, "components/ui", normalized.slice("components/ui/".length)))
+      ? await realpath(path.join(root, "src/components/ui", normalized.slice("components/ui/".length)))
       : normalized.startsWith("lib/avatar/")
-        ? await realpath(path.join(root, "lib/avatar", normalized.slice("lib/avatar/".length)))
+        ? await realpath(path.join(root, "src/lib/avatar", normalized.slice("lib/avatar/".length)))
         : normalized === "lib/utils.ts"
-          ? await realpath(path.join(root, "lib/utils.ts"))
+          ? await realpath(path.join(root, "src/lib/utils.ts"))
           : normalized.startsWith("styles/")
-            ? await realpath(path.join(root, "styles", normalized.slice("styles/".length)))
+            ? await realpath(path.join(root, "src/styles", normalized.slice("styles/".length)))
             : normalized.startsWith("public/fonts/")
               ? await realpath(path.join(root, "public/fonts", normalized.slice("public/fonts/".length)))
               : normalized.startsWith("public/audio/")
@@ -111,21 +111,22 @@ export async function collectComponentSource(component: ComponentDefinition, app
                 ? await realpath(path.join(root, NOTICE_SOURCE))
                 : await realpath(path.join(root, "LICENSE"));
     const scope = sourceScope(normalized);
+    const repositoryScope = /^(?:components|lib|styles)(?:\/|$)/.test(scope) ? "src/" + scope : scope;
     // This containment calculation does not read files. Explicit tracing
     // includes retain the public folders without inferring a whole-root scan.
-    const within = path.relative(path.join(/* turbopackIgnore: true */ realRoot, scope), actual);
+    const within = path.relative(path.join(/* turbopackIgnore: true */ realRoot, repositoryScope), actual);
     if (within === ".." || within.startsWith(`..${path.sep}`) || path.isAbsolute(within)
       || scope === normalized && within !== "") throw new Error("Source dependency outside component folders");
     // Keep each read statically scoped so production tracing includes only the
     // downloadable source folders, never private root files or build artifacts.
     const data = normalized.startsWith("components/ui/")
-      ? await readFile(path.join(root, "components/ui", normalized.slice("components/ui/".length)))
+      ? await readFile(path.join(root, "src/components/ui", normalized.slice("components/ui/".length)))
       : normalized.startsWith("lib/avatar/")
-        ? await readFile(path.join(root, "lib/avatar", normalized.slice("lib/avatar/".length)))
+        ? await readFile(path.join(root, "src/lib/avatar", normalized.slice("lib/avatar/".length)))
         : normalized === "lib/utils.ts"
-          ? await readFile(path.join(root, "lib/utils.ts"))
+          ? await readFile(path.join(root, "src/lib/utils.ts"))
           : normalized.startsWith("styles/")
-            ? await readFile(path.join(root, "styles", normalized.slice("styles/".length)))
+            ? await readFile(path.join(root, "src/styles", normalized.slice("styles/".length)))
             : normalized.startsWith("public/fonts/")
               ? await readFile(path.join(root, "public/fonts", normalized.slice("public/fonts/".length)))
             : normalized.startsWith("public/audio/")

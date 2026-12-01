@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { FloatingDock } from "../../components/ui/floating-dock";
+import { FloatingDock } from "../../src/components/ui/floating-dock";
 
 const items = [
   { id: "first", label: "First shortcut", icon: "A" },

@@ -4,10 +4,10 @@ import path from "node:path";
 import { strFromU8 } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { findComponent } from "../../lib/components";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { findComponent } from "../../src/lib/components";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 it("ships the corrected media components, typed transparency and Live Orb attribution portably", async () => {
   const roots: string[] = [];

@@ -5,9 +5,9 @@ import ts from "typescript";
 import { build } from "vite";
 import { unzipSync, strFromU8 } from "fflate";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { components } from "../../lib/components";
-import { componentFiles, componentZip } from "../../lib/source-bundle";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { components } from "../../src/lib/components";
+import { componentFiles, componentZip } from "../../src/lib/source-bundle";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 const reportDirectory = path.resolve(process.env.WEAKUI_SOURCE_VALIDATION_DIR ?? path.join(process.cwd(), "out/download-validation"));
 let directory: string;
@@ -111,9 +111,9 @@ it("follows a local directory entry and keeps dependency traversal inside permit
   await mkdir(reportDirectory, { recursive: true });
   const directory = await mkdtemp(path.join(reportDirectory, "resolver-"));
   const fixture = {
-    "components/ui/fixture.tsx": 'import { tone } from "../../lib/avatar"; export function Fixture() { return tone; }',
-    "lib/avatar/index.ts": 'export { tone } from "./value";',
-    "lib/avatar/value.ts": 'export const tone = "orange";',
+    "src/components/ui/fixture.tsx": 'import { tone } from "../../lib/avatar"; export function Fixture() { return tone; }',
+    "src/lib/avatar/index.ts": 'export { tone } from "./value";',
+    "src/lib/avatar/value.ts": 'export const tone = "orange";',
     "public/fonts/geist-latin.woff2": "font",
     "public/fonts/pixelify-sans-latin.woff2": "font",
     "public/fonts/OFL-Geist.txt": "font license",
@@ -130,7 +130,7 @@ it("follows a local directory entry and keeps dependency traversal inside permit
   try {
     const files = await componentFiles(component, "terminal");
     expect(Object.keys(files)).toEqual(expect.arrayContaining(["lib/avatar/index.ts", "lib/avatar/value.ts"]));
-    await writeFile(path.join(directory, component.file), 'import "../../private"; export function Fixture() { return null; }');
+    await writeFile(path.join(directory, "src", component.file), 'import "../../private"; export function Fixture() { return null; }');
     await expect(componentFiles(component, "terminal")).rejects.toThrow("Source dependency outside component folders");
   } finally {
     cwd.mockRestore();

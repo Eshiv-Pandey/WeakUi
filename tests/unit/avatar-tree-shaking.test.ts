@@ -4,15 +4,15 @@ import path from "node:path";
 import { runInNewContext } from "node:vm";
 import { build, normalizePath } from "vite";
 import { expect, it } from "vitest";
-import { avatarPalettes } from "../../lib/avatar/palettes";
-import { avatarGlyphs } from "../../lib/avatar/glyphs";
+import { avatarPalettes } from "../../src/lib/avatar/palettes";
+import { avatarGlyphs } from "../../src/lib/avatar/glyphs";
 
 it("bundles a palette-only barrel import without glyph data or generator code", async () => {
   const output = path.resolve("out/download-validation");
   await mkdir(output, { recursive: true });
   const directory = await mkdtemp(path.join(output, "avatar-tree-shaking-"));
   const entry = path.join(directory, "palettes-only.ts");
-  const barrel = normalizePath(path.resolve("lib/avatar/index.ts"));
+  const barrel = normalizePath(path.resolve("src/lib/avatar/index.ts"));
   await writeFile(entry, `import { avatarPalettes } from ${JSON.stringify(barrel)}; export { avatarPalettes };`);
   const bundle = await build({
     configFile: false,

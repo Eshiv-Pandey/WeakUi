@@ -1,9 +1,9 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { CharacterAvatar } from "../../components/ui/character-avatar";
-import { CHARACTER_FACES, CHARACTER_GLASSES, CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_GENDERS, CHARACTER_FACIAL_HAIR, characterSvgBody, characterToSvgString, generateCharacterConfig, normalizeCharacterConfig, type CharacterConfig, type CharacterParts } from "../../components/ui/character-art";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { CharacterAvatar } from "../../src/components/ui/character-avatar";
+import { CHARACTER_FACES, CHARACTER_GLASSES, CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_GENDERS, CHARACTER_FACIAL_HAIR, characterSvgBody, characterToSvgString, generateCharacterConfig, normalizeCharacterConfig, type CharacterConfig, type CharacterParts } from "../../src/components/ui/character-art";
 
 afterEach(() => vi.unstubAllGlobals());
 

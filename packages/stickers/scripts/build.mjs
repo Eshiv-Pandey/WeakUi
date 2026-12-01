@@ -9,7 +9,7 @@ const repository = path.resolve(packageRoot, "../..");
 const require = createRequire(path.join(repository, "package.json"));
 const ts = require("typescript");
 const esbuild = require("esbuild");
-const sourceRoot = path.join(repository, "components/ui");
+const sourceRoot = path.join(repository, "src/components/ui");
 const generated = path.join(packageRoot, ".generated");
 const dist = path.join(packageRoot, "dist");
 
@@ -81,7 +81,7 @@ export async function buildPackage() {
     }
   }
   await dualDeclarations(dist);
-  await copyFile(path.join(repository, "styles/sticker-pack.css"), path.join(packageRoot, "styles.css"));
+  await copyFile(path.join(repository, "src/styles/sticker-pack.css"), path.join(packageRoot, "styles.css"));
   await copyFile(path.join(repository, "LICENSE"), path.join(packageRoot, "LICENSE"));
   const manifest = JSON.parse(await readFile(path.join(packageRoot, "package.json"), "utf8"));
   console.log(`Built ${manifest.name}@${manifest.version}: ESM, CommonJS, declarations and standalone CSS.`);

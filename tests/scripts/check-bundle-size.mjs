@@ -9,11 +9,11 @@ const buildId = (await readFile(".next/BUILD_ID", "utf8")).trim();
 assert(process.argv.includes("--build-id") && requested === buildId, "Pass the current verified launch build ID");
 const names = ["button", "avatar", "open-wheel-car", "markdown", "emberling", "audio-orb", "vinyl-player", "wave-player", "liquid-metal", "github-graph", "adaptive-input", "focus-timer-card", "calculator-card"];
 const bundle = await build({
-  resolve: { alias: { "@": process.cwd() } },
+  resolve: { alias: { "@": path.resolve("src") } },
   configFile: false, logLevel: "error", esbuild: { jsx: "automatic" }, css: { postcss: { plugins: [] } },
   build: { write: false, minify: true, rollupOptions: {
     preserveEntrySignatures: "strict",
-    input: Object.fromEntries(names.map((name) => [name, path.resolve(`components/ui/${name}.tsx`)])),
+    input: Object.fromEntries(names.map((name) => [name, path.resolve(`src/components/ui/${name}.tsx`)])),
     external: (id) => /^react(?:-dom)?(?:\/|$)/.test(id),
     onwarn(warning, warn) { if (warning.code !== "MODULE_LEVEL_DIRECTIVE") warn(warning); },
   } },

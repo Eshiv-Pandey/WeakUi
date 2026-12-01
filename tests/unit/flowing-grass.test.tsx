@@ -1,13 +1,13 @@
 import { fireEvent, render, screen, cleanup } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { FlowingGrass, type FlowingGrassProps } from "../../components/ui/flowing-grass";
-import { createGrassField, GRASS_MAX_BLADES, GRASS_STRIDE, normalizeGrassSettings } from "../../components/ui/shader-canvas/grass";
-import type { GrassRenderOptions } from "../../components/ui/shader-canvas/grass-renderer";
-import FlowingGrassDemo from "../../components/library/flowing-grass-demo";
+import { FlowingGrass, type FlowingGrassProps } from "../../src/components/ui/flowing-grass";
+import { createGrassField, GRASS_MAX_BLADES, GRASS_STRIDE, normalizeGrassSettings } from "../../src/components/ui/shader-canvas/grass";
+import type { GrassRenderOptions } from "../../src/components/ui/shader-canvas/grass-renderer";
+import FlowingGrassDemo from "../../src/components/library/flowing-grass-demo";
 
 const renderer = vi.hoisted(() => ({ read: undefined as (() => FlowingGrassProps) | undefined }));
-vi.mock("../../components/ui/shader-canvas/grass-renderer", () => ({ createGrassRenderer: (_canvas: HTMLCanvasElement, read: () => FlowingGrassProps) => {
+vi.mock("../../src/components/ui/shader-canvas/grass-renderer", () => ({ createGrassRenderer: (_canvas: HTMLCanvasElement, read: () => FlowingGrassProps) => {
   renderer.read = read;
   return { redraw() {}, destroy() {} };
 } }));
@@ -68,7 +68,7 @@ it("generates repeatable roots, a broad leaf length distribution, and a bounded 
   expect(dense.data.length).toBe(dense.count * GRASS_STRIDE);
 });
 
-const { createGrassRenderer: createRenderer } = await vi.importActual<typeof import("../../components/ui/shader-canvas/grass-renderer")>("../../components/ui/shader-canvas/grass-renderer");
+const { createGrassRenderer: createRenderer } = await vi.importActual<typeof import("../../src/components/ui/shader-canvas/grass-renderer")>("../../src/components/ui/shader-canvas/grass-renderer");
 
 function harness(reduced = false) {
   let next = 0;

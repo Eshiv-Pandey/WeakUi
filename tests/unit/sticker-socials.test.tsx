@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { StickerSocialIcons, SOCIAL_STICKER_PRESETS } from "../../components/ui/sticker-social-icons";
+import { StickerSocialIcons, SOCIAL_STICKER_PRESETS } from "../../src/components/ui/sticker-social-icons";
 
 afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {

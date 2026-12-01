@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-import { generateHelmetConfig, helmetToSvgString } from "../../components/ui/helmet-art";
+import { generateHelmetConfig, helmetToSvgString } from "../../src/components/ui/helmet-art";
 
 for (const width of [320,390,768,1440]) for (const theme of ["light","dark"]) {
   test(`portfolio composition at ${width}px in ${theme}`, async ({ page }) => {

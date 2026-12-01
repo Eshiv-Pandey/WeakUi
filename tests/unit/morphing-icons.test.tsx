@@ -2,10 +2,10 @@
 import { renderToString } from "react-dom/server";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import * as icons from "../../components/ui/morphing-icons";
-import { MORPH_MEDIA_ICONS } from "../../components/ui/morph-icons-media";
-import { MORPH_NAVIGATION_ICONS } from "../../components/ui/morph-icons-navigation";
-import type { MorphIconName, NamedMorphIconProps } from "../../components/ui/morphing-icons";
+import * as icons from "../../src/components/ui/morphing-icons";
+import { MORPH_MEDIA_ICONS } from "../../src/components/ui/morph-icons-media";
+import { MORPH_NAVIGATION_ICONS } from "../../src/components/ui/morph-icons-navigation";
+import type { MorphIconName, NamedMorphIconProps } from "../../src/components/ui/morphing-icons";
 
 const { MorphIcon, getMorphIcon, MORPH_ICONS, morphIconSvg } = icons;
 const definitions = [...MORPH_NAVIGATION_ICONS, ...MORPH_MEDIA_ICONS];

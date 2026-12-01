@@ -1,11 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { contrastRatio, themeCss } from "../../lib/theme";
+import { contrastRatio, themeCss } from "../../src/lib/theme";
 
 // Exercise the copied stylesheet against real base tokens in a clean consumer,
 // without the application's inline accent store masking cascade failures.
 let tokens = "";
-test.beforeAll(async () => { tokens = await readFile("styles/tokens.css", "utf8"); });
+test.beforeAll(async () => { tokens = await readFile("src/styles/tokens.css", "utf8"); });
 
 const cases = [
   { label: "system dark", system: "dark", explicit: undefined, dark: true },

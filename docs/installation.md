@@ -14,7 +14,7 @@ The ZIP contains an `Example.tsx`, the component's local dependencies, CSS, font
 
 Copy the included folders into a React 19 project and install the dependencies listed in that bundle. Merge `public/fonts/` into your app's public assets. Component CSS imports are included; the downloaded components do not require Tailwind.
 
-Examples below use this repository's `@/` alias, which points to the project root. Adjust imports to match your copied source layout.
+Examples below use this repository's `@/` alias, which points to the repository's source directory. Adjust imports to match your copied source layout.
 
 ```tsx
 import { Button } from "@/components/ui/button";

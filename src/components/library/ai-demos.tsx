@@ -7,6 +7,7 @@ import { AIPromptComposer, type AIAttachment } from "../ui/ai-prompt-composer";
 import { StreamingMessage } from "../ui/streaming-message";
 import { ToolCallCard, type ToolCallStatus } from "../ui/tool-call-card";
 import { ThinkingIndicator } from "../ui/thinking-indicator";
+import ThinkingStatesDemo from "./thinking-states-demo";
 import { ReasoningTrace, type ReasoningStep } from "../ui/reasoning-trace";
 import { AgentPlan, type AgentPlanStep } from "../ui/agent-plan";
 import { ImageGeneration, type ImageGenerationStatus } from "../ui/image-generation";
@@ -103,6 +104,7 @@ function DemoPlayback({ label, replay, paused, setPaused, running }: { label: st
 }
 
 export function AIDemo({ slug, appearance, thumbnail = false }: { slug: string } & DemoProps) {
+  if (slug === "thinking-states") return <ThinkingStatesDemo appearance={appearance} thumbnail={thumbnail} />;
   const props = { appearance, thumbnail };
   switch (slug) {
     case "thinking-indicator": return <ThinkingDemo {...props} />;

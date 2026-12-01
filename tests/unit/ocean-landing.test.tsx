@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { OceanLanding } from "../../components/landing/ocean-landing";
+import { OceanLanding } from "../../src/components/landing/ocean-landing";
 
 function mockMatchMedia(opts: { reduced?: boolean; mobile?: boolean } = {}) {
   Object.defineProperty(window, "matchMedia", {

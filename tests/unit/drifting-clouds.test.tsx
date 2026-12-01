@@ -1,15 +1,15 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DriftingClouds } from "../../components/ui/drifting-clouds";
-import { clouds } from "../../components/ui/shader-canvas/clouds";
-import { cloudNoiseTexels } from "../../components/ui/shader-canvas/clouds-noise";
-import { createShaderRenderer } from "../../components/ui/shader-canvas/renderer";
-import type { ShaderCanvasProps } from "../../components/ui/shader-canvas/types";
-import DriftingCloudsDemo from "../../components/library/drifting-clouds-demo";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { DriftingClouds } from "../../src/components/ui/drifting-clouds";
+import { clouds } from "../../src/components/ui/shader-canvas/clouds";
+import { cloudNoiseTexels } from "../../src/components/ui/shader-canvas/clouds-noise";
+import { createShaderRenderer } from "../../src/components/ui/shader-canvas/renderer";
+import type { ShaderCanvasProps } from "../../src/components/ui/shader-canvas/types";
+import DriftingCloudsDemo from "../../src/components/library/drifting-clouds-demo";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
-vi.mock("../../components/ui/shader-canvas/renderer", () => ({ createShaderRenderer: vi.fn(() => ({ redraw: vi.fn(), destroy: vi.fn() })) }));
+vi.mock("../../src/components/ui/shader-canvas/renderer", () => ({ createShaderRenderer: vi.fn(() => ({ redraw: vi.fn(), destroy: vi.fn() })) }));
 beforeEach(() => { vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
 

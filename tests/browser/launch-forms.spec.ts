@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, unzipSync } from "fflate";
-import type { ComponentRegistryItem } from "../../lib/component-registry";
+import type { ComponentRegistryItem } from "../../src/lib/component-registry";
 
 const formSlugs = ["label", "kbd", "form", "combobox", "calendar", "date-picker", "input-otp", "file-upload", "rating", "stepper"] as const;
 

@@ -1,15 +1,15 @@
 import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { prepareSvgExport } from "../../components/ui/svg-export";
-import { APPEARANCE_VALUES } from "../../components/ui/appearance";
-import { OpenWheelCar } from "../../components/ui/open-wheel-car";
-import { Superbike } from "../../components/ui/superbike";
-import { OPEN_WHEEL_GEOMETRY, openWheelCarToSvgString } from "../../components/ui/open-wheel-car-art";
-import { SUPERBIKE_GEOMETRY, bikeRiderArmPath, bikeRiderTorsoPath, superbikeToSvgString } from "../../components/ui/superbike-art";
-import { generateVehicleConfig, normalizeVehicleConfig, vehicleColor } from "../../components/ui/vehicle-art";
-import { updateBikeJoints, updateCarJoints } from "../../components/ui/vehicle-render-motion";
-import { createVehicleMotion, getVehicleMotionFrame } from "../../components/ui/vehicle-motion";
+import { prepareSvgExport } from "../../src/components/ui/svg-export";
+import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
+import { OpenWheelCar } from "../../src/components/ui/open-wheel-car";
+import { Superbike } from "../../src/components/ui/superbike";
+import { OPEN_WHEEL_GEOMETRY, openWheelCarToSvgString } from "../../src/components/ui/open-wheel-car-art";
+import { SUPERBIKE_GEOMETRY, bikeRiderArmPath, bikeRiderTorsoPath, superbikeToSvgString } from "../../src/components/ui/superbike-art";
+import { generateVehicleConfig, normalizeVehicleConfig, vehicleColor } from "../../src/components/ui/vehicle-art";
+import { updateBikeJoints, updateCarJoints } from "../../src/components/ui/vehicle-render-motion";
+import { createVehicleMotion, getVehicleMotionFrame } from "../../src/components/ui/vehicle-motion";
 
 beforeEach(() => {
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
-import { ADAPTIVE_EXAMPLES } from "../../components/ui/adaptive/samples";
+import { ADAPTIVE_EXAMPLES } from "../../src/components/ui/adaptive/samples";
 
 const evidence = ".impeccable/review/adaptive-cleanup/correction-after";
 const appearances = ["polished", "pixel", "neobrutalism", "retro-os", "terminal"];

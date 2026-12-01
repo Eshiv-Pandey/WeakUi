@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { unzipSync, strFromU8 } from "fflate";
-import { components, componentsInCollection } from "../../lib/components";
-import { APPEARANCES, APPEARANCE_VALUES } from "../../components/ui/appearance";
+import { components, componentsInCollection } from "../../src/lib/components";
+import { APPEARANCES, APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 
 test.use({ reducedMotion: "reduce" });
 async function open(page: Page, slug: string, appearance = "polished") {

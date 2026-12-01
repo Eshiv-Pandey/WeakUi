@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MossText } from "../../components/ui/moss-text";
+import { MossText } from "../../src/components/ui/moss-text";
 
 let frames: Map<number, FrameRequestCallback>, next: number, clock: number, reduced: boolean;
 let contexts: WeakMap<HTMLCanvasElement, CanvasRenderingContext2D>;

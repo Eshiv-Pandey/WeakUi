@@ -1,4 +1,4 @@
-import stickerPackage from "../packages/stickers/package.json";
+import stickerPackage from "../../packages/stickers/package.json";
 
 export const STICKER_PACKAGE_NAME = stickerPackage.name;
 export const STICKER_PACKAGE_VERSION = stickerPackage.version;

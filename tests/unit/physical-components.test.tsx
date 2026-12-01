@@ -2,9 +2,9 @@ import { createHash } from "node:crypto";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
-import { WallSwitch } from "../../components/ui/wall-switch";
-import { CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_FACES, CHARACTER_GLASSES, generateCharacterConfig, characterToSvgString } from "../../components/ui/character-art";
-import { createFilmPath } from "../../components/ui/endless-film-path";
+import { WallSwitch } from "../../src/components/ui/wall-switch";
+import { CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_FACES, CHARACTER_GLASSES, generateCharacterConfig, characterToSvgString } from "../../src/components/ui/character-art";
+import { createFilmPath } from "../../src/components/ui/endless-film-path";
 afterEach(() => vi.unstubAllGlobals());
 
 it("toggles the household switch with its label and keyboard, and submits a native form value", async () => {

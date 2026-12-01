@@ -1,9 +1,9 @@
 import { renderToString } from "react-dom/server";
 import { afterEach, expect, it, vi } from "vitest";
-import { ShaderCanvas, gameboyNoise, type ShaderCanvasProps } from "../../components/ui/shader-canvas";
-import { createShaderRenderer } from "../../components/ui/shader-canvas/renderer";
-import { hexRgb, sourceColors } from "../../components/ui/shader-canvas/types";
-import { clouds } from "../../components/ui/shader-canvas/clouds";
+import { ShaderCanvas, gameboyNoise, type ShaderCanvasProps } from "../../src/components/ui/shader-canvas";
+import { createShaderRenderer } from "../../src/components/ui/shader-canvas/renderer";
+import { hexRgb, sourceColors } from "../../src/components/ui/shader-canvas/types";
+import { clouds } from "../../src/components/ui/shader-canvas/clouds";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function harness(reduced = false) {

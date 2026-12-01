@@ -2,8 +2,8 @@ import { StrictMode, useRef } from "react";
 import { renderToString } from "react-dom/server";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createVehicleMotion, getVehicleMotionFrame, restVehicleMotion, stepVehicleMotion, vehicleMotionStyles, type VehicleMotionInput, type VehicleMotionOptions, type VehicleMotionState } from "../../components/ui/vehicle-motion";
-import { useVehicleMotion, type UseVehicleMotionOptions } from "../../components/ui/use-vehicle-motion";
+import { createVehicleMotion, getVehicleMotionFrame, restVehicleMotion, stepVehicleMotion, vehicleMotionStyles, type VehicleMotionInput, type VehicleMotionOptions, type VehicleMotionState } from "../../src/components/ui/vehicle-motion";
+import { useVehicleMotion, type UseVehicleMotionOptions } from "../../src/components/ui/use-vehicle-motion";
 
 function advance(state: VehicleMotionState, input: VehicleMotionInput, milliseconds: number, options: VehicleMotionOptions = {}, frameMs = 1000 / 60) {
   for (let elapsed = 0; elapsed < milliseconds - 0.000001; elapsed += frameMs) state = stepVehicleMotion(state, input, Math.min(frameMs, milliseconds - elapsed), options);

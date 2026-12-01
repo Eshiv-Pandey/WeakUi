@@ -1,11 +1,11 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { DotStats, PulseStats, PosterStats } from "../../components/ui/blocks/stats-variants";
-import { PosterAnnouncement, ReminderAnnouncement, SceneAnnouncement } from "../../components/ui/blocks/announcement-variants";
-import { EditorialContact, ChannelContact, SignalContact, PosterContact } from "../../components/ui/blocks/contact-variants";
-import { CharacterTeam, CollageTeam, FlipTeam, PosterTeam } from "../../components/ui/blocks/team-variants";
-import { blocks } from "../../lib/blocks";
+import { DotStats, PulseStats, PosterStats } from "../../src/components/ui/blocks/stats-variants";
+import { PosterAnnouncement, ReminderAnnouncement, SceneAnnouncement } from "../../src/components/ui/blocks/announcement-variants";
+import { EditorialContact, ChannelContact, SignalContact, PosterContact } from "../../src/components/ui/blocks/contact-variants";
+import { CharacterTeam, CollageTeam, FlipTeam, PosterTeam } from "../../src/components/ui/blocks/team-variants";
+import { blocks } from "../../src/lib/blocks";
 
 beforeEach(() => vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))));
 afterEach(() => vi.unstubAllGlobals());

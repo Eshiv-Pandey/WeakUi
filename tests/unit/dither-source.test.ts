@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
-import { components, findComponent } from "../../lib/components";
-import { findComponentSource } from "../../lib/component-source-definition";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { componentZip } from "../../lib/source-bundle";
+import { components, findComponent } from "../../src/lib/components";
+import { findComponentSource } from "../../src/lib/component-source-definition";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { componentZip } from "../../src/lib/source-bundle";
 
 it("shows DitherFlow once in discovery while saved component links resolve to it", () => {
   expect(findComponent("dither-cta")).toBe(findComponent("dither-flow"));

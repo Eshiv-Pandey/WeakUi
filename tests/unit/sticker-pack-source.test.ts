@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import { strFromU8 } from "fflate";
-import { componentRegistryItem } from "../../lib/component-registry";
-import { collectComponentSource } from "../../lib/source-bundle";
-import { findComponent } from "../../lib/components";
-import { STICKERS } from "../../components/ui/sticker-artwork";
+import { componentRegistryItem } from "../../src/lib/component-registry";
+import { collectComponentSource } from "../../src/lib/source-bundle";
+import { findComponent } from "../../src/lib/components";
+import { STICKERS } from "../../src/components/ui/sticker-artwork";
 
 it("installs all seventy designs, named exports, styles and the working example in both transports", async () => {
   const component = findComponent("sticker-pack")!;
