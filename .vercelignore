@@ -9,18 +9,22 @@ coverage
 test-results
 playwright-report
 .playwright-cli
+.playwright-mcp
 output
+.claude
+.codex
 .codex-tmp
 .githooks
 references
 /docs/
 tests
-playwright*.config.ts
+playwright.config.ts
 vitest.config.ts
 .storybook
 packages/stickers/*
 !packages/stickers/package.json
 *.tsbuildinfo
+next-env.d.ts
 *.log
 
 # Local working rules and account configuration stay on the owner's machine.

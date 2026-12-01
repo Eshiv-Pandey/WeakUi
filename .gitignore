@@ -1,59 +1,40 @@
+# Dependencies and builds
 node_modules/
 .next/
 .vercel/
 coverage/
-out/storybook/
-out/playwright-report/
-out/test-results/
-out/download-validation/
 *.tsbuildinfo
+/next-env.d.ts
+
+# Generated test and review output
+/out/
+/output/
+/test-results/
+/playwright-report/
+/.playwright-cli/
+/.playwright-mcp/
+/docs/screenshots/
+
+# Local settings and instructions
 .env*
 !.env.example
 .DS_Store
-.playwright-cli/
-output/playwright/
-out/optimization-preview.*.log
+/.claude/settings.local.json
+/.codex/
+/.codex-tmp/
 AGENTS.md
 CONTRIBUTION_RULES.md
 USER_INSTRUCTIONS.md
+*.local.md
 
-# Owner-only launch, outreach and funding plans
+# Local planning and reference material
 /LAUNCH_CHECKLIST.md
 /LAUNCH_OUTREACH.md
 /FUNDING_PLAN.md
-
-# Local evidence, backups and personal handoff notes never ship with source.
-/output/
-*.local.md
-/.codex-tmp/
-/out/
 /references/
-/docs/screenshots/
 /.impeccable/
 /.githooks/
 /*_PLAN.md
 /STATUS.md
 /PRODUCT.md
 /DESIGN.md
-out/avatar/browser/test-results/
-out/storybook-avatar-tests/
-out/landing-tests/
-out/avatar/browser/*test-results/
-out/iteration/
-out/reference-images/
-out/batch-2/
-out/refinement/
-out/rework*/
-out/rework-*.cjs
-references/landing1.png
-references/landing3.png
-
-# Impeccable developer consent, cache, and live session state
-.impeccable/config.local.json
-.impeccable/hook.cache.json
-.impeccable/live/*
-!.impeccable/live/config.json
-.impeccable/review/reference-expansion/
-.impeccable/review/stickers/
-.impeccable/review/stickers-v2/
-.impeccable/review/stickers-v3/

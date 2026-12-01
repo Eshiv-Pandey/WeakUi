@@ -22,7 +22,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 At the cleanup handoff, the public scope was three standalone task cards and
 one experimental input within 113 catalogue entries: 112 regular components
-and one experiment. STATUS.md records the later catalogue inventory.
+and one experiment. docs/archive/status.md records the later catalogue inventory.
 Five recipes and three internal supporting examples retain their source and
 combined installation support. Their standalone URLs return 404.
 
@@ -31,7 +31,7 @@ behavior/install tests and 21 browser tests. The responsive and theme matrix,
 experimental discovery, retired routes, retained payloads and corrected input
 workflow passed. Matching trace and bundle checks passed. All 23 current
 captures were checked for validity. Evidence and the scoped review/documentation
-receipts are under .impeccable/review/adaptive-cleanup. ADAPTIVE_INPUT.md records
+receipts are under .impeccable/review/adaptive-cleanup. docs/components/adaptive-input.md records
 the current scope and separates historical validation below it.
 
 ## Earlier completion receipt (historical)

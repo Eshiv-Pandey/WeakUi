@@ -6,8 +6,8 @@ export default defineConfig({
   esbuild: { jsx: "automatic" },
   test: {
     environment: "jsdom",
-    setupFiles: ["./tests/setup.ts"],
-    include: ["tests/**/*.test.{ts,tsx}"],
+    setupFiles: ["./tests/support/setup.ts"],
+    include: ["tests/unit/**/*.test.{ts,tsx}"],
     restoreMocks: true,
   },
 });

@@ -18,4 +18,4 @@ FORM: The owner's painting Image #1, explicit orange replacement and request for
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-The full current surface contract and scoped review state are recorded in [the landing surface brief](surfaces/app-page-tsx.md). [LANDING_SCENE.md](../LANDING_SCENE.md) and [asset provenance](../public/landing/README.md) describe the mounted PNGs, deterministic preparation and lifecycle behavior.
+The full current surface contract and scoped review state are recorded in [the landing surface brief](surfaces/app-page-tsx.md). The mounted PNGs, preparation and lifecycle behavior are documented in the [forest landing notes](../docs/landing/landing-scene.md).
