@@ -10,6 +10,8 @@ import { REFERENCE_COMPONENT_SLUGS } from "../../lib/reference-components";
 import { ANIME_COMPONENT_SLUGS } from "../../lib/anime-components";
 import { AI_DEMO_SLUGS, NAVIGATION_DEMO_SLUGS, LAUNCH_FORM_DEMO_SLUGS, MOTORSPORT_DEMO_SLUGS, CHARACTER_DEMO_SLUGS } from "../../lib/demo-groups";
 import "../../styles/component-preview-fit.css";
+import "../../styles/spatial-interactions.css";
+import "../../styles/thinking-states.css";
 
 const PrimitiveDemo = lazy(() => import("./primitive-demo"));
 const AnimeDemos = lazy(() => import("./anime-demos"));
@@ -28,6 +30,7 @@ const StickerSocialDemo = lazy(() => import("./sticker-social-demo").then(module
 const StickerPackDemo = lazy(() => import("./sticker-pack-demo").then(module => ({ default: module.StickerPackDemo })));
 const MorphIconsDemo = lazy(() => import("./morph-icons-demo").then(module => ({ default: module.MorphIconsDemo })));
 const EmberlingPreview = lazy(() => import("./emberling-preview"));
+const SpatialDemos = lazy(() => import("./spatial-demos"));
 const HumanAvatarDemo = lazy(() => import("./human-avatar-demo"));
 const ReferenceTextDemo = lazy(() => import("./reference-text-demo"));
 const FloatingDockDemo = lazy(() => import("./floating-dock-demo"));
@@ -65,6 +68,7 @@ export function ComponentDemo(props: DemoProps) {
 }
 
 function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
+  if (slug === "glass-sphere-slider" || slug === "image-ribbon") return <SpatialDemos slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ANIME_COMPONENT_SLUGS.includes(slug)) return <AnimeDemos key={slug} slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ADAPTIVE_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing card preview...</div>}><AdaptiveDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "sticker-social-icons") return <StickerSocialDemo appearance={appearance} thumbnail={thumbnail} />;

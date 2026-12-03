@@ -198,3 +198,6 @@ export * from "./src/components/ui/ink-sweep-button";
 export * from "./src/components/ui/origami-switch";
 export * from "./src/components/ui/lantern-checkbox";
 export * from "./src/components/ui/paper-fan-disclosure";
+export * from "./src/components/ui/glass-sphere-slider";
+export * from "./src/components/ui/image-ribbon";
+export * from "./src/components/ui/thinking-states";

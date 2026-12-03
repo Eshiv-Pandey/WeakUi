@@ -18,4 +18,4 @@ The 8 by 8 SVG has useful static content before JavaScript runs. Native SVG anim
 
 `label` provides one polite status announcement. Set `announce={false}` for repeated decorative examples. `showLabel={false}` hides the visible label while retaining accessible text. Size is clamped to 24-256px; speed is clamped to 0.1-3. Use a readable hexadecimal foreground color in both themes.
 
-The demo includes a selectable gallery of all 36 patterns, color and speed controls, an animation toggle and a pause control. Source ZIPs and registry installs include the geometry, observation hook, stylesheet and existing license notices.
+The demo presents all 36 patterns as a single dark light-board, with larger lights and illuminated centers in both workspace themes. Select a tile to edit its color, or use the pattern selector. Turning off Animate gallery keeps only the selected pattern playing; Pause all patterns stops it too. The responsive gallery uses six, four or three columns. Source ZIPs and registry installs include the geometry, observation hook, stylesheet and existing license notices.

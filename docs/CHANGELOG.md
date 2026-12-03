@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Rebuild Thinking States as a brighter, larger light-board. Give Image Ribbon a dense continuous S-shaped stack and Glass Sphere Slider original reflective SVG materials.
+- Add GlassSphereSlider with native range and drag selection, ImageRibbon with hover lift and animated modal expansion, and 36 accessible ThinkingStates patterns.
+- Let spatial previews fill their canvas, widen the chat workspace, and load structural interaction styles with the preview shell to reduce layout shifts.
 - Refresh the component, block and sticker cards and navigation feedback. Restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
 - Restore Ink Sweep Button's press-and-release brush burst. Add PaperFanDisclosure with keyboard interaction, reduced motion and source downloads across five appearances.
 - Add a privacy notice, explicit analytics preferences and private security reporting instructions.

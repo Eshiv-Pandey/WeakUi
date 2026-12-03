@@ -4,6 +4,7 @@ import { useId, useRef, type CSSProperties } from "react";
 import { type AppearanceProps } from "./appearance";
 import { useCreativeTheme, type CreativeTheme } from "./creative-surface";
 import { useKineticValue } from "./kinetic-state";
+import { GlassSphereArt } from "./glass-sphere-art";
 import "../../styles/spatial-interactions.css";
 
 export type GlassSphereItem = { id: string; label: string; color: string; material?: "glass" | "pearl" | "metal" };
@@ -43,8 +44,8 @@ export function GlassSphereSlider({ items = DEFAULT_GLASS_SPHERES, value, defaul
           choose(available[Math.max(0, Math.min(available.length - 1, start.index + Math.round(distance / pitch)))]!.id);
         }}
         onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-        <div className="glass-sphere-track">{available.map((item, position) => <button key={item.id} type="button" className="glass-sphere-option" data-selected={position === index} data-material={item.material ?? "glass"} aria-label={`Select ${item.label}`} aria-pressed={position === index} onClick={() => { if (!moved.current) choose(item.id); moved.current = false; }} style={{ "--sphere-color": /^#[\da-f]{3}([\da-f]{3})?$/i.test(item.color) ? item.color : "#7ab3bb" } as CSSProperties}>
-          <span className="glass-sphere-object" aria-hidden="true"><span className="glass-sphere-core" /><span className="glass-sphere-shine" /></span>
+        <div className="glass-sphere-track">{available.map((item, position) => <button key={item.id} type="button" className="glass-sphere-option" data-selected={position === index} data-material={item.material ?? "glass"} aria-label={`Select ${item.label}`} aria-pressed={position === index} onClick={event => { if (event.detail === 0 || !moved.current) choose(item.id); moved.current = false; }} style={{ "--sphere-color": /^#[\da-f]{3}([\da-f]{3})?$/i.test(item.color) ? item.color : "#7ab3bb" } as CSSProperties}>
+          <span className="glass-sphere-object" aria-hidden="true"><GlassSphereArt color={/^#[\da-f]{3}([\da-f]{3})?$/i.test(item.color) ? item.color : "#7ab3bb"} material={item.material ?? "glass"} /></span>
         </button>)}</div>
       </div>
       <div className="glass-sphere-control"><input id={id} type="range" min={0} max={available.length - 1} step={1} value={index} disabled={available.length < 2} aria-valuetext={available[index]?.label} onChange={event => choose(available[Number(event.target.value)]!.id)} /><span aria-hidden="true">{String(index + 1).padStart(2, "0")} / {String(available.length).padStart(2, "0")}</span></div>

@@ -14,9 +14,11 @@
 
 The native range supports arrows, Home and End. Sphere buttons support Enter and Space. Horizontal dragging snaps between materials while vertical touch scrolling remains available. Duplicate ids are ignored; empty collections display a message. `size` is clamped to 72-220px and adapts to the container.
 
+Open `/components/glass-sphere-slider` to try it, or find Glass Sphere Slider under Navigation & controls. The original SVG artwork includes clear rims, curved glass bands and separate pearl and metal reflections. Each instance keeps its gradient and clipping identifiers independent.
+
 ## Image Ribbon
 
-`ImageRibbon` lays up to 36 photos along a perspective path. Hover or focus lifts a photo from the ribbon. Activation opens a native modal dialog, with a measured transition from the original image position.
+`ImageRibbon` lays up to 96 photos along one continuous S-shaped perspective path. Closely spaced planes overlap and turn edge-on at the crossings. The playground and downloadable example use 72 planes; smaller collections remain supported. Hover or focus lifts a photo from the ribbon. Activation opens a native modal dialog, with a measured transition from the original image position.
 
 ```tsx
 <ImageRibbon

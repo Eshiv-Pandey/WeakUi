@@ -41,6 +41,28 @@ describe("glass sphere selection", () => {
   it("keeps useful materials in server-rendered source", () => {
     expect(renderToString(<GlassSphereSlider defaultValue="lagoon" />)).toContain('aria-valuetext="Lagoon"');
   });
+  it("keeps optical paint references independent across material selectors", () => {
+    const markup = renderToString(<><GlassSphereSlider /><GlassSphereSlider /></>);
+    const ids = [...markup.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    const references = [...markup.matchAll(/url\(#([^)]+)\)/g)].map(match => match[1]);
+    expect(references.length).toBeGreaterThan(0);
+    expect(references.every(reference => ids.includes(reference))).toBe(true);
+  });
+  it("accepts keyboard activation immediately after a rail drag", () => {
+    vi.stubGlobal("PointerEvent", MouseEvent);
+    render(<GlassSphereSlider defaultValue="lagoon" />);
+    const rail = screen.getByLabelText("Material previews");
+    Object.defineProperty(rail, "clientWidth", { value: 600 });
+    rail.hasPointerCapture = vi.fn(() => false);
+    rail.setPointerCapture = vi.fn();
+    fireEvent.pointerDown(rail, { button: 0, buttons: 1, clientX: 400 });
+    fireEvent.pointerMove(rail, { buttons: 1, clientX: 100 });
+    fireEvent.pointerUp(rail);
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Moss");
+    fireEvent.click(screen.getByRole("button", { name: "Select Pearl" }), { detail: 0 });
+    expect(screen.getByRole("slider")).toHaveAttribute("aria-valuetext", "Pearl");
+  });
 });
 
 describe("image ribbon", () => {
@@ -51,6 +73,14 @@ describe("image ribbon", () => {
     view.rerender(<ImageRibbon items={[item, item]} />);
     expect(screen.getAllByRole("button", { name: "Open Forest" })).toHaveLength(1);
     expect(screen.getByRole("slider", { name: "Ribbon perspective" })).toBeVisible();
+  });
+  it("keeps all photos in dense ribbons reachable with the keyboard", () => {
+    const items = Array.from({ length: 72 }, (_, index) => ({ ...item, id: `photo-${index}`, title: `Photo ${index + 1}` }));
+    render(<ImageRibbon items={items} />);
+    expect(screen.getAllByRole("button", { name: /^Open Photo/ })).toHaveLength(72);
+    const last = screen.getByRole("button", { name: "Open Photo 72" });
+    last.focus();
+    expect(last).toHaveFocus();
   });
   it("opens a native modal, handles Escape, and returns focus to its source", () => {
     const proto = HTMLDialogElement.prototype;

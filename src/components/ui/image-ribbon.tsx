@@ -43,10 +43,11 @@ export function ImageRibbon({ items, label = "Photo ribbon", height = 480, theme
   useEffect(() => () => { animation.current?.cancel(); }, []);
   return <section className={["creative-surface image-ribbon", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} aria-label={label} style={{ "--ribbon-height": `${safeHeight}px`, "--ribbon-offset": `${offset * 2}deg` } as CSSProperties}>
     {!available.length ? <p className="spatial-empty">Add photos to build your ribbon.</p> : <>
-      <div className="image-ribbon-scene"><div className="image-ribbon-path">{available.slice(0, 36).map((item, position, photos) => {
-        const t = photos.length === 1 ? .5 : position / (photos.length - 1), angle = t * Math.PI * 3.6 - Math.PI / 2;
-        const x = Math.sin(angle) * 36, y = (t - .5) * 67, z = Math.cos(angle);
-        return <button key={item.id} type="button" className="image-ribbon-photo" aria-label={`Open ${item.title || item.alt}`} aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; origin.current = event.currentTarget.getBoundingClientRect(); closing.current = false; setFailed(false); setSelected(item); onSelect?.(item); }} style={{ "--ribbon-x": `${x}cqw`, "--ribbon-y": `${y}cqh`, "--ribbon-z": `${z * 85}px`, "--ribbon-turn": `${Math.cos(angle) * -58}deg`, "--ribbon-depth": Math.round((z + 1) * 50) } as CSSProperties}>
+      <div className="image-ribbon-scene"><div className="image-ribbon-path">{available.slice(0, 96).map((item, position, photos) => {
+        const t = photos.length === 1 ? .5 : position / (photos.length - 1), angle = t * Math.PI * 3 - Math.PI;
+        // Closely spaced planes follow one continuous S, turning edge-on at each crossing.
+        const x = Math.sin(angle) * 32, y = (t - .5) * 67, z = Math.cos(angle);
+        return <button key={item.id} type="button" className="image-ribbon-photo" aria-label={`Open ${item.title || item.alt}`} aria-haspopup="dialog" onClick={event => { opener.current = event.currentTarget; origin.current = event.currentTarget.getBoundingClientRect(); closing.current = false; setFailed(false); setSelected(item); onSelect?.(item); }} style={{ "--ribbon-x": `${x}cqw`, "--ribbon-y": `${y}cqh`, "--ribbon-z": `${z * 90}px`, "--ribbon-turn": `${z * -78}deg`, "--ribbon-depth": Math.round((z + 1) * 50) } as CSSProperties}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={item.src} alt={item.alt} loading="lazy" draggable={false} /><span>{item.title || item.alt}</span>
         </button>;
