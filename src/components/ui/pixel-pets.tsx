@@ -51,7 +51,7 @@ function PetButton({ kind, expression, onPet, onExpressionChange }: { kind: Pixe
         {artwork[kind]}
         {current === "angry" && <g className="pixel-pet-emote pixel-pet-anger" transform="translate(50 6)" fill="none" stroke="#ed7e88" strokeWidth="1.6" strokeLinecap="round" shapeRendering="geometricPrecision"><path d="M1 0v2h2M8 0v2H6M1 8V6h2m5 2V6H6" /></g>}
         {current === "thinking" && <g className="pixel-pet-emote pixel-pet-thought" fill="#e7edfc" stroke="#607296" strokeWidth=".8" shapeRendering="geometricPrecision"><circle cx="46" cy="17" r="1.1" /><circle cx="49" cy="13" r="1.8" /><rect x="47" y="2" width="15" height="9" rx="4" /><g fill="#607296" stroke="none"><circle className="pet-dot" cx="51" cy="6.5" r=".9" /><circle className="pet-dot" cx="54.5" cy="6.5" r=".9" /><circle className="pet-dot" cx="58" cy="6.5" r=".9" /></g></g>}
-        {current === "sleeping" && <path className="pixel-pet-emote pixel-pet-sleep" fill="none" stroke="#9aaed6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision" d="M48 15h4l-4 4h4m3-13h6l-6 6h6" />}
+        {current === "sleeping" && <g className="pixel-pet-emote pixel-pet-sleep" fill="none" stroke="#9aaed6" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" shapeRendering="geometricPrecision"><path className="pet-sleep-letter" d="M46 22h3l-3 3h3" /><path className="pet-sleep-letter" d="M52 13h4l-4 4h4" /><path className="pet-sleep-letter" d="M57 4h5l-5 5h5" /></g>}
       </svg>
       <span className="pixel-pet-name" aria-hidden="true">{name}</span>
       <span id={descriptionId} className="sr-only">{current === "idle" ? "Relaxed" : current}. Tap to change mood.</span>
