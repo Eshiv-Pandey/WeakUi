@@ -16,7 +16,8 @@
 .thinking-states-tile:hover { background: #1a2230; border-color: #7b8ca5; }
 .thinking-states-tile:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .thinking-states-selection { margin: 18px 24px 0; color: #aab5c7; font: 12px/1.5 var(--font-body, sans-serif); }
-.thinking-states-thumbnail { display: grid; place-items: center; padding: 22px; border-radius: 14px; background: #080b10; }
+.thinking-states-thumbnail { display: flex; align-items: center; justify-content: center; gap: 24px; padding: 22px; border-radius: 14px; background: #080b10; }
+.thinking-states-thumbnail .ui-thinking-states { flex: 0 1 100px; min-width: 0; }
 @container (max-width: 640px) {
   .thinking-states-showcase { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-inline: 18px; }
   .thinking-states-gallery-heading { padding-inline: 20px; }

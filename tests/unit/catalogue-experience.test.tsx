@@ -24,7 +24,8 @@ it.each(APPEARANCE_VALUES)("keeps the complete catalogue findable in %s and lead
   expect(tiles.slice(0, 4).map(tile => tile.dataset.component)).toEqual(["open-wheel-car", "superbike", "mini-driver", "race-progress"]);
   expect(container.querySelectorAll('.component-thumbnail[data-eager="true"]')).toHaveLength(3);
   expect(tiles.slice(0, 3).every(tile => tile.querySelector('.component-thumbnail[data-eager="true"]'))).toBe(true);
-  expect(tiles.every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);
+  expect(tiles.filter(tile => tile.dataset.component !== "thinking-states").every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);
+  expect(container.querySelector('.tile-thinking-states .component-thumbnail')).toHaveAttribute("data-intent-only", "false");
   const styles = container.querySelector("#ui-styles")!;
   expect(tiles[2].compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(tiles.at(-1)!.compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

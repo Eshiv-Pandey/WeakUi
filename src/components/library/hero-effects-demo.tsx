@@ -21,7 +21,7 @@ export default function HeroEffectsDemo({ slug, appearance, thumbnail }: { slug:
   const [title, setTitle] = useState("Leave a little wonder.");
   const [paused, setPaused] = useState(false), [speed, setSpeed] = useState(.45), [size, setSize] = useState(148);
   const [background, setBackground] = useState("#030712"), [ink, setInk] = useState("#244be8"), [highlight, setHighlight] = useState("#93c5fd");
-  const preview = dither ? <DitherFlow appearance={appearance} speed={speed} paused={paused || Boolean(thumbnail)} background={background} ink={ink} highlight={highlight} style={thumbnail ? { minHeight: 230 } : undefined} /> : <TrailHero title={title} appearance={appearance} imageSize={size} paused={paused || Boolean(thumbnail)} style={thumbnail ? { minHeight: 230, padding: "24px 12px 48px" } : undefined} />;
+  const preview = dither ? <DitherFlow appearance={appearance} speed={speed} paused={paused || Boolean(thumbnail)} background={background} ink={ink} highlight={highlight} style={thumbnail ? { minHeight: 0, height: "100%" } : undefined} /> : <TrailHero title={title} appearance={appearance} imageSize={size} paused={paused || Boolean(thumbnail)} style={thumbnail ? { minHeight: 230, padding: "24px 12px 48px" } : undefined} />;
   if (thumbnail) return preview;
   return <CreativeWorkbench preview={preview}>
     {!dither && <label className="creative-wide">Heading<input value={title} maxLength={120} onChange={event => setTitle(event.target.value)} /></label>}

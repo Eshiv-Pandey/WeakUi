@@ -7,7 +7,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ComponentDemo } from "./component-demo";
 import { useLibrary } from "./library-shell";
-import { PreviewCard, AUTONOMOUS_PREVIEWS, STATIC_PREVIEWS } from "./preview-card";
+import { PreviewCard, AUTONOMOUS_PREVIEWS, FULL_CANVAS_PREVIEWS, STATIC_PREVIEWS } from "./preview-card";
 import { AppearanceShowcase } from "./appearance-showcase";
 import { IntentLink } from "./intent-link";
 import { GalleryCardArrow } from "./gallery-card-arrow";
@@ -26,8 +26,8 @@ const browseOptions = [
 ] as const;
 
 const CatalogueTile = memo(function CatalogueTile({ component, appearance, destination, eager = false }: { component: ComponentDefinition; appearance: ReturnType<typeof useLibrary>["appearance"]; destination: string; eager?: boolean }) {
-  return <article className={`gallery-card component-tile tile-${component.slug}`} data-component={component.slug} data-primitive={isPrimitiveComponent(component)}>
-    <PreviewCard label={`${component.displayName ?? component.name} preview`} demo={component.demo} staticPreview={STATIC_PREVIEWS.has(component.slug)} autonomous={AUTONOMOUS_PREVIEWS.has(component.slug)} pixel={appearance === "pixel"} interactive={false} intentOnly eager={eager}><ComponentDemo slug={component.slug} appearance={appearance} thumbnail /></PreviewCard>
+  return <article className={`gallery-card component-tile tile-${component.slug}`} data-component={component.slug} data-primitive={isPrimitiveComponent(component)} data-preview-fit={FULL_CANVAS_PREVIEWS.has(component.slug) ? "fill" : undefined}>
+    <PreviewCard label={`${component.displayName ?? component.name} preview`} demo={component.demo} staticPreview={STATIC_PREVIEWS.has(component.slug)} autonomous={AUTONOMOUS_PREVIEWS.has(component.slug)} pixel={appearance === "pixel"} interactive={false} intentOnly={component.slug !== "thinking-states"} eager={eager}><ComponentDemo slug={component.slug} appearance={appearance} thumbnail /></PreviewCard>
     <div className="gallery-card-caption component-tile-copy">
       <h2><IntentLink href={destination}>{component.displayName ?? component.name}<GalleryCardArrow /></IntentLink></h2>
       <span className="sr-only tile-category">{component.category}</span>

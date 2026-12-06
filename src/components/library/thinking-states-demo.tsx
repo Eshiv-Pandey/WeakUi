@@ -11,7 +11,7 @@ const title = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export default function ThinkingStatesDemo({ appearance = "polished", thumbnail = false }: { appearance?: Appearance; thumbnail?: boolean }) {
   const [pattern, setPattern] = useState<typeof THINKING_PATTERNS[number]>("orbit"), [color, setColor] = useState(colors[0]), [speed, setSpeed] = useState(1), [paused, setPaused] = useState(false), [all, setAll] = useState(true);
-  const preview = thumbnail ? <div className="thinking-states-thumbnail"><ThinkingStates pattern="orbit" appearance={appearance} size={100} color={colors[1]} active={false} announce={false} showLabel={false} /></div> : <div className="thinking-states-demo-stage">
+  const preview = thumbnail ? <div className="thinking-states-thumbnail"><ThinkingStates pattern="orbit" appearance={appearance} size={100} color={colors[1]} announce={false} showLabel={false} /><ThinkingStates pattern="radar" appearance={appearance} size={100} color={colors[3]} announce={false} showLabel={false} /></div> : <div className="thinking-states-demo-stage">
     <header className="thinking-states-gallery-heading"><h2>Thinking</h2><span>36 light patterns</span></header>
     <div className="thinking-states-showcase" role="group" aria-label="36 thinking patterns">{THINKING_PATTERNS.map((item, index) => {
       const selected = pattern === item;
