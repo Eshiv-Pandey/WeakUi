@@ -73,6 +73,9 @@
 .pixel-pet[data-expression="angry"] .pixel-pet-frame--angry,
 .pixel-pet[data-expression="sleeping"] .pixel-pet-frame--sleeping { visibility: visible; }
 .pet-dot, .pet-sleep-letter, .pixel-pet-anger > path { transform-box: fill-box; transform-origin: center; }
+.pet-claw { transform-box: fill-box; transform-origin: 50% 100%; }
+.pet-wing, .pet-gills { transform-box: view-box; transform-origin: 32px 36px; }
+.pet-tail { transform-box: view-box; transform-origin: 40px 51px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .pixel-pets[data-animated="true"][data-visible="true"] {
@@ -88,9 +91,22 @@
     & .pixel-pet[data-expression="sleeping"] .pet-sleep-letter { animation: pet-sleep-letter 2.4s ease-in-out infinite; }
     & .pixel-pet[data-expression="sleeping"] .pet-sleep-letter:nth-child(2) { animation-delay: -.8s; }
     & .pixel-pet[data-expression="sleeping"] .pet-sleep-letter:nth-child(3) { animation-delay: -1.6s; }
+    & .pixel-pet[data-expression="idle"] :is(.pixel-pet-frame--idle, .pixel-pet-frame--idle-alt) .pet-claw,
+    & .pixel-pet[data-expression="happy"] .pixel-pet-frame--react .pet-claw { animation: pet-claw 2.8s ease-in-out var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="idle"] :is(.pixel-pet-frame--idle, .pixel-pet-frame--idle-alt) .pet-wing,
+    & .pixel-pet[data-expression="happy"] .pixel-pet-frame--react .pet-wing { animation: pet-flutter 2.3s ease-in-out var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="happy"] .pixel-pet-frame--react .pet-wing { animation-duration: 1.15s; }
+    & .pixel-pet[data-expression="idle"] :is(.pixel-pet-frame--idle, .pixel-pet-frame--idle-alt) .pet-gills,
+    & .pixel-pet[data-expression="happy"] .pixel-pet-frame--react .pet-gills { animation: pet-frill 3.2s ease-in-out var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="idle"] :is(.pixel-pet-frame--idle, .pixel-pet-frame--idle-alt) .pet-tail,
+    & .pixel-pet[data-expression="happy"] .pixel-pet-frame--react .pet-tail { animation: pet-tail 3.2s ease-in-out var(--pet-offset) infinite; }
   }
-  :is([data-motion-control="paused"], [data-motion-control="reduced"]) .pixel-pets :is(.pixel-pet-frame, .pixel-pet-art, .pixel-pet-emote, .pet-dot, .pet-sleep-letter, .pixel-pet-anger > path) { animation-play-state: paused !important; }
+  :is([data-motion-control="paused"], [data-motion-control="reduced"]) .pixel-pets :is(.pixel-pet-frame, .pixel-pet-art, .pixel-pet-emote, .pet-dot, .pet-sleep-letter, .pixel-pet-anger > path, .pet-claw, .pet-wing, .pet-gills, .pet-tail) { animation-play-state: paused !important; }
 }
+@keyframes pet-claw { 0%, 65%, 100% { transform: none; } 25%, 40% { transform: rotate(-7deg); } }
+@keyframes pet-flutter { 0%, 100% { transform: none; } 45% { transform: scaleX(.94) rotate(2deg); } }
+@keyframes pet-frill { 0%, 100% { transform: none; } 50% { transform: rotate(3deg); } }
+@keyframes pet-tail { 0%, 100% { transform: none; } 50% { transform: rotate(-4deg); } }
 @keyframes pet-thinking-dot {
   0%, 60%, 100% { opacity: .35; transform: none; }
   25%, 35% { opacity: 1; transform: translateY(-1.5px) scale(1.12); }

@@ -15,6 +15,8 @@ import { PixelPets } from "@/components/ui/pixel-pets";
 
 The public size default is 48px, clamped to 24-256px. The playground starts at 160px. Each pet uses a 64-unit vector drawing with a stepped silhouette, simple coat shading and smooth facial contours. Larger eyes, separate brows, cheeks and mouth shapes make the moods readable without relying on the floating symbols.
 
+Pip has a shaded spiral shell, a pale face and attached pincers that lift clear of his eyes. Luma has layered moth wings with paired golden markings, a fluffy collar and curved antennae; her wings tuck in for sleep. Ripple has soft coral gill fronds, tucked forelegs and a curved tail with a pale inner fin. Their idle and happy poses add small pincer gestures, a restrained wing flutter and gentle frill and tail movement.
+
 Expressions are `idle`, `happy`, `thinking`, `angry` and `sleeping`; the demo labels idle as Relaxed. Happy uses smiling eyes and an open mouth; thinking adds a sideways gaze and raised brow; angry has lowered brows and a frown; sleeping closes the eyes and relaxes the mouth. Small thought, anger and sleep cues remain inside the drawing. Miso raises a paw, Wick brightens, Bud blooms, Pip raises a claw, Luma opens her wings and Ripple fans his gills.
 
 Click, tap, Enter or Space cycles that pet through happy, thinking, angry, sleeping and idle. The temporary reaction lasts 860ms, then returns to the supplied `expression`. Activation calls `onPet(kind)` and `onExpressionChange(kind, expression)`; setting the expression prop directly does not call either callback. The expression prop supplies the resting mood rather than controlling the temporary reaction.
