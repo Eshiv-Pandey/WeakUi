@@ -1,0 +1,101 @@
+.pixel-pets {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: center;
+  max-inline-size: 100%;
+  gap: 2.5em clamp(8px, calc(var(--pet-size) * .18), 32px);
+  vertical-align: middle;
+  color: inherit;
+}
+.pixel-pets .pixel-pet {
+  --pet-period: 4.7s;
+  --pet-offset: -.6s;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: max(44px, var(--pet-size));
+  height: max(44px, var(--pet-size));
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.pixel-pet[data-pet="wick"], .pixel-pet[data-pet="luma"] { --pet-period: 2.3s; --pet-offset: -1.4s; }
+.pixel-pet[data-pet="bud"], .pixel-pet[data-pet="ripple"] { --pet-period: 3.2s; --pet-offset: -1.9s; }
+.pixel-pet-art { display: block; width: var(--pet-size); height: var(--pet-size); overflow: visible; pointer-events: none; transform-origin: 50% 88%; }
+.pixel-pet::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: calc((100% - var(--pet-size)) / 2 + var(--pet-size) * .05);
+  width: calc(var(--pet-size) * .55);
+  height: max(2px, calc(var(--pet-size) * .055));
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .14;
+}
+.pixel-pet-name {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: inherit;
+  font: 600 12px/1.25 var(--font-body, system-ui), sans-serif;
+  opacity: 0;
+  pointer-events: none;
+}
+.pixel-pet:is(:focus-visible, [data-reacting]) .pixel-pet-name { opacity: 1; }
+@media (hover: hover) { .pixel-pet:hover .pixel-pet-name { opacity: 1; } }
+.pixel-pets .pixel-pet:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.pixel-pets[data-appearance="pixel"] .pixel-pet::before { border-radius: 0; clip-path: polygon(0 40%, 12% 40%, 12% 0, 88% 0, 88% 40%, 100% 40%, 100% 80%, 88% 80%, 88% 100%, 12% 100%, 12% 80%, 0 80%); }
+.pixel-pets[data-appearance="neobrutalism"] .pixel-pet::before { height: 3px; border-radius: 0; transform: skewX(-28deg); opacity: .55; }
+.pixel-pets[data-appearance="retro-os"] .pixel-pet::before { border: 1px solid; border-color: #ddd #56545a #56545a #ddd; border-radius: 1px; background: #929097; opacity: .9; }
+.pixel-pets[data-appearance="terminal"] .pixel-pet::before { height: 1px; border-bottom: 1px dashed; border-radius: 0; background: transparent; opacity: .65; }
+.pixel-pets:is([data-appearance="pixel"], [data-appearance="retro-os"], [data-appearance="terminal"]) .pixel-pet { border-radius: 0; }
+.pixel-pets:is([data-appearance="pixel"], [data-appearance="terminal"]) .pixel-pet-name { font-family: var(--font-mono, monospace); }
+
+/* A settled drawing is available before hydration and whenever motion is paused. */
+.pixel-pet-frame { display: inline; visibility: hidden; }
+.pixel-pet[data-expression="idle"] .pixel-pet-frame--idle,
+.pixel-pet[data-expression="happy"] .pixel-pet-frame--react,
+.pixel-pet[data-expression="thinking"] .pixel-pet-frame--thinking,
+.pixel-pet[data-expression="angry"] .pixel-pet-frame--angry,
+.pixel-pet[data-expression="sleeping"] .pixel-pet-frame--sleeping { visibility: visible; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-pets[data-animated="true"][data-visible="true"] {
+    & .pixel-pet:is([data-pet="wick"], [data-pet="luma"])[data-expression="idle"] .pixel-pet-art { animation: pet-drift var(--pet-period) ease-in-out var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="idle"] .pixel-pet-frame--idle { animation: pet-rest var(--pet-period) steps(1, end) var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="idle"] .pixel-pet-frame--idle-alt { animation: pet-peek var(--pet-period) steps(1, end) var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="happy"] .pixel-pet-art { animation: pet-happy 1.6s ease-in-out var(--pet-offset) infinite; }
+    & .pixel-pet[data-expression="angry"] .pixel-pet-anger { animation: pet-emote 1.8s ease-in-out infinite; }
+    & .pixel-pet[data-expression="thinking"] .pet-dot { animation: pet-emote 1.2s steps(2, end) infinite; }
+    & .pet-dot:nth-child(2) { animation-delay: .2s; }
+    & .pet-dot:nth-child(3) { animation-delay: .4s; }
+    & .pixel-pet[data-expression="sleeping"] .pixel-pet-sleep { animation: pet-emote 2.2s ease-in-out infinite; }
+  }
+  :is([data-motion-control="paused"], [data-motion-control="reduced"]) .pixel-pets :is(.pixel-pet-frame, .pixel-pet-art, .pixel-pet-emote, .pet-dot) { animation-play-state: paused !important; }
+}
+@keyframes pet-emote { 50% { opacity: .55; } }
+@keyframes pet-drift {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(calc(var(--pet-size) / -64)); }
+}
+@keyframes pet-rest { 0%, 93%, 100% { visibility: visible; } 94%, 97% { visibility: hidden; } }
+@keyframes pet-peek { 0%, 93%, 100% { visibility: hidden; } 94%, 97% { visibility: visible; } }
+@keyframes pet-happy { 0%, 65%, 100% { transform: none; } 28% { transform: translateY(calc(var(--pet-size) / -48)); } 48% { transform: scaleY(.98); } }
+@media (forced-colors: active) {
+  .pixel-pet-art { forced-color-adjust: none; }
+  .pixel-pets .pixel-pet:focus-visible { outline-color: Highlight; }
+}

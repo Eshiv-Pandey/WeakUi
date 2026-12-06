@@ -1,0 +1,30 @@
+.pixel-pets-demo {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 36px;
+  width: min(100%, 760px);
+  color: var(--preview-ink, var(--ink));
+  text-align: center;
+}
+.workspace-view .demo-pixel-pets .creative-workbench > .creative-demo-preview { justify-content: safe center; }
+.pixel-pets-demo > .pixel-pets { box-sizing: border-box; max-width: calc(var(--pet-size) * 3 + 56px); padding: 12px 8px 24px; gap: 40px 20px; }
+.pixel-pets-moods { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+.pixel-pets-moods button { min-height: 40px; padding: 9px 14px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: inherit; font: 500 13px/1.4 var(--font-body, system-ui), sans-serif; cursor: pointer; }
+.pixel-pets-moods button[aria-pressed="true"] { border-color: var(--preview-ink, var(--ink)); background: color-mix(in srgb, currentColor 8%, transparent); }
+.pixel-pets-moods button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.pixel-pets-moods button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .pixel-pets-demo { gap: 24px; }
+  .pixel-pets-demo > .pixel-pets { --pet-size: min(var(--demo-pet-size, 160px), 128px, 35vw) !important; gap: 36px 16px; }
+  .pixel-pets-moods { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: min(100%, 320px); gap: 2px; }
+  .pixel-pets-moods button { grid-column: span 2; min-height: 44px; padding-inline: 9px; font-size: 12px; }
+  .pixel-pets-moods button:nth-child(4) { grid-column: 2 / span 2; }
+  .pixel-pets-moods button:nth-child(5) { grid-column: 4 / span 2; }
+}
+.pixel-pets-demo .pixel-pet-name { opacity: 1; }
+.pixel-pets-demo p { margin: 0; color: var(--preview-muted, var(--muted)); font-size: 13px; line-height: 1.5; }
+.pixel-pets-thumbnail { width: 100%; }
+.pixel-pets-thumbnail > .pixel-pets { width: 100%; flex-wrap: nowrap; gap: 8px; }
+.pixel-pets-thumbnail .pixel-pet { flex-shrink: 1; min-width: 44px; }
+.pixel-pets-thumbnail .pixel-pet-art { width: 100%; height: auto; }

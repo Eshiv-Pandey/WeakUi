@@ -30,6 +30,7 @@ const StickerSocialDemo = lazy(() => import("./sticker-social-demo").then(module
 const StickerPackDemo = lazy(() => import("./sticker-pack-demo").then(module => ({ default: module.StickerPackDemo })));
 const MorphIconsDemo = lazy(() => import("./morph-icons-demo").then(module => ({ default: module.MorphIconsDemo })));
 const EmberlingPreview = lazy(() => import("./emberling-preview"));
+const PixelPetsDemo = lazy(() => import("./pixel-pets-demo"));
 const SpatialDemos = lazy(() => import("./spatial-demos"));
 const HumanAvatarDemo = lazy(() => import("./human-avatar-demo"));
 const ReferenceTextDemo = lazy(() => import("./reference-text-demo"));
@@ -108,6 +109,7 @@ function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
     case "flowing-grass": return <Suspense fallback={<ShaderFallback kind="grass" />}><FlowingGrassDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
     case "drifting-clouds": return <Suspense fallback={<ShaderFallback kind="clouds" />}><DriftingCloudsDemo appearance={appearance} thumbnail={thumbnail} /></Suspense>;
     case "emberling": return <EmberlingPreview appearance={appearance} thumbnail={thumbnail} />;
+    case "pixel-pets": return <PixelPetsDemo appearance={appearance} thumbnail={thumbnail} />;
     case "mascot-avatar": return <MascotDemo appearance={appearance} thumbnail={thumbnail} />;
     case "gamer-boy": return <GamerBoy appearance={appearance} />;
     default: return <PrimitiveDemo slug={slug} appearance={appearance} thumbnail={thumbnail} />;

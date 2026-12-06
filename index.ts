@@ -38,6 +38,7 @@ export * from "./src/components/ui/gamer-boy";
 export * from "./src/lib/avatar/index";
 export { avatarToPng } from "./src/lib/avatar/png";
 export * from "./src/components/ui/mascot-avatar";
+export * from "./src/components/ui/pixel-pets";
 export { generateMascotConfig, normalizeMascotConfig, mascotToSvgString, mascotLabel, MASCOT_OPTIONS, MASCOT_PALETTES } from "./src/components/ui/mascot-art";
 export * from "./src/components/ui/avatar-characters";
 export { usePointerGaze } from "./src/components/ui/use-pointer-gaze";

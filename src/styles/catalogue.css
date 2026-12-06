@@ -71,6 +71,7 @@
 .component-tile[data-preview-fit="fill"] :is(.creative-thumbnail, .reference-thumbnail, .atmosphere-demo-thumbnail, .thinking-states-thumbnail, .dither-flow) { width: 100%; max-width: none; height: 100%; min-height: 0; }
 .component-tile[data-preview-fit="fill"] :is(.shader-canvas, .anime-fire, .grain-gradient) { height: 100% !important; min-height: 0; }
 .component-tile[data-preview-fit="fill"] :is(.shader-canvas, .atmosphere-surface, .anime-fire, .grain-gradient, .thinking-states-thumbnail) { border: 0; border-radius: 0; }
+.component-tile.tile-pixel-pets .thumbnail-inner { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .catalogue-filters button, .appearance-showcase-demo summary svg { transition: background-color 150ms ease, color 150ms ease, transform 200ms ease-out; }
 }

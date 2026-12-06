@@ -42,6 +42,21 @@ it("includes the cloud lookup and complete reference license in ZIP and registry
   const registry = await componentRegistryItem(component, "polished");
   expect(registry.files.some(({ path, content }) => path.endsWith("THIRD_PARTY_NOTICES.md") && content.includes("Shader Sky"))).toBe(true);
 });
+it("ships expressive pets and their artwork in both installation formats for every appearance", async () => {
+  const pet = findComponent("pixel-pets")!;
+  for (const appearance of APPEARANCE_VALUES) {
+    const bundle = await collectComponentSource(pet, appearance);
+    for (const file of ["pixel-pets", "pixel-pet-art", "pocket-pet-art", "pixel-sprite"]) {
+      expect(bundle.files[`components/ui/${file}.tsx`], file).toBeDefined();
+    }
+    expect(strFromU8(bundle.files["components/ui/pixel-pets.tsx"])).toContain("onExpressionChange");
+    expect(strFromU8(bundle.files["styles/pixel-pets.css"])).toContain("pixel-pet-frame--angry");
+    const registry = await componentRegistryItem(pet, appearance);
+    expect(registry.files.some(file => file.path.endsWith("pixel-sprite.tsx"))).toBe(true);
+    expect(registry.files.find(file => file.path.endsWith("pixel-pets.tsx"))?.content).toContain('"thinking"');
+    expect(strFromU8(bundle.files["Example.tsx"])).toContain(`appearance="${appearance}"`);
+  }
+});
 for (const component of CREATIVE_COMPONENTS) it("ships portable dependencies and a real example for " + component.name, async () => {
   const bundle = await collectComponentSource(component, component.collection ?? "polished");
   expect(strFromU8(bundle.files[component.file])).toMatch(/^"use client";/);
