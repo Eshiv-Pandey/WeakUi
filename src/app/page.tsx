@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LandingCursors } from "../components/landing/landing-cursors";
 import { EffectHeader, EffectFooter } from "../components/landing/effect-chrome";
 import { DitherCta } from "../components/ui/dither-cta";
 import { MaskedHeading } from "../components/ui/masked-heading";
@@ -16,6 +17,7 @@ const photos = ["/photos/keepsakes/coast.jpg", "/photos/keepsakes/desert.jpg", "
 
 export default function Home() {
   return <div className="effect-landing">
+    <LandingCursors />
     <a className="effect-skip" href="#main">Skip to content</a>
     <EffectHeader />
     <main id="main">

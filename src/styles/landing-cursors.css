@@ -1,0 +1,7 @@
+.landing-cursors { position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 90; display: flex; align-items: center; gap: 2px; padding: 4px; background: #181c18; color: #eceee6; border: 1px solid #40483c; border-radius: 14px; box-shadow: 0 6px 22px #0003; }
+.landing-cursors > span { padding: 0 10px; font-size: 12px; }
+.landing-cursors button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: #d1d9c9; cursor: pointer; }
+.landing-cursors button:hover { background: #30392c; }
+.landing-cursors button[aria-pressed="true"] { background: #b7ed7c; color: #16200f; }
+.landing-cursors button:focus-visible { outline: 2px solid #f5d077; outline-offset: 2px; }
+@media (max-width: 600px) { .landing-cursors { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); } }

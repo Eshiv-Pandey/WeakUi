@@ -14,6 +14,7 @@ import "../../styles/spatial-interactions.css";
 import "../../styles/thinking-states.css";
 
 const PrimitiveDemo = lazy(() => import("./primitive-demo"));
+const CursorDemo = lazy(() => import("./cursor-demo"));
 const AnimeDemos = lazy(() => import("./anime-demos"));
 const AvatarDemo = lazy(() => import("./avatar-demo"));
 const MotorsportPreview = lazy(() => import("./motorsport-preview"));
@@ -65,6 +66,7 @@ type DemoProps = { slug: string; appearance?: Appearance; thumbnail?: boolean };
 
 /** Only the selected demo family is loaded; the live preview remains server-rendered. */
 export function ComponentDemo(props: DemoProps) {
+  if (props.slug === "pixel-heart-cursor" || props.slug === "thermal-cursor") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing pixels...</div>}><CursorDemo {...props} /></Suspense>;
   return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending role="status">Loading preview...</div>}><Demo {...props} /></Suspense>;
 }
 

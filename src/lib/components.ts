@@ -1,4 +1,5 @@
 import { PORTFOLIO_COMPONENTS } from "./portfolio-components";
+import { CURSOR_COMPONENTS } from "./cursor-components";
 import { PAPER_CUT_COMPONENT } from "./paper-cut-component";
 import { MAP_ORB_COMPONENTS } from "./map-orb-components";
 import { ATMOSPHERE_COMPONENTS } from "./atmosphere-components";
@@ -1251,6 +1252,7 @@ const componentDefinitions: ComponentDefinition[] = [
   }
 ];
 componentDefinitions.push(PAPER_CUT_COMPONENT);
+componentDefinitions.push(...CURSOR_COMPONENTS);
 componentDefinitions.push(...MAP_ORB_COMPONENTS);
 componentDefinitions.push(...ATMOSPHERE_COMPONENTS);
 componentDefinitions.push(...KINETIC_COMPONENTS);

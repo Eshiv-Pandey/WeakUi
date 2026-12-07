@@ -1,4 +1,8 @@
 export * from "./src/components/ui/appearance";
+export * from "./src/components/ui/pixel-heart-cursor";
+export * from "./src/components/ui/thermal-cursor";
+export { CURSOR_PALETTES } from "./src/components/ui/cursor-surface";
+export type { CursorBurst, CursorPalette, PixelCursorProps } from "./src/components/ui/cursor-surface";
 export * from "./src/components/ui/button";
 export * from "./src/components/ui/input";
 export * from "./src/components/ui/textarea";
