@@ -4,10 +4,40 @@ import { useState, type CSSProperties } from "react";
 import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
+import { FireCursor } from "../ui/fire-cursor";
+import { FIRE_CURSOR_HEIGHT, FIRE_CURSOR_PALETTE, FIRE_CURSOR_WIDTH, fireCursorPixels } from "../ui/fire-cursor-field";
 import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_PULSE_MS, cursorGridSize, cursorHeartColor, thermalRestPixels, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import "../../styles/cursor-demo.css";
+
+const palettes = { ...CURSOR_PALETTES, fire: FIRE_CURSOR_PALETTE };
+const paletteOptions = [
+  { value: "arcade", label: "Arcade" },
+  { value: "ember", label: "Ember" },
+  { value: "glacier", label: "Glacier" },
+] as const;
+
+function FireCursorSwatch({ size, palette, animate }: { size: number; palette: CursorPalette; animate: boolean }) {
+  return <svg
+    viewBox={`0 0 ${FIRE_CURSOR_WIDTH} ${FIRE_CURSOR_HEIGHT}`}
+    width={size}
+    height={size * FIRE_CURSOR_HEIGHT / FIRE_CURSOR_WIDTH}
+    aria-hidden="true"
+    className="cursor-swatch"
+  >
+    {fireCursorPixels(palette).map(pixel => <rect
+      key={pixel.y * FIRE_CURSOR_WIDTH + pixel.x}
+      x={pixel.x}
+      y={pixel.y}
+      width={1}
+      height={1}
+      fill={pixel.color}
+      className={animate && pixel.flicker ? "cursor-fire-ember" : undefined}
+      style={animate && pixel.flicker ? { "--cursor-ember-delay": `${-90 * (pixel.x + pixel.y)}ms` } as CSSProperties : undefined}
+    />)}
+  </svg>;
+}
 
 function CursorSwatch({ heart, palette, size, cellSize, animate }: { heart: boolean; palette: CursorPalette; size: number; cellSize: number; animate: boolean }) {
   if (heart) {
@@ -52,17 +82,21 @@ function CursorSwatch({ heart, palette, size, cellSize, animate }: { heart: bool
 
 export default function CursorDemo({ slug, appearance = "polished", thumbnail = false }: { slug: string; appearance?: Appearance; thumbnail?: boolean }) {
   const heart = slug === "pixel-heart-cursor";
-  const Cursor = heart ? PixelHeartCursor : ThermalCursor;
+  const fire = slug === "fire-cursor";
+  const kind = heart ? "heart" : fire ? "fire" : "thermal";
+  const Cursor = heart ? PixelHeartCursor : fire ? FireCursor : ThermalCursor;
   const [size, setSize] = useState(126);
-  const [cellSize, setCellSize] = useState(9);
-  const [palette, setPalette] = useState<keyof typeof CURSOR_PALETTES>("arcade");
+  const [cellSize, setCellSize] = useState(fire ? 5 : 9);
+  const [palette, setPalette] = useState<keyof typeof palettes>(fire ? "fire" : "arcade");
   const [trail, setTrail] = useState(true);
   const [clickEffect, setClickEffect] = useState(true);
   const [paused, setPaused] = useState(false);
-  const colors = CURSOR_PALETTES[palette];
-  const pitch = cursorGridSize(heart ? "heart" : "thermal", size, cellSize);
-  const swatch = <CursorSwatch heart={heart} palette={colors} size={size} cellSize={pitch} animate={!thumbnail} />;
-  if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={heart ? "heart" : "thermal"}>{swatch}</div>;
+  const colors = palettes[palette];
+  const pitch = cursorGridSize(kind, size, cellSize);
+  const swatch = fire
+    ? <FireCursorSwatch palette={colors} size={size} animate={!thumbnail} />
+    : <CursorSwatch heart={heart} palette={colors} size={size} cellSize={pitch} animate={!thumbnail} />;
+  if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={kind}>{swatch}</div>;
 
   return <section className="cursor-demo artwork-customizer" data-appearance={appearance}>
     <Cursor
@@ -80,11 +114,11 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
       {swatch}
     </Cursor>
     <WorkbenchInspector><div className="artwork-customizer-settings cursor-demo-controls">
-      <CustomizerSelect label="Pixel palette" value={palette} options={[{ value: "arcade", label: "Arcade" }, { value: "ember", label: "Ember" }, { value: "glacier", label: "Glacier" }]} onChange={value => setPalette(value as keyof typeof CURSOR_PALETTES)} />
+      <CustomizerSelect<keyof typeof palettes> label="Pixel palette" value={palette} options={fire ? [{ value: "fire", label: "Fire" }, ...paletteOptions] : paletteOptions} onChange={setPalette} />
       <CustomizerRange label="Cursor size" min={32} max={220} step={1} value={size} onChange={setSize} />
-      <CustomizerRange label="Pixel size" min={4} max={18} step={1} value={cellSize} onChange={setCellSize} />
+      <CustomizerRange label={fire ? "Burn pixel size" : "Pixel size"} min={4} max={18} step={1} value={cellSize} onChange={setCellSize} />
       <CustomizerToggle label="Fading trail" checked={trail} onChange={setTrail} />
-      <CustomizerToggle label="Click wave and sound" checked={clickEffect} onChange={setClickEffect} />
+      <CustomizerToggle label={fire ? "Click burn and sound" : "Click wave and sound"} checked={clickEffect} onChange={setClickEffect} />
       <CustomizerToggle label="Pause effect" checked={paused} onChange={setPaused} />
     </div></WorkbenchInspector>
   </section>;

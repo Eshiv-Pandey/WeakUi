@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import type { Appearance } from "./appearance";
-import { createCursorField, CURSOR_PALETTES, type CursorBurst, type CursorPalette } from "./pixel-cursor-field";
+import { createCursorField, CURSOR_PALETTES, type CursorBurst, type CursorFieldOptions, type CursorPalette } from "./pixel-cursor-field";
 import "../../styles/pixel-cursors.css";
 
 export type PixelCursorProps = {
@@ -13,7 +13,7 @@ export type PixelCursorProps = {
 export type { CursorBurst, CursorPalette } from "./pixel-cursor-field";
 export { CURSOR_PALETTES } from "./pixel-cursor-field";
 
-export function CursorSurface({ kind, children, scope = "page", enabled = true, paused = false, size = 112, cellSize = 8, palette = CURSOR_PALETTES.arcade, trail = true, clickEffect = true, onBurst, className, style, appearance = "polished" }: PixelCursorProps & { kind: "heart" | "thermal" }) {
+export function CursorSurface({ kind, children, scope = "page", enabled = true, paused = false, size = 112, cellSize = 8, palette = CURSOR_PALETTES.arcade, trail = true, clickEffect = true, onBurst, className, style, appearance = "polished" }: PixelCursorProps & { kind: CursorFieldOptions["kind"] }) {
   const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null), burst = useRef(onBurst);
   useEffect(() => { burst.current = onBurst; }, [onBurst]);
   useEffect(() => {

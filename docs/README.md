@@ -5,7 +5,7 @@
 - [Component guides](components/)
 - [Glass Sphere Slider and Image Ribbon](components/spatial-interactions.md)
 - [Thinking States](components/thinking-states.md)
-- [Pixel heart and thermal cursors](components/pixel-cursors.md)
+- [Pixel heart, thermal and fire cursors](components/pixel-cursors.md)
 - [Block guides](blocks/)
 - [Analytics setup](analytics.md)
 - [Forest landing notes](landing/landing-scene.md)

@@ -42,7 +42,7 @@ for (const batch of batches) it(`downloads, typechecks and bundles ${batch.map((
     const files = unzipSync(await componentZip(component, appearance));
     const names = Object.keys(files);
     expect(names).toContain(component.file);
-    if (component.slug === "pixel-heart-cursor" || component.slug === "thermal-cursor") {
+    if (component.slug === "pixel-heart-cursor" || component.slug === "thermal-cursor" || component.slug === "fire-cursor") {
       expect(names).toContain("styles/pixel-cursors.css");
       expect(names).toContain("public/audio/weakui/cursor-click.mp3");
     } else {

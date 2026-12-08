@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createCursorField, CURSOR_PALETTES } from "../../src/components/ui/pixel-cursor-field";
+import { createCursorField, CURSOR_PALETTES, type CursorFieldOptions } from "../../src/components/ui/pixel-cursor-field";
+import { FIRE_CURSOR_PALETTE } from "../../src/components/ui/fire-cursor-field";
 
 let frames: Map<number, FrameRequestCallback>, serial: number, time: number;
 let motion: EventTarget & { matches: boolean };
 let host: HTMLDivElement, canvas: HTMLCanvasElement, button: HTMLButtonElement;
-let context: { clearRect: ReturnType<typeof vi.fn>; fillRect: ReturnType<typeof vi.fn>; setTransform: ReturnType<typeof vi.fn>; fillStyle: string };
+let context: { clearRect: ReturnType<typeof vi.fn>; fillRect: ReturnType<typeof vi.fn>; setTransform: ReturnType<typeof vi.fn>; fillStyle: string; globalAlpha: number };
 let dispose: (() => void) | undefined;
 beforeEach(() => {
   frames = new Map(); serial = 0; time = 1000;
@@ -14,7 +15,7 @@ beforeEach(() => {
   motion = Object.assign(new EventTarget(), { matches: false });
   vi.stubGlobal("matchMedia", () => motion);
   vi.stubGlobal("ResizeObserver", undefined); vi.stubGlobal("IntersectionObserver", undefined);
-  context = { clearRect: vi.fn(), fillRect: vi.fn(), setTransform: vi.fn(), fillStyle: "" };
+  context = { clearRect: vi.fn(), fillRect: vi.fn(), setTransform: vi.fn(), fillStyle: "", globalAlpha: 1 };
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context as unknown as CanvasRenderingContext2D);
   host = document.createElement("div"); canvas = document.createElement("canvas"); button = document.createElement("button");
   host.append(canvas, button); document.body.append(host);
@@ -30,11 +31,63 @@ function send(target: EventTarget, type: string, x = 240, y = 160, pointerType =
 function tick(count = 1) {
   for (let i = 0; i < count; i++) { time += 17; const callbacks = [...frames.values()]; frames.clear(); for (const callback of callbacks) callback(time); }
 }
-function setup(kind: "heart" | "thermal", overrides = {}) {
+function setup(kind: CursorFieldOptions["kind"], overrides = {}) {
   const onBurst = vi.fn();
   dispose = createCursorField(canvas, host, { kind, scope: "container", size: 112, cellSize: 8, palette: CURSOR_PALETTES.arcade, trail: true, clickEffect: true, onBurst, ...overrides });
   return onBurst;
 }
+
+it("keeps the fire arrow visible above an ignition and restores the local area after cooling", () => {
+  const onBurst = setup("fire", { size: 126, cellSize: 5, palette: FIRE_CURSOR_PALETTE });
+  const pixels: { x: number; color: string; alpha: number }[] = [];
+  context.clearRect.mockImplementation(() => { pixels.length = 0; });
+  context.fillRect.mockImplementation((x: number) => {
+    pixels.push({ x, color: context.fillStyle, alpha: context.globalAlpha });
+  });
+
+  send(button, "pointermove");
+  tick();
+  expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(true);
+  send(button, "pointerdown");
+  send(window, "pointerup");
+  tick(10);
+  expect(canvas.dataset.phase).toBe("burst");
+  expect(onBurst).toHaveBeenCalledExactlyOnceWith({ x: 160, y: 120, strength: .65, pointerType: "mouse" });
+  expect(pixels.some(pixel => pixel.color === FIRE_CURSOR_PALETTE[4])).toBe(true);
+  expect(pixels.at(-1)?.alpha).toBe(1);
+  expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(true);
+
+  send(host, "pointerleave");
+  tick(8);
+  expect(pixels.every(pixel => pixel.x >= 100 && pixel.x <= 220)).toBe(true);
+  expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(false);
+  tick(62);
+  expect(pixels.some(pixel => pixel.color === FIRE_CURSOR_PALETTE[0] && pixel.alpha < 1)).toBe(true);
+  expect(pixels.some(pixel => pixel.color === FIRE_CURSOR_PALETTE[4])).toBe(false);
+
+  tick(70);
+  expect(pixels).toEqual([]);
+  expect(canvas.dataset.phase).toBe("idle");
+  expect(frames.size).toBe(0);
+});
+
+it("lights fire on a touch release and cancels a held drag", () => {
+  const onBurst = setup("fire", { palette: FIRE_CURSOR_PALETTE });
+  send(button, "pointerdown", 240, 160, "touch");
+  send(window, "pointerup", 240, 160, "touch");
+  tick(10);
+  expect(onBurst).toHaveBeenCalledExactlyOnceWith({ x: 160, y: 120, strength: .65, pointerType: "touch" });
+  expect(canvas.dataset.phase).toBe("burst");
+  tick(150);
+  expect(canvas.dataset.phase).toBe("idle");
+
+  send(button, "pointerdown");
+  send(button, "pointermove", 305, 165);
+  send(window, "pointerup", 305, 165);
+  tick();
+  expect(onBurst).toHaveBeenCalledTimes(1);
+  expect(canvas.dataset.phase).toBe("tracking");
+});
 
 it("draws the reference heart on a 14 by 12 grid and preserves the lobes and tip", () => {
   setup("heart", { size: 126, cellSize: 9, trail: false });

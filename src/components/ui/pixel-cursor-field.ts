@@ -1,3 +1,5 @@
+import { createFireCursorField } from "./fire-cursor-field";
+
 export type CursorPalette = readonly [string, string, string, string, string];
 export type CursorBurst = { x: number; y: number; strength: number; pointerType: string };
 
@@ -75,7 +77,7 @@ type Spark = Point & { vx: number; vy: number; life: number };
 type CursorCell = { column: number; row: number; color: string };
 
 export type CursorFieldOptions = {
-  kind: "heart" | "thermal"; scope: "page" | "container"; size: number; cellSize: number;
+  kind: "heart" | "thermal" | "fire"; scope: "page" | "container"; size: number; cellSize: number;
   palette: CursorPalette; trail: boolean; clickEffect: boolean;
   onBurst?: (burst: CursorBurst) => void;
 };
@@ -93,6 +95,7 @@ const clamp = (value: number, low: number, high: number, fallback: number) =>
 
 export function cursorGridSize(kind: CursorFieldOptions["kind"], size: number, cellSize: number) {
   const requested = clamp(cellSize, 4, 18, 8);
+  if (kind === "fire") return Math.min(requested, Math.floor(clamp(size, 32, 220, 112) / 6));
   return kind === "heart" ? Math.min(requested, Math.floor(clamp(size, 32, 220, 112) / 7)) : requested;
 }
 
@@ -106,7 +109,8 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   const size = clamp(options.size, 32, 220, 112);
   const cell = cursorGridSize(options.kind, size, options.cellSize);
   const palette = options.palette;
-  const restArtwork = isHeart ? null : thermalRestPixels(size, cell, palette);
+  const fire = options.kind === "fire" ? createFireCursorField(ctx, size, cell, palette, options.trail) : null;
+  const restArtwork = options.kind === "thermal" ? thermalRestPixels(size, cell, palette) : null;
   const brush = cell * 10;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
@@ -130,7 +134,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   }
 
   function automatic() {
-    return page && coarse.matches;
+    return !fire && page && coarse.matches;
   }
 
   function noise(column: number, row: number) {
@@ -144,6 +148,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     heat.fill(0);
     hold.fill(0);
     waves.length = sparks.length = 0;
+    fire?.clear();
     pointer = previous = press = null;
     ctx.setTransform(density || 1, 0, 0, density || 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -163,7 +168,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     density = ratio;
     columns = Math.ceil(width / cell);
     rows = Math.ceil(height / cell) + 1;
-    heat = new Float32Array(columns * rows);
+    heat = new Float32Array(fire ? 0 : columns * rows);
     hold = new Float32Array(heat.length);
     canvas.width = Math.max(1, Math.round(width * density));
     canvas.height = Math.max(1, Math.round(height * density));
@@ -376,6 +381,18 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     frame = 0;
     if (!available()) { clear(); return; }
 
+    if (fire) {
+      if (pointer && previous) fire.track(previous, pointer, now);
+      previous = pointer;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const burning = fire.paint(now, density, pointer);
+      const phase = press ? "pressed" : burning ? "burst" : pointer ? "tracking" : fire.active ? "cooling" : "idle";
+      if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
+      if (pointer || press || fire.active) start();
+      return;
+    }
+
     const auto = automatic();
     const restTime = !isHeart && pointer && !auto ? Math.max(0, now - lastMove - THERMAL_REST_DELAY) : 0;
     if (restTime && !press && waves.length === 0 && lastFrame && now - lastFrame < FRAME_TIME * 2 - 1) {
@@ -474,6 +491,11 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   }
 
   function release(center: Point, now: number, charge: number, double = false) {
+    if (fire) {
+      fire.ignite(center, now, double ? 1.5 : charge);
+      start();
+      return;
+    }
     const power = double ? 2.8 : .35 + charge * 2.1;
     waves.push({ ...center, born: now, power });
     if (waves.length > MAX_WAVES) waves.shift();

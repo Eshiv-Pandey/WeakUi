@@ -33,6 +33,11 @@
   --cursor-grid: #fafafa;
 }
 
+:is(.cursor-demo-stage, .cursor-demo-thumbnail)[data-kind="fire"] {
+  --cursor-paper: #0b0a0a;
+  --cursor-grid: #161313;
+}
+
 .cursor-demo-stage {
   flex: 1;
   min-height: var(--workbench-height, 390px);
@@ -40,7 +45,7 @@
 
 .cursor-demo-stage > .cursor-swatch { visibility: hidden; }
 .cursor-demo-stage[data-enabled="false"] > .cursor-swatch,
-.cursor-demo-stage[data-kind="thermal"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch {
+.cursor-demo-stage:is([data-kind="thermal"], [data-kind="fire"]) > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch {
   visibility: visible;
 }
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
@@ -52,6 +57,21 @@
     animation: cursor-swatch-heat var(--cursor-pulse-duration) step-end infinite;
     animation-delay: var(--cursor-pulse-delay);
   }
+  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-fire-ember {
+    animation: cursor-fire-ember 900ms step-end infinite;
+    animation-delay: var(--cursor-ember-delay);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-demo-stage[data-kind="fire"][data-enabled="true"]:hover:has(> .pixel-cursor-canvas:is([data-phase="tracking"], [data-phase="pressed"], [data-phase="burst"])) {
+    cursor: none;
+  }
+}
+
+@keyframes cursor-fire-ember {
+  64% { opacity: 0; }
+  86%, 100% { opacity: 1; }
 }
 
 /* Use the same warm phase as the canvas cursor. */
@@ -66,7 +86,7 @@
   border-radius: inherit;
 }
 
-.cursor-demo-thumbnail[data-kind="heart"] .cursor-swatch { width: min(38%, 108px); }
+.cursor-demo-thumbnail:is([data-kind="heart"], [data-kind="fire"]) .cursor-swatch { width: min(38%, 108px); }
 .cursor-demo-thumbnail[data-kind="thermal"] .cursor-swatch { max-width: 38%; }
 .cursor-swatch { display: block; max-width: 100%; height: auto; shape-rendering: crispEdges; }
 .cursor-demo-controls { display: grid; gap: 22px; }
