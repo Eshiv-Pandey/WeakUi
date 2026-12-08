@@ -133,8 +133,7 @@ for (const study of variants) {
   await save(`${study.id}.png`, await sharp(Buffer.from(source)).resize(1024, 1024).png().toBuffer());
 }
 
-const favicon = svg(`<defs>${greenFold}</defs><rect width="128" height="128" rx="24" fill="${green.background}"/>${artwork(green)}`);
-await save("favicon.png", await sharp(Buffer.from(favicon)).resize(64, 64).png().toBuffer());
+await save("favicon.png", await sharp(Buffer.from(entries[`${green.id}.svg`])).resize(64, 64).png().toBuffer());
 
 const panels = characters.map((study, i) => {
   const x = (i % 3) * 480;
