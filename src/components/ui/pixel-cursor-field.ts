@@ -465,6 +465,10 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
 
   function move(event: PointerEvent) {
     if (!accepts(event)) {
+      if (fire && available()) {
+        leave();
+        return;
+      }
       if (pointer || press || waves.length || sparks.length || frame) clear();
       return;
     }

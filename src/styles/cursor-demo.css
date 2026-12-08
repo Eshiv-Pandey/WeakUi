@@ -57,8 +57,8 @@
     animation: cursor-swatch-heat var(--cursor-pulse-duration) step-end infinite;
     animation-delay: var(--cursor-pulse-delay);
   }
-  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch :is(.cursor-fire-tip, .cursor-fire-heat) {
-    animation: var(--cursor-fire-animation) 864ms step-end infinite;
+  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-fire-frame {
+    animation: cursor-fire-frame var(--cursor-fire-duration) step-end infinite;
     animation-delay: var(--cursor-fire-delay);
   }
 }
@@ -69,18 +69,12 @@
   }
 }
 
-.cursor-fire-tip { --cursor-fire-animation: cursor-fire-tip; }
-.cursor-fire-heat { --cursor-fire-animation: cursor-fire-heat; }
+.cursor-fire-frame { opacity: 0; }
+.cursor-fire-frame[data-initial="true"] { opacity: 1; }
 
-@keyframes cursor-fire-tip {
-  0% { opacity: 0; }
-  22.22% { opacity: 1; }
-  66.67%, 100% { opacity: .6; }
-}
-
-@keyframes cursor-fire-heat {
-  55.56% { fill: var(--cursor-fire-warm); }
-  77.78%, 100% { fill: var(--cursor-fire-cool); }
+@keyframes cursor-fire-frame {
+  0% { opacity: 1; }
+  12.5%, 100% { opacity: 0; }
 }
 
 /* Use the same warm phase as the canvas cursor. */

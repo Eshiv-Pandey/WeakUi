@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCursorField, CURSOR_PALETTES, type CursorFieldOptions } from "../../src/components/ui/pixel-cursor-field";
-import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_PALETTE } from "../../src/components/ui/fire-cursor-field";
+import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_FRAME_COUNT, FIRE_CURSOR_PALETTE, fireCursorPixels } from "../../src/components/ui/fire-cursor-field";
 
 let frames: Map<number, FrameRequestCallback>, serial: number, time: number;
 let motion: EventTarget & { matches: boolean };
@@ -37,6 +37,14 @@ function setup(kind: CursorFieldOptions["kind"], overrides = {}) {
   return onBurst;
 }
 
+it("moves the flames around a stable ivory pointer", () => {
+  const frames = Array.from({ length: FIRE_CURSOR_FRAME_COUNT }, (_, frame) => fireCursorPixels(FIRE_CURSOR_PALETTE, frame));
+  const arrow = frames[0].filter(pixel => pixel.color === "#fafbf7");
+  expect(arrow.length).toBeGreaterThan(40);
+  expect(new Set(frames.map(frame => JSON.stringify(frame))).size).toBeGreaterThan(4);
+  for (const frame of frames) expect(frame.filter(pixel => pixel.color === "#fafbf7")).toEqual(arrow);
+});
+
 it("keeps the fire arrow visible above an ignition and restores the local area after cooling", () => {
   const onBurst = setup("fire", { ...FIRE_CURSOR_DEFAULTS, palette: FIRE_CURSOR_PALETTE });
   const pixels: { x: number; width: number; color: string; alpha: number }[] = [];
@@ -59,8 +67,11 @@ it("keeps the fire arrow visible above an ignition and restores the local area a
   expect(pixels.at(-1)?.alpha).toBe(1);
   expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(true);
 
-  send(host, "pointerleave");
+  const input = document.createElement("input");
+  host.append(input);
+  send(input, "pointermove");
   tick(8);
+  expect(canvas.dataset.phase).toBe("burst");
   expect(pixels.every(pixel => pixel.x >= 108 && pixel.x + pixel.width <= 212)).toBe(true);
   const burnWidth = Math.max(...pixels.map(pixel => pixel.x + pixel.width)) - Math.min(...pixels.map(pixel => pixel.x));
   expect(burnWidth).toBeGreaterThan(cursorWidth);

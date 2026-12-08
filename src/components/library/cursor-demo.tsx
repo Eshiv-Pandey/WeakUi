@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
 import { FireCursor } from "../ui/fire-cursor";
-import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_HEIGHT, FIRE_CURSOR_PALETTE, FIRE_CURSOR_WIDTH, fireCursorPixels } from "../ui/fire-cursor-field";
+import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_FRAME_COUNT, FIRE_CURSOR_FRAME_MS, FIRE_CURSOR_HEIGHT, FIRE_CURSOR_PALETTE, FIRE_CURSOR_WIDTH, fireCursorPixels } from "../ui/fire-cursor-field";
 import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_PULSE_MS, cursorGridSize, cursorHeartColor, thermalRestPixels, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
@@ -19,27 +19,29 @@ const paletteOptions = [
 ] as const;
 
 function FireCursorSwatch({ size, palette, animate }: { size: number; palette: CursorPalette; animate: boolean }) {
+  const paths = useMemo(() => Array.from({ length: animate ? FIRE_CURSOR_FRAME_COUNT : 1 }, (_, frame) => {
+    const colors = new Map<string, string[]>();
+    for (const { x, y, color } of fireCursorPixels(palette, frame)) {
+      const row = colors.get(color) ?? [];
+      row.push(`M${x} ${y}h1v1h-1Z`);
+      colors.set(color, row);
+    }
+    return [...colors].map(([color, cells]) => ({ color, path: cells.join("") }));
+  }), [animate, palette]);
   return <svg
     viewBox={`0 0 ${FIRE_CURSOR_WIDTH} ${FIRE_CURSOR_HEIGHT}`}
     width={size}
     height={size * FIRE_CURSOR_HEIGHT / FIRE_CURSOR_WIDTH}
     aria-hidden="true"
     className="cursor-swatch"
+    style={{ "--cursor-fire-duration": `${FIRE_CURSOR_FRAME_COUNT * FIRE_CURSOR_FRAME_MS}ms` } as CSSProperties}
   >
-    {fireCursorPixels(palette).map(pixel => <rect
-      key={pixel.y * FIRE_CURSOR_WIDTH + pixel.x}
-      x={pixel.x}
-      y={pixel.y}
-      width={1}
-      height={1}
-      fill={pixel.color}
-      className={animate && pixel.motion ? `cursor-fire-${pixel.motion}` : undefined}
-      style={animate && pixel.motion ? {
-        "--cursor-fire-delay": `${-96 * (Math.floor(pixel.x / 3) + Math.floor(pixel.y / 2))}ms`,
-        "--cursor-fire-cool": pixel.color,
-        "--cursor-fire-warm": palette[3],
-      } as CSSProperties : undefined}
-    />)}
+    {paths.map((frame, index) => <g
+      key={index}
+      className="cursor-fire-frame"
+      data-initial={index === 0}
+      style={{ "--cursor-fire-delay": `${index ? -(FIRE_CURSOR_FRAME_COUNT - index) * FIRE_CURSOR_FRAME_MS : 0}ms` } as CSSProperties}
+    >{frame.map(({ color, path }) => <path key={color} d={path} fill={color} />)}</g>)}
   </svg>;
 }
 
