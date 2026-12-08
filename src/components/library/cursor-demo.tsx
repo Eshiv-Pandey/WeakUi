@@ -5,7 +5,7 @@ import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
 import { FireCursor } from "../ui/fire-cursor";
-import { FIRE_CURSOR_HEIGHT, FIRE_CURSOR_PALETTE, FIRE_CURSOR_WIDTH, fireCursorPixels } from "../ui/fire-cursor-field";
+import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_HEIGHT, FIRE_CURSOR_PALETTE, FIRE_CURSOR_WIDTH, fireCursorPixels } from "../ui/fire-cursor-field";
 import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_PULSE_MS, cursorGridSize, cursorHeartColor, thermalRestPixels, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
@@ -33,8 +33,12 @@ function FireCursorSwatch({ size, palette, animate }: { size: number; palette: C
       width={1}
       height={1}
       fill={pixel.color}
-      className={animate && pixel.flicker ? "cursor-fire-ember" : undefined}
-      style={animate && pixel.flicker ? { "--cursor-ember-delay": `${-90 * (pixel.x + pixel.y)}ms` } as CSSProperties : undefined}
+      className={animate && pixel.motion ? `cursor-fire-${pixel.motion}` : undefined}
+      style={animate && pixel.motion ? {
+        "--cursor-fire-delay": `${-96 * (Math.floor(pixel.x / 3) + Math.floor(pixel.y / 2))}ms`,
+        "--cursor-fire-cool": pixel.color,
+        "--cursor-fire-warm": palette[3],
+      } as CSSProperties : undefined}
     />)}
   </svg>;
 }
@@ -85,8 +89,8 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
   const fire = slug === "fire-cursor";
   const kind = heart ? "heart" : fire ? "fire" : "thermal";
   const Cursor = heart ? PixelHeartCursor : fire ? FireCursor : ThermalCursor;
-  const [size, setSize] = useState(126);
-  const [cellSize, setCellSize] = useState(fire ? 5 : 9);
+  const [size, setSize] = useState<number>(fire ? FIRE_CURSOR_DEFAULTS.size : 126);
+  const [cellSize, setCellSize] = useState<number>(fire ? FIRE_CURSOR_DEFAULTS.cellSize : 9);
   const [palette, setPalette] = useState<keyof typeof palettes>(fire ? "fire" : "arcade");
   const [trail, setTrail] = useState(true);
   const [clickEffect, setClickEffect] = useState(true);
@@ -109,7 +113,7 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
       clickEffect={clickEffect}
       paused={paused}
       className="cursor-demo-stage"
-      style={{ "--cursor-grid-size": `${pitch}px` } as CSSProperties}
+      style={{ "--cursor-grid-size": `${fire ? pitch * 2 : pitch}px` } as CSSProperties}
     >
       {swatch}
     </Cursor>

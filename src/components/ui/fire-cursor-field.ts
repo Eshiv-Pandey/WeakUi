@@ -1,6 +1,7 @@
 import type { CursorPalette } from "./pixel-cursor-field";
 
-export const FIRE_CURSOR_PALETTE: CursorPalette = ["#622512", "#a33a0d", "#ff6812", "#ffc02d", "#fff1a3"];
+export const FIRE_CURSOR_PALETTE: CursorPalette = ["#4e2b20", "#9d3515", "#ff6216", "#ffb733", "#fff0a2"];
+export const FIRE_CURSOR_DEFAULTS = { size: 48, cellSize: 4 } as const;
 export const FIRE_BURN_DURATION = 2300;
 
 // Two masks keep the pointer readable as the flames and detached embers flicker.
@@ -8,30 +9,30 @@ const FLAME = [
   "......T",
   ".....RR.....T",
   ".....RRR...RR.......T",
-  ".....RORR..RR......RR",
-  ".....ROOR.ROR......ROR",
-  ".....ROOORROOR.....ROR",
-  ".T...ROYOOROOR.....RR",
-  ".R...ROYOOOYOOR",
+  ".....RFR...RR......TR",
+  ".....RFOR.RFR......ROR",
+  ".....ROFORROOR.....RR",
+  ".T...ROYOORFOR",
+  ".R...RFYOOOYOOR",
   ".R...ROYYOOYOORR",
-  "ROR.ROYOOYOOOORR.T....T",
-  "ROR.ROYOOOYOOOORROR..RR",
+  "RFR.ROYOOYOOOORR.T....T",
+  "ROR.RFYOOOYOOOORRFR..RR",
   "ROR.ROYOOOYYOOOOROR..RR",
   "ROR.ROYOOOOYYOOOOORRRR",
-  ".RR.ROYOOOOOYYOOOOOROR",
-  "..R.ROYOOOOOOYYOOOOOORR",
+  ".RR.RFYOOOOOYYOOOOORFR",
+  "..R.ROYOOOOOOYYOOOOFORR",
   "..RRROYOOOOOOOYYYOOYORR",
-  "..ROROYOOOOOOOOOYYYOOOR",
-  "..ROOOYOOOOOOOOOOOYORRR",
+  "..ROROYOOOOOOOOOYYFOOOR",
+  "..ROOFYOOOOOOOOOOOYORRR",
   "...RROYOOOOOOOOOOORRR",
-  "...RROYOOOYYOOOOOOR",
+  "...RROYOOOYYOOOOFOR",
   "....RROOOYYOOOOORRR",
-  ".....ROOYYOOROOOORR",
-  ".....ROOYOOOOROOOOR",
+  ".....ROFYYOOROOOORR",
+  ".....ROOYOOOOROOFOR",
   ".....ROOOOOORROOOOR",
-  "......ROOOR..ROOORR",
+  "......RFOOR..ROOORR",
   "......RRRR...RRRRR",
-  ".......RR.....RR",
+  ".......RT.....RR",
 ];
 
 const ARROW = [
@@ -62,10 +63,12 @@ export const FIRE_CURSOR_HEIGHT = FLAME.length;
 
 const pointerInk: Record<string, string> = {
   I: "#171e2b",
-  D: "#485160",
-  S: "#c1cad0",
+  D: "#404957",
+  S: "#b8c3cb",
   W: "#fafbf7",
 };
+
+const flameInk: Partial<Record<string, number>> = { R: 1, T: 2, O: 2, F: 2, Y: 3 };
 
 export function fireCursorPixels(palette: CursorPalette) {
   const pixels = [];
@@ -74,24 +77,40 @@ export function fireCursorPixels(palette: CursorPalette) {
       const glyph = ARROW[y - HOTSPOT.y]?.[x - HOTSPOT.x] ?? "";
       const arrow = pointerInk[glyph];
       const flame = FLAME[y][x];
-      const color = arrow ?? (flame === "O" ? palette[2] : flame === "Y" ? palette[3] : flame === "R" || flame === "T" ? palette[1] : null);
-      if (color) pixels.push({ x, y, color, flicker: !arrow && flame === "T" });
+      const ink = flameInk[flame];
+      const color = arrow ?? (ink === undefined ? null : palette[ink]);
+      const motion = arrow ? null : flame === "T" ? "tip" : flame === "F" ? "heat" : null;
+      if (color) pixels.push({ x, y, color, motion });
     }
   }
   return pixels;
 }
 
 type Point = { x: number; y: number };
-type BurnCell = Point & { distance: number; grain: number };
-type Burn = { center: Point; born: number; radius: number; cells: BurnCell[]; seed: number };
+type BurnCell = Point & { arrival: number; grain: number; seam: boolean; dissolve: number };
+type Flame = Point & { height: number; width: number; delay: number; lean: number; phase: number };
+type Spark = Point & { drift: number; rise: number; wait: number; duration: number; size: number };
+type Burn = { born: number; cells: BurnCell[]; flames: Flame[]; sparks: Spark[] };
 type Ember = Point & { born: number; drift: number };
 
 const MAX_BURNS = 6;
-const EMBER_LIFE = 320;
+const EMBER_LIFE = 280;
+const FLAME_PROFILE = [
+  { x: -.74, y: .24, height: .63, width: .34, lean: -1.3, delay: 112 },
+  { x: -.46, y: .10, height: 1.10, width: .40, lean: -1.8, delay: 54 },
+  { x: -.12, y: -.05, height: 1.48, width: .52, lean: 1.4, delay: 8 },
+  { x: .25, y: .14, height: 1.14, width: .43, lean: 1.9, delay: 71 },
+  { x: .61, y: .25, height: .76, width: .34, lean: .9, delay: 139 },
+];
 
 function noise(x: number, y: number) {
   const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return value - Math.floor(value);
+}
+
+function ease(value: number) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
 }
 
 /** Draw a bounded local burn and put the cursor artwork above it. */
@@ -103,26 +122,61 @@ export function createFireCursorField(ctx: CanvasRenderingContext2D, size: numbe
   let seed = Math.random() * 100;
 
   function ignite(center: Point, born: number, charge: number) {
-    const radius = Math.max(3, Math.min(13, Math.round(size * (.39 + charge * .1) / cell)));
+    const radius = Math.max(3, Math.min(17, Math.round((29 + size * .24 + charge * 11) / cell)));
     const snapped = { x: Math.round(center.x / cell) * cell, y: Math.round(center.y / cell) * cell };
     const cells: BurnCell[] = [];
+    const flames: Flame[] = [];
+    const sparks: Spark[] = [];
     seed++;
     for (let y = -radius; y <= radius; y++) {
       for (let x = -radius; x <= radius; x++) {
         const grain = noise(x + seed, y + seed);
-        const distance = Math.hypot(x, y * 1.24) / radius;
-        if (distance + (grain - .5) * .2 <= 1) {
-          cells.push({ x: snapped.x + x * cell, y: snapped.y + y * cell, distance, grain });
-        }
+        const distance = Math.hypot(x + y * .16, y * 1.42) / radius;
+        const edge = (grain - .46) * .17 + Math.sin(x * .64 + y + seed) * .039;
+        if (distance + edge > 1) continue;
+        const seam = Math.abs(Math.sin(x * .49 + y * .81 + grain * .66 + seed)) < .28 && grain > .27;
+        cells.push({
+          x: snapped.x + x * cell,
+          y: snapped.y + y * cell,
+          arrival: distance * 156 + grain * 35,
+          grain,
+          seam,
+          dissolve: 960 + (1 - distance) * 300 + grain * 210,
+        });
       }
     }
-    burns.push({ center: snapped, born, radius, cells, seed });
+    for (const shape of FLAME_PROFILE) {
+      const grain = noise(shape.x * 10, seed);
+      flames.push({
+        x: snapped.x + Math.round(shape.x * radius) * cell,
+        y: snapped.y + Math.round((shape.y + grain * .075) * radius) * cell,
+        height: radius * shape.height * (.9 + grain * .2),
+        width: Math.max(2, radius * shape.width),
+        delay: shape.delay + grain * 36,
+        lean: shape.lean + (grain - .5) * .9,
+        phase: grain * Math.PI * 2,
+      });
+    }
+    for (let index = 0; index < 13; index++) {
+      const angle = noise(index, seed) * Math.PI * 2;
+      const strength = noise(index + 8, seed);
+      sparks.push({
+        x: snapped.x + Math.cos(angle) * radius * cell * .58,
+        y: snapped.y + Math.sin(angle) * radius * cell * .25,
+        drift: Math.cos(angle) * (8 + strength * radius * cell * .33),
+        rise: radius * cell * (.45 + strength * .95),
+        wait: 40 + strength * 400,
+        duration: 430 + noise(index + 4, seed) * 470,
+        size: Math.max(1, Math.round(cell * (index % 4 === 0 ? .55 : .38))),
+      });
+    }
+    burns.push({ born, cells, flames, sparks });
     if (burns.length > MAX_BURNS) burns.shift();
   }
 
   function track(from: Point, to: Point, now: number) {
     if (!trail || Math.hypot(to.x - from.x, to.y - from.y) < cell) return;
-    embers.push({ x: from.x + pitch * 5, y: from.y + pitch * 15, born: now, drift: (noise(from.x, from.y) - .5) * cell * 3 });
+    embers.push({ x: from.x + pitch * 4, y: from.y + pitch * 14, born: now, drift: (noise(from.x, from.y) - .5) * cell * 3 });
     if (embers.length > 24) embers.shift();
   }
 
@@ -137,62 +191,68 @@ export function createFireCursorField(ctx: CanvasRenderingContext2D, size: numbe
     while (burns.length && now - burns[0].born >= FIRE_BURN_DURATION) burns.shift();
     for (const burn of burns) {
       const age = now - burn.born;
-      const fade = 1 - Math.max(0, age - 970) / (FIRE_BURN_DURATION - 970);
-
       for (const tile of burn.cells) {
-        const heatAge = age - tile.distance * 160 - tile.grain * 45;
-        if (heatAge < 0) continue;
-        const hot = 1 - Math.min(1, heatAge / (500 + tile.grain * 400));
-        const ink = hot > .74 && tile.distance < .78 ? 3 : hot > .42 ? 2 : hot > 0 || tile.grain > .86 ? 1 : 0;
-        pixel(tile.x, tile.y, cell, palette[ink], fade * (.55 + tile.grain * .4));
-      }
-
-      if (age < 780) {
-        const fire = Math.min(1, (age + 30) / 140) * (1 - age / 780);
-        const frame = Math.floor(now / 90);
-        for (let lane = -burn.radius + 1; lane < burn.radius; lane += 2) {
-          const grade = 1 - Math.abs(lane) / burn.radius;
-          const flicker = noise(lane + burn.seed, frame);
-          const height = Math.ceil(fire * burn.radius * (.3 + grade * .5 + flicker * .3));
-          const offset = lane + ((frame + lane) % 3 === 0 ? 1 : 0);
-          for (let level = 0; level < height; level++) {
-            const x = burn.center.x + offset * cell;
-            const y = burn.center.y - (level + 1) * cell;
-            const ink = level === height - 1 ? 1 : level === 0 ? 4 : level < height / 2 ? 3 : 2;
-            pixel(x, y, cell, palette[ink], .8 + flicker * .2);
-            if (level < height / 2) pixel(x + cell, y, cell, palette[level === 0 ? 3 : 2]);
+        const elapsed = age - tile.arrival;
+        if (elapsed <= 0) continue;
+        const opacity = ease(elapsed / 49) * (1 - ease((age - tile.dissolve) / (FIRE_BURN_DURATION - tile.dissolve)));
+        const front = elapsed < 105 && tile.grain > .64;
+        const ink = front ? 2 : elapsed < 260 ? 1 : 0;
+        pixel(tile.x, tile.y, cell, palette[ink], opacity * (.4 + tile.grain * .44));
+        if (tile.seam) {
+          const flare = ease(elapsed / 94) * (1 - ease((elapsed - 420) / (480 + tile.grain * 240)));
+          if (flare > .06) {
+            const chip = Math.max(1, Math.round(cell / 2));
+            const shift = tile.grain > .7 ? cell - chip : 0;
+            pixel(tile.x + shift, tile.y + cell - chip, chip, palette[elapsed < 365 && tile.grain > .71 ? 3 : 2], opacity * flare * .78);
           }
         }
       }
 
-      if (age < 1030) {
-        for (let index = 0; index < 10; index++) {
-          const delay = noise(index, burn.seed) * 220;
-          const life = (age - delay) / 810;
-          if (life < 0 || life >= 1) continue;
-          const wind = noise(index + 3, burn.seed) - .5;
-          const rise = noise(index + 6, burn.seed);
-          const x = burn.center.x + wind * burn.radius * (1.2 + life) * cell;
-          const y = burn.center.y - (2 + life * burn.radius * (.55 + rise * .75)) * cell;
-          pixel(Math.round(x / cell) * cell, Math.round(y / cell) * cell, Math.max(2, cell - 2), palette[life < .35 ? 3 : 2], 1 - life);
+      for (const flame of burn.flames) {
+        const elapsed = age - flame.delay;
+        if (elapsed <= 0 || elapsed >= 1030) continue;
+        const fuel = ease(elapsed / 128) * (1 - ease((elapsed - 247) / 780));
+        const sway = Math.sin(elapsed / 106 + flame.phase);
+        const height = Math.round(flame.height * fuel * (.94 + sway * .1));
+        for (let level = height - 1; level >= 0; level--) {
+          const taper = (level + .5) / height;
+          const bend = taper * (flame.lean + .85 * Math.sin(elapsed / 142 + flame.phase - taper * 2.5));
+          const width = Math.max(1, Math.round(flame.width * (.15 + .85 * (1 - taper) ** .74) * Math.sqrt(fuel)));
+          const left = Math.round(bend - (width - 1) / 2);
+          for (let across = 0; across < width; across++) {
+            const rim = width >= 3 && (across === 0 || across === width - 1);
+            const ink = rim ? (taper > .47 ? 2 : 1) : taper > .67 ? 2 : taper < .2 && elapsed < 440 ? 4 : 3;
+            pixel(flame.x + (left + across) * cell, flame.y - level * cell, cell, palette[ink], Math.min(1, fuel * 1.66));
+          }
         }
+      }
+
+      for (const spark of burn.sparks) {
+        const life = (age - spark.wait) / spark.duration;
+        if (life < 0 || life >= 1) continue;
+        const lift = 1 - (1 - life) ** 2;
+        const x = spark.x + spark.drift * lift;
+        const y = spark.y - spark.rise * lift;
+        const ink = life < .13 ? 4 : life < .52 ? 3 : 2;
+        pixel(Math.round(x / spark.size) * spark.size, Math.round(y / spark.size) * spark.size, spark.size, palette[ink], (1 - life) * .92);
       }
     }
     for (let index = embers.length - 1; index >= 0; index--) {
       const ember = embers[index];
       const life = (now - ember.born) / EMBER_LIFE;
       if (life >= 1) { embers.splice(index, 1); continue; }
-      pixel(ember.x + ember.drift * life, ember.y - life * cell * 3, Math.max(2, cell - 2), palette[life < .3 ? 3 : 2], .7 * (1 - life));
+      pixel(ember.x + ember.drift * life, ember.y - life * cell * 2, Math.max(1, Math.min(3, Math.round(pitch))), palette[life < .3 ? 3 : 2], .7 * (1 - life));
     }
 
     if (pointer) {
-      const frame = Math.floor(now / 112);
+      const frame = Math.floor(now / 96);
       const left = pointer.x - HOTSPOT.x * pitch;
       const top = pointer.y - HOTSPOT.y * pitch;
       for (const entry of sprite) {
-        const step = (frame + entry.x + entry.y * 2) % 6;
-        if (entry.flicker && step === 0) continue;
-        pixel(left + entry.x * pitch, top + entry.y * pitch, pitch, entry.flicker && step === 1 ? palette[2] : entry.color);
+        const step = (frame + Math.floor(entry.x / 3) + Math.floor(entry.y / 2)) % 9;
+        if (entry.motion === "tip" && step < 2) continue;
+        const ink = entry.motion === "heat" && step >= 5 && step <= 6 ? palette[3] : entry.color;
+        pixel(left + entry.x * pitch, top + entry.y * pitch, pitch, ink, entry.motion === "tip" && step > 5 ? .6 : 1);
       }
     }
     ctx.globalAlpha = 1;

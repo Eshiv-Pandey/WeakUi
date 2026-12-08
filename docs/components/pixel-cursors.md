@@ -2,7 +2,7 @@
 
 `PixelHeartCursor` follows the pointer with a stepped heart and moving bands of yellow, red and lime. `ThermalCursor` builds a broad heat brush under the pointer. Its cooler outer cells stretch into a trail as you move. When movement stops, the brush settles into a compact cloud with a gently pulsing yellow core and blue edges.
 
-`FireCursor` draws a light pixel arrow framed by flickering flame and ember specks. Click or tap to light a small patch beneath the pointer. It settles into char and clears in 2.3 seconds.
+`FireCursor` draws a compact ivory pixel arrow with flickering flame tips and ember specks. Click or tap to light a small patch beneath the pointer. Tapered flames lift from the patch, leaving glowing cracks and char that fade in 2.3 seconds.
 
 All three cursors play a sound on a primary release. The heart and thermal cursors send an expanding wave, with hot cells that linger behind it. Hold for up to 2.2 seconds to build a stronger release, or double-click to boost it. Moving more than 12px during a press cancels the effect. Set `clickEffect={false}` to turn off the release effect and sound.
 
@@ -24,7 +24,7 @@ import { CURSOR_PALETTES } from "./components/ui/cursor-surface";
 <FireCursor scope="container" style={{ minHeight: 360 }} />
 ```
 
-`size` defaults to 112px and is bounded to 32-220px. `cellSize` defaults to 8px for the heart and thermal cursors and 5px for fire's burn tiles. Supply a five-color `palette` or use `arcade`, `ember`, `glacier` or `FIRE_CURSOR_PALETTE`. `trail` and `clickEffect` default to true. `enabled={false}` or `paused` removes listeners and clears the canvas. `onBurst` receives `{ x, y, strength, pointerType }`, with coordinates in CSS pixels relative to the viewport or container.
+`size` defaults to 112px for the heart and thermal cursors and 48px for fire. It is bounded to 32-220px. `cellSize` defaults to 8px for the heart and thermal cursors and 4px for fire's burn tiles. Supply a five-color `palette` or use `arcade`, `ember`, `glacier` or `FIRE_CURSOR_PALETTE`. `trail` and `clickEffect` default to true. `enabled={false}` or `paused` removes listeners and clears the canvas. `onBurst` receives `{ x, y, strength, pointerType }`, with coordinates in CSS pixels relative to the viewport or container.
 
 The overlay keeps the native pointer, text selection, scrolling, link activation and keyboard behavior. Inputs, textareas, selects, editable elements and regions marked `data-cursor-ignore` suppress the effect. Page overlays skip release effects over links and buttons. Touch taps make a brief release. Heart and thermal page overlays also follow touch scrolling. Reduced motion leaves the native pointer available.
 

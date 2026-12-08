@@ -11,7 +11,7 @@ export function LandingCursors() {
   return <>
     {mode === "heart" && <PixelHeartCursor size={126} cellSize={9} />}
     {mode === "thermal" && <ThermalCursor size={126} cellSize={9} />}
-    {mode === "fire" && <FireCursor size={126} />}
+    {mode === "fire" && <FireCursor />}
     <div className="landing-cursors" role="group" aria-label="Landing cursor" data-cursor-ignore>
       <span>Cursor</span>
       <button type="button" aria-label="Pixel heart cursor" title="Pixel heart cursor" aria-pressed={mode === "heart"} onClick={() => setMode("heart")}><Heart size={16} aria-hidden="true" /></button>

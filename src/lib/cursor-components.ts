@@ -1,4 +1,5 @@
 import type { ComponentDefinition } from "./components";
+import { FIRE_CURSOR_DEFAULTS } from "../components/ui/fire-cursor-field";
 export const CURSOR_COMPONENTS: ComponentDefinition[] = [
   ["pixel-heart-cursor", "PixelHeartCursor", "A stepped pixel heart with animated heat bands and expanding click waves."],
   ["thermal-cursor", "ThermalCursor", "A heat brush with a cooling trail in motion and a smaller pulse at rest."],
@@ -8,13 +9,13 @@ export const CURSOR_COMPONENTS: ComponentDefinition[] = [
   return {
     slug, name, description, category: "Motion & interactions", customizerPreview: true,
     file: `components/ui/${slug}.tsx`,
-    usage: `<${name} scope="container" size={126} cellSize={${fire ? 5 : 9}} style={{ minHeight: 360 }} />`,
+    usage: `<${name} scope="container" size={${fire ? FIRE_CURSOR_DEFAULTS.size : 126}} cellSize={${fire ? FIRE_CURSOR_DEFAULTS.cellSize : 9}} style={{ minHeight: 360 }} />`,
     keyboard: fire
       ? "The decorative overlay preserves native focus, selection and keyboard input. Touch taps ignite the surface. Reduced motion keeps the native pointer."
       : "The decorative canvas never receives focus or blocks input. Links, buttons and text fields retain native behavior. Reduced motion keeps the native pointer. Touch taps release a wave, and page overlays follow touch scrolling.",
     props: [
       { name: "scope / children", type: '"page" | "container" / ReactNode', defaultValue: '"page" / not set', description: "Page overlay or a local wrapper around your content. Give container mode a height through content or style. Mount one page cursor at a time." },
-      { name: "size / cellSize", type: "number / number", defaultValue: fire ? "112 / 5" : "112 / 8", description: fire
+      { name: "size / cellSize", type: "number / number", defaultValue: fire ? `${FIRE_CURSOR_DEFAULTS.size} / ${FIRE_CURSOR_DEFAULTS.cellSize}` : "112 / 8", description: fire
         ? "Arrow artwork width from 32 to 220px and burn pixels from 4 to 18px. Smaller arrows clamp the burn pixel size to keep the mark compact."
         : "Effect width from 32 to 220px and crisp pixel cells from 4 to 18px. Canvas density is capped at 2x." },
       { name: "palette", type: "CursorPalette", defaultValue: fire ? "FIRE_CURSOR_PALETTE" : "CURSOR_PALETTES.arcade", description: fire

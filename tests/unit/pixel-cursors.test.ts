@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createCursorField, CURSOR_PALETTES, type CursorFieldOptions } from "../../src/components/ui/pixel-cursor-field";
-import { FIRE_CURSOR_PALETTE } from "../../src/components/ui/fire-cursor-field";
+import { FIRE_CURSOR_DEFAULTS, FIRE_CURSOR_PALETTE } from "../../src/components/ui/fire-cursor-field";
 
 let frames: Map<number, FrameRequestCallback>, serial: number, time: number;
 let motion: EventTarget & { matches: boolean };
@@ -38,16 +38,18 @@ function setup(kind: CursorFieldOptions["kind"], overrides = {}) {
 }
 
 it("keeps the fire arrow visible above an ignition and restores the local area after cooling", () => {
-  const onBurst = setup("fire", { size: 126, cellSize: 5, palette: FIRE_CURSOR_PALETTE });
-  const pixels: { x: number; color: string; alpha: number }[] = [];
+  const onBurst = setup("fire", { ...FIRE_CURSOR_DEFAULTS, palette: FIRE_CURSOR_PALETTE });
+  const pixels: { x: number; width: number; color: string; alpha: number }[] = [];
   context.clearRect.mockImplementation(() => { pixels.length = 0; });
-  context.fillRect.mockImplementation((x: number) => {
-    pixels.push({ x, color: context.fillStyle, alpha: context.globalAlpha });
+  context.fillRect.mockImplementation((x: number, _y: number, width: number) => {
+    pixels.push({ x, width, color: context.fillStyle, alpha: context.globalAlpha });
   });
 
   send(button, "pointermove");
   tick();
   expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(true);
+  const cursorWidth = Math.max(...pixels.map(pixel => pixel.x + pixel.width)) - Math.min(...pixels.map(pixel => pixel.x));
+  expect(cursorWidth).toBeLessThanOrEqual(FIRE_CURSOR_DEFAULTS.size);
   send(button, "pointerdown");
   send(window, "pointerup");
   tick(10);
@@ -59,7 +61,9 @@ it("keeps the fire arrow visible above an ignition and restores the local area a
 
   send(host, "pointerleave");
   tick(8);
-  expect(pixels.every(pixel => pixel.x >= 100 && pixel.x <= 220)).toBe(true);
+  expect(pixels.every(pixel => pixel.x >= 108 && pixel.x + pixel.width <= 212)).toBe(true);
+  const burnWidth = Math.max(...pixels.map(pixel => pixel.x + pixel.width)) - Math.min(...pixels.map(pixel => pixel.x));
+  expect(burnWidth).toBeGreaterThan(cursorWidth);
   expect(pixels.some(pixel => pixel.color === "#fafbf7")).toBe(false);
   tick(62);
   expect(pixels.some(pixel => pixel.color === FIRE_CURSOR_PALETTE[0] && pixel.alpha < 1)).toBe(true);
