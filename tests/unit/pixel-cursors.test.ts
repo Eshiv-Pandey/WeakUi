@@ -66,7 +66,7 @@ it("warms the small thermal brush over successive frames rather than drawing a f
   expect(Math.max(...columns) - Math.min(...columns)).toBe(54);
 });
 
-it("settles into the compact thermal reference palette, pulses, and expands again on movement", () => {
+it("settles into the same rounded thermal pixels at different pointer positions", () => {
   setup("thermal", { size: 126, cellSize: 9 });
   const pixels: [number, number, string][] = [];
   context.clearRect.mockImplementation(() => { pixels.length = 0; });
@@ -74,6 +74,11 @@ it("settles into the compact thermal reference palette, pulses, and expands agai
   const width = () => {
     const columns = pixels.map(([x]) => x);
     return Math.max(...columns) - Math.min(...columns) + 8;
+  };
+  const outline = () => {
+    const rows = new Map<number, number>();
+    for (const [, y] of pixels) rows.set(y, (rows.get(y) ?? 0) + 1);
+    return [...rows.values()];
   };
   for (const x of [240, 241, 240, 241, 240]) {
     send(button, "pointermove", x);
@@ -85,23 +90,26 @@ it("settles into the compact thermal reference palette, pulses, and expands agai
 
   tick(56);
   const restFrames = new Set<string>();
-  for (let sample = 0; sample < 8; sample++) {
+  for (let sample = 0; sample < 17; sample++) {
     restFrames.add(JSON.stringify(pixels));
-    expect(width()).toBeGreaterThanOrEqual(44);
-    expect(width()).toBeLessThanOrEqual(53);
+    expect(width()).toBe(53);
+    expect(outline()).toEqual([4, 6, 6, 6, 6, 4]);
     const colors = pixels.map(([, , color]) => color);
     expect(colors).toContain(CURSOR_PALETTES.arcade[2]);
     expect(colors).not.toContain(CURSOR_PALETTES.arcade[4]);
-    tick(16);
+    tick(8);
   }
   expect(restFrames.size).toBeGreaterThanOrEqual(4);
   expect(canvas.dataset.phase).toBe("tracking");
 
-  for (const x of [239, 240, 239, 240, 239]) {
-    send(button, "pointermove", x);
+  for (const x of [245, 246, 245, 246, 245]) {
+    send(button, "pointermove", x, 165);
     tick(6);
   }
   expect(width()).toBeGreaterThanOrEqual(trackingWidth - 9);
+  tick(56);
+  expect(width()).toBe(53);
+  expect(outline()).toEqual([4, 6, 6, 6, 6, 4]);
   send(host, "pointerleave");
   tick(45);
   expect(canvas.dataset.phase).toBe("idle");

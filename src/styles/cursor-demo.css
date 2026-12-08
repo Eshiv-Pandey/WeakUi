@@ -49,11 +49,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-swatch-pulse {
-    animation: cursor-swatch-heat 2200ms step-end infinite;
+    animation: cursor-swatch-heat var(--cursor-pulse-duration) step-end infinite;
     animation-delay: var(--cursor-pulse-delay);
   }
 }
 
+/* Use the same warm phase as the canvas cursor. */
 @keyframes cursor-swatch-heat {
   46% { fill: var(--cursor-warm-fill); }
   72%, 100% { fill: var(--cursor-rest-fill); }

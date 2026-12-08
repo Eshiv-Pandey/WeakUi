@@ -39,14 +39,33 @@ export function cursorHeartColor(palette: CursorPalette, column: number, row: nu
   return cursorHeatColor(palette, heartHeat(column, row, 0) * .9);
 }
 
-export const THERMAL_REST_ENERGY = .64;
+const THERMAL_REST_ENERGY = .64;
+export const THERMAL_REST_PULSE_MS = 2200;
 
-export function thermalRestDiameter(size: number, cellSize: number) {
+function thermalRestDiameter(size: number, cellSize: number) {
   return Math.max(cellSize * 2, size / 2);
 }
 
-export function cursorCloudHeat(distanceSquared: number, intensity = 1) {
+function cursorCloudHeat(distanceSquared: number, intensity = 1) {
   return Math.min(1, .16 * intensity / (1 - .878) * Math.exp(-distanceSquared * 1.36)) * .9;
+}
+
+export function thermalRestPixels(size: number, cellSize: number, palette: CursorPalette) {
+  const diameter = thermalRestDiameter(size, cellSize);
+  const columns = Math.max(4, Math.ceil(diameter / (2 * cellSize)) * 2);
+  const half = columns / 2;
+  const radius = diameter / (2 * cellSize);
+  const pixels = [];
+  for (let row = 0; row < columns; row++) {
+    for (let column = 0; column < columns; column++) {
+      const distance = ((column + .5 - half) ** 2 + (row + .5 - half) ** 2) / radius ** 2;
+      const warmColor = cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY + .06));
+      if (!warmColor) continue;
+      const color = cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY)) ?? palette[0];
+      pixels.push({ column, row, color, warmColor, pulseOffset: 30 * (column + row) });
+    }
+  }
+  return { columns, pixels };
 }
 
 type Point = { x: number; y: number };
@@ -65,7 +84,6 @@ const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditabl
 const ACTION = "a, button, summary, [role='button']";
 const THERMAL_REST_DELAY = 160;
 const THERMAL_REST_EASE = 420;
-const THERMAL_PULSE_PERIOD = 2200;
 const CHARGE_TIME = 2200;
 const WAVE_DURATION = 1500;
 const FRAME_TIME = 1000 / 60;
@@ -88,6 +106,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   const size = clamp(options.size, 32, 220, 112);
   const cell = cursorGridSize(options.kind, size, options.cellSize);
   const palette = options.palette;
+  const restArtwork = isHeart ? null : thermalRestPixels(size, cell, palette);
   const brush = cell * 10;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
@@ -301,7 +320,8 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!frame && available()) frame = requestAnimationFrame(draw);
   }
 
-  function paintCursor(center: Point, now: number, offset: number, shift: number, diameter: number, intensity: number) {
+  function paintCursor(center: Point, now: number, offset: number, shift: number, diameter: number, intensity: number, restTime: number) {
+    const resting = restArtwork && restTime >= THERMAL_REST_EASE;
     cursorCells.length = 0;
     function add(column: number, row: number, temperature: number) {
       const color = cursorHeatColor(palette, temperature);
@@ -309,6 +329,15 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     }
     if (isHeart) {
       visitHeart(center, offset, (column, row) => add(column, row, heartHeat(column, row, now) * .9));
+    } else if (resting) {
+      const left = Math.round(center.x / cell) - restArtwork.columns / 2;
+      const top = Math.round((center.y - shift) / cell) - restArtwork.columns / 2;
+      const elapsed = restTime - THERMAL_REST_EASE;
+      for (const pixel of restArtwork.pixels) {
+        const phase = ((elapsed + pixel.pulseOffset) % THERMAL_REST_PULSE_MS) / THERMAL_REST_PULSE_MS;
+        const color = phase >= .46 && phase < .72 ? pixel.warmColor : pixel.color;
+        cursorCells.push({ column: left + pixel.column, row: top + pixel.row, color });
+      }
     } else {
       const radius = diameter / 2;
       const centerY = center.y - shift;
@@ -330,9 +359,16 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     for (const { column, row } of cursorCells) {
       ctx.clearRect((column - 1) * cell, (row - 1) * cell + shift, cell * 3 - 1, cell * 3 - 1);
     }
+    const scale = resting ? density : 1;
+    const align = resting ? Math.round : (coordinate: number) => coordinate;
+    if (resting) ctx.setTransform(1, 0, 0, 1, 0, 0);
     for (const { column, row, color } of cursorCells) {
+      const x = column * cell;
+      const y = row * cell + shift;
+      const left = align(x * scale);
+      const top = align(y * scale);
       ctx.fillStyle = color;
-      ctx.fillRect(column * cell, row * cell + shift, cell - 1, cell - 1);
+      ctx.fillRect(left, top, align((x + cell - 1) * scale) - left, align((y + cell - 1) * scale) - top);
     }
   }
 
@@ -347,12 +383,11 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
       return;
     }
 
+    const resting = restTime >= THERMAL_REST_EASE;
     const transition = Math.min(1, restTime / THERMAL_REST_EASE);
     const restBlend = transition * transition * (3 - 2 * transition);
-    const pulse = restTime * (2 * Math.PI / THERMAL_PULSE_PERIOD);
     const diameter = size + restBlend * (thermalRestDiameter(size, cell) - size);
-    const restEnergy = THERMAL_REST_ENERGY + .045 * Math.sin(pulse - .85);
-    const intensity = 1 + restBlend * (restEnergy - 1);
+    const intensity = 1 + restBlend * (THERMAL_REST_ENERGY - 1);
     const step = clamp(lastFrame ? (now - lastFrame) / FRAME_TIME : 1, .25, 2.4, 1);
     const offset = page && !coarse.matches ? (window.scrollY % cell + cell) % cell : 0;
     lastFrame = now;
@@ -369,7 +404,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         for (let pixel = 0; pixel < heat.length; pixel++) if (hold[pixel] === 0) heat[pixel] = 0;
       }
       if (isHeart) stampHeart(pointer, now, offset);
-      else follow(pointer, intensity * (1 - .878 ** step) / (1 - .878), diameter);
+      else if (!resting) follow(pointer, intensity * (1 - .878 ** step) / (1 - .878), diameter);
       previous = pointer;
     }
     moveSparks(step);
@@ -402,7 +437,9 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         visible = true;
       }
     }
-    if (pointer && (press || waves.length || afterglow)) paintCursor(pointer, now, offset, shift, diameter, intensity);
+    if (pointer && (resting || press || waves.length || afterglow)) {
+      paintCursor(pointer, now, offset, shift, diameter, intensity, restTime);
+    }
     const phase = press ? "pressed" : waves.length ? "burst" : pointer ? "tracking" : visible ? "cooling" : "idle";
     if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
     if (pointer || press || waves.length || afterglow || sparks.length || visible) start();
