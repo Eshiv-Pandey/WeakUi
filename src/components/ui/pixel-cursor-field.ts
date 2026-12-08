@@ -22,31 +22,32 @@ export const CURSOR_HEART = [
   "......11......",
 ] as const;
 
-const HEART_BANDS = [2, 2, 2, 2, 2, 2, 3, 4, 4, 3];
-
-export function cursorHeartColor(palette: CursorPalette, column: number, row: number, elapsed = 0) {
-  const phase = (column + row + Math.floor(elapsed / 74)) % HEART_BANDS.length;
-  return palette[HEART_BANDS[phase]];
-}
-
 export function cursorHeatColor(palette: CursorPalette, heat: number) {
-  if (heat >= 1.02) return palette[3];
-  if (heat >= .86) return palette[4];
+  if (heat < .3) return null;
+  if (heat >= .86 && heat < 1.02) return palette[4];
   if (heat >= .78) return palette[3];
   if (heat >= .62) return palette[2];
   if (heat >= .46) return palette[1];
   return palette[0];
 }
 
-export function cursorCloudHeat(distanceSquared: number, power = 1.17) {
-  return power * Math.exp(-1.6 * distanceSquared);
+function heartHeat(column: number, row: number, time: number) {
+  return .86 + .12 * Math.sin((column + row) * .6 - time * .006);
+}
+
+export function cursorHeartColor(palette: CursorPalette, column: number, row: number) {
+  return cursorHeatColor(palette, heartHeat(column, row, 0) * .9);
+}
+
+export function cursorCloudHeat(distanceSquared: number) {
+  return Math.min(1, .16 / (1 - .878) * Math.exp(-distanceSquared * 1.36)) * .9;
 }
 
 type Point = { x: number; y: number };
-type Cell = { column: number; row: number; heat: number };
-type Wave = Point & { born: number; strength: number };
+type Wave = Point & { born: number; power: number };
 type Press = Point & { id: number; born: number };
-type IdleCursor = Point & { born: number; direction: number };
+type Spark = Point & { vx: number; vy: number; life: number };
+type Wanderer = Point & { direction: number; start: number; age: number };
 
 export type CursorFieldOptions = {
   kind: "heart" | "thermal"; scope: "page" | "container"; size: number; cellSize: number;
@@ -55,68 +56,70 @@ export type CursorFieldOptions = {
 };
 
 const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [data-cursor-ignore]";
-const IDLE_DELAY = 6500;
-const WAVE_DURATION = 900;
-const MAX_CELLS = 8000;
+const ACTION = "a, button, summary, [role='button']";
+const IDLE_DELAY = 1500;
+const CHARGE_TIME = 2200;
+const WAVE_DURATION = 1500;
+const FRAME_TIME = 1000 / 60;
 const MAX_WAVES = 6;
+const clamp = (value: number, low: number, high: number, fallback: number) =>
+  Number.isFinite(value) ? Math.max(low, Math.min(high, value)) : fallback;
 
-const clamp = (value: number, min: number, max: number, fallback: number) =>
-  Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
-
-function grain(column: number, row: number) {
-  const value = Math.sin(column * 127.1 + row * 311.7) * 43758.5453;
-  return value - Math.floor(value) - .5;
+export function cursorGridSize(kind: CursorFieldOptions["kind"], size: number, cellSize: number) {
+  const requested = clamp(cellSize, 4, 18, 8);
+  return kind === "heart" ? Math.min(requested, Math.floor(clamp(size, 32, 220, 112) / 7)) : requested;
 }
 
-/** Renders only the active cells and the visible bands of each expanding wave. */
+/** Heat and cooling are sampled on a CSS-pixel grid and shared by the pointer, sparks and waves. */
 export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, options: CursorFieldOptions) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return () => {};
-  const context = ctx;
-  const cell = clamp(options.cellSize, 4, 18, 8);
-  const size = clamp(options.size, 32, 220, 112);
-  const palette = options.palette;
-  const heart = options.kind === "heart";
+  const context = canvas.getContext("2d");
+  if (!context) return () => {};
+  const ctx = context;
+  const isHeart = options.kind === "heart";
   const page = options.scope === "page";
+  const size = clamp(options.size, 32, 220, 112);
+  const cell = cursorGridSize(options.kind, size, options.cellSize);
+  const palette = options.palette;
+  const brush = cell * 10;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const coarse = window.matchMedia("(hover: none), (pointer: coarse)");
   const target = page ? window : host;
-  const cells = new Map<number, Cell>();
+  const leaveTarget = page ? document.documentElement : host;
   const waves: Wave[] = [];
+  const sparks: Spark[] = [];
+  const seed = Math.random() * 1000;
 
+  let heat = new Float32Array(0);
+  let hold = new Float32Array(0);
   let width = 0, height = 0, density = 0, columns = 0, rows = 0;
-  let frame = 0, lastFrame = 0, lastMove = 0, idleTimer = 0;
-  let paintColor = "", paintAlpha = 1;
-  let pointer: Point | null = null;
+  let frame = 0, lastFrame = 0, lastMove = 0, shake = 0;
+  let pointer: Point | null = null, previous: Point | null = null;
   let press: Press | null = null;
-  let idle: IdleCursor | null = null;
+  let wanderer: Wanderer | null = null;
   let suspended = false, disposed = false;
 
-  function stopIdle() {
-    window.clearTimeout(idleTimer);
-    idleTimer = 0;
-    idle = null;
+  function available() {
+    return !disposed && !suspended && !document.hidden && !motion.matches;
   }
 
-  function scheduleIdle() {
-    stopIdle();
-    if (heart || !pointer || press) return;
-    idleTimer = window.setTimeout(() => {
-      idleTimer = 0;
-      if (!pointer) return;
-      idle = { ...pointer, born: performance.now(), direction: pointer.x < width / 2 ? 1 : -1 };
-      cells.clear();
-      start();
-    }, IDLE_DELAY);
+  function automatic() {
+    return page && coarse.matches;
+  }
+
+  function noise(column: number, row: number) {
+    const value = Math.sin(column * 127.1 + row * 311.7 + seed * .13) * 43758.5453;
+    return value - Math.floor(value);
   }
 
   function clear() {
     cancelAnimationFrame(frame);
-    stopIdle();
-    frame = lastFrame = 0;
-    cells.clear();
-    waves.length = 0;
-    pointer = press = null;
-    context.clearRect(0, 0, width, height);
+    frame = lastFrame = shake = 0;
+    heat.fill(0);
+    hold.fill(0);
+    waves.length = sparks.length = 0;
+    pointer = previous = press = wanderer = null;
+    ctx.setTransform(density || 1, 0, 0, density || 1, 0, 0);
+    ctx.clearRect(0, 0, width, height);
     canvas.dataset.phase = "idle";
   }
 
@@ -132,139 +135,186 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     height = nextHeight;
     density = ratio;
     columns = Math.ceil(width / cell);
-    rows = Math.ceil(height / cell);
+    rows = Math.ceil(height / cell) + 1;
+    heat = new Float32Array(columns * rows);
+    hold = new Float32Array(heat.length);
     canvas.width = Math.max(1, Math.round(width * density));
     canvas.height = Math.max(1, Math.round(height * density));
-    paintColor = "";
-    paintAlpha = 1;
-    context.setTransform(density, 0, 0, density, 0, 0);
-    context.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = false;
+    if (automatic()) start();
   }
 
-  function point(event: PointerEvent): Point | null {
+  function localPoint(event: MouseEvent): Point | null {
     const bounds = page ? { left: 0, top: 0 } : host.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
     return x >= 0 && y >= 0 && x <= width && y <= height ? { x, y } : null;
   }
 
-  function available() {
-    return !disposed && !suspended && !document.hidden && !motion.matches;
+  function accepts(event: MouseEvent, activation = false) {
+    if (!available()) return false;
+    const element = event.target instanceof Element ? event.target : null;
+    return !element?.closest(EDITABLE) && !(page && activation && element?.closest(ACTION));
   }
 
-  function accepts(event: PointerEvent) {
-    return available() && !(event.target instanceof Element && event.target.closest(EDITABLE));
-  }
-
-  function visitDisk(center: Point, radius: number, visit: (column: number, row: number, dx: number, dy: number, distance: number) => void) {
-    const firstColumn = Math.max(0, Math.floor((center.x - radius) / cell));
-    const lastColumn = Math.min(columns - 1, Math.floor((center.x + radius) / cell));
-    const firstRow = Math.max(0, Math.floor((center.y - radius) / cell));
-    const lastRow = Math.min(rows - 1, Math.floor((center.y + radius) / cell));
+  function deposit(center: Point, intensity: number, radius: number) {
+    const reach = radius * 1.6;
+    const inverse = 1 / (.36 * radius * radius);
+    const firstColumn = Math.max(0, Math.floor((center.x - reach) / cell));
+    const lastColumn = Math.min(columns - 1, Math.ceil((center.x + reach) / cell));
+    const firstRow = Math.max(0, Math.floor((center.y - reach) / cell));
+    const lastRow = Math.min(rows - 1, Math.ceil((center.y + reach) / cell));
     for (let row = firstRow; row <= lastRow; row++) {
-      const dy = ((row + .5) * cell - center.y) / radius;
+      const dy = (row + .5) * cell - center.y;
+      const dySquared = dy * dy;
       for (let column = firstColumn; column <= lastColumn; column++) {
-        const dx = ((column + .5) * cell - center.x) / radius;
-        const distance = dx * dx + dy * dy;
-        if (distance <= 1) visit(column, row, dx, dy, distance);
+        const dx = (column + .5) * cell - center.x;
+        const weight = Math.exp(-(dx * dx + dySquared) * inverse);
+        if (weight < .02) continue;
+        const index = row * columns + column;
+        heat[index] = Math.min(1, heat[index] + intensity * weight);
       }
     }
   }
 
-  function deposit(center: Point, radius: number, power: number) {
-    visitDisk(center, radius, (column, row, _dx, _dy, distance) => {
-      const heat = power * Math.exp(-3 * distance);
-      if (heat < .035) return;
-      const index = row * columns + column;
-      const existing = cells.get(index);
-      if (existing) existing.heat = Math.min(1.28, existing.heat + heat);
-      else if (cells.size < MAX_CELLS) cells.set(index, { column, row, heat });
-    });
+  function follow(center: Point, energy: number) {
+    const from = options.trail ? previous ?? center : center;
+    const dx = center.x - from.x;
+    const dy = center.y - from.y;
+    const samples = Math.max(1, Math.min(48, Math.round(Math.hypot(dx, dy) / (cell * .8))));
+    for (let sample = 1; sample <= samples; sample++) {
+      const progress = sample / samples;
+      deposit({ x: from.x + dx * progress, y: from.y + dy * progress }, .16 * energy, size * (10 / 14));
+    }
   }
 
-  function pixel(column: number, row: number, color: string, alpha = 1, pitch = cell) {
-    if (paintAlpha !== alpha) context.globalAlpha = paintAlpha = alpha;
-    if (paintColor !== color) context.fillStyle = paintColor = color;
-    context.fillRect(column * pitch, row * pitch, pitch - 1, pitch - 1);
-  }
-
-  function paintCloud(center: Point, radius: number, power: number) {
-    visitDisk(center, radius, (column, row, _dx, _dy, distance) => {
-      const heat = cursorCloudHeat(distance, power) + grain(column, row) * .065;
-      if (heat >= .3) pixel(column, row, cursorHeatColor(palette, heat));
-    });
-  }
-
-  function paintHeart(center: Point, time: number, scale: number) {
-    const sourceColumns = CURSOR_HEART[0].length;
-    const sourceRows = CURSOR_HEART.length;
-    const pitch = Math.min(cell, Math.floor(size / 7));
-    const across = Math.max(7, Math.round(size * scale / pitch));
-    const down = Math.round(across * sourceRows / sourceColumns);
-    const left = Math.round(center.x / pitch - across / 2);
-    const top = Math.round(center.y / pitch - down / 2);
-    for (let row = 0; row < down; row++) {
-      const sourceRow = Math.floor((row + .5) * sourceRows / down);
-      for (let column = 0; column < across; column++) {
-        const sourceColumn = Math.floor((column + .5) * sourceColumns / across);
+  function stampHeart(center: Point, time: number, offset: number) {
+    const across = Math.max(7, Math.round(size / cell / (automatic() ? 2 : 1)));
+    const down = Math.round(across * 12 / 14);
+    // The pointer sits one cell left of the optical center of the desktop heart.
+    const left = Math.round(center.x / cell) - Math.round(across * 6 / 14);
+    const top = Math.round((center.y + offset) / cell) - Math.floor(down / 2);
+    for (let row = Math.max(0, top); row < Math.min(rows, top + down); row++) {
+      const sourceRow = Math.floor((row - top + .5) * 12 / down);
+      for (let column = Math.max(0, left); column < Math.min(columns, left + across); column++) {
+        const sourceColumn = Math.floor((column - left + .5) * 14 / across);
         if (CURSOR_HEART[sourceRow][sourceColumn] === "1") {
-          pixel(left + column, top + row, cursorHeartColor(palette, sourceColumn, sourceRow, time), 1, pitch);
+          const index = row * columns + column;
+          heat[index] = Math.max(heat[index], heartHeat(column, row, time));
         }
       }
     }
   }
 
-  function paintWave(wave: Wave, age: number, front: number, thickness: number, band: number) {
-    const radius = front - band * thickness * 2.25;
-    if (radius < 0) return;
-    const outer = radius + thickness;
-    const inner = Math.max(0, radius - thickness);
-    const power = (1.25 + wave.strength * .16) * (1 - age * .5) * (band ? .94 : 1);
-    const firstRow = Math.max(0, Math.floor((wave.y - outer) / cell));
-    const lastRow = Math.min(rows - 1, Math.floor((wave.y + outer) / cell));
-    for (let row = firstRow; row <= lastRow; row++) {
-      const dy = (row + .5) * cell - wave.y;
-      if (Math.abs(dy) > outer) continue;
-      const right = Math.sqrt(outer * outer - dy * dy);
-      const gap = Math.sqrt(Math.max(0, inner * inner - dy * dy));
-      // Each row intersects the annulus in at most two short spans.
-      const first = Math.max(0, Math.floor((wave.x - right) / cell));
-      const last = Math.min(columns - 1, Math.floor((wave.x + right) / cell));
-      const gapStart = Math.floor((wave.x - gap) / cell);
-      const gapEnd = Math.floor((wave.x + gap) / cell);
-      for (let column = first; column <= last; column++) {
-        if (column > gapStart && column < gapEnd) {
-          column = gapEnd - 1;
-          continue;
-        }
-        const dx = (column + .5) * cell - wave.x;
-        const distance = Math.abs(Math.hypot(dx, dy) - radius) / thickness;
-        const heat = power * (1 - distance * distance) + grain(column, row) * .055;
-        if (heat >= .3) pixel(column, row, cursorHeatColor(palette, heat), 1 - age * .48);
+  function popHeart(center: Point) {
+    sparks.length = 0;
+    for (let index = 0; index < 16; index++) {
+      const angle = index * Math.PI / 8;
+      const speed = (3 + noise(index, center.x) * 3) * cell / 9;
+      sparks.push({ ...center, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1 });
+    }
+  }
+
+  function moveSparks(step: number) {
+    for (let index = sparks.length - 1; index >= 0; index--) {
+      const spark = sparks[index];
+      spark.life -= .035 * step;
+      if (spark.life <= 0) { sparks.splice(index, 1); continue; }
+      spark.x += spark.vx * step;
+      spark.y += spark.vy * step;
+      spark.vx *= .95 ** step;
+      spark.vy *= .95 ** step;
+      deposit(spark, spark.life * .9, cell * .7);
+    }
+  }
+
+  function stampWanderer(center: Point, time: number, step: number) {
+    const radius = brush * (34 / 90);
+    wanderer ??= { ...center, start: center.x, direction: center.x < width / 2 ? 1 : -1, age: 0 };
+    const moving = wanderer;
+    moving.age += step;
+    moving.x += moving.direction * 2.6 * step * cell / 9;
+    if (moving.x > width + radius + 12 || moving.x < -radius - 12) {
+      const inset = Math.min(70, height * .25);
+      moving.direction = Math.random() < .5 ? 1 : -1;
+      moving.y = inset + Math.random() * Math.max(0, height - inset * 2);
+      moving.x = moving.direction > 0 ? -radius : width + radius;
+      moving.start = moving.x;
+      moving.age = 0;
+    }
+    const row = Math.min(rows - 1, Math.max(0, Math.round(moving.y / cell)));
+    for (let count = 1; count <= 80; count++) {
+      const x = moving.start + moving.direction * radius * count;
+      const column = Math.round(x / cell);
+      if (column >= 0 && column < columns && (x - moving.x) * moving.direction > radius * .7) {
+        const index = row * columns + column;
+        heat[index] = Math.max(heat[index], .72);
+      }
+    }
+    const mouth = .05 + .6 * Math.abs(Math.sin(moving.age * .16));
+    for (let row = Math.max(0, Math.floor((moving.y - radius) / cell)); row < Math.min(rows, Math.ceil((moving.y + radius) / cell)); row++) {
+      const dy = (row + .5) * cell - moving.y;
+      for (let column = Math.max(0, Math.floor((moving.x - radius) / cell)); column < Math.min(columns, Math.ceil((moving.x + radius) / cell)); column++) {
+        const dx = (column + .5) * cell - moving.x;
+        if (dx * dx + dy * dy > radius * radius || Math.abs(Math.atan2(dy, dx * moving.direction)) < mouth) continue;
+        const index = row * columns + column;
+        heat[index] = Math.max(heat[index], .72 + .03 * Math.sin((column + row) * .7 - time * .01));
       }
     }
   }
 
-  function paintIdle(wanderer: IdleCursor, now: number) {
-    const age = now - wanderer.born;
-    const radius = Math.max(cell * 2.5, size * .24);
-    const x = wanderer.x + wanderer.direction * age * Math.max(.16, width / 6000);
-    if (x < -radius || x > width + radius) {
-      pointer = idle = null;
-      return;
-    }
-    const y = wanderer.y;
-    const mouth = .12 + .62 * Math.abs(Math.sin(age / 106));
-    const spacing = radius * 2.75;
-    for (let pellet = wanderer.x + wanderer.direction * spacing;
-      pellet >= 0 && pellet < width; pellet += wanderer.direction * spacing) {
-      if ((pellet - x) * wanderer.direction > radius) {
-        pixel(Math.floor(pellet / cell), Math.floor(y / cell), palette[2]);
+  function cool(step: number) {
+    const cooling = (coarse.matches ? .85 : .878) ** step;
+    const afterglow = .95 ** step;
+    for (let index = 0; index < heat.length; index++) {
+      if (hold[index] > 0) {
+        hold[index] = Math.max(0, hold[index] - .007 * step);
+        if (hold[index] === 0) heat[index] = 0;
+        else if (hold[index] >= .3) heat[index] = Math.max(heat[index] * afterglow, .9);
+        else heat[index] *= cooling;
+      } else if (heat[index] > 0) {
+        heat[index] *= cooling;
+        if (heat[index] < .003) heat[index] = 0;
       }
     }
-    visitDisk({ x, y }, radius, (column, row, dx, dy) => {
-      if (Math.abs(Math.atan2(dy, dx * wanderer.direction)) >= mouth) pixel(column, row, palette[2]);
-    });
+  }
+
+  function paintWaves(now: number) {
+    const reach = Math.hypot(width, height);
+    for (let index = waves.length - 1; index >= 0; index--) {
+      const wave = waves[index];
+      const age = (now - wave.born) / WAVE_DURATION;
+      const power = (1 - age) * 1.2 * wave.power;
+      if (power <= .02) { waves.splice(index, 1); continue; }
+      const radius = age * reach * 2.55;
+      const sigma = cell * 5.5 * wave.power;
+      const half = sigma * Math.sqrt(2 * Math.log(power / .02));
+      const outer = radius + half;
+      const inner = Math.max(0, radius - half);
+      const inverse = 1 / (2 * sigma * sigma);
+      const firstRow = Math.max(0, Math.floor((wave.y - outer) / cell));
+      const lastRow = Math.min(rows - 1, Math.floor((wave.y + outer) / cell));
+      for (let row = firstRow; row <= lastRow; row++) {
+        const dy = (row + .5) * cell - wave.y;
+        if (Math.abs(dy) > outer) continue;
+        const edge = Math.sqrt(outer * outer - dy * dy);
+        const gap = Math.sqrt(Math.max(0, inner * inner - dy * dy));
+        const first = Math.max(0, Math.floor((wave.x - edge) / cell));
+        const last = Math.min(columns - 1, Math.floor((wave.x + edge) / cell));
+        const gapStart = Math.floor((wave.x - gap) / cell);
+        const gapEnd = Math.floor((wave.x + gap) / cell);
+        for (let column = first; column <= last; column++) {
+          if (column > gapStart && column < gapEnd) { column = gapEnd - 1; continue; }
+          const dx = (column + .5) * cell - wave.x;
+          const distance = Math.hypot(dx, dy) - radius;
+          const value = power * Math.exp(-distance * distance * inverse);
+          if (value <= .02) continue;
+          const pixel = row * columns + column;
+          heat[pixel] = Math.max(heat[pixel], value);
+          if (value > .25 && hold[pixel] === 0) hold[pixel] = .45 + noise(column, row) * .7;
+        }
+      }
+    }
   }
 
   function start() {
@@ -274,92 +324,99 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   function draw(now: number) {
     frame = 0;
     if (!available()) { clear(); return; }
-    const step = Math.min(40, lastFrame ? now - lastFrame : 16.67) / 16.67;
+
+    const step = clamp(lastFrame ? (now - lastFrame) / FRAME_TIME : 1, .25, 2.4, 1);
+    const offset = page && !coarse.matches ? (window.scrollY % cell + cell) % cell : 0;
     lastFrame = now;
-    context.clearRect(0, 0, width, height);
-    const cooling = Math.pow(heart ? .82 : .885, step);
-    for (const [index, item] of cells) {
-      item.heat *= cooling;
-      if (item.heat < .12) cells.delete(index);
-      else pixel(item.column, item.row, cursorHeatColor(palette, item.heat), Math.min(1, (item.heat - .12) / .21));
+    cool(step);
+    if (automatic()) {
+      const scroll = window.scrollY;
+      const goal = { x: width * (.5 + Math.sin(scroll * .0026 + .6) * .33), y: height * (.5 + Math.sin(scroll * .0052) * .2) };
+      pointer ??= { ...goal };
+      const easing = 1 - .89 ** step;
+      pointer = { x: pointer.x + (goal.x - pointer.x) * easing, y: pointer.y + (goal.y - pointer.y) * easing };
+      lastMove = now;
     }
-
-    if (!heart && pointer && !idle) paintCloud(pointer, size * .57, 1.16);
-    if (!heart && press) {
-      const charge = Math.min(1, (now - press.born) / 1600);
-      paintCloud(press, size * (.63 + charge * 1.6), 1.24 + charge * .23);
+    if (pointer) {
+      if (!options.trail && previous && (previous.x !== pointer.x || previous.y !== pointer.y) && waves.length === 0 && !press) {
+        for (let pixel = 0; pixel < heat.length; pixel++) if (hold[pixel] === 0) heat[pixel] = 0;
+      }
+      if (isHeart) stampHeart(pointer, now, offset);
+      else if (now - lastMove >= IDLE_DELAY && !press && !automatic()) stampWanderer(pointer, now, step);
+      else follow(pointer, (1 - .878 ** step) / (1 - .878));
+      previous = pointer;
     }
-
-    const speed = Math.hypot(width, height) / 545;
-    for (let index = 0; index < waves.length;) {
-      const wave = waves[index];
-      const elapsed = now - wave.born;
-      const age = elapsed / WAVE_DURATION;
-      const front = cell + elapsed * speed;
-      const thickness = cell * (2.1 + wave.strength * 1.45) * (1 - age * .25);
-      const reach = Math.hypot(Math.max(wave.x, width - wave.x), Math.max(wave.y, height - wave.y));
-      if (age >= 1 || front > reach + 5.5 * thickness) { waves.splice(index, 1); continue; }
-      for (let band = 0; band < 3; band++) paintWave(wave, age, front, thickness, band);
-      index++;
+    moveSparks(step);
+    if (press) {
+      const charge = Math.min(1, (now - press.born) / CHARGE_TIME);
+      deposit(press, .45 + charge * .5, brush * (2 + charge * 8));
+      shake = Math.max(shake, .12 + charge * .35);
     }
+    paintWaves(now);
 
-    if (idle) paintIdle(idle, now);
-    if (heart && pointer) {
-      const scale = press ? 1 - Math.min(.14, (now - press.born) / 1800) : 1;
-      paintHeart(pointer, now, scale);
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    if (shake > .01) {
+      shake *= .9 ** step;
+      const dx = Math.round((Math.random() - .5) * shake * 20 * density);
+      const dy = Math.round((Math.random() - .5) * shake * 20 * density);
+      ctx.setTransform(density, 0, 0, density, dx, dy);
     }
-
-    const phase = press ? "pressed" : waves.length ? "burst" : idle ? "wandering" : pointer ? "tracking" : "idle";
+    const shift = offset > cell / 2 ? cell - offset : -offset;
+    let visible = false;
+    let ink = "";
+    for (let row = 0; row < rows; row++) {
+      const y = row * cell + shift;
+      if (y >= height) break;
+      for (let column = 0; column < columns; column++) {
+        const color = cursorHeatColor(palette, heat[row * columns + column] * .9);
+        if (!color) continue;
+        if (ink !== color) ctx.fillStyle = ink = color;
+        ctx.fillRect(column * cell, y, cell - 1, cell - 1);
+        visible = true;
+      }
+    }
+    const phase = press ? "pressed" : waves.length ? "burst" : wanderer ? "wandering" : pointer ? "tracking" : visible ? "cooling" : "idle";
     if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
-    if (cells.size || waves.length || press || idle || (heart && pointer && now - lastMove < 1450)) start();
+    if (pointer || press || waves.length || sparks.length || visible) start();
     else lastFrame = 0;
   }
 
   function move(event: PointerEvent) {
     if (!accepts(event)) {
-      if (pointer || press || waves.length || cells.size) clear();
+      if (pointer || press || waves.length || sparks.length || frame) clear();
       return;
     }
-    const next = point(event);
+    const next = localPoint(event);
     if (!next) return;
-    if (press && event.pointerId === press.id && Math.hypot(next.x - press.x, next.y - press.y) > 12) {
-      press = null;
-      start();
-    }
-    if (event.pointerType === "touch") return;
-
-    const previous = idle ? null : pointer;
-    const distance = previous ? Math.hypot(next.x - previous.x, next.y - previous.y) : 0;
-    if (options.trail && previous && distance >= 1) {
-      if (heart) {
-        if (distance >= cell) deposit(previous, cell * 2, .36);
-      } else {
-        const samples = Math.max(1, Math.min(48, Math.ceil(distance / (cell * .8))));
-        for (let sample = 1; sample <= samples; sample++) {
-          const progress = sample / samples;
-          deposit({
-            x: previous.x + (next.x - previous.x) * progress,
-            y: previous.y + (next.y - previous.y) * progress,
-          }, size * .61, .35);
-        }
-      }
-    }
+    if (press?.id === event.pointerId && Math.hypot(next.x - press.x, next.y - press.y) > 12) press = null;
+    if (event.pointerType === "touch" || automatic()) return;
+    if (!pointer && isHeart && options.trail) popHeart(next);
     pointer = next;
     lastMove = performance.now();
-    scheduleIdle();
+    wanderer = null;
     start();
   }
 
   function down(event: PointerEvent) {
-    if (!options.clickEffect || press || event.isPrimary === false || event.button !== 0 || !accepts(event)) return;
-    const next = point(event);
+    if (!options.clickEffect || press || event.isPrimary === false || event.button !== 0 || !accepts(event, true)) return;
+    const next = localPoint(event);
     if (!next) return;
     press = { ...next, id: event.pointerId, born: performance.now() };
-    if (event.pointerType !== "touch") {
-      pointer = next;
-      lastMove = press.born;
-    }
-    stopIdle();
+    if (event.pointerType !== "touch") pointer = next;
+    lastMove = press.born;
+    wanderer = null;
+    start();
+  }
+
+  function release(center: Point, now: number, charge: number, double = false) {
+    const power = double ? 2.8 : .35 + charge * 2.1;
+    waves.push({ ...center, born: now, power });
+    if (waves.length > MAX_WAVES) waves.shift();
+    deposit(center, 1, brush * (double ? 22 : 2.5 + charge * 18));
+    shake = double ? 2.4 : .45 + charge * 1.9;
+    lastMove = now;
+    wanderer = null;
     start();
   }
 
@@ -367,46 +424,48 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!press || event.pointerId !== press.id) return;
     const held = press;
     press = null;
-    const next = point(event);
-    if (!accepts(event) || !next || Math.hypot(next.x - held.x, next.y - held.y) > 12) {
-      scheduleIdle();
-      start();
-      return;
-    }
+    const next = localPoint(event);
+    if (!accepts(event, true) || !next || Math.hypot(next.x - held.x, next.y - held.y) > 12) return;
+
     const now = performance.now();
-    const strength = .65 + Math.min(1.2, (now - held.born) / 1600);
-    waves.push({ ...next, born: now, strength });
-    if (waves.length > MAX_WAVES) waves.shift();
+    const duration = now - held.born;
     pointer = event.pointerType === "touch" ? null : next;
-    lastMove = now;
-    scheduleIdle();
-    start();
+    release(held, now, Math.min(1, duration / CHARGE_TIME));
+    // Callers receive the original strength scale independently of the visual charge curve.
+    const strength = .65 + Math.min(1.2, duration / 1600);
     options.onBurst?.({ ...next, strength, pointerType: event.pointerType || "mouse" });
   }
 
+  function doubleClick(event: MouseEvent) {
+    if (!options.clickEffect || coarse.matches || !accepts(event, true)) return;
+    const next = localPoint(event);
+    if (next) release(next, performance.now(), 1, true);
+  }
+
   function leave() {
-    stopIdle();
-    pointer = press = null;
-    start();
+    pointer = previous = press = wanderer = null;
   }
 
   function cancel(event: PointerEvent) {
-    if (press?.id !== event.pointerId) return;
-    press = null;
-    scheduleIdle();
-    start();
+    if (press?.id === event.pointerId) press = null;
   }
 
   function visibility() {
     if (document.hidden) clear();
+    else if (automatic()) start();
+  }
+
+  function preferenceChange() {
+    clear();
+    if (automatic()) start();
   }
 
   function scroll() {
     if (!page) {
       clear();
-    } else if (pointer) {
+    } else if (pointer || automatic()) {
       lastMove = performance.now();
-      scheduleIdle();
+      wanderer = null;
       start();
     }
   }
@@ -422,9 +481,10 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     : null;
   intersection?.observe(host);
 
-  const leaveTarget = page ? document.documentElement : host;
   target.addEventListener("pointermove", move as EventListener, { passive: true });
+  if (!page) host.addEventListener("pointerenter", move, { passive: true });
   target.addEventListener("pointerdown", down as EventListener, { passive: true });
+  target.addEventListener("dblclick", doubleClick as EventListener);
   window.addEventListener("pointerup", up, { passive: true });
   window.addEventListener("pointercancel", cancel);
   leaveTarget.addEventListener("pointerleave", leave);
@@ -432,7 +492,8 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   window.addEventListener("resize", resize);
   window.addEventListener("scroll", scroll, { passive: true, capture: true });
   document.addEventListener("visibilitychange", visibility);
-  motion.addEventListener("change", clear);
+  motion.addEventListener("change", preferenceChange);
+  coarse.addEventListener("change", preferenceChange);
 
   return () => {
     disposed = true;
@@ -440,7 +501,9 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     observer?.disconnect();
     intersection?.disconnect();
     target.removeEventListener("pointermove", move as EventListener);
+    host.removeEventListener("pointerenter", move);
     target.removeEventListener("pointerdown", down as EventListener);
+    target.removeEventListener("dblclick", doubleClick as EventListener);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     leaveTarget.removeEventListener("pointerleave", leave);
@@ -448,6 +511,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     window.removeEventListener("resize", resize);
     window.removeEventListener("scroll", scroll, true);
     document.removeEventListener("visibilitychange", visibility);
-    motion.removeEventListener("change", clear);
+    motion.removeEventListener("change", preferenceChange);
+    coarse.removeEventListener("change", preferenceChange);
   };
 }
