@@ -20,7 +20,7 @@ beforeEach(() => {
   host.append(canvas, button); document.body.append(host);
   vi.spyOn(host, "getBoundingClientRect").mockReturnValue({ left: 80, top: 40, width: 400, height: 300 } as DOMRect);
 });
-afterEach(() => { dispose?.(); dispose = undefined; host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { dispose?.(); dispose = undefined; host.remove(); vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 function send(target: EventTarget, type: string, x = 240, y = 160, pointerType = "mouse", id = 1, button = 0) {
   const event = new MouseEvent(type, { clientX: x, clientY: y, button, bubbles: true, cancelable: true });
@@ -35,6 +35,40 @@ function setup(kind: "heart" | "thermal", overrides = {}) {
   dispose = createCursorField(canvas, host, { kind, scope: "container", size: 112, cellSize: 8, palette: CURSOR_PALETTES.arcade, trail: true, clickEffect: true, onBurst, ...overrides });
   return onBurst;
 }
+
+it("draws the reference heart on a 14 by 12 grid and preserves the lobes and tip", () => {
+  setup("heart", { size: 126, cellSize: 9 });
+  send(button, "pointermove");
+  tick();
+  expect(context.fillRect).toHaveBeenCalledTimes(108);
+  expect(context.fillRect.mock.calls.filter(([, y]) => y === 63).map(([x]) => x))
+    .toEqual([117, 126, 135, 144, 171, 180, 189, 198]);
+  expect(context.fillRect.mock.calls.filter(([, y]) => y === 162).map(([x]) => x))
+    .toEqual([153, 162]);
+  expect(context.fillRect.mock.calls.every(([, , width, height]) => width === 8 && height === 8)).toBe(true);
+});
+
+it("starts one idle Pac-Man pass and interrupts it on pointer movement", () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  setup("thermal");
+  send(button, "pointermove");
+  tick();
+  expect(canvas.dataset.phase).toBe("tracking");
+  time += 6500;
+  vi.advanceTimersByTime(6500);
+  tick();
+  expect(canvas.dataset.phase).toBe("wandering");
+
+  send(button, "pointermove", 210, 140);
+  tick();
+  expect(canvas.dataset.phase).toBe("tracking");
+  time += 6500;
+  vi.advanceTimersByTime(6500);
+  tick(250);
+  expect(canvas.dataset.phase).toBe("idle");
+  expect(frames.size).toBe(0);
+  expect(vi.getTimerCount()).toBe(0);
+});
 
 for (const kind of ["heart", "thermal"] as const) {
   it(`${kind} paints local pixels and lets an ordinary button release make one burst`, () => {
@@ -54,6 +88,20 @@ for (const kind of ["heart", "thermal"] as const) {
     onBurst.mockClear(); send(button, "pointerdown"); send(host, "pointermove", 300, 220); send(window, "pointerup", 300, 220);
     send(button, "pointerdown", 240, 160, "mouse", 1, 2); send(window, "pointerup", 240, 160, "mouse", 1, 2);
     expect(onBurst).not.toHaveBeenCalled();
+  });
+  it(`${kind} sends a dense wave across the preview after a release`, () => {
+    setup(kind, { trail: false });
+    send(button, "pointerdown");
+    time += 220;
+    send(window, "pointerup");
+    tick(11);
+    context.fillRect.mockClear();
+    tick();
+    const pixels = context.fillRect.mock.calls;
+    const x = pixels.map(([column]) => column);
+    expect(canvas.dataset.phase).toBe("burst");
+    expect(pixels.length).toBeGreaterThan(350);
+    expect(Math.max(...x) - Math.min(...x)).toBeGreaterThan(320);
   });
   it(`${kind} leaves text editing and opt-out regions clear`, () => {
     const onBurst = setup(kind), input = document.createElement("input"), region = document.createElement("div");

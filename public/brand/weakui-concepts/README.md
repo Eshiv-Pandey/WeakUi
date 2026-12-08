@@ -1,16 +1,7 @@
 # WeakUi logo concepts
 
-Six original, hand-authored SVG character marks, created as an exploration set. The current site logo is unchanged.
+Seven original WeakUi logo studies. Interlock pairs two corner-cut forms in a compact mark. The character studies are Wisp, Kindle, Pocket, Moxie, Wobble and Bit.
 
-- Wisp: The little ghost with a W-shaped hem.
-- Kindle: A fiery mischief-maker, ready to build.
-- Pocket: A tiny bag full of interface parts.
-- Moxie: Soft edges. A very strong opinion.
-- Wobble: The W becomes the whole character.
-- Bit: One odd little component, perfectly fitted.
+Open index.html to compare the marks at 16px, 24px and 32px. Each study comes with a color SVG, a single-color SVG and a transparent 1024px PNG. The contact sheet is available as logo-board.svg and logo-board.png.
 
-Each concept includes a transparent color SVG, a single-color SVG with transparent eye cutouts and a transparent 1024px PNG. The contact sheet is logo-board.svg or logo-board.png.
-
-Open index.html for a responsive gallery with downloads and small-size previews. Logos have no external image, font or network dependencies. Lettering on the contact sheet is a presentation label rather than a final wordmark.
-
-Artwork: original WeakUi concept artwork, MIT, under the repository LICENSE. Recreate with node tools/generate-logo-concepts.mjs. No image generation model was used.
+Artwork is original WeakUi concept work, under the repository's MIT license. Regenerate the gallery and downloads with node tools/generate-logo-concepts.mjs.

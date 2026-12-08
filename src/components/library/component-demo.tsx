@@ -66,7 +66,7 @@ type DemoProps = { slug: string; appearance?: Appearance; thumbnail?: boolean };
 
 /** Only the selected demo family is loaded; the live preview remains server-rendered. */
 export function ComponentDemo(props: DemoProps) {
-  if (props.slug === "pixel-heart-cursor" || props.slug === "thermal-cursor") return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing pixels...</div>}><CursorDemo {...props} /></Suspense>;
+  if (props.slug === "pixel-heart-cursor" || props.slug === "thermal-cursor") return <Suspense fallback={<div data-preview-pending />}><CursorDemo {...props} /></Suspense>;
   return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending role="status">Loading preview...</div>}><Demo {...props} /></Suspense>;
 }
 

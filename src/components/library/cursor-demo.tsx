@@ -1,46 +1,65 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
-import { CURSOR_HEART, CURSOR_PALETTES } from "../ui/pixel-cursor-field";
+import { CURSOR_HEART, CURSOR_PALETTES, cursorCloudHeat, cursorHeartColor, cursorHeatColor, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import "../../styles/cursor-demo.css";
 
-function CursorSwatch({ heart }: { heart: boolean }) {
+function CursorSwatch({ heart, palette, size }: { heart: boolean; palette: CursorPalette; size: number }) {
+  const columns = heart ? CURSOR_HEART[0].length : 15;
+  const rows = heart ? CURSOR_HEART.length : columns;
   const pixels = [];
-  for (let y = 0; y < 17; y++) for (let x = 0; x < 25; x++) {
-    const distance = Math.hypot((x - 12) / 1.8, y - 8);
-    if (heart ? CURSOR_HEART[y - 4]?.[x - 7] !== "1" : distance > 6 + Math.sin(x * .8) * .7) continue;
-    const color = heart ? (x * 3 + y * 7) % 3 + 2 : distance < 2 ? 4 : distance < 3.2 ? 3 : distance < 4 ? 2 : distance < 5 ? 1 : 0;
-    pixels.push(<rect key={`${x}-${y}`} x={x * 8} y={y * 8} width={7} height={7} fill={CURSOR_PALETTES.arcade[color]} />);
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const distance = ((column - 7) ** 2 + (row - 7) ** 2) / 49;
+      const heat = cursorCloudHeat(distance);
+      if (heart ? CURSOR_HEART[row][column] !== "1" : heat < .3) continue;
+      const color = heart ? cursorHeartColor(palette, column, row) : cursorHeatColor(palette, heat);
+      pixels.push(<rect key={row * columns + column} x={column * 9} y={row * 9} width={8} height={8} fill={color} />);
+    }
   }
-  return <svg viewBox="0 0 200 136" width="260" aria-hidden="true" className="cursor-swatch">{pixels}</svg>;
+  return <svg viewBox={`0 0 ${columns * 9} ${rows * 9}`} width={size} height={size * rows / columns} aria-hidden="true" className="cursor-swatch">{pixels}</svg>;
 }
 
 export default function CursorDemo({ slug, appearance = "polished", thumbnail = false }: { slug: string; appearance?: Appearance; thumbnail?: boolean }) {
-  const [size, setSize] = useState(112), [cellSize, setCellSize] = useState(8), [palette, setPalette] = useState<keyof typeof CURSOR_PALETTES>("arcade");
-  const [trail, setTrail] = useState(true), [clickEffect, setClickEffect] = useState(true), [paused, setPaused] = useState(false);
-  const [bursts, setBursts] = useState(0), [actions, setActions] = useState(0);
-  const heart = slug === "pixel-heart-cursor", Cursor = heart ? PixelHeartCursor : ThermalCursor;
-  if (thumbnail) return <div className="cursor-demo-thumbnail"><CursorSwatch heart={heart} /></div>;
+  const heart = slug === "pixel-heart-cursor";
+  const Cursor = heart ? PixelHeartCursor : ThermalCursor;
+  const [size, setSize] = useState(heart ? 126 : 112);
+  const [cellSize, setCellSize] = useState(9);
+  const [palette, setPalette] = useState<keyof typeof CURSOR_PALETTES>("arcade");
+  const [trail, setTrail] = useState(true);
+  const [clickEffect, setClickEffect] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const colors = CURSOR_PALETTES[palette];
+  const swatch = <CursorSwatch heart={heart} palette={colors} size={size} />;
+  if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={heart ? "heart" : "thermal"}>{swatch}</div>;
+
   return <section className="cursor-demo artwork-customizer" data-appearance={appearance}>
-    <div className="artwork-customizer-preview cursor-demo-preview">
-      <Cursor scope="container" size={size} cellSize={cellSize} palette={CURSOR_PALETTES[palette]} trail={trail} clickEffect={clickEffect} paused={paused} onBurst={() => setBursts(value => value + 1)} className="cursor-demo-stage">
-        <div className="cursor-demo-copy"><CursorSwatch heart={heart} /><h2>{heart ? "Wear your heart on your cursor." : "Leave a little heat."}</h2><p>Move around. Click to burst.<br />Hold a little longer for a bigger release.</p><button type="button" onClick={() => setActions(value => value + 1)}>Try a click <span aria-hidden="true">↗</span></button><output aria-live="polite">{actions ? `${actions} button ${actions === 1 ? "click" : "clicks"}` : "Your clicks still work."}</output></div>
-      </Cursor>
-      <p className="cursor-demo-caption">{bursts ? `${bursts} pixel ${bursts === 1 ? "burst" : "bursts"}.` : "Try the effect inside the preview."} Text fields keep the native cursor.</p>
-    </div>
+    <Cursor
+      scope="container"
+      appearance={appearance}
+      size={size}
+      cellSize={cellSize}
+      palette={colors}
+      trail={trail}
+      clickEffect={clickEffect}
+      paused={paused}
+      className="cursor-demo-stage"
+      style={{ "--cursor-grid-size": `${cellSize}px` } as CSSProperties}
+    >
+      {swatch}
+    </Cursor>
     <WorkbenchInspector><div className="artwork-customizer-settings cursor-demo-controls">
       <CustomizerSelect label="Pixel palette" value={palette} options={[{ value: "arcade", label: "Arcade" }, { value: "ember", label: "Ember" }, { value: "glacier", label: "Glacier" }]} onChange={value => setPalette(value as keyof typeof CURSOR_PALETTES)} />
-      <CustomizerRange label="Cursor size" min={32} max={220} step={4} value={size} onChange={setSize} />
+      <CustomizerRange label="Cursor size" min={32} max={220} step={2} value={size} onChange={setSize} />
       <CustomizerRange label="Pixel size" min={4} max={18} step={1} value={cellSize} onChange={setCellSize} />
       <CustomizerToggle label="Fading trail" checked={trail} onChange={setTrail} />
-      <CustomizerToggle label="Click burst" checked={clickEffect} onChange={setClickEffect} />
+      <CustomizerToggle label="Click wave" checked={clickEffect} onChange={setClickEffect} />
       <CustomizerToggle label="Pause effect" checked={paused} onChange={setPaused} />
-      <label className="cursor-demo-field">Try native text editing<input placeholder="The text cursor stays native" /></label>
     </div></WorkbenchInspector>
   </section>;
 }

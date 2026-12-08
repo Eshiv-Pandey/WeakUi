@@ -8,8 +8,8 @@ import "../../styles/landing-cursors.css";
 export function LandingCursors() {
   const [mode, setMode] = useState<"heart" | "thermal" | "off">("heart");
   return <>
-    {mode === "heart" && <PixelHeartCursor size={120} />}
-    {mode === "thermal" && <ThermalCursor size={112} />}
+    {mode === "heart" && <PixelHeartCursor size={126} cellSize={9} />}
+    {mode === "thermal" && <ThermalCursor cellSize={9} />}
     <div className="landing-cursors" role="group" aria-label="Landing cursor" data-cursor-ignore>
       <span>Cursor</span>
       <button type="button" aria-label="Pixel heart cursor" title="Pixel heart cursor" aria-pressed={mode === "heart"} onClick={() => setMode("heart")}><Heart size={16} aria-hidden="true" /></button>
