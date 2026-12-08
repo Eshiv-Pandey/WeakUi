@@ -133,6 +133,9 @@ for (const study of variants) {
   await save(`${study.id}.png`, await sharp(Buffer.from(source)).resize(1024, 1024).png().toBuffer());
 }
 
+const favicon = svg(`<defs>${greenFold}</defs><rect width="128" height="128" rx="24" fill="${green.background}"/>${artwork(green)}`);
+await save("favicon.png", await sharp(Buffer.from(favicon)).resize(64, 64).png().toBuffer());
+
 const panels = characters.map((study, i) => {
   const x = (i % 3) * 480;
   const y = 582 + Math.floor(i / 3) * 330;
@@ -210,7 +213,7 @@ function gallery(assetPath, previousVersion) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>WeakUi logo studies v2</title>
-<link rel="icon" type="image/svg+xml" href="${assetPath}interlock.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="${assetPath}favicon.png">
 <style>
   @font-face { font-family: Geist; src: url('/fonts/geist-latin.woff2') format('woff2'); font-display: swap; }
   * { box-sizing: border-box; }

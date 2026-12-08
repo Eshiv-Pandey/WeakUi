@@ -39,9 +39,24 @@
 }
 
 .cursor-demo-stage > .cursor-swatch { visibility: hidden; }
-.cursor-demo-stage[data-enabled="false"] > .cursor-swatch { visibility: visible; }
+.cursor-demo-stage[data-enabled="false"] > .cursor-swatch,
+.cursor-demo-stage[data-kind="thermal"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch {
+  visibility: visible;
+}
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
   .cursor-demo-stage > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch { visibility: visible; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-swatch-pulse {
+    animation: cursor-swatch-heat 2200ms step-end infinite;
+    animation-delay: var(--cursor-pulse-delay);
+  }
+}
+
+@keyframes cursor-swatch-heat {
+  46% { fill: var(--cursor-warm-fill); }
+  72%, 100% { fill: var(--cursor-rest-fill); }
 }
 
 .cursor-demo-thumbnail {

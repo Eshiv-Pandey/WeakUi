@@ -9,7 +9,7 @@ import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwo
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import "../../styles/cursor-demo.css";
 
-function CursorSwatch({ heart, palette, size, cellSize }: { heart: boolean; palette: CursorPalette; size: number; cellSize: number }) {
+function CursorSwatch({ heart, palette, size, cellSize, animate }: { heart: boolean; palette: CursorPalette; size: number; cellSize: number; animate: boolean }) {
   const columns = heart ? CURSOR_HEART[0].length : Math.max(4, Math.ceil(size / (2 * cellSize)) * 2);
   const rows = heart ? CURSOR_HEART.length : columns;
   const pitch = heart ? size / columns : cellSize;
@@ -19,9 +19,25 @@ function CursorSwatch({ heart, palette, size, cellSize }: { heart: boolean; pale
     for (let column = 0; column < columns; column++) {
       if (heart && CURSOR_HEART[row][column] !== "1") continue;
       const distance = ((column + .5 - columns / 2) ** 2 + (row + .5 - rows / 2) ** 2) / (size / (2 * pitch)) ** 2;
-      const color = heart ? cursorHeartColor(palette, column, row) : cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY));
+      const restColor = heart ? cursorHeartColor(palette, column, row) : cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY));
+      const warmColor = animate && !heart ? cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY + .06)) : null;
+      const color = restColor ?? (warmColor ? palette[0] : null);
       if (!color) continue;
-      pixels.push(<rect key={row * columns + column} x={column * viewCell} y={row * viewCell} width={viewCell - 1} height={viewCell - 1} fill={color} />);
+      const pulse = warmColor && warmColor !== color;
+      pixels.push(<rect
+        key={row * columns + column}
+        x={column * viewCell}
+        y={row * viewCell}
+        width={viewCell - 1}
+        height={viewCell - 1}
+        fill={color}
+        className={pulse ? "cursor-swatch-pulse" : undefined}
+        style={pulse ? {
+          "--cursor-rest-fill": color,
+          "--cursor-warm-fill": warmColor,
+          "--cursor-pulse-delay": `${-30 * (column + row)}ms`,
+        } as CSSProperties : undefined}
+      />);
     }
   }
   return <svg viewBox={`0 0 ${columns * viewCell} ${rows * viewCell}`} width={columns * pitch} height={rows * pitch} aria-hidden="true" className="cursor-swatch">{pixels}</svg>;
@@ -39,7 +55,7 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
   const colors = CURSOR_PALETTES[palette];
   const pitch = cursorGridSize(heart ? "heart" : "thermal", size, cellSize);
   const swatchSize = heart ? size : thermalRestDiameter(size, pitch);
-  const swatch = <CursorSwatch heart={heart} palette={colors} size={swatchSize} cellSize={pitch} />;
+  const swatch = <CursorSwatch heart={heart} palette={colors} size={swatchSize} cellSize={pitch} animate={!thumbnail} />;
   if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={heart ? "heart" : "thermal"}>{swatch}</div>;
 
   return <section className="cursor-demo artwork-customizer" data-appearance={appearance}>
