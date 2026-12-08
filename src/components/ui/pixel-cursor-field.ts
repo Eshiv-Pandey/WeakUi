@@ -39,7 +39,11 @@ export function cursorHeartColor(palette: CursorPalette, column: number, row: nu
   return cursorHeatColor(palette, heartHeat(column, row, 0) * .9);
 }
 
-export const THERMAL_REST_SCALE = .82;
+export const THERMAL_REST_ENERGY = .64;
+
+export function thermalRestDiameter(size: number, cellSize: number) {
+  return Math.max(cellSize * 2, size / 2);
+}
 
 export function cursorCloudHeat(distanceSquared: number, intensity = 1) {
   return Math.min(1, .16 * intensity / (1 - .878) * Math.exp(-distanceSquared * 1.36)) * .9;
@@ -337,9 +341,8 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!available()) { clear(); return; }
 
     const auto = automatic();
-    if (press || waves.length || auto) lastMove = now;
-    const restTime = !isHeart && pointer ? Math.max(0, now - lastMove - THERMAL_REST_DELAY) : 0;
-    if (restTime && lastFrame && now - lastFrame < FRAME_TIME * 2 - 1) {
+    const restTime = !isHeart && pointer && !auto ? Math.max(0, now - lastMove - THERMAL_REST_DELAY) : 0;
+    if (restTime && !press && waves.length === 0 && lastFrame && now - lastFrame < FRAME_TIME * 2 - 1) {
       start();
       return;
     }
@@ -347,8 +350,9 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     const transition = Math.min(1, restTime / THERMAL_REST_EASE);
     const restBlend = transition * transition * (3 - 2 * transition);
     const pulse = restTime * (2 * Math.PI / THERMAL_PULSE_PERIOD);
-    const diameter = Math.max(cell * 1.6, size * (1 + restBlend * (THERMAL_REST_SCALE - 1 + .025 * Math.sin(pulse))));
-    const intensity = 1 + restBlend * .14 * Math.sin(pulse - .85);
+    const diameter = size + restBlend * (thermalRestDiameter(size, cell) - size);
+    const restEnergy = THERMAL_REST_ENERGY + .045 * Math.sin(pulse - .85);
+    const intensity = 1 + restBlend * (restEnergy - 1);
     const step = clamp(lastFrame ? (now - lastFrame) / FRAME_TIME : 1, .25, 2.4, 1);
     const offset = page && !coarse.matches ? (window.scrollY % cell + cell) % cell : 0;
     lastFrame = now;
@@ -425,8 +429,10 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     const next = localPoint(event);
     if (!next) return;
     press = { ...next, id: event.pointerId, born: performance.now() };
-    if (event.pointerType !== "touch") pointer = next;
-    lastMove = press.born;
+    if (event.pointerType !== "touch") {
+      if (!pointer) lastMove = press.born;
+      pointer = next;
+    }
     start();
   }
 
@@ -436,12 +442,11 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (waves.length > MAX_WAVES) waves.shift();
     deposit(center, 1, brush * (double ? 22 : 2.5 + charge * 18));
     shake = double ? 2.4 : .45 + charge * 1.9;
-    lastMove = now;
     start();
   }
 
   function up(event: PointerEvent) {
-    if (!press || event.pointerId !== press.id) return;
+    if (!press || event.button !== 0 || event.pointerId !== press.id) return;
     const held = press;
     press = null;
     const next = localPoint(event);

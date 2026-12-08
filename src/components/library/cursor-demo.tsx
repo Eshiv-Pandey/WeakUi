@@ -4,25 +4,27 @@ import { useState, type CSSProperties } from "react";
 import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
-import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_SCALE, cursorCloudHeat, cursorGridSize, cursorHeartColor, cursorHeatColor, type CursorPalette } from "../ui/pixel-cursor-field";
+import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_ENERGY, cursorCloudHeat, cursorGridSize, cursorHeartColor, cursorHeatColor, thermalRestDiameter, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import "../../styles/cursor-demo.css";
 
 function CursorSwatch({ heart, palette, size, cellSize }: { heart: boolean; palette: CursorPalette; size: number; cellSize: number }) {
-  const columns = heart ? CURSOR_HEART[0].length : Math.max(3, Math.round(size / cellSize));
+  const columns = heart ? CURSOR_HEART[0].length : Math.max(4, Math.ceil(size / (2 * cellSize)) * 2);
   const rows = heart ? CURSOR_HEART.length : columns;
+  const pitch = heart ? size / columns : cellSize;
+  const viewCell = heart ? 9 : cellSize;
   const pixels = [];
   for (let row = 0; row < rows; row++) {
     for (let column = 0; column < columns; column++) {
       if (heart && CURSOR_HEART[row][column] !== "1") continue;
-      const distance = ((column + .5 - columns / 2) ** 2 + (row + .5 - rows / 2) ** 2) / (columns / 2) ** 2;
-      const color = heart ? cursorHeartColor(palette, column, row) : cursorHeatColor(palette, cursorCloudHeat(distance));
+      const distance = ((column + .5 - columns / 2) ** 2 + (row + .5 - rows / 2) ** 2) / (size / (2 * pitch)) ** 2;
+      const color = heart ? cursorHeartColor(palette, column, row) : cursorHeatColor(palette, cursorCloudHeat(distance, THERMAL_REST_ENERGY));
       if (!color) continue;
-      pixels.push(<rect key={row * columns + column} x={column * 9} y={row * 9} width={8} height={8} fill={color} />);
+      pixels.push(<rect key={row * columns + column} x={column * viewCell} y={row * viewCell} width={viewCell - 1} height={viewCell - 1} fill={color} />);
     }
   }
-  return <svg viewBox={`0 0 ${columns * 9} ${rows * 9}`} width={size} height={size * rows / columns} aria-hidden="true" className="cursor-swatch">{pixels}</svg>;
+  return <svg viewBox={`0 0 ${columns * viewCell} ${rows * viewCell}`} width={columns * pitch} height={rows * pitch} aria-hidden="true" className="cursor-swatch">{pixels}</svg>;
 }
 
 export default function CursorDemo({ slug, appearance = "polished", thumbnail = false }: { slug: string; appearance?: Appearance; thumbnail?: boolean }) {
@@ -36,7 +38,7 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
   const [paused, setPaused] = useState(false);
   const colors = CURSOR_PALETTES[palette];
   const pitch = cursorGridSize(heart ? "heart" : "thermal", size, cellSize);
-  const swatchSize = heart ? size : Math.max(pitch * 1.6, Math.round(size * THERMAL_REST_SCALE));
+  const swatchSize = heart ? size : thermalRestDiameter(size, pitch);
   const swatch = <CursorSwatch heart={heart} palette={colors} size={swatchSize} cellSize={pitch} />;
   if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={heart ? "heart" : "thermal"}>{swatch}</div>;
 
@@ -60,7 +62,7 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
       <CustomizerRange label="Cursor size" min={32} max={220} step={1} value={size} onChange={setSize} />
       <CustomizerRange label="Pixel size" min={4} max={18} step={1} value={cellSize} onChange={setCellSize} />
       <CustomizerToggle label="Fading trail" checked={trail} onChange={setTrail} />
-      <CustomizerToggle label="Click wave" checked={clickEffect} onChange={setClickEffect} />
+      <CustomizerToggle label="Click wave and sound" checked={clickEffect} onChange={setClickEffect} />
       <CustomizerToggle label="Pause effect" checked={paused} onChange={setPaused} />
     </div></WorkbenchInspector>
   </section>;

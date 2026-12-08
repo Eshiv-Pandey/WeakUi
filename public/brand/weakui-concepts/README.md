@@ -1,7 +1,7 @@
 # WeakUi logo concepts
 
-Seven original WeakUi logo studies. Interlock pairs two corner-cut forms in a compact mark. The character studies are Wisp, Kindle, Pocket, Moxie, Wobble and Bit.
+The [original gallery](logo_v1/index.html) preserves all seven WeakUi studies. The [second gallery](logo_v2/index.html) includes the original character studies and two color treatments of the refined Interlock.
 
-Open index.html to compare the marks at 16px, 24px and 32px. Each study comes with a color SVG, a single-color SVG and a transparent 1024px PNG. The contact sheet is available as logo-board.svg and logo-board.png.
+Open index.html for the latest gallery. Each version has 16px, 24px and 32px previews, color and single-color SVGs, transparent 1024px PNGs, and a contact sheet.
 
-Artwork is original WeakUi concept work, under the repository's MIT license. Regenerate the gallery and downloads with node tools/generate-logo-concepts.mjs.
+Artwork is original WeakUi concept work, under the repository's MIT license. Regenerate v2 and its downloads with node tools/generate-logo-concepts.mjs.

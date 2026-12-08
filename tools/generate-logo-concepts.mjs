@@ -3,15 +3,17 @@ import path from "node:path";
 import { strToU8, zipSync } from "fflate";
 import sharp from "sharp";
 
-const root = path.resolve("public/brand/weakui-concepts");
+const galleryRoot = path.resolve("public/brand/weakui-concepts");
+const root = path.join(galleryRoot, "logo_v2");
 const ink = "#171b19";
 const paper = "#f8f6ef";
 const mascotInk = "#142018";
 const mascotLime = "#99f554";
 const mascotCream = "#fef7e9";
 const weakUiOrange = "#ff6a00";
-const fold = "M12 21 35 44q3 3 6 0l12-12h10l11-11q5-5 10-5h32L72 60H24q-12 0-12-12Z";
+const fold = "M12 21 35 44q3 3 6 0l12-12q3-3 6 0l7 7 11-17q4-6 10-6h29L72 60H24q-12 0-12-12Z";
 const foldBack = "rotate(180 64 64)";
+const greenFold = '<linearGradient id="interlock-green-fold" x1="1" y1="1" x2="0" y2="0"><stop stop-color="#9df77e"/><stop offset=".58" stop-color="#50d878"/><stop offset="1" stop-color="#27b969"/></linearGradient>';
 
 const studies = [
   {
@@ -91,6 +93,16 @@ const studies = [
   },
 ];
 
+const [featured, ...characters] = studies;
+const green = {
+  ...featured,
+  id: "interlock-green",
+  name: "Interlock Green",
+  foldBack: "url(#interlock-green-fold)",
+};
+const interlocks = [featured, green];
+const variants = [...interlocks, ...characters];
+
 function artwork(study, mono = false) {
   const outline = study.shape + (study.opening ?? "");
   const shape = `<path d="${outline}" fill="${mono ? ink : study.color}" fill-rule="evenodd"/>`;
@@ -113,14 +125,14 @@ async function save(name, data) {
   entries[name] = typeof data === "string" ? strToU8(data) : data;
 }
 
-for (const study of studies) {
-  const source = svg(`<title>WeakUi ${study.name}</title>${artwork(study)}`);
+for (const study of variants) {
+  const defs = study === green ? `<defs>${greenFold}</defs>` : "";
+  const source = svg(`<title>WeakUi ${study.name}</title>${defs}${artwork(study)}`);
   await save(`${study.id}.svg`, source);
   await save(`${study.id}-mono.svg`, svg(`<title>WeakUi ${study.name}, single color</title>${artwork(study, true)}`));
   await save(`${study.id}.png`, await sharp(Buffer.from(source)).resize(1024, 1024).png().toBuffer());
 }
 
-const [featured, ...characters] = studies;
 const panels = characters.map((study, i) => {
   const x = (i % 3) * 480;
   const y = 582 + Math.floor(i / 3) * 330;
@@ -132,6 +144,12 @@ const panels = characters.map((study, i) => {
     <g transform="translate(413 244) scale(.27)">${artwork(study)}</g>
   </g>`;
 }).join("");
+const featurePanels = interlocks.map((study, i) => `
+  <g transform="translate(${i * 720} 112)">
+    <path d="M0 0H720V470H0Z" fill="url(#ground)"/><path d="M0 0H720V470H0Z" fill="url(#light)"/>
+    <g transform="translate(203 56) scale(2.45)">${artwork(study)}</g>
+    <text x="32" y="423" fill="${study.foreground}" font-size="30" font-weight="700">${study.name}</text>
+  </g>`).join("");
 const board = svg(`
   <title>WeakUi logo studies</title>
   <defs>
@@ -139,21 +157,18 @@ const board = svg(`
     <radialGradient id="light" cx=".92" cy="1" r=".76" gradientTransform="translate(0 .3) scale(1 .7)">
       <stop stop-color="#c6ffd3"/><stop offset=".29" stop-color="#3dce79" stop-opacity=".92"/><stop offset="1" stop-color="#05a756" stop-opacity="0"/>
     </radialGradient>
+    ${greenFold}
   </defs>
   <style>text{font-family:Arial,sans-serif}</style>
   <path d="M0 0H1440V1242H0Z" fill="${paper}"/>
   <text x="32" y="75" fill="${ink}" font-size="40" font-weight="700" letter-spacing="-1">WeakUi logo studies</text>
-  <g transform="translate(0 112)">
-    <path d="M0 0H1440V470H0Z" fill="url(#ground)"/><path d="M0 0H1440V470H0Z" fill="url(#light)"/>
-    <g transform="translate(564 56) scale(2.45)">${artwork(featured)}</g>
-    <text x="32" y="423" fill="${featured.foreground}" font-size="30" font-weight="700">Interlock</text>
-  </g>${panels}`, "0 0 1440 1242");
+${featurePanels}${panels}`, "0 0 1440 1242");
 await save("logo-board.svg", board);
 await save("logo-board.png", await sharp(Buffer.from(board)).resize(1920).png().toBuffer());
 
-const readme = `# WeakUi logo concepts
+const readme = `# WeakUi logo concepts v2
 
-Seven original WeakUi logo studies. Interlock pairs two corner-cut forms in a compact mark. The character studies are Wisp, Kindle, Pocket, Moxie, Wobble and Bit.
+Interlock has a second notch in each fold for a clearer W. The same mark comes with a mint lower fold or a stronger green gradient. The six character studies carry over from v1.
 
 Open index.html to compare the marks at 16px, 24px and 32px. Each study comes with a color SVG, a single-color SVG and a transparent 1024px PNG. The contact sheet is available as logo-board.svg and logo-board.png.
 
@@ -162,44 +177,47 @@ Artwork is original WeakUi concept work, under the repository's MIT license. Reg
 await save("README.md", readme);
 entries["LICENSE"] = await readFile("LICENSE");
 
-function galleryPanel(study) {
-  const featuredClass = study === featured ? ' class="featured"' : "";
+function galleryPanel(study, assetPath, featuredStudy = false) {
+  const featuredClass = featuredStudy ? ' class="featured-study"' : "";
+  const asset = extension => `${assetPath}${study.id}${extension}`;
   return `
     <article${featuredClass} aria-labelledby="${study.id}" style="--tile:${study.background};--tile-ink:${study.foreground ?? ink}">
       <div class="art">
-        <img src="${study.id}.svg" alt="${study.name} logo mark" width="216" height="216">
+        <img src="${asset(".svg")}" alt="${study.name} logo mark" width="216" height="216">
       </div>
       <div class="sheet">
         <h2 id="${study.id}">${study.name}</h2>
         <div class="samples" aria-label="16, 24 and 32 pixel previews">
-          <img src="${study.id}.svg" alt="" width="16" height="16">
-          <img src="${study.id}.svg" alt="" width="24" height="24">
-          <img src="${study.id}.svg" alt="" width="32" height="32">
-          <img class="mono" src="${study.id}-mono.svg" alt="Single-color preview" width="38" height="38">
+          <img src="${asset(".svg")}" alt="" width="16" height="16">
+          <img src="${asset(".svg")}" alt="" width="24" height="24">
+          <img src="${asset(".svg")}" alt="" width="32" height="32">
+          <img class="mono" src="${asset("-mono.svg")}" alt="Single-color preview" width="38" height="38">
         </div>
         <div class="downloads" role="group" aria-label="${study.name} downloads">
-          <a href="${study.id}.svg" download>SVG</a>
-          <a href="${study.id}-mono.svg" download>Mono SVG</a>
-          <a href="${study.id}.png" download>PNG</a>
+          <a href="${asset(".svg")}" download>SVG</a>
+          <a href="${asset("-mono.svg")}" download>Mono SVG</a>
+          <a href="${asset(".png")}" download>PNG</a>
         </div>
       </div>
     </article>`;
 }
 
-const html = `<!doctype html>
+function gallery(assetPath, previousVersion) {
+  return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>WeakUi logo studies</title>
-<link rel="icon" type="image/svg+xml" href="interlock.svg">
+<title>WeakUi logo studies v2</title>
+<link rel="icon" type="image/svg+xml" href="${assetPath}interlock.svg">
 <style>
   @font-face { font-family: Geist; src: url('/fonts/geist-latin.woff2') format('woff2'); font-display: swap; }
   * { box-sizing: border-box; }
   body { margin: 0; color: ${ink}; background: ${paper}; font: 16px/1.45 Geist, Arial, sans-serif; }
   .frame { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 72px); }
   header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; padding-block: clamp(28px, 5vw, 66px) 22px; }
+  .gallery-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
   h1 { margin: 0; font-size: clamp(34px, 5vw, 64px); line-height: 1.06; font-weight: 650; letter-spacing: -.04em; }
   h2 { margin: 0; font-size: 23px; font-weight: 650; letter-spacing: -.03em; }
   a { color: inherit; text-underline-offset: .26em; min-height: 44px; display: inline-flex; align-items: center; }
@@ -212,19 +230,20 @@ const html = `<!doctype html>
   .samples { display: flex; gap: 18px; align-items: center; min-height: 54px; }
   .samples .mono { margin-inline-start: auto; padding: 4px; background: ${paper}; border-radius: 7px; }
   .downloads { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
-  .featured { grid-column: 1 / -1; min-height: 390px; padding: 10px clamp(0px, 2vw, 20px); background:
+  .featured { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; }
+  .featured-study { min-height: 390px; padding: 10px clamp(0px, 2vw, 20px); background:
     radial-gradient(ellipse at 91% 104%, #c6ffd3 0%, #3dce79 22%, transparent 54%),
     radial-gradient(ellipse at 21% -10%, #091311 0%, #071711 38%, transparent 69%),
     linear-gradient(137deg, #0d1512 3%, #113b28 55%, #167543); }
-  .featured .art { min-height: 275px; }
-  .featured .art img { width: min(65%, 255px); }
-  .featured .sheet { align-self: end; max-width: 320px; }
+  .featured-study .art { min-height: 275px; }
+  .featured-study .art img { width: min(65%, 255px); }
+  .featured-study .sheet { align-self: end; max-width: 320px; }
   footer { padding-block: 12px 28px; font-size: 13px; }
   @media (max-width: 850px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 490px) {
-    main { grid-template-columns: minmax(0, 1fr); }
-    .featured { min-height: 335px; }
-    .featured .art { min-height: 214px; }
+    main, .featured { grid-template-columns: minmax(0, 1fr); }
+    .featured-study { min-height: 335px; }
+    .featured-study .art { min-height: 214px; }
     .art { min-height: 195px; }
     .art img { width: min(61%, 190px); }
   }
@@ -233,14 +252,22 @@ const html = `<!doctype html>
 <body class="frame">
   <header>
     <h1>WeakUi logo studies</h1>
-    <a href="weakui-logo-concepts.zip" download>Download all seven</a>
+    <div class="gallery-links">
+      ${previousVersion ? `<a href="${previousVersion}">View version 1</a>` : ""}
+      <a href="${assetPath}weakui-logo-concepts.zip" download>Download all studies</a>
+    </div>
   </header>
-  <main aria-label="Logo studies">${studies.map(galleryPanel).join("")}
+  <main aria-label="Logo studies">
+    <div class="featured">${interlocks.map(study => galleryPanel(study, assetPath, true)).join("")}</div>${characters.map(study => galleryPanel(study, assetPath)).join("")}
   </main>
-  <footer><a href="logo-board.png" download>Download the contact sheet</a></footer>
+  <footer><a href="${assetPath}logo-board.png" download>Download the contact sheet</a></footer>
 </body>
 </html>
 `;
-await save("index.html", html);
+}
+
+await save("index.html", gallery("", "../logo_v1/index.html"));
+entries["index.html"] = strToU8(gallery(""));
 await writeFile(path.join(root, "weakui-logo-concepts.zip"), zipSync(entries));
-console.log(`Created ${studies.length} logo studies in ${root}`);
+await writeFile(path.join(galleryRoot, "index.html"), gallery("logo_v2/", "logo_v1/index.html"));
+console.log(`Created ${variants.length} logo study variants in ${root}`);

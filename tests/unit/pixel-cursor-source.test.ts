@@ -16,6 +16,8 @@ it("registers both cursors and ships compiling standalone installs in every appe
     const root = path.resolve("out/iteration/pixel-cursors/install", slug, appearance);
     const bundle = await collectComponentSource(component, appearance);
     for (const file of [`components/ui/${slug}.tsx`, "components/ui/cursor-surface.tsx", "components/ui/pixel-cursor-field.ts", "styles/pixel-cursors.css", "Example.tsx"]) expect(bundle.files[file], file).toBeDefined();
+    const clickAudio = bundle.files["public/audio/weakui/cursor-click.mp3"];
+    expect(clickAudio?.length).toBeGreaterThan(0);
     expect(bundle.dependencies).not.toContain("next");
     expect(strFromU8(bundle.files["Example.tsx"])).toContain(`appearance="${appearance}"`);
     for (const [relative, bytes] of Object.entries(bundle.files)) {
@@ -24,6 +26,8 @@ it("registers both cursors and ships compiling standalone installs in every appe
     }
     examples.push(path.join(root, "Example.tsx"));
     const item = await componentRegistryItem(component, appearance);
+    const surface = item.files.find(file => file.target.endsWith("components/ui/cursor-surface.tsx"));
+    expect(surface?.content.includes(`data:audio/mpeg;base64,${Buffer.from(clickAudio).toString("base64")}`)).toBe(true);
     expect(item.files.some(file => file.target.endsWith("components/ui/pixel-cursor-field.ts"))).toBe(true);
     expect(item.files.some(file => file.target.endsWith("styles/pixel-cursors.css"))).toBe(true);
     expect(item.files.map(file => file.content).join("\n")).not.toContain("components/library/");

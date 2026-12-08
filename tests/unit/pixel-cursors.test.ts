@@ -66,7 +66,7 @@ it("warms the small thermal brush over successive frames rather than drawing a f
   expect(Math.max(...columns) - Math.min(...columns)).toBe(54);
 });
 
-it("contracts and pulses at rest, then expands on movement and cools when the pointer leaves", () => {
+it("settles into the compact thermal reference palette, pulses, and expands again on movement", () => {
   setup("thermal", { size: 126, cellSize: 9 });
   const pixels: [number, number, string][] = [];
   context.clearRect.mockImplementation(() => { pixels.length = 0; });
@@ -87,8 +87,11 @@ it("contracts and pulses at rest, then expands on movement and cools when the po
   const restFrames = new Set<string>();
   for (let sample = 0; sample < 8; sample++) {
     restFrames.add(JSON.stringify(pixels));
-    expect(width()).toBeGreaterThanOrEqual(89);
-    expect(width()).toBeLessThanOrEqual(trackingWidth - 9);
+    expect(width()).toBeGreaterThanOrEqual(44);
+    expect(width()).toBeLessThanOrEqual(53);
+    const colors = pixels.map(([, , color]) => color);
+    expect(colors).toContain(CURSOR_PALETTES.arcade[2]);
+    expect(colors).not.toContain(CURSOR_PALETTES.arcade[4]);
     tick(16);
   }
   expect(restFrames.size).toBeGreaterThanOrEqual(4);
@@ -187,7 +190,7 @@ for (const kind of ["heart", "thermal"] as const) {
     setup(kind, { size: 126, cellSize: 9, trail: false });
     const probes = kind === "heart"
       ? [{ x: 130, y: 67 }, { x: 121, y: 67 }, { x: 67, y: 103 }]
-      : [{ x: 158, y: 121 }, { x: 229, y: 121 }, { x: 67, y: 103 }];
+      : [{ x: 158, y: 121 }, { x: 193, y: 121 }, { x: 67, y: 103 }];
     const paint = probes.map(() => "");
     context.fillRect.mockImplementation((x: number, y: number, width: number, height: number) => {
       for (const [index, probe] of probes.entries()) {

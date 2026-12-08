@@ -50,7 +50,8 @@
   border-radius: inherit;
 }
 
-.cursor-demo-thumbnail .cursor-swatch { width: min(38%, 108px); }
+.cursor-demo-thumbnail[data-kind="heart"] .cursor-swatch { width: min(38%, 108px); }
+.cursor-demo-thumbnail[data-kind="thermal"] .cursor-swatch { max-width: 38%; }
 .cursor-swatch { display: block; max-width: 100%; height: auto; shape-rendering: crispEdges; }
 .cursor-demo-controls { display: grid; gap: 22px; }
 .workspace-view .cursor-demo-controls { display: none; }

@@ -18,7 +18,22 @@ export function CursorSurface({ kind, children, scope = "page", enabled = true, 
   useEffect(() => { burst.current = onBurst; }, [onBurst]);
   useEffect(() => {
     if (!enabled || paused || !host.current || !canvas.current) return;
-    return createCursorField(canvas.current, host.current, { kind, scope, size, cellSize, palette, trail, clickEffect, onBurst: event => burst.current?.(event) });
+    const audio = clickEffect ? new Audio("/audio/weakui/cursor-click.mp3") : null;
+    if (audio) audio.volume = .3;
+    const dispose = createCursorField(canvas.current, host.current, {
+      kind, scope, size, cellSize, palette, trail, clickEffect,
+      onBurst: event => {
+        if (audio) {
+          audio.currentTime = 0;
+          void audio.play().catch(() => {});
+        }
+        burst.current?.(event);
+      },
+    });
+    return () => {
+      dispose();
+      audio?.pause();
+    };
   }, [kind, scope, enabled, paused, size, cellSize, palette, trail, clickEffect]);
   return <div ref={host} className={["pixel-cursor-surface", className].filter(Boolean).join(" ")} data-scope={scope} data-kind={kind} data-appearance={appearance} data-enabled={enabled && !paused} style={style}>
     <canvas ref={canvas} className="pixel-cursor-canvas" data-pixel-cursor={kind} data-phase="idle" aria-hidden="true" />
