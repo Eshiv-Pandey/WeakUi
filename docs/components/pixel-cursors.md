@@ -1,6 +1,6 @@
 # Pixel cursors
 
-`PixelHeartCursor` follows the pointer with a stepped heart and moving bands of yellow, red and lime. `ThermalCursor` builds a broad heat brush under the pointer. Its cooler outer cells stretch into a trail as you move. The brush settles at the pointer when movement stops.
+`PixelHeartCursor` follows the pointer with a stepped heart and moving bands of yellow, red and lime. `ThermalCursor` builds a broad heat brush under the pointer. Its cooler outer cells stretch into a trail as you move. When movement stops, the brush settles into a smaller pulse at the same point.
 
 Both cursors send an expanding wave after a primary press and release. Hold for up to 2.2 seconds to build a stronger charge, or double-click for a larger release. Heated cells linger red behind the wave before cooling. The cursor stays visible with a one-cell gap around it throughout the charge and release. Dragging more than 12px cancels the charge.
 

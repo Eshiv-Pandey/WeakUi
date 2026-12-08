@@ -39,8 +39,10 @@ export function cursorHeartColor(palette: CursorPalette, column: number, row: nu
   return cursorHeatColor(palette, heartHeat(column, row, 0) * .9);
 }
 
-export function cursorCloudHeat(distanceSquared: number) {
-  return Math.min(1, .16 / (1 - .878) * Math.exp(-distanceSquared * 1.36)) * .9;
+export const THERMAL_REST_SCALE = .82;
+
+export function cursorCloudHeat(distanceSquared: number, intensity = 1) {
+  return Math.min(1, .16 * intensity / (1 - .878) * Math.exp(-distanceSquared * 1.36)) * .9;
 }
 
 type Point = { x: number; y: number };
@@ -57,7 +59,9 @@ export type CursorFieldOptions = {
 
 const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [data-cursor-ignore]";
 const ACTION = "a, button, summary, [role='button']";
-const THERMAL_SETTLE_TIME = 600;
+const THERMAL_REST_DELAY = 160;
+const THERMAL_REST_EASE = 420;
+const THERMAL_PULSE_PERIOD = 2200;
 const CHARGE_TIME = 2200;
 const WAVE_DURATION = 1500;
 const FRAME_TIME = 1000 / 60;
@@ -177,14 +181,14 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     }
   }
 
-  function follow(center: Point, energy: number) {
+  function follow(center: Point, energy: number, diameter: number) {
     const from = options.trail ? previous ?? center : center;
     const dx = center.x - from.x;
     const dy = center.y - from.y;
     const samples = Math.max(1, Math.min(48, Math.round(Math.hypot(dx, dy) / (cell * .8))));
     for (let sample = 1; sample <= samples; sample++) {
       const progress = sample / samples;
-      deposit({ x: from.x + dx * progress, y: from.y + dy * progress }, .16 * energy, size * (10 / 14));
+      deposit({ x: from.x + dx * progress, y: from.y + dy * progress }, .16 * energy, diameter * (10 / 14));
     }
   }
 
@@ -293,7 +297,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!frame && available()) frame = requestAnimationFrame(draw);
   }
 
-  function paintCursor(center: Point, now: number, offset: number, shift: number) {
+  function paintCursor(center: Point, now: number, offset: number, shift: number, diameter: number, intensity: number) {
     cursorCells.length = 0;
     function add(column: number, row: number, temperature: number) {
       const color = cursorHeatColor(palette, temperature);
@@ -302,7 +306,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (isHeart) {
       visitHeart(center, offset, (column, row) => add(column, row, heartHeat(column, row, now) * .9));
     } else {
-      const radius = size / 2;
+      const radius = diameter / 2;
       const centerY = center.y - shift;
       const firstRow = Math.max(0, Math.floor((centerY - radius) / cell));
       const lastRow = Math.min(rows - 1, Math.ceil((centerY + radius) / cell));
@@ -312,7 +316,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         const dy = (row + .5) * cell - centerY;
         for (let column = firstColumn; column <= lastColumn; column++) {
           const dx = (column + .5) * cell - center.x;
-          add(column, row, cursorCloudHeat((dx * dx + dy * dy) / (radius * radius)));
+          add(column, row, cursorCloudHeat((dx * dx + dy * dy) / (radius * radius), intensity));
         }
       }
     }
@@ -332,24 +336,36 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     frame = 0;
     if (!available()) { clear(); return; }
 
+    const auto = automatic();
+    if (press || waves.length || auto) lastMove = now;
+    const restTime = !isHeart && pointer ? Math.max(0, now - lastMove - THERMAL_REST_DELAY) : 0;
+    if (restTime && lastFrame && now - lastFrame < FRAME_TIME * 2 - 1) {
+      start();
+      return;
+    }
+
+    const transition = Math.min(1, restTime / THERMAL_REST_EASE);
+    const restBlend = transition * transition * (3 - 2 * transition);
+    const pulse = restTime * (2 * Math.PI / THERMAL_PULSE_PERIOD);
+    const diameter = Math.max(cell * 1.6, size * (1 + restBlend * (THERMAL_REST_SCALE - 1 + .025 * Math.sin(pulse))));
+    const intensity = 1 + restBlend * .14 * Math.sin(pulse - .85);
     const step = clamp(lastFrame ? (now - lastFrame) / FRAME_TIME : 1, .25, 2.4, 1);
     const offset = page && !coarse.matches ? (window.scrollY % cell + cell) % cell : 0;
     lastFrame = now;
     const afterglow = cool(step);
-    if (automatic()) {
+    if (auto) {
       const scroll = window.scrollY;
       const goal = { x: width * (.5 + Math.sin(scroll * .0026 + .6) * .33), y: height * (.5 + Math.sin(scroll * .0052) * .2) };
       pointer ??= { ...goal };
       const easing = 1 - .89 ** step;
       pointer = { x: pointer.x + (goal.x - pointer.x) * easing, y: pointer.y + (goal.y - pointer.y) * easing };
-      lastMove = now;
     }
     if (pointer) {
       if (!options.trail && previous && (previous.x !== pointer.x || previous.y !== pointer.y) && waves.length === 0 && !press) {
         for (let pixel = 0; pixel < heat.length; pixel++) if (hold[pixel] === 0) heat[pixel] = 0;
       }
       if (isHeart) stampHeart(pointer, now, offset);
-      else follow(pointer, (1 - .878 ** step) / (1 - .878));
+      else follow(pointer, intensity * (1 - .878 ** step) / (1 - .878), diameter);
       previous = pointer;
     }
     moveSparks(step);
@@ -382,11 +398,10 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         visible = true;
       }
     }
-    if (pointer && (press || waves.length || afterglow)) paintCursor(pointer, now, offset, shift);
+    if (pointer && (press || waves.length || afterglow)) paintCursor(pointer, now, offset, shift, diameter, intensity);
     const phase = press ? "pressed" : waves.length ? "burst" : pointer ? "tracking" : visible ? "cooling" : "idle";
     if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
-    const tracking = pointer && (isHeart || automatic() || now - lastMove < THERMAL_SETTLE_TIME);
-    if (tracking || press || waves.length || afterglow || sparks.length || (!pointer && visible)) start();
+    if (pointer || press || waves.length || afterglow || sparks.length || visible) start();
     else lastFrame = 0;
   }
 

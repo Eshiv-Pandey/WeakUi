@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import type { Appearance } from "../ui/appearance";
 import { PixelHeartCursor } from "../ui/pixel-heart-cursor";
 import { ThermalCursor } from "../ui/thermal-cursor";
-import { CURSOR_HEART, CURSOR_PALETTES, cursorCloudHeat, cursorGridSize, cursorHeartColor, cursorHeatColor, type CursorPalette } from "../ui/pixel-cursor-field";
+import { CURSOR_HEART, CURSOR_PALETTES, THERMAL_REST_SCALE, cursorCloudHeat, cursorGridSize, cursorHeartColor, cursorHeatColor, type CursorPalette } from "../ui/pixel-cursor-field";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import "../../styles/cursor-demo.css";
@@ -36,7 +36,8 @@ export default function CursorDemo({ slug, appearance = "polished", thumbnail = 
   const [paused, setPaused] = useState(false);
   const colors = CURSOR_PALETTES[palette];
   const pitch = cursorGridSize(heart ? "heart" : "thermal", size, cellSize);
-  const swatch = <CursorSwatch heart={heart} palette={colors} size={size} cellSize={pitch} />;
+  const swatchSize = heart ? size : Math.max(pitch * 1.6, Math.round(size * THERMAL_REST_SCALE));
+  const swatch = <CursorSwatch heart={heart} palette={colors} size={swatchSize} cellSize={pitch} />;
   if (thumbnail) return <div className="cursor-demo-thumbnail" data-kind={heart ? "heart" : "thermal"}>{swatch}</div>;
 
   return <section className="cursor-demo artwork-customizer" data-appearance={appearance}>

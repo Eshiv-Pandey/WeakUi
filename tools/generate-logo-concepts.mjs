@@ -10,7 +10,7 @@ const mascotInk = "#142018";
 const mascotLime = "#99f554";
 const mascotCream = "#fef7e9";
 const weakUiOrange = "#ff6a00";
-const fold = "M12 20 38 46 52 32h11l11-11q4-4 9-4h31L71 60H22q-10 0-10-10Z";
+const fold = "M12 21 35 44q3 3 6 0l12-12h10l11-11q5-5 10-5h32L72 60H24q-12 0-12-12Z";
 const foldBack = "rotate(180 64 64)";
 
 const studies = [
@@ -20,8 +20,8 @@ const studies = [
     background: "#101b16",
     foreground: "#f2f9e9",
     shape: fold,
-    color: "#f2ffed",
-    foldBack: "#c7efcd",
+    color: "#f4ffef",
+    foldBack: "#b9efc5",
   },
   {
     id: "wisp",
@@ -72,12 +72,12 @@ const studies = [
     id: "wobble",
     name: "Wobble",
     background: mascotLime,
-    shape: "M9 28h21l9 9 10 26 9-21 7-5 9 4 11 22 12-30 7-5h16l-5 18-5 2-2 8-6 2v8l-8 25q-3 9-13 9h-7l-9-19-9 19H44q-9 0-13-9l-9-22v-8l-7-2v-9Z",
+    shape: "M8 27h19l12 10 9 27 11-26q2-4 5-4t5 4l11 26 9-27 12-10h19l-9 32h-6l-9 31q-3 12-15 12h-9l-8-18-8 18h-9q-12 0-15-12l-9-31h-6Z",
     color: mascotInk,
-    cutouts: "M23 40h9l6 16h-10ZM102 39h9l-6 16H95ZM62 55h6l6 11-9-4-8 4Z",
-    detail: '<path fill="#237c53" d="M26 65l21 16 18-9 16 10 20-20-7 29q-3 9-13 9h-7l-9-19-9 19H44q-9 0-13-9Z"/>',
+    cutouts: "M22 39h11l6 18H28ZM106 39H95l-6 18h11ZM57 64h14l-4 6h-6Z",
+    detail: '<path fill="#237c53" d="M25 66l22 15 17-9 17 9 22-15-7 24q-3 12-15 12h-9l-8-18-8 18h-9q-12 0-15-12Z"/>',
     face: mascotLime,
-    accent: `<path fill="${mascotCream}" d="M23 40h9l3 8h-9ZM102 39h9l-3 8h-9Z"/>`,
+    accent: `<path fill="${mascotCream}" d="M22 39h11l3 9H25ZM106 39H95l-3 9h11Z"/>`,
   },
   {
     id: "bit",

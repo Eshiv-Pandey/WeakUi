@@ -1,7 +1,7 @@
 import type { ComponentDefinition } from "./components";
 export const CURSOR_COMPONENTS: ComponentDefinition[] = [
   ["pixel-heart-cursor", "PixelHeartCursor", "A stepped pixel heart with animated heat bands and expanding click waves."],
-  ["thermal-cursor", "ThermalCursor", "A full-size heat brush that builds under the pointer and leaves a cooling trail as you move."],
+  ["thermal-cursor", "ThermalCursor", "A heat brush with a cooling trail in motion and a smaller pulse at rest."],
 ].map(([slug, name, description]) => ({
   slug, name, description, category: "Motion & interactions", customizerPreview: true,
   file: `components/ui/${slug}.tsx`,

@@ -53,7 +53,10 @@ it("warms the small thermal brush over successive frames rather than drawing a f
   send(button, "pointermove");
   tick(2);
   expect(context.fillRect).not.toHaveBeenCalled();
-  tick(23);
+  for (let batch = 0; batch < 4; batch++) {
+    send(button, "pointermove");
+    tick(6);
+  }
   context.fillRect.mockClear();
   tick();
   const pixels = context.fillRect.mock.calls;
@@ -63,25 +66,39 @@ it("warms the small thermal brush over successive frames rather than drawing a f
   expect(Math.max(...columns) - Math.min(...columns)).toBe(54);
 });
 
-it("settles the full-size thermal brush at the pointer and cools it when the pointer leaves", () => {
+it("contracts and pulses at rest, then expands on movement and cools when the pointer leaves", () => {
   setup("thermal", { size: 126, cellSize: 9 });
-  send(button, "pointermove");
-  tick(35);
+  const pixels: [number, number, string][] = [];
+  context.clearRect.mockImplementation(() => { pixels.length = 0; });
+  context.fillRect.mockImplementation((x: number, y: number) => { pixels.push([x, y, context.fillStyle]); });
+  const width = () => {
+    const columns = pixels.map(([x]) => x);
+    return Math.max(...columns) - Math.min(...columns) + 8;
+  };
+  for (const x of [240, 241, 240, 241, 240]) {
+    send(button, "pointermove", x);
+    tick(6);
+  }
   expect(canvas.dataset.phase).toBe("tracking");
-  context.fillRect.mockClear();
-  tick();
-  expect(context.fillRect.mock.calls.length).toBeGreaterThan(130);
-  const columns = context.fillRect.mock.calls.map(([x]) => x);
-  expect(Math.max(...columns) - Math.min(...columns)).toBe(117);
-  context.fillRect.mockClear();
-  tick(300);
-  expect(canvas.dataset.phase).toBe("tracking");
-  expect(context.fillRect).not.toHaveBeenCalled();
+  const trackingWidth = width();
+  expect(trackingWidth).toBe(125);
 
-  send(button, "pointermove", 210, 140);
-  tick();
+  tick(56);
+  const restFrames = new Set<string>();
+  for (let sample = 0; sample < 8; sample++) {
+    restFrames.add(JSON.stringify(pixels));
+    expect(width()).toBeGreaterThanOrEqual(89);
+    expect(width()).toBeLessThanOrEqual(trackingWidth - 9);
+    tick(16);
+  }
+  expect(restFrames.size).toBeGreaterThanOrEqual(4);
   expect(canvas.dataset.phase).toBe("tracking");
-  expect(context.fillRect).toHaveBeenCalled();
+
+  for (const x of [239, 240, 239, 240, 239]) {
+    send(button, "pointermove", x);
+    tick(6);
+  }
+  expect(width()).toBeGreaterThanOrEqual(trackingWidth - 9);
   send(host, "pointerleave");
   tick(45);
   expect(canvas.dataset.phase).toBe("idle");
