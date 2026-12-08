@@ -28,7 +28,7 @@ function CursorSwatch({ heart, palette, size, cellSize }: { heart: boolean; pale
 export default function CursorDemo({ slug, appearance = "polished", thumbnail = false }: { slug: string; appearance?: Appearance; thumbnail?: boolean }) {
   const heart = slug === "pixel-heart-cursor";
   const Cursor = heart ? PixelHeartCursor : ThermalCursor;
-  const [size, setSize] = useState(heart ? 126 : 63);
+  const [size, setSize] = useState(126);
   const [cellSize, setCellSize] = useState(9);
   const [palette, setPalette] = useState<keyof typeof CURSOR_PALETTES>("arcade");
   const [trail, setTrail] = useState(true);

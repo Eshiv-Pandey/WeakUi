@@ -47,7 +47,7 @@ type Point = { x: number; y: number };
 type Wave = Point & { born: number; power: number };
 type Press = Point & { id: number; born: number };
 type Spark = Point & { vx: number; vy: number; life: number };
-type Wanderer = Point & { direction: number; start: number; age: number };
+type CursorCell = { column: number; row: number; color: string };
 
 export type CursorFieldOptions = {
   kind: "heart" | "thermal"; scope: "page" | "container"; size: number; cellSize: number;
@@ -57,7 +57,7 @@ export type CursorFieldOptions = {
 
 const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [data-cursor-ignore]";
 const ACTION = "a, button, summary, [role='button']";
-const IDLE_DELAY = 1500;
+const THERMAL_SETTLE_TIME = 600;
 const CHARGE_TIME = 2200;
 const WAVE_DURATION = 1500;
 const FRAME_TIME = 1000 / 60;
@@ -87,6 +87,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   const leaveTarget = page ? document.documentElement : host;
   const waves: Wave[] = [];
   const sparks: Spark[] = [];
+  const cursorCells: CursorCell[] = [];
   const seed = Math.random() * 1000;
 
   let heat = new Float32Array(0);
@@ -95,7 +96,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   let frame = 0, lastFrame = 0, lastMove = 0, shake = 0;
   let pointer: Point | null = null, previous: Point | null = null;
   let press: Press | null = null;
-  let wanderer: Wanderer | null = null;
   let suspended = false, disposed = false;
 
   function available() {
@@ -117,7 +117,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     heat.fill(0);
     hold.fill(0);
     waves.length = sparks.length = 0;
-    pointer = previous = press = wanderer = null;
+    pointer = previous = press = null;
     ctx.setTransform(density || 1, 0, 0, density || 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
     canvas.dataset.phase = "idle";
@@ -188,7 +188,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     }
   }
 
-  function stampHeart(center: Point, time: number, offset: number) {
+  function visitHeart(center: Point, offset: number, visit: (column: number, row: number) => void) {
     const across = Math.max(7, Math.round(size / cell / (automatic() ? 2 : 1)));
     const down = Math.round(across * 12 / 14);
     // The pointer sits one cell left of the optical center of the desktop heart.
@@ -198,12 +198,16 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
       const sourceRow = Math.floor((row - top + .5) * 12 / down);
       for (let column = Math.max(0, left); column < Math.min(columns, left + across); column++) {
         const sourceColumn = Math.floor((column - left + .5) * 14 / across);
-        if (CURSOR_HEART[sourceRow][sourceColumn] === "1") {
-          const index = row * columns + column;
-          heat[index] = Math.max(heat[index], heartHeat(column, row, time));
-        }
+        if (CURSOR_HEART[sourceRow][sourceColumn] === "1") visit(column, row);
       }
     }
+  }
+
+  function stampHeart(center: Point, time: number, offset: number) {
+    visitHeart(center, offset, (column, row) => {
+      const index = row * columns + column;
+      heat[index] = Math.max(heat[index], heartHeat(column, row, time));
+    });
   }
 
   function popHeart(center: Point) {
@@ -228,47 +232,14 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     }
   }
 
-  function stampWanderer(center: Point, time: number, step: number) {
-    const radius = brush * (34 / 90);
-    wanderer ??= { ...center, start: center.x, direction: center.x < width / 2 ? 1 : -1, age: 0 };
-    const moving = wanderer;
-    moving.age += step;
-    moving.x += moving.direction * 2.6 * step * cell / 9;
-    if (moving.x > width + radius + 12 || moving.x < -radius - 12) {
-      const inset = Math.min(70, height * .25);
-      moving.direction = Math.random() < .5 ? 1 : -1;
-      moving.y = inset + Math.random() * Math.max(0, height - inset * 2);
-      moving.x = moving.direction > 0 ? -radius : width + radius;
-      moving.start = moving.x;
-      moving.age = 0;
-    }
-    const row = Math.min(rows - 1, Math.max(0, Math.round(moving.y / cell)));
-    for (let count = 1; count <= 80; count++) {
-      const x = moving.start + moving.direction * radius * count;
-      const column = Math.round(x / cell);
-      if (column >= 0 && column < columns && (x - moving.x) * moving.direction > radius * .7) {
-        const index = row * columns + column;
-        heat[index] = Math.max(heat[index], .72);
-      }
-    }
-    const mouth = .05 + .6 * Math.abs(Math.sin(moving.age * .16));
-    for (let row = Math.max(0, Math.floor((moving.y - radius) / cell)); row < Math.min(rows, Math.ceil((moving.y + radius) / cell)); row++) {
-      const dy = (row + .5) * cell - moving.y;
-      for (let column = Math.max(0, Math.floor((moving.x - radius) / cell)); column < Math.min(columns, Math.ceil((moving.x + radius) / cell)); column++) {
-        const dx = (column + .5) * cell - moving.x;
-        if (dx * dx + dy * dy > radius * radius || Math.abs(Math.atan2(dy, dx * moving.direction)) < mouth) continue;
-        const index = row * columns + column;
-        heat[index] = Math.max(heat[index], .72 + .03 * Math.sin((column + row) * .7 - time * .01));
-      }
-    }
-  }
-
   function cool(step: number) {
     const cooling = (coarse.matches ? .85 : .878) ** step;
     const afterglow = .95 ** step;
+    let lingering = false;
     for (let index = 0; index < heat.length; index++) {
       if (hold[index] > 0) {
         hold[index] = Math.max(0, hold[index] - .007 * step);
+        if (hold[index] > 0) lingering = true;
         if (hold[index] === 0) heat[index] = 0;
         else if (hold[index] >= .3) heat[index] = Math.max(heat[index] * afterglow, .9);
         else heat[index] *= cooling;
@@ -277,6 +248,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         if (heat[index] < .003) heat[index] = 0;
       }
     }
+    return lingering;
   }
 
   function paintWaves(now: number) {
@@ -321,6 +293,41 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!frame && available()) frame = requestAnimationFrame(draw);
   }
 
+  function paintCursor(center: Point, now: number, offset: number, shift: number) {
+    cursorCells.length = 0;
+    function add(column: number, row: number, temperature: number) {
+      const color = cursorHeatColor(palette, temperature);
+      if (color) cursorCells.push({ column, row, color });
+    }
+    if (isHeart) {
+      visitHeart(center, offset, (column, row) => add(column, row, heartHeat(column, row, now) * .9));
+    } else {
+      const radius = size / 2;
+      const centerY = center.y - shift;
+      const firstRow = Math.max(0, Math.floor((centerY - radius) / cell));
+      const lastRow = Math.min(rows - 1, Math.ceil((centerY + radius) / cell));
+      const firstColumn = Math.max(0, Math.floor((center.x - radius) / cell));
+      const lastColumn = Math.min(columns - 1, Math.ceil((center.x + radius) / cell));
+      for (let row = firstRow; row <= lastRow; row++) {
+        const dy = (row + .5) * cell - centerY;
+        for (let column = firstColumn; column <= lastColumn; column++) {
+          const dx = (column + .5) * cell - center.x;
+          add(column, row, cursorCloudHeat((dx * dx + dy * dy) / (radius * radius)));
+        }
+      }
+    }
+
+    // Keep the cursor at the pointer while the wave shakes the field behind it.
+    ctx.setTransform(density, 0, 0, density, 0, 0);
+    for (const { column, row } of cursorCells) {
+      ctx.clearRect((column - 1) * cell, (row - 1) * cell + shift, cell * 3 - 1, cell * 3 - 1);
+    }
+    for (const { column, row, color } of cursorCells) {
+      ctx.fillStyle = color;
+      ctx.fillRect(column * cell, row * cell + shift, cell - 1, cell - 1);
+    }
+  }
+
   function draw(now: number) {
     frame = 0;
     if (!available()) { clear(); return; }
@@ -328,7 +335,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     const step = clamp(lastFrame ? (now - lastFrame) / FRAME_TIME : 1, .25, 2.4, 1);
     const offset = page && !coarse.matches ? (window.scrollY % cell + cell) % cell : 0;
     lastFrame = now;
-    cool(step);
+    const afterglow = cool(step);
     if (automatic()) {
       const scroll = window.scrollY;
       const goal = { x: width * (.5 + Math.sin(scroll * .0026 + .6) * .33), y: height * (.5 + Math.sin(scroll * .0052) * .2) };
@@ -342,7 +349,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         for (let pixel = 0; pixel < heat.length; pixel++) if (hold[pixel] === 0) heat[pixel] = 0;
       }
       if (isHeart) stampHeart(pointer, now, offset);
-      else if (now - lastMove >= IDLE_DELAY && !press && !automatic()) stampWanderer(pointer, now, step);
       else follow(pointer, (1 - .878 ** step) / (1 - .878));
       previous = pointer;
     }
@@ -376,9 +382,11 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
         visible = true;
       }
     }
-    const phase = press ? "pressed" : waves.length ? "burst" : wanderer ? "wandering" : pointer ? "tracking" : visible ? "cooling" : "idle";
+    if (pointer && (press || waves.length || afterglow)) paintCursor(pointer, now, offset, shift);
+    const phase = press ? "pressed" : waves.length ? "burst" : pointer ? "tracking" : visible ? "cooling" : "idle";
     if (canvas.dataset.phase !== phase) canvas.dataset.phase = phase;
-    if (pointer || press || waves.length || sparks.length || visible) start();
+    const tracking = pointer && (isHeart || automatic() || now - lastMove < THERMAL_SETTLE_TIME);
+    if (tracking || press || waves.length || afterglow || sparks.length || (!pointer && visible)) start();
     else lastFrame = 0;
   }
 
@@ -394,7 +402,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     if (!pointer && isHeart && options.trail) popHeart(next);
     pointer = next;
     lastMove = performance.now();
-    wanderer = null;
     start();
   }
 
@@ -405,7 +412,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     press = { ...next, id: event.pointerId, born: performance.now() };
     if (event.pointerType !== "touch") pointer = next;
     lastMove = press.born;
-    wanderer = null;
     start();
   }
 
@@ -416,7 +422,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     deposit(center, 1, brush * (double ? 22 : 2.5 + charge * 18));
     shake = double ? 2.4 : .45 + charge * 1.9;
     lastMove = now;
-    wanderer = null;
     start();
   }
 
@@ -443,7 +448,9 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   }
 
   function leave() {
-    pointer = previous = press = wanderer = null;
+    if (!pointer && !press) return;
+    pointer = previous = press = null;
+    start();
   }
 
   function cancel(event: PointerEvent) {
@@ -465,7 +472,6 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
       clear();
     } else if (pointer || automatic()) {
       lastMove = performance.now();
-      wanderer = null;
       start();
     }
   }

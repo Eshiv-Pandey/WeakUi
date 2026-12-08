@@ -10,7 +10,7 @@ const mascotInk = "#142018";
 const mascotLime = "#99f554";
 const mascotCream = "#fef7e9";
 const weakUiOrange = "#ff6a00";
-const fold = "M12 19 38 46 52 32h10l12-12q3-3 8-3h32L69 60H22q-10 0-10-10Z";
+const fold = "M12 20 38 46 52 32h11l11-11q4-4 9-4h31L71 60H22q-10 0-10-10Z";
 const foldBack = "rotate(180 64 64)";
 
 const studies = [
@@ -30,9 +30,9 @@ const studies = [
     shape: "M20 91V65c0-27 15-46 40-49l10-8 7 9c18 2 30 14 34 31h8v12h-7v8h7v12h-7v13c0 10-8 14-16 10l-9-5-12 11q-6 6-12 0L51 98c-10 8-22 11-35 6 3-3 4-8 4-13Z",
     color: mascotInk,
     cutouts: "M35 53c8-1 17 2 26 8-2 9-8 14-15 12-8-2-12-10-11-20ZM71 59c8-10 17-13 26-12 1 13-4 22-12 23-7 1-13-4-14-11ZM57 78l5 3 5-4 5 4 6-4-2 8-5 2-4-4-5 4-4-2Z",
-    detail: `<path fill="${mascotCream}" d="M27 91V65c0-25 13-40 37-43l5-6 5 7c21 2 31 17 31 40v30q0 5-5 3l-14-8-15 16q-2 2-4 0L51 88c-9 8-15 11-26 11q2-5 2-8Z"/><path fill="${mascotLime}" d="M82 25c15 5 23 19 23 38v30q0 5-5 3l-14-8-15 16q-2 2-4 0l-6-6 8-8 9 4 12-14 8 6V62c0-17-5-28-16-37Z"/>`,
+    detail: `<path fill="${mascotCream}" d="M27 91V65c0-25 13-40 37-43l5-6 5 7c21 2 31 17 31 40v30q0 5-5 3l-14-8-15 16q-2 2-4 0L51 88c-9 8-15 11-26 11q2-5 2-8Z"/><path fill="${mascotLime}" d="M82 25c15 5 23 19 23 38v30q0 5-5 3l-14-8-15 16q-2 2-4 0l-7-7 9-3 15-16 12 6V63c0-17-4-28-14-38Z"/>`,
     face: mascotInk,
-    accent: `<path fill="${mascotLime}" d="M40 57h6v6h-6ZM79 52h6v6h-6Z"/>`,
+    accent: `<path fill="${mascotLime}" d="M40 56h8v8h-8ZM80 52h8v8h-8Z"/>`,
   },
   {
     id: "kindle",
@@ -40,11 +40,11 @@ const studies = [
     background: "#261c1b",
     foreground: mascotCream,
     shape: "M17 70c0-13 5-23 15-34l4 12 8 2C39 29 52 13 77 9c-8 15-7 23 0 31l8-19 15 8v10h9v13h7c3 7 4 14 4 20 0 26-21 45-51 45-32 0-52-18-52-47Z",
-    color: "#341a1b",
-    cutouts: "M35 63c8 0 16 2 24 8-3 10-9 15-16 12-7-2-10-9-8-20ZM72 70c9-6 19-9 28-8 1 12-4 20-12 22-8 2-13-3-16-14ZM57 92l7 3 5-5 4 5 9-4-5 10-15 1Z",
-    detail: `<path fill="#ff5436" d="M24 70c0-10 2-16 7-24l2 8 19 4-2-10c-4-14 3-23 16-29q-5 16 9 30l7-1 7-17 5 3v10h9v14h8q2 7 2 14c0 23-19 38-44 38-29 0-45-15-45-40Z"/><path fill="${weakUiOrange}" d="m68 19 2-3q-2 18 8 26l7-19 7 5-7 23-12 5q-11-13-5-37ZM95 42h8v11h8l2 8h-13v-9h-9Z"/><path fill="#c82d39" d="M27 86c16 14 38 17 60 11 13-4 20-10 25-21-3 21-20 34-43 34-20 0-35-8-42-24Z"/>`,
+    color: "#4c2130",
+    cutouts: "M35 63c8 0 16 2 24 8-3 10-9 15-16 12-7-2-10-9-8-20ZM72 70c9-6 19-9 28-8 1 12-4 20-12 22-8 2-13-3-16-14ZM57 92l8 3 5-5 5 5 8-4-5 10-16 1Z",
+    detail: `<path fill="#fa4b32" d="M24 70c0-10 2-16 7-24l2 8 19 4-2-10c-4-14 3-23 16-29q-5 16 9 30l7-1 7-17 5 3v10h9v14h8q2 7 2 14c0 23-19 38-44 38-29 0-45-15-45-40Z"/><path fill="${weakUiOrange}" d="M66 19q-3 16 10 29l6-2 7-17 5 4v12h9v12h8l1 4h-16l-4-10-8 7-13-3q-13-16-5-36Z"/><path fill="#ffb24d" d="M92 44h9v10h-9Z"/><path fill="#c82d39" d="M27 86c16 14 38 17 60 11 13-4 20-10 25-21-3 21-20 34-43 34-20 0-35-8-42-24Z"/>`,
     face: "#fff289",
-    accent: `<path fill="#341a1b" d="M46 67q6 1 10 4v6h-6l-4-4ZM87 64h7v10h-7Z"/><path fill="${mascotCream}" d="M65 96l4-3 4 4 4-2-2 4h-9Z"/>`,
+    accent: `<path fill="#341a1b" d="M45 67h5v3h6v8h-7l-4-4ZM86 64h8v11h-8Z"/><path fill="${mascotCream}" d="M63 96h5l2-2 3 2h5l-2 3H65Z"/>`,
   },
   {
     id: "pocket",
@@ -72,12 +72,12 @@ const studies = [
     id: "wobble",
     name: "Wobble",
     background: mascotLime,
-    shape: "M9 29h20l9 8 10 27 10-22 7-5 9 4 11 22 12-31 7-3h16l-5 18-5 1-1 8-7 2v8l-8 25q-3 9-13 9h-7L65 82l-9 18H44q-9 0-13-9l-9-22v-8l-7-2v-9Z",
+    shape: "M9 28h21l9 9 10 26 9-21 7-5 9 4 11 22 12-30 7-5h16l-5 18-5 2-2 8-6 2v8l-8 25q-3 9-13 9h-7l-9-19-9 19H44q-9 0-13-9l-9-22v-8l-7-2v-9Z",
     color: mascotInk,
-    cutouts: "M23 40h8l6 15h-9ZM103 39h8l-6 15h-9ZM63 55h5l6 12-8-4-8 4Z",
-    detail: '<path fill="#237c53" d="M26 65l21 17 18-9 15 11 22-22-8 29q-3 9-13 9h-7L65 82l-9 18H44q-9 0-13-9Z"/>',
+    cutouts: "M23 40h9l6 16h-10ZM102 39h9l-6 16H95ZM62 55h6l6 11-9-4-8 4Z",
+    detail: '<path fill="#237c53" d="M26 65l21 16 18-9 16 10 20-20-7 29q-3 9-13 9h-7l-9-19-9 19H44q-9 0-13-9Z"/>',
     face: mascotLime,
-    accent: `<path fill="${mascotCream}" d="M23 40h8l3 7h-8ZM103 39h8l-3 7h-8Z"/>`,
+    accent: `<path fill="${mascotCream}" d="M23 40h9l3 8h-9ZM102 39h9l-3 8h-9Z"/>`,
   },
   {
     id: "bit",

@@ -63,19 +63,25 @@ it("warms the small thermal brush over successive frames rather than drawing a f
   expect(Math.max(...columns) - Math.min(...columns)).toBe(54);
 });
 
-it("switches to the idle Pac-Man at 1.5 seconds and keeps it moving until interrupted", () => {
-  setup("thermal");
+it("settles the full-size thermal brush at the pointer and cools it when the pointer leaves", () => {
+  setup("thermal", { size: 126, cellSize: 9 });
   send(button, "pointermove");
-  tick(88);
+  tick(35);
   expect(canvas.dataset.phase).toBe("tracking");
+  context.fillRect.mockClear();
   tick();
-  expect(canvas.dataset.phase).toBe("wandering");
-  tick(250);
-  expect(canvas.dataset.phase).toBe("wandering");
+  expect(context.fillRect.mock.calls.length).toBeGreaterThan(130);
+  const columns = context.fillRect.mock.calls.map(([x]) => x);
+  expect(Math.max(...columns) - Math.min(...columns)).toBe(117);
+  context.fillRect.mockClear();
+  tick(300);
+  expect(canvas.dataset.phase).toBe("tracking");
+  expect(context.fillRect).not.toHaveBeenCalled();
 
   send(button, "pointermove", 210, 140);
   tick();
   expect(canvas.dataset.phase).toBe("tracking");
+  expect(context.fillRect).toHaveBeenCalled();
   send(host, "pointerleave");
   tick(45);
   expect(canvas.dataset.phase).toBe("idle");
@@ -155,5 +161,41 @@ for (const kind of ["heart", "thermal"] as const) {
     send(window, "pointerup", 900, 900); expect(onBurst).not.toHaveBeenCalled();
     dispose?.(); const disabledBurst = setup(kind, { clickEffect: false }); send(button, "pointerdown"); send(window, "pointerup");
     expect(disabledBurst).not.toHaveBeenCalled();
+  });
+}
+
+for (const kind of ["heart", "thermal"] as const) {
+  it(`${kind} retains its silhouette and a clear edge through charge and release`, () => {
+    vi.spyOn(Math, "random").mockReturnValue(.5);
+    setup(kind, { size: 126, cellSize: 9, trail: false });
+    const probes = kind === "heart"
+      ? [{ x: 130, y: 67 }, { x: 121, y: 67 }, { x: 67, y: 103 }]
+      : [{ x: 158, y: 121 }, { x: 229, y: 121 }, { x: 67, y: 103 }];
+    const paint = probes.map(() => "");
+    context.fillRect.mockImplementation((x: number, y: number, width: number, height: number) => {
+      for (const [index, probe] of probes.entries()) {
+        if (probe.x >= x && probe.x < x + width && probe.y >= y && probe.y < y + height) paint[index] = context.fillStyle;
+      }
+    });
+    context.clearRect.mockImplementation((x: number, y: number, width: number, height: number) => {
+      for (const [index, probe] of probes.entries()) {
+        if (probe.x >= x && probe.x < x + width && probe.y >= y && probe.y < y + height) paint[index] = "";
+      }
+    });
+    send(button, "pointermove");
+    tick(20);
+    send(button, "pointerdown");
+    tick(30);
+    expect(canvas.dataset.phase).toBe("pressed");
+    expect(CURSOR_PALETTES.arcade.slice(2)).toContain(paint[0]);
+    expect(paint[1]).toBe("");
+    expect(paint[2]).not.toBe("");
+
+    send(window, "pointerup");
+    tick(25);
+    expect(canvas.dataset.phase).toBe("burst");
+    expect(CURSOR_PALETTES.arcade.slice(2)).toContain(paint[0]);
+    expect(paint[1]).toBe("");
+    expect(paint[2]).toBe(CURSOR_PALETTES.arcade[3]);
   });
 }

@@ -1,8 +1,8 @@
 # Pixel cursors
 
-`PixelHeartCursor` follows the pointer with a stepped heart and moving bands of yellow, red and lime. `ThermalCursor` warms up beneath the pointer and leaves a cooling trail. After 1.5 seconds of inactivity, the cloud becomes a pixel Pac-Man that travels and respawns while the pointer stays inside. Moving the pointer brings the cloud back.
+`PixelHeartCursor` follows the pointer with a stepped heart and moving bands of yellow, red and lime. `ThermalCursor` builds a broad heat brush under the pointer. Its cooler outer cells stretch into a trail as you move. The brush settles at the pointer when movement stops.
 
-Both cursors send an expanding wave after a primary press and release. Hold for up to 2.2 seconds to build a stronger charge, or double-click for a larger release. Heated cells linger red behind the wave before cooling. Dragging more than 12px cancels the charge.
+Both cursors send an expanding wave after a primary press and release. Hold for up to 2.2 seconds to build a stronger charge, or double-click for a larger release. Heated cells linger red behind the wave before cooling. The cursor stays visible with a one-cell gap around it throughout the charge and release. Dragging more than 12px cancels the charge.
 
 ```tsx
 import { PixelHeartCursor } from "./components/ui/pixel-heart-cursor";
@@ -13,7 +13,7 @@ import { CURSOR_PALETTES } from "./components/ui/cursor-surface";
 <PixelHeartCursor size={126} cellSize={9} />
 
 // Or keep an effect inside a region.
-<ThermalCursor scope="container" palette={CURSOR_PALETTES.ember} style={{ minHeight: 360 }}>
+<ThermalCursor scope="container" size={126} cellSize={9} palette={CURSOR_PALETTES.ember} style={{ minHeight: 360 }}>
   <h2>Make yourself at home.</h2>
   <button type="button">Try a click</button>
 </ThermalCursor>
