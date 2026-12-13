@@ -5,7 +5,7 @@
 .library-sidebar-head { flex: none; padding: 14px 12px 12px; }
 .library-sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
 .library-sidebar-brand .wordmark { font-size: 19px; letter-spacing: -.035em; gap: 8px; }
-.library-sidebar-brand .wordmark svg { width: 25px; height: 25px; }
+.library-sidebar-brand .wordmark img { width: 25px; height: 25px; object-fit: contain; }
 .sidebar-collapse { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; }
 .sidebar-collapse:hover { background: var(--surface-soft); color: var(--ink); }
 .sidebar-collapse svg, .library-mobile-menu svg { width: 20px; height: 20px; }
@@ -42,7 +42,7 @@
   .library-navigation-shell .library-header { height: 64px; padding: 0 16px; gap: 8px; }
   .library-mobile-brand, .library-mobile-search, .library-navigation-shell .library-mobile-menu { display: block; }
   .library-mobile-brand .wordmark { font-size: 19px; letter-spacing: -.035em; gap: 6px; }
-  .library-mobile-brand .wordmark svg { width: 25px; height: 25px; }
+  .library-mobile-brand .wordmark img { width: 25px; height: 25px; object-fit: contain; }
   .library-navigation-shell .library-header > nav { display: none; }
   .library-mobile-search .header-tool-label { display: none; }
   .library-navigation-shell .library-header-actions { gap: 2px; }

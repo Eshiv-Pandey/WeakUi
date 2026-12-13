@@ -5,8 +5,8 @@
 .effect-header { position: sticky; top: 0; z-index: 10; background: #050505; border-bottom: 1px solid #202023; }
 .effect-header nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: min(1280px, calc(100% - 64px)); min-height: 72px; margin: auto; }
 .effect-wordmark { display: inline-flex; align-items: center; gap: 10px; color: var(--effect-ink); font-size: 19px; font-weight: 700; letter-spacing: -.03em; text-decoration: none; }
-.effect-wordmark svg { width: 28px; height: 28px; }
-.effect-wordmark > span > span { color: #ff8337; }
+.effect-wordmark img { width: 28px; height: 28px; object-fit: contain; }
+.effect-wordmark > span > span { color: #9df77e; }
 .effect-nav-links { display: flex; align-items: center; gap: 28px; }
 .effect-nav-links a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #bfc0c6; font-size: 13px; text-decoration: none; transition: color 160ms ease; }
 .effect-nav-links a:hover { color: #fff; }

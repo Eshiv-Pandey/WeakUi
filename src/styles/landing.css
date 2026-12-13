@@ -3,8 +3,8 @@
 .skip-link:focus { transform: translateY(0); }
 .site-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: 96px; gap: 24px; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; font-size: 26px; font-weight: 700; letter-spacing: -.06em; line-height: 1.2; }
-.wordmark > svg { width: 32px; height: 32px; }
-.wordmark-dot { color: var(--primary-text); }
+.wordmark > img { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 1px rgb(14 37 18 / 65%)); }
+.wordmark-dot { color: #238842; }
 .site-header nav { display: flex; gap: 32px; font-size: 13px; font-weight: 500; }
 .site-header nav a, .footer-links a { text-decoration: none; text-underline-offset: 5px; }
 .site-header nav a:hover, .footer-links a:hover { text-decoration: underline; }
@@ -152,7 +152,7 @@
   .page-width { width: calc(100% - 40px); }
   .site-header { min-height: 82px; gap: 12px; flex-wrap: wrap; padding-block: 18px 12px; }
   .wordmark { font-size: 23px; }
-  .wordmark > svg { width: 26px; height: 26px; }
+  .wordmark > img { width: 26px; height: 26px; }
   .site-header nav { order: 3; width: 100%; justify-content: space-between; gap: 16px; padding-top: 8px; font-size: 12px; }
   .nav-actions { gap: 4px; }
   .github-button { width: 40px; min-height: 40px; padding: 10px; }

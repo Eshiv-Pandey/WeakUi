@@ -17,7 +17,7 @@ const photos = ["/photos/keepsakes/coast.jpg", "/photos/keepsakes/desert.jpg", "
 
 export default function Home() {
   return <div className="effect-landing">
-    <LandingCursors />
+    <aside aria-label="Cursor settings"><LandingCursors /></aside>
     <a className="effect-skip" href="#main">Skip to content</a>
     <EffectHeader />
     <main id="main">

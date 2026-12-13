@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: "WeakUi | Play with pixels. Ship with polish.",
   description: "An open source React component library with a pixel soul. Polished, accessible, and readable by AI tools.",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }, { url: "/brand/weakui-concepts/logo_final/interlock-green.png", type: "image/png", sizes: "64x64" }] },
   openGraph: { type: "website", siteName: "WeakUi", title: "WeakUi | A pixel soul. A polished finish.", description: "Accessible React components, original characters, and five distinct appearances. Copy the source and make it yours.", images: ["/opengraph-image"] },
   twitter: { card: "summary_large_image", images: ["/opengraph-image"] },
 };

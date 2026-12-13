@@ -259,7 +259,7 @@ for (const appearance of APPEARANCE_VALUES) for (const theme of ["light", "dark"
   await captureGroup(page, info, [gamer], viewports[3], appearance, theme, false);
 });
 
-for (const viewport of viewports) for (const route of ["/", "/components", "/docs"] as const) test(`launch public ${route} ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
+for (const viewport of viewports) for (const route of ["/", "/components", "/docs", "/brand"] as const) test(`launch public ${route} ${viewport.width}x${viewport.height}`, async ({ page }, info) => {
   await page.setViewportSize(viewport);
   await page.addInitScript(() => localStorage.setItem("weakui-palette", "light"));
   const errors: string[] = [];
@@ -509,7 +509,7 @@ test("launch SEO serves the complete sitemap robots and a 1200 by 630 OG image",
   const xml = await sitemap.text();
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
   expect(urls.sort()).toEqual([
-    "/", "/components", "/blocks", "/stickers", "/docs", "/portfolio", "/pricing", "/classic", "/report-issue", "/sponsors", "/privacy", "/license",
+    "/", "/components", "/blocks", "/stickers", "/docs", "/portfolio", "/pricing", "/classic", "/report-issue", "/brand", "/sponsors", "/privacy", "/license",
     ...components.map(({ slug }) => `/components/${slug}`), ...blockCategories.map(blockCategoryHref), ...blocks.map(({ slug }) => `/blocks/${slug}`),
   ].sort());
   const license = await request.get("/license");
