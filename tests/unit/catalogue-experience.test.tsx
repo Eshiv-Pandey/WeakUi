@@ -21,7 +21,10 @@ it.each(APPEARANCE_VALUES)("keeps the complete catalogue findable in %s and lead
   const { container } = render(<Catalogue />);
   const tiles = Array.from(container.querySelectorAll<HTMLElement>(".component-tile"));
   expect(tiles).toHaveLength(components.length);
-  expect(tiles.slice(0, 4).map(tile => tile.dataset.component)).toEqual(["open-wheel-car", "superbike", "mini-driver", "race-progress"]);
+  expect(tiles.slice(0, 8).map(tile => tile.dataset.component)).toEqual(["flowing-water", "grain-gradient", "flowing-grass", "photo-garland", "retro-player", "helmet", "mini-driver", "thinking-states"]);
+  const distinctive = tiles.filter(tile => tile.dataset.primitive === "false");
+  expect(distinctive.findIndex(tile => tile.dataset.component === "open-wheel-car")).toBeGreaterThan(distinctive.length * .4);
+  expect(distinctive.findIndex(tile => tile.dataset.component === "superbike")).toBeLessThan(distinctive.length * .6);
   expect(container.querySelectorAll('.component-thumbnail[data-eager="true"]')).toHaveLength(3);
   expect(tiles.slice(0, 3).every(tile => tile.querySelector('.component-thumbnail[data-eager="true"]'))).toBe(true);
   expect(tiles.filter(tile => tile.dataset.component !== "thinking-states").every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);

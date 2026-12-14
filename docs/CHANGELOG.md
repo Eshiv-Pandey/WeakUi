@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- Rebuild Thinking States as a brighter, larger light-board. Give Image Ribbon a dense continuous S-shaped stack and Glass Sphere Slider original reflective SVG materials.
-- Add GlassSphereSlider with native range and drag selection, ImageRibbon with hover lift and animated modal expansion, and 36 accessible ThinkingStates patterns.
-- Let spatial previews fill their canvas, widen the chat workspace, and load structural interaction styles with the preview shell to reduce layout shifts.
+- Add Fire Cursor and update Pixel Heart and Thermal cursor motion, click feedback and installable audio.
+- Lead the catalogue with Flowing Water, Grain Gradient, Flowing Grass, Photo Garland, Retro Player, Helmet, Mini Driver and Thinking States. Retire Audio Orb and Glyph Orb from discovery while retaining source compatibility.
+- Rework Film Strip as a horizontal contact strip with a large selected photograph, refresh the Sidebar workspace example, center and enlarge previews, and raise Liquid Metal's rendering budget to 2,073,600 pixels at 30 fps.
+- Remove Glass Sphere Slider and Image Ribbon from the catalogue and source exports. Give Thinking States purple and lavender lights against a near-black surface.
+- Add Pixel Pets with keyboard controls and five expressions. Add controls for the label and description in Wheel Select.
 - Refresh the component, block and sticker cards and navigation feedback. Restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
 - Restore Ink Sweep Button's press-and-release brush burst. Add PaperFanDisclosure with keyboard interaction, reduced motion and source downloads across five appearances.
 - Add a privacy notice, explicit analytics preferences and private security reporting instructions.

@@ -39,7 +39,7 @@ it("embeds usable JPEGs in registry installs instead of depending on this server
 });
 
 it("caps metal rendering and normalizes invalid numeric shader settings", () => {
-  expect(liquidMetal.renderBudget).toEqual({ maxPixels: 360_000, maxFps: 30 });
+  expect(liquidMetal.renderBudget).toEqual({ maxPixels: 2_073_600, maxFps: 30 });
   expect(liquidMetal.uniforms.uRibbonCount.value({ ribbons: 100 })).toBe(5);
   expect(liquidMetal.uniforms.uSpeed.value({ speed: Number.NaN })).toBe(.35);
   expect(liquidMetal.uniforms.uRoughness.value({ roughness: -3 })).toBe(0);

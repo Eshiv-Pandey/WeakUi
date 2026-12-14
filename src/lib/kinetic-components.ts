@@ -51,6 +51,7 @@ export const KINETIC_COMPONENTS: ComponentDefinition[] = [
       { name: "sound", type: "boolean", defaultValue: "true", description: "Play a short mechanical click as the wheel turns and a softer latch as it settles. Set to false to mute." },
       { name: "loop / curve / visibleOptions", type: "boolean / number / number", defaultValue: "false / 1 / 5", description: "Wrap at the ends, curve strength from 0 to 1.6 and three to nine visible choices. Without looping, wheel events at an edge return to page scrolling." },
       { name: "label", type: "string", defaultValue: '"Choose an option"', description: "Visible and accessible listbox label." },
+      { name: "showLabel / showDescription", type: "boolean / boolean", defaultValue: "true / true", description: "Show or hide the visible heading and selected description independently. The listbox keeps its accessible label." },
     ],
     notes: ["An original implementation informed by the public Option Wheel preview. Type follows a curved path with progressive depth and blur; the selected label remains sharp. Directional controls, disabled choices and typeahead support direct selection.", "The component uses listbox semantics with a stable active-descendant id and no timer. Its wheel listener is local and removed on unmount. Touch scrubs vertically within the dial; surrounding page content remains scrollable. Reduced motion retains direct selection without animated transitions."],
   },

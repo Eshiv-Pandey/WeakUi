@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ArrowUpRight, Check, Folder, LayoutDashboard, Settings, Users, Activity, Plus, Layers } from "lucide-react";
 import type { Appearance } from "../ui/appearance";
 import { Button } from "../ui/button";
 import { Switch } from "../ui/switch";
@@ -22,9 +23,14 @@ const links = [
   { value: "members", label: "Members", href: "#preview-members", description: "Available to workspace admins.", disabled: true },
 ];
 const items: NavigationMenuItem[] = [{ value: "workspace", label: "Workspace", links }, { value: "settings", label: "Settings", href: "#preview-settings" }];
-const sections: NavigationSection[] = [{ value: "workspace", label: "Workspace", links: [...links.map((link) => ({ value: link.value, label: link.label, href: link.href, disabled: link.disabled })), { value: "settings", label: "Settings", href: "#preview-settings" }] }];
+const sections: NavigationSection[] = [{ value: "workspace", label: "Workspace", links: [
+  { value: "overview", label: "Overview", href: "#preview-overview", icon: <LayoutDashboard size={18} /> },
+  { value: "activity", label: "Activity", href: "#preview-activity", icon: <Activity size={18} /> },
+  { value: "projects", label: "Projects", href: "#preview-projects", icon: <Folder size={18} /> },
+  { value: "members", label: "Members", href: "#preview-members", icon: <Users size={18} />, disabled: true },
+] }, { value: "manage", label: "Manage", links: [{ value: "settings", label: "Settings", href: "#preview-settings", icon: <Settings size={18} /> }] }];
 const previewLink: NavigationLinkRenderer = (_link, props) => <a {...props} onClick={(event) => { props.onClick?.(event); if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) event.preventDefault(); }} />;
-const labels: Record<string, string> = { overview: "Overview", activity: "Activity", settings: "Settings" };
+const labels: Record<string, string> = { overview: "Overview", activity: "Activity", settings: "Settings", projects: "Projects" };
 
 export function NavigationDemo({ slug, appearance, thumbnail = false }: { slug: string; appearance: Appearance; thumbnail?: boolean }) {
   switch (slug) {
@@ -42,7 +48,17 @@ function NavigationShellDemo({ kind, appearance, thumbnail }: { kind: "navigatio
   const [active, setActive] = useState("overview"), [feedback, setFeedback] = useState("");
   const navigation = { activeValue: active, renderLink: previewLink, onNavigate: (link: { value: string }) => { setActive(link.value); setFeedback(`${labels[link.value] ?? link.value} selected in this preview.`); }, appearance };
   const panel = <div className="launch-navigation-panel" id={`preview-${active}`}><h3>{labels[active] ?? "Workspace"}</h3><p>{active === "activity" ? "Three files updated today. Your workspace is up to date." : active === "settings" ? "Choose a project from the navigation to return to your work." : "A quiet place to organize your next project."}</p>{!thumbnail && <p className="demo-feedback" role="status">{feedback || "Select a destination to update this preview."}</p>}</div>;
-  if (kind === "sidebar") return <div className="launch-sidebar-example" data-thumbnail={thumbnail}><Sidebar {...navigation} sections={sections} label="Studio navigation" header={<strong>Orange studio</strong>} defaultCollapsed={thumbnail} footer={<Button appearance={appearance} variant="ghost" onClick={() => setFeedback("Workspace settings opened in this preview.")}>Workspace settings</Button>} />{panel}</div>;
+  if (kind === "sidebar") return <div className="launch-sidebar-example" data-thumbnail={thumbnail}>
+    <Sidebar {...navigation} sections={sections} label="Studio navigation" header={<span className="studio-sidebar-brand"><Layers size={22} /><span>Orange studio<small>Personal workspace</small></span></span>} footer={<button className="studio-sidebar-profile" type="button" onClick={() => { setActive("settings"); setFeedback("Workspace settings opened in this preview."); }}><span className="studio-profile-initials" aria-hidden="true">JD</span><span>Jamie Davis<small>Workspace settings</small></span><Settings size={16} /></button>} />
+    <div className="studio-sidebar-content" id={`preview-${active}`}>
+      <header><span>Workspace <span aria-hidden="true">/</span> {labels[active]}</span><span className="studio-sidebar-presence"><i />All changes saved</span></header>
+      <div className="studio-sidebar-page"><h3>{active === "overview" ? "Make room for good work." : labels[active]}</h3><p>{active === "activity" ? "The latest updates from your workspace." : active === "settings" ? "A few things that make this space yours." : "Your ideas, all in one place."}</p>
+        {active === "settings" ? <label className="studio-workspace-name">Workspace name<input defaultValue="Orange studio" onChange={event => setFeedback(`Workspace name changed to ${event.target.value || "Untitled"}.`)} /></label> : <div className="studio-project-list">{["Brand exploration", "Website refresh", "Component library"].map((project, index) => <button type="button" key={project} onClick={() => setFeedback(`${project} opened in this preview.`)}><span className="studio-project-icon" data-tone={index}><Folder size={18} /></span><span>{project}<small>{active === "activity" ? "Updated today" : ["12 files", "8 files", "24 files"][index]}</small></span><ArrowUpRight size={16} /></button>)}</div>}
+        <button className="studio-new-project" type="button" onClick={() => setFeedback("New project created in this preview.")}><Plus size={16} />New project</button>
+        {!thumbnail && <p className="studio-sidebar-feedback" role="status"><Check size={14} />{feedback || "Everything is ready for your next idea."}</p>}
+      </div>
+    </div>
+  </div>;
   return <div className="demo-stack launch-navigation-example">{kind === "navbar" ? <Navbar {...navigation} brand={<strong>Orange studio</strong>} items={items} actions={<Button appearance={appearance} variant="secondary" onClick={() => setFeedback("Account selected in this preview.")}>Account</Button>} /> : <NavigationMenu {...navigation} items={items} label="Project navigation" activationMode="manual" />}{!thumbnail && panel}</div>;
 }
 

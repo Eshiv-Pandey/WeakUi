@@ -51,6 +51,13 @@
 .ui-sidebar-mobile-brand { margin-bottom: 20px; }
 .ui-sidebar[data-collapsed="true"] .ui-navigation-link { justify-content: center; padding-inline: 8px; }
 .ui-sidebar[data-collapsed="true"] .ui-sidebar-heading { justify-content: center; }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-link { min-height: 40px; padding: 10px 12px; gap: 10px; border: 1px solid transparent; border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-link[aria-current="page"] { border-color: var(--line); color: var(--ink); background: var(--surface); box-shadow: 0 2px 3px -2px #0002; }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-link:not([aria-disabled="true"]):hover { color: var(--ink); background: var(--surface); }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-link[aria-disabled="true"] { opacity: .45; }
+.ui-sidebar .ui-navigation-icon > svg { display: block; width: 18px; height: 18px; }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-section + .ui-navigation-section { margin-top: 26px; }
+.ui-sidebar[data-appearance="polished"] .ui-navigation-section-title { padding-inline: 12px; font-size: 10px; font-weight: 500; color: var(--muted); }
 
 .ui-context-menu { max-height: min(420px, var(--radix-context-menu-content-available-height)); overflow-y: auto; }
 .ui-hover-card { z-index: 80; width: min(340px, calc(100vw - 32px)); max-height: min(70dvh, var(--radix-hover-card-content-available-height, 460px)); overflow: auto; padding: 20px; }

@@ -2,7 +2,7 @@
 
 /** Twisted, beveled ribbons with analytic normals and a reflected studio environment. */
 export const liquidMetal: ShaderModule = {
-  id: "liquid-metal", kind: "source", defaults: {}, renderBudget: { maxPixels: 360_000, maxFps: 30 },
+  id: "liquid-metal", kind: "source", defaults: {}, renderBudget: { maxPixels: 2_073_600, maxFps: 30 },
   uniforms: {
     uMetal: { type: "vec3", value: (s) => hexRgb(s.color) }, uBackdrop: { type: "vec3", value: (s) => hexRgb(s.background) },
     uSpeed: { type: "float", value: (s) => clamp(s.speed, 0, 3, .35) }, uRibbonCount: { type: "int", value: (s) => Math.round(clamp(s.ribbons, 1, 5, 3)) },

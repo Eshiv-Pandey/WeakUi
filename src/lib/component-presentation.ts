@@ -15,16 +15,15 @@ export function isPrimitiveComponent(component: Pick<ComponentDefinition, "slug"
 }
 
 const FEATURED_COMPONENTS = [
-  "open-wheel-car", "superbike", "mini-driver", "race-progress", "emberling", "paper-cut",
-  "liquid-metal", "vinyl-player", "glyph-orb", "season-tree", "morphing-icons", "animated-truck",
+  "flowing-water", "grain-gradient", "flowing-grass", "photo-garland", "retro-player", "helmet",
+  "mini-driver", "thinking-states",
 ];
 
 /** Keep navigation alphabetical, but let the catalogue introduce the distinctive work first. */
 export function orderCatalogueComponents(entries: readonly ComponentDefinition[]) {
-  const rank = (component: ComponentDefinition) => {
-    if (isPrimitiveComponent(component)) return FEATURED_COMPONENTS.length + 1;
-    const featured = FEATURED_COMPONENTS.indexOf(component.slug);
-    return featured < 0 ? FEATURED_COMPONENTS.length : featured;
-  };
-  return [...entries].sort((a, b) => rank(a) - rank(b));
+  const featured = FEATURED_COMPONENTS.flatMap(slug => entries.filter(component => component.slug === slug));
+  const vehicles = entries.filter(component => ["open-wheel-car", "superbike"].includes(component.slug));
+  const distinctive = entries.filter(component => !isPrimitiveComponent(component) && !FEATURED_COMPONENTS.includes(component.slug) && !vehicles.includes(component));
+  const middle = Math.max(0, Math.floor((featured.length + distinctive.length) / 2) - featured.length);
+  return [...featured, ...distinctive.slice(0, middle), ...vehicles, ...distinctive.slice(middle), ...entries.filter(isPrimitiveComponent)];
 }

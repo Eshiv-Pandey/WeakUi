@@ -2,7 +2,7 @@
 @import "./creative-players.css";
 .vinyl-player { container-type: inline-size; --equalizer-color: #66676c; width: min(100%,var(--vinyl-size,360px)); aspect-ratio: .86; position: relative; overflow: hidden; border-radius: 48px; background: linear-gradient(145deg,#eeedef,#d7d6da); color: #171719; box-shadow: 0 14px 30px -23px #00000066; }
 .vinyl-player[data-theme="dark"] { background: linear-gradient(145deg,#353539,#202024); color: #f5f3f7; --equalizer-color: #b8b6be; }
-.vinyl-record { position: absolute; top: -53%; left: -7%; width: 114%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #222; box-shadow: 0 12px 22px -10px #0006; }
+.vinyl-record { position: absolute; top: 5%; left: 18%; width: 64%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: #222; box-shadow: 0 12px 22px -10px #0006; }
 .vinyl-record img { display: block; width: 100%; height: 100%; object-fit: cover; animation: vinyl-spin 24s linear infinite; animation-play-state: paused; filter: brightness(.75); }
 .vinyl-player[data-playing="true"][data-motion="running"] .vinyl-record img { animation-play-state: running; }
 .vinyl-grooves { position: absolute; inset: 3%; border: 1px solid #ffffff12; border-radius: 50%; box-shadow: inset 0 0 0 12px #00000010, inset 0 0 0 14px #ffffff08, inset 0 0 0 28px #00000008, inset 0 0 0 30px #ffffff08; }
