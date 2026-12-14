@@ -16,21 +16,26 @@
   width: 100%;
   background-color: var(--cursor-paper);
   background-image:
-    linear-gradient(to right, transparent calc(100% - 1px), var(--cursor-grid) 0),
-    linear-gradient(to bottom, transparent calc(100% - 1px), var(--cursor-grid) 0);
+    linear-gradient(to right, var(--cursor-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--cursor-grid) 1px, transparent 1px);
   background-size: var(--cursor-grid-size, 9px) var(--cursor-grid-size, 9px);
 }
 
 :is(.cursor-demo-stage, .cursor-demo-thumbnail)[data-kind="heart"],
 .workspace-stage[data-preview-surface="dark"] .cursor-demo-stage {
-  --cursor-paper: #050505;
-  --cursor-grid: #111111;
+  --cursor-paper: #000;
+  --cursor-grid: #080808;
 }
 
 :is(.cursor-demo-stage, .cursor-demo-thumbnail)[data-kind="thermal"],
 .workspace-stage[data-preview-surface="light"] .cursor-demo-stage {
-  --cursor-paper: #fafafa;
-  --cursor-grid: #eeeeee;
+  --cursor-paper: #fff;
+  --cursor-grid: #fafafa;
+}
+
+:is(.cursor-demo-stage, .cursor-demo-thumbnail)[data-kind="fire"] {
+  --cursor-paper: #0b0a0a;
+  --cursor-grid: #130f0d;
 }
 
 .cursor-demo-stage {
@@ -38,8 +43,44 @@
   min-height: var(--workbench-height, 390px);
 }
 
-.cursor-demo-stage > .pixel-cursor-canvas:not([data-phase="idle"]) + .cursor-swatch {
-  visibility: hidden;
+.cursor-demo-stage > .cursor-swatch { visibility: hidden; }
+.cursor-demo-stage[data-enabled="false"] > .cursor-swatch,
+.cursor-demo-stage:is([data-kind="thermal"], [data-kind="fire"]) > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch {
+  visibility: visible;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .cursor-demo-stage > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch { visibility: visible; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-swatch-pulse {
+    animation: cursor-swatch-heat var(--cursor-pulse-duration) step-end infinite;
+    animation-delay: var(--cursor-pulse-delay);
+  }
+  .cursor-demo-stage[data-enabled="true"] > .pixel-cursor-canvas[data-phase="idle"] + .cursor-swatch .cursor-fire-frame {
+    animation: cursor-fire-frame var(--cursor-fire-duration) step-end infinite;
+    animation-delay: var(--cursor-fire-delay);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .cursor-demo-stage[data-kind="fire"][data-enabled="true"]:hover:has(> .pixel-cursor-canvas:is([data-phase="tracking"], [data-phase="pressed"], [data-phase="burst"])) {
+    cursor: none;
+  }
+}
+
+.cursor-fire-frame { opacity: 0; }
+.cursor-fire-frame[data-initial="true"] { opacity: 1; }
+
+@keyframes cursor-fire-frame {
+  0% { opacity: 1; }
+  12.5%, 100% { opacity: 0; }
+}
+
+/* Use the same warm phase as the canvas cursor. */
+@keyframes cursor-swatch-heat {
+  46% { fill: var(--cursor-warm-fill); }
+  72%, 100% { fill: var(--cursor-rest-fill); }
 }
 
 .cursor-demo-thumbnail {
@@ -48,7 +89,8 @@
   border-radius: inherit;
 }
 
-.cursor-demo-thumbnail .cursor-swatch { width: min(38%, 108px); }
+.cursor-demo-thumbnail[data-kind="heart"] .cursor-swatch { width: min(38%, 108px); }
+.cursor-demo-thumbnail:is([data-kind="thermal"], [data-kind="fire"]) .cursor-swatch { max-width: 38%; }
 .cursor-swatch { display: block; max-width: 100%; height: auto; shape-rendering: crispEdges; }
 .cursor-demo-controls { display: grid; gap: 22px; }
 .workspace-view .cursor-demo-controls { display: none; }

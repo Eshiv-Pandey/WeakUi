@@ -34,6 +34,7 @@ export function registryAssetSource(source: string, files: Readonly<Record<strin
   for (const [asset, bytes] of Object.entries(files)) {
     const mime = asset.startsWith("public/fonts/") && asset.endsWith(".woff2") ? "font/woff2"
       : asset.startsWith("public/audio/") && asset.endsWith(".wav") ? "audio/wav"
+      : asset.startsWith("public/audio/") && asset.endsWith(".mp3") ? "audio/mpeg"
       : asset.startsWith("public/portfolio/") && asset.endsWith(".webp") ? "image/webp"
       : asset.startsWith("public/portfolio/") && asset.endsWith(".png") ? "image/png"
       : asset.startsWith("public/art/footer/") && asset.endsWith(".webp") ? "image/webp"
@@ -49,7 +50,7 @@ export function registryAssetSource(source: string, files: Readonly<Record<strin
 }
 
 function destination(source: string, slug: string): string | undefined {
-  if (source.endsWith(".woff2") || source.endsWith(".wav") || source.endsWith(".jpg") || source.endsWith(".webp") || source.endsWith(".png") || source === "README.md") return undefined;
+  if (/\.(woff2|wav|mp3|jpg|webp|png)$/.test(source) || source === "README.md") return undefined;
   if (source === "public/portfolio/NOTICE.md") return "licenses/PORTFOLIO_ARTWORK.md";
   if (source === "public/art/footer/NOTICE.md") return "licenses/FOOTER_ARTWORK.md";
   if (source === "public/art/sections/NOTICE.md") return "licenses/SECTION_ARTWORK.md";
@@ -88,6 +89,6 @@ export async function componentRegistryItem(component: ComponentDefinition, appe
     $schema: "https://ui.shadcn.com/schema/registry-item.json", name: `weakui-${component.slug}`, type: "registry:item", title: component.name, description: component.description,
     dependencies: bundle.dependencies, devDependencies: bundle.devDependencies, files,
     meta: { appearance, namespace: "weakui", source: `weakui/${component.file}`, example },
-    docs: `Installed in the project-root weakui/ namespace. Keep its components/, styles/, and lib/ folders together. Consumer component aliases do not relocate these files.\n\nFrom a file at the project root, import { ${component.name} } from "./weakui/${component.file.replace(/\.tsx?$/, "")}". For other locations use the corresponding relative path. The working ${appearance} example is ${example}. ${component.collection ? `This creative component belongs to the ${component.collection} collection.` : `Pass appearance="${appearance}" to use the selected appearance; the component continues to support all five appearances.`}\n\nCSS is imported by the components. Font data is embedded in the component styles and image exporters; sample audio is embedded in the playlist. No public asset copy or Tailwind configuration is needed. If your Content Security Policy restricts fonts, permit data: in font-src or extract the fonts and update those URLs. Set data-theme="light" or data-theme="dark" on the HTML element to theme portal content as well.\n\nKeep licenses/weakui-LICENSE.txt and the supplied OFL font notices with redistributed source.${bundle.files["components/ui/creative-playlist.ts"] ? " Keep the Orange sessions CC0 notices with redistributed recordings." : ""}${component.licenseNote ? ` ${component.licenseNote}` : ""}${hasNotice ? " Keep licenses/THIRD_PARTY_NOTICES.md with the source for the applicable credits and terms." : ""}`,
+    docs: `Installed in the project-root weakui/ namespace. Keep its components/, styles/, and lib/ folders together. Consumer component aliases do not relocate these files.\n\nFrom a file at the project root, import { ${component.name} } from "./weakui/${component.file.replace(/\.tsx?$/, "")}". For other locations use the corresponding relative path. The working ${appearance} example is ${example}. ${component.collection ? `This creative component belongs to the ${component.collection} collection.` : `Pass appearance="${appearance}" to use the selected appearance; the component continues to support all five appearances.`}\n\nCSS is imported by the components. Font data is embedded in the component styles and image exporters. Bundled audio is embedded in the components that play it. No public asset copy or Tailwind configuration is needed. Under a Content Security Policy, allow data: in font-src or media-src for embedded fonts or audio. Set data-theme="light" or data-theme="dark" on the HTML element to theme portal content as well.\n\nKeep licenses/weakui-LICENSE.txt and the supplied OFL font notices with redistributed source.${bundle.files["components/ui/creative-playlist.ts"] ? " Keep the Orange sessions CC0 notices with redistributed recordings." : ""}${component.licenseNote ? ` ${component.licenseNote}` : ""}${hasNotice ? " Keep licenses/THIRD_PARTY_NOTICES.md with the source for the applicable credits and terms." : ""}`,
   };
 }

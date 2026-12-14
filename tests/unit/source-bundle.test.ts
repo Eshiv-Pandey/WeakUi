@@ -40,7 +40,18 @@ for (const batch of batches) it(`downloads, typechecks and bundles ${batch.map((
   const avatarUtilities: string[] = [];
   for (const component of batch) for (const appearance of APPEARANCE_VALUES) {
     const files = unzipSync(await componentZip(component, appearance));
-    const names = Object.keys(files); expect(names).toContain(component.file); expect(names).toContain("styles/tokens.css"); expect(names).toContain("styles/appearances.css"); expect(names).toContain("public/fonts/OFL-Geist.txt"); expect(names).toContain("public/fonts/OFL-PixelifySans.txt"); expect(names).toContain("LICENSE");
+    const names = Object.keys(files);
+    expect(names).toContain(component.file);
+    if (component.slug === "pixel-heart-cursor" || component.slug === "thermal-cursor" || component.slug === "fire-cursor") {
+      expect(names).toContain("styles/pixel-cursors.css");
+      expect(names).toContain("public/audio/weakui/cursor-click.mp3");
+    } else {
+      expect(names).toContain("styles/tokens.css");
+      expect(names).toContain("styles/appearances.css");
+    }
+    expect(names).toContain("public/fonts/OFL-Geist.txt");
+    expect(names).toContain("public/fonts/OFL-PixelifySans.txt");
+    expect(names).toContain("LICENSE");
     if (component.slug.startsWith("avatar")) {
       for (const name of ["styles/avatar.css", "lib/avatar/types.ts", "lib/avatar/palettes.ts", "lib/avatar/glyphs.ts", "lib/avatar/generator.ts", "lib/avatar/render.ts", "lib/avatar/index.ts", "lib/avatar/png.ts"]) expect(names).toContain(name);
       const readme = strFromU8(files["README.md"]);

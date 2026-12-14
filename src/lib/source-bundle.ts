@@ -16,6 +16,7 @@ export const CREATIVE_FONT_ASSETS = ["public/fonts/desi/yatra-one.woff2", "publi
 export const FILM_FONT_ASSETS = ["public/fonts/film/cormorant-garamond-italic-latin.woff2", "public/fonts/film/OFL-cormorant-garamond.txt", "public/fonts/film/NOTICE.md"] as const;
 export const PORTFOLIO_ASSETS = ["public/portfolio/truck-art.webp", "public/portfolio/NOTICE.md", "public/fonts/portfolio/doto.woff2", "public/fonts/portfolio/geist-mono.woff2", "public/fonts/portfolio/noto-devanagari.woff2", "public/fonts/portfolio/OFL-doto.txt", "public/fonts/portfolio/OFL-geist-mono.txt", "public/fonts/portfolio/OFL-noto-devanagari.txt"] as const;
 export const CREATIVE_AUDIO_ASSETS = ["public/audio/weakui/sunroom.wav", "public/audio/weakui/blue-hour.wav", "public/audio/weakui/pocket-garden.wav", "public/audio/weakui/LICENSE.txt", "public/audio/weakui/CC0-1.0.txt"] as const;
+const CURSOR_CLICK_ASSET = "public/audio/weakui/cursor-click.mp3";
 export const KEEPSAKE_PHOTO_ASSETS = ["summit.jpg", "road.jpg", "lake.jpg", "water.jpg", "forest.jpg", "mist.jpg", "coast.jpg", "city.jpg", "desert.jpg", "flowers.jpg", "ocean.jpg", "night.jpg", "NOTICE.md"].map((name) => `public/photos/keepsakes/${name}`);
 export const TESTIMONIAL_PHOTO_ASSETS = ["review-avery.jpg", "review-jamie.jpg", "review-riley.jpg", "review-morgan.jpg", "TESTIMONIAL_PHOTOS.md"].map(name => `public/photos/keepsakes/${name}`);
 
@@ -23,6 +24,7 @@ function allowedSource(relative: string): boolean {
   return /^(?:components\/ui\/|lib\/avatar\/).+\.tsx?$/.test(relative)
     || /^styles\/.+\.(?:css|css\.d\.ts)$/.test(relative)
     || relative === "lib/utils.ts"
+    || relative === CURSOR_CLICK_ASSET
     || BUNDLED_FONTS.some((name) => relative === `public/fonts/${name}`)
     || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS].some((name) => relative === name)
     || relative === "LICENSE" || relative === NOTICE_SOURCE;
@@ -164,6 +166,7 @@ export async function collectComponentSource(component: ComponentDefinition, app
   if (files["styles/moss-text.css"]) await include("public/fonts/footer/OFL-cormorant-garamond.txt");
   if (files["styles/contact-variants.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);
   if (files["components/ui/creative-playlist.ts"]) for (const asset of CREATIVE_AUDIO_ASSETS) await include(asset);
+  if (files["components/ui/cursor-surface.tsx"]) await include(CURSOR_CLICK_ASSET);
   if (files["components/ui/keepsake-photos.ts"]) for (const asset of KEEPSAKE_PHOTO_ASSETS) await include(asset);
   if (files["components/ui/blocks/testimonial-data.ts"]) for (const asset of TESTIMONIAL_PHOTO_ASSETS) await include(asset);
   if (files["styles/portfolio.css"]) for (const asset of PORTFOLIO_ASSETS) await include(asset);
