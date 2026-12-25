@@ -7,7 +7,7 @@ import { APPEARANCES, isAppearance, parseAppearance, type Appearance } from "../
 import { Button } from "../ui/button";
 import { Sheet } from "../ui/sheet";
 import { ThemeToggle } from "../landing/theme-toggle";
-import { PixelLogo } from "../landing/pixel-icon";
+import { WeakUiMark } from "../landing/pixel-icon";
 import { CommandSearch } from "./command-search";
 import { ThemeTools } from "./theme-tools";
 import packageInfo from "../../../package.json";
@@ -27,7 +27,7 @@ function subscribeSidebar(callback: () => void) { window.addEventListener("weaku
 function storedSidebar() { try { return localStorage.getItem("weakui-sidebar") === "collapsed"; } catch { return false; } }
 
 function Brand() {
-  return <Link href="/" className="wordmark" aria-label="WeakUi home"><PixelLogo /><span>WeakUi<span className="wordmark-dot">.</span></span></Link>;
+  return <Link href="/" className="wordmark" aria-label="WeakUi home"><WeakUiMark /><span>WeakUi<span className="wordmark-dot">.</span></span></Link>;
 }
 function PanelIcon() {
   return <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2" /><path d="M8 4v12" /></svg>;

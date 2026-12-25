@@ -34,7 +34,7 @@
 .sponsor-copy .sponsor-status { margin-top:18px; font-size:12px; line-height:1.6; max-width:46ch; color:#9298a6; }
 .sponsor-art { position:relative; min-height:380px; display:grid; place-items:center; overflow:hidden; }
 .sponsor-orange { width:134px; height:134px; display:grid; place-items:center; background:#111827; border:1px solid #304568; border-radius:24px; box-shadow:0 0 100px #1f438055; transform:rotate(-8deg); }
-.sponsor-orange svg { width:75px; height:75px; }
+.sponsor-orange img { width:75px; height:75px; object-fit:contain; }
 .sponsor-orbit { position:absolute; width:330px; height:210px; border:1px solid #2d3c55; border-radius:50%; transform:rotate(-27deg); }
 .orbit-two { width:260px; height:310px; transform:rotate(35deg); border-style:dashed; border-color:#253148; }
 .sponsor-art-note { position:absolute; bottom:22px; left:30px; font:11px/1.6 ui-monospace,monospace; color:#8395b1; }

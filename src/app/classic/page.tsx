@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "../../components/ui/button";
 import { ComponentShowcase } from "../../components/landing/component-showcase";
 import { HandheldConsole } from "../../components/landing/handheld-console";
-import { PixelLogo } from "../../components/landing/pixel-icon";
+import { WeakUiMark } from "../../components/landing/pixel-icon";
 import { Icon } from "../../components/landing/icon";
 import { Hero } from "../../components/landing/hero";
 import { ThemeToggle } from "../../components/landing/theme-toggle";
@@ -15,7 +15,7 @@ export default function Home() {
   return <>
     <a href="#main" className="skip-link">Skip to content</a>
     <header className="site-header page-width">
-      <a className="wordmark" href="#" aria-label="WeakUi home"><PixelLogo /><span>WeakUi<span className="wordmark-dot">.</span></span></a>
+      <a className="wordmark" href="#" aria-label="WeakUi home"><WeakUiMark /><span>WeakUi<span className="wordmark-dot">.</span></span></a>
       <nav aria-label="Main navigation"><Link href="/components">Components</Link><Link href="/docs">Documentation</Link></nav>
       <div className="nav-actions"><ThemeToggle /><Button asChild variant="secondary" className="github-button"><a href={github} aria-label="GitHub"><Icon name="github" /><span>GitHub</span><Icon name="arrow" /></a></Button></div>
     </header>
@@ -27,6 +27,6 @@ export default function Home() {
         <HandheldConsole />
       </div></section>
     </main>
-    <footer className="site-footer page-width"><div><a className="wordmark" href="#" aria-label="WeakUi home"><PixelLogo /><span>WeakUi<span className="wordmark-dot">.</span></span></a><p>A pixel soul. A polished finish.</p></div><div className="footer-links"><a href="/license">MIT license</a><a href={github}>GitHub<Icon name="arrow" /></a><span>Made for the joy of building.<Icon name="heart" /></span></div></footer>
+    <footer className="site-footer page-width"><div><a className="wordmark" href="#" aria-label="WeakUi home"><WeakUiMark /><span>WeakUi<span className="wordmark-dot">.</span></span></a><p>A pixel soul. A polished finish.</p></div><div className="footer-links"><a href="/license">MIT license</a><a href={github}>GitHub<Icon name="arrow" /></a><span>Made for the joy of building.<Icon name="heart" /></span></div></footer>
   </>;
 }

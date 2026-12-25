@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/icon.svg" width="88" height="88" alt="WeakUi logo">
+  <img src="public/icon.svg" width="88" height="88" alt="WeakUi Interlock mark">
 </p>
 
 <h1 align="center">WeakUi</h1>
