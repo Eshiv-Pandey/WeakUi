@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Add Blinking Squares, a pointer-lit grid with a fading trail and installable source.
+- Make full screen the Layered Menu default and give the demo a new editorial layout. Default Floating Dock's launch bounce on and flow a purple gradient through the selected icon.
+- Default Anime Fire to Blue hour and play synthesized crackle while Fire Cursor burns. Simplify the Morphing Icons inspector and use female presets in the Character Avatar customizer.
+
 - Replace the landing opening with the supplied green character turning right and breathing widening fire through stones to reveal Stickers, Components, Morphicons and Blocks. Add direct library access, skip and pause controls, and static reduced-motion navigation.
-- Enlarge shared character branding, remove its exterior matte and add a transparent portrait favicon derived from the supplied artwork.
-- Lead the catalogue with Flowing Water, Grain Gradient, Flowing Grass, Photo Garland, Retro Player, Helmet, Mini Driver and Thinking States. Move vehicles into the middle and retire Audio Orb and Glyph Orb from discovery while retaining their source compatibility.
+- Lead the catalogue with Flowing Water, Grain Gradient, Flowing Grass, Photo Garland, Retro Player, Helmet, Mini Driver and Thinking States. Move Open Wheel Car and Superbike to Coming soon. Retire Audio Orb, Glyph Orb and Reasoning Trace from discovery while retaining source compatibility.
 - Rework FilmStrip as a horizontal contact strip with a large selected photograph, refresh the Sidebar workspace example, center and enlarge previews, and raise Liquid Metal's rendering budget to 2,073,600 pixels at 30fps.
 - Add Pixel Pets' happy, thinking, angry, sleeping and idle expressions, expression-change callbacks and sizes up to 256px. Keep the public 48px default and show larger 160px pets in the demo.
 - Remove Glass Sphere Slider from the public catalog and source exports. Give Thinking States vivid purple and lavender lights with crisp highlights against near-black surfaces.

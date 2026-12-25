@@ -12,7 +12,12 @@ import { ShaderCheck, ShaderColor, ShaderRange, ShaderSelect } from "./shader-de
 import "../../styles/kinetic-demos.css";
 
 const PHOTOS = KEEPSAKE_PHOTOS.slice(0, 5).map((photo, index) => ({ id: photo.id, image: photo.src, alt: photo.alt, title: photo.title, description: photo.note, color: ["#f0ede8", "#eeece8", "#f3efe8", "#eeede9", "#f2eee8"][index] }));
-const LINKS: LayeredMenuItem[] = [{ id: "work", label: "Work", href: "#selected-work" }, { id: "about", label: "About", href: "#about" }, { id: "notes", label: "Journal", href: "#field-notes" }, { id: "contact", label: "Contact", href: "#contact" }];
+const LINKS: LayeredMenuItem[] = [
+  { id: "work", label: "Work", href: "#fieldnotes", description: "Selected projects and collaborations" },
+  { id: "about", label: "About", href: "#fieldnotes", description: "The people behind Fieldnotes" },
+  { id: "notes", label: "Journal", href: "#fieldnotes", description: "Notes on design and process" },
+  { id: "contact", label: "Contact", href: "#fieldnotes", description: "Start a conversation" },
+];
 const OPTIONS = [{ id: "design", label: "Design", description: "Shape an idea into something clear." }, { id: "code", label: "Development", description: "Make it work as well as it looks." }, { id: "photo", label: "Photography", description: "Keep a different point of view." }, { id: "writing", label: "Writing", description: "Find the words that carry it." }, { id: "motion", label: "Motion", description: "Give a good idea a little movement." }, { id: "music", label: "Music", description: "Set the mood for what comes next." }, { id: "research", label: "Research", description: "Start with a better question." }];
 type DemoProps = { appearance: Appearance; thumbnail?: boolean };
 
@@ -23,8 +28,8 @@ export function ElasticCardsDemo({ appearance, thumbnail = false }: DemoProps) {
 }
 
 export function LayeredMenuDemo({ appearance, thumbnail = false }: DemoProps) {
-  const [open, setOpen] = useState(false), [accent, setAccent] = useState("#d08563"), [fullScreen, setFullScreen] = useState(false), [last, setLast] = useState<string>();
-  const preview = <LayeredMenu items={LINKS} brand="Fieldnotes" open={open} onOpenChange={setOpen} onNavigate={item => setLast(item.label)} accent={accent} fullScreen={!thumbnail && fullScreen} appearance={appearance} height={thumbnail ? 320 : 600} socialLinks={[{ label: "GitHub", href: "https://github.com/Eshiv-Pandey/WeakUi", target: "_blank" }]}><div className="layered-menu-demo-copy"><h3>{last ?? "A place for your next idea."}</h3><p>{last ? "Selected from the navigation." : "Open the menu. Take a look around."}</p><span className="layered-menu-demo-rule" /></div></LayeredMenu>;
+  const [open, setOpen] = useState(false), [accent, setAccent] = useState("#d08563"), [fullScreen, setFullScreen] = useState(true), [last, setLast] = useState<LayeredMenuItem>();
+  const preview = <LayeredMenu className="layered-menu-demo-scene" items={LINKS.map(item => ({ ...item, current: last?.id === item.id }))} brand="Fieldnotes" open={open} onOpenChange={setOpen} onNavigate={setLast} accent={accent} fullScreen={!thumbnail && fullScreen} appearance={appearance} height={thumbnail ? 320 : 600} socialLinks={[{ label: "GitHub", href: "https://github.com/Eshiv-Pandey/WeakUi", target: "_blank" }]}><div className="layered-menu-demo-copy" id={thumbnail ? undefined : "fieldnotes"}><h3>{last?.label ?? "Notes from the field."}</h3><p>{last?.description ?? "A journal of design, process, and things in progress."}</p></div></LayeredMenu>;
   return thumbnail ? preview : <div className="creative-demo kinetic-demo"><CreativeWorkbench preview={preview}><ShaderColor label="Sheet accent" value={accent} onChange={setAccent} /><ShaderCheck label="Full screen menu" value={fullScreen} onChange={setFullScreen} /><button type="button" className="creative-button" onClick={() => setOpen(!open)}>{open ? "Close menu" : "Open menu"}</button><p className="creative-help">The inline menu keeps the rest of the page available. Full screen mode traps focus, closes with Escape and returns focus to the opener.</p></CreativeWorkbench></div>;
 }
 

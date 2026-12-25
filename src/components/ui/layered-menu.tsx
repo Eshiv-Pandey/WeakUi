@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { AppearanceProps } from "./appearance";
 import { useCreativeTheme, type CreativeTheme } from "./creative-surface";
@@ -15,9 +15,14 @@ export type LayeredMenuProps = AppearanceProps & {
   fullScreen?: boolean; height?: number | string; accent?: string; label?: string; theme?: CreativeTheme;
 };
 
+const subscribeToMount = () => () => {};
+const clientSnapshot = () => true;
+const serverSnapshot = () => false;
+
 /** Two colored sheets lead a light navigation drawer with staggered oversized links. */
-export function LayeredMenu({ items, open: controlled, defaultOpen = false, onOpenChange, onNavigate, brand = "Studio", children, footer, numbered = true, socialLinks = [], socialLabel = "Socials", fullScreen = false, height = 520, accent = "#d08563", label = "Site navigation", theme = "auto", appearance = "polished", className }: LayeredMenuProps) {
+export function LayeredMenu({ items, open: controlled, defaultOpen = false, onOpenChange, onNavigate, brand = "Studio", children, footer, numbered = true, socialLinks = [], socialLabel = "Socials", fullScreen = true, height = 520, accent = "#d08563", label = "Site navigation", theme = "auto", appearance = "polished", className }: LayeredMenuProps) {
   const [local, setLocal] = useState(defaultOpen), open = controlled ?? local, resolved = useCreativeTheme(theme), id = useId();
+  const mounted = useSyncExternalStore(subscribeToMount, clientSnapshot, serverSnapshot);
   const trigger = useRef<HTMLButtonElement>(null), drawer = useRef<HTMLDivElement>(null);
   const latest = useRef({ controlled, onOpenChange });
   useEffect(() => { latest.current = { controlled, onOpenChange }; }, [controlled, onOpenChange]);
@@ -54,6 +59,6 @@ export function LayeredMenu({ items, open: controlled, defaultOpen = false, onOp
   return <section className={["creative-surface cascade-menu", className].filter(Boolean).join(" ")} data-open={open} data-theme={resolved} data-appearance={appearance} style={{ height, "--kinetic-accent": accent } as CSSProperties}>
     <header className="cascade-menu-header cascade-menu-closed-header" inert={open}><span>{brand}</span><button ref={trigger} type="button" className="cascade-menu-trigger" aria-label="Open menu" aria-expanded={open} aria-controls={id} onClick={() => setOpen(true)}>{toggleContent}</button></header>
     <div className="cascade-menu-content">{children}</div>
-    {fullScreen ? typeof document !== "undefined" && createPortal(menu, document.body) : menu}
+    {fullScreen ? mounted && createPortal(menu, document.body) : menu}
   </section>;
 }

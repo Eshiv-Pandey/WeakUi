@@ -1,7 +1,40 @@
 .kinetic-demo { max-width: 900px; }
 .kinetic-demo .creative-demo-preview { width: 100%; min-width: 0; }
-.layered-menu-demo-copy { max-width: 460px; padding-top: 12px; }
-.layered-menu-demo-copy h3 { max-width: 10ch; margin: 0; color: var(--cascade-canvas-ink, #f4f0ec); font-size: clamp(32px, 5vw, 58px); font-weight: 450; line-height: 1.08; letter-spacing: -.03em; text-wrap: balance; }
-.layered-menu-demo-copy p { margin: 18px 0 0; color: var(--cascade-canvas-muted, #c0b6b1); font-size: 12px; }
-.layered-menu-demo-rule { display: block; width: 60px; height: 2px; margin-top: 32px; background: var(--kinetic-accent); }
-@media (max-width: 480px) { .layered-menu-demo-copy h3 { font-size: 36px; } }
+.cascade-menu.layered-menu-demo-scene {
+  background: radial-gradient(ellipse at 90% 75%, #263e33, transparent 68%), #101d19;
+}
+.layered-menu-demo-scene::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: repeating-radial-gradient(ellipse at 100% 94%, transparent 0 17px, #b4d6ad38 18px 19px, transparent 20px 29px);
+  mask-image: linear-gradient(118deg, transparent 28%, #000 88%);
+  pointer-events: none;
+}
+.layered-menu-demo-scene .cascade-menu-closed-header { padding-inline: clamp(20px, 7cqw, 68px); }
+.layered-menu-demo-scene .cascade-menu-closed-header .cascade-menu-trigger {
+  gap: 8px;
+  padding-inline: 16px;
+  border: 1px solid #d5ebcd55;
+  border-radius: 999px;
+  background: #14251f;
+}
+.layered-menu-demo-scene .cascade-menu-closed-header .cascade-menu-trigger:hover { background: #2a4035; }
+.layered-menu-demo-scene .cascade-menu-content {
+  display: grid;
+  align-content: center;
+  min-height: min(64cqw, 390px);
+  padding: 20px clamp(20px, 7cqw, 68px);
+}
+.layered-menu-demo-copy h3 {
+  max-width: 10ch;
+  margin: 0;
+  color: #eaf4dc;
+  font-family: Georgia, serif;
+  font-size: clamp(38px, 10cqw, 104px);
+  font-weight: 400;
+  line-height: .94;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+.layered-menu-demo-copy p { max-width: 26ch; margin: 22px 0 0; color: #c3d5bf; font-size: clamp(13px, 2cqw, 17px); line-height: 1.45; }

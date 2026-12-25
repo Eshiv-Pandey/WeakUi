@@ -3,8 +3,8 @@
 .library-shell { min-height: 100vh; }
 .library-header { height: 88px; padding: 0 40px; display: flex; align-items: center; gap: 64px; border-bottom: 1px solid var(--line); background: var(--cream); position: sticky; top: 0; z-index: 30; }
 .library-shell .wordmark { display: inline-flex; gap: 10px; align-items: center; font-size: 25px; font-weight: 750; letter-spacing: -1px; text-decoration: none; white-space: nowrap; }
-.library-shell .wordmark img { width: 32px; height: 32px; object-fit: cover; }
-.library-shell .wordmark-dot { color: var(--primary-text); }
+.library-shell .wordmark img { width: 32px; height: 32px; object-fit: contain; filter: drop-shadow(0 0 1px rgb(14 37 18 / 65%)); }
+.library-shell .wordmark-dot { color: #238842; }
 .library-header > nav { display: flex; gap: 28px; font-size: 14px; }
 .library-header > nav a {
   color: var(--muted);

@@ -36,10 +36,11 @@ const creativeGroups = [
   { id: "navigation", label: "Navigation & controls", categories: /navigation|button|input/i, slugs: ["layered-menu", "wheel-select", "wall-switch", "halo-button", "floating-dock", "morph-input", "fluid-color-picker"] },
   { id: "characters", label: "Avatars & characters", categories: /avatar|character/i, slugs: ["avatar", "avatar-group", "avatar-editor", "mascot-avatar", "character-avatar", "human-avatar", "emberling"] },
   { id: "audio", label: "Media & retro devices", categories: /audio|retro|player/i, slugs: ["audio-orb", "vinyl-player", "wave-player", "island-player", "glass-player", "neon-pill-player", "retro-player", "retro-camera", "gamer-boy"] },
-  { id: "motorsport", label: "Motorsport", categories: /motorsport|racing/i, slugs: ["open-wheel-car", "superbike", "helmet", "mini-driver", "race-start-lights", "race-progress"] },
+  { id: "motorsport", label: "Motorsport", categories: /motorsport|racing/i, slugs: ["helmet", "mini-driver", "race-start-lights", "race-progress"] },
   { id: "portfolio", label: "Portfolio", categories: /portfolio/i, slugs: ["portfolio-banner", "portfolio-footer", "pavilion-footer", "animated-truck", "sticker-social-icons"] },
-  { id: "ai", label: "AI & chat", categories: /ai|chat/i, slugs: ["agent-map", "thinking-states", "thinking-indicator", "ai-prompt-composer", "streaming-message", "reasoning-trace", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation"] },
+  { id: "ai", label: "AI & chat", categories: /ai|chat/i, slugs: ["agent-map", "thinking-states", "thinking-indicator", "ai-prompt-composer", "streaming-message", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation"] },
   { id: "layout", label: "Cards & layout", categories: /content|layout/i, slugs: ["graph-canvas"] },
+  { id: "coming-soon", label: "Coming soon", categories: /^Coming soon$/, slugs: ["open-wheel-car", "superbike"] },
   { id: "experimental", label: "Experimental", categories: /experimental/i, slugs: ["adaptive-input"] },
 ] as const;
 

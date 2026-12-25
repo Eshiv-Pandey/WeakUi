@@ -38,7 +38,7 @@ function hashSeed(seed: string | number): number {
 /** Stable fictional portrait parts and colors, with no ambient randomness. */
 export function generateCharacterConfig(seed: string | number = "weakui:portrait", gender?: "male" | "female"): NormalizedCharacterConfig {
   const hash = hashSeed(seed);
-  const identity = gender ?? ((hash >>> 19) % 2 === 0 ? "female" : "male");
+  const identity = gender ?? "female";
   const hairstyles = identity === "male" ? CHARACTER_MALE_HAIR : CHARACTER_FEMALE_HAIR;
   return {
     version: 1, colors: { ...CHARACTER_PALETTES[hash % CHARACTER_PALETTES.length].colors },

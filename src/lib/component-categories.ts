@@ -2,7 +2,7 @@ export const componentCategories = [
   "Buttons & actions", "Inputs & forms", "Navigation", "Overlays & feedback",
   "Content & layout", "Typography", "Avatars & characters", "Audio & media",
   "Backgrounds & shaders", "Nature & particles", "Galleries & photography",
-  "Motion & interactions", "Motorsport", "Retro devices", "AI & chat", "Portfolio", "Experimental",
+  "Motion & interactions", "Motorsport", "Retro devices", "AI & chat", "Portfolio", "Experimental", "Coming soon",
 ] as const;
 
 export type LibraryCategory = typeof componentCategories[number];
@@ -18,7 +18,8 @@ const groups: Partial<Record<LibraryCategory, readonly string[]>> = {
   "Nature & particles": ["season-tree", "flowing-grass", "drifting-clouds", "bloom-trail", "fireflies", "particle-field", "snow-fall", "rain-drops", "star-field"],
   "Galleries & photography": ["photo-garland", "journal-stack", "focus-cards", "photo-stack", "polaroid-stack", "film-strip", "image-reveal"],
   "Motion & interactions": ["bubble-wrap", "draggable-cards", "swing-keychain", "magnetic-button", "spotlight-card", "tilt-card", "cursor-trail", "pixel-trail", "sticker-peel", "confetti", "animated-truck"],
-  "Motorsport": ["helmet", "open-wheel-car", "superbike", "race-start-lights", "race-progress"],
+  "Motorsport": ["helmet", "race-start-lights", "race-progress"],
+  "Coming soon": ["open-wheel-car", "superbike"],
   "Retro devices": ["retro-window", "retro-taskbar", "retro-desktop", "retro-notepad", "retro-terminal", "retro-dialog", "retro-menu", "handheld-console"],
   "Portfolio": ["portfolio-banner", "portfolio-footer", "sticker-social-icons", "github-graph"],
 };

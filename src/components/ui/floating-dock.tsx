@@ -25,7 +25,7 @@ function subscribeMobile(change: () => void) {
 }
 function readMobile() { return window.matchMedia(mobileQuery).matches; }
 
-export function FloatingDock({ items = DEFAULT_ITEMS, value, defaultValue, onValueChange, magnification = 2, itemSize = 40, distance = 150, tiles = true, bounce = false, label = "Workspace shortcuts", theme = "auto", appearance = "polished", className }: FloatingDockProps) {
+export function FloatingDock({ items = DEFAULT_ITEMS, value, defaultValue, onValueChange, magnification = 2, itemSize = 40, distance = 150, tiles = true, bounce = true, label = "Workspace shortcuts", theme = "auto", appearance = "polished", className }: FloatingDockProps) {
   const [local, setLocal] = useState(defaultValue ?? items.find((item) => !item.disabled)?.id);
   const [focus, setFocus] = useState(Math.max(0, items.findIndex((item) => !item.disabled)));
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -82,9 +82,16 @@ export function FloatingDock({ items = DEFAULT_ITEMS, value, defaultValue, onVal
       icon.animate([{ transform: "translateY(0)" }, { transform: "translateY(-9px)", offset: .32 }, { transform: "translateY(0)", offset: .62 }, { transform: "translateY(-3px)", offset: .8 }, { transform: "translateY(0)" }], { duration: 430, easing: "cubic-bezier(.22,.8,.3,1)" });
     }
   };
-  return <nav ref={root} className={["creative-surface interaction-surface floating-dock", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} data-tiles={tiles} data-mobile-open={mobileOpen} aria-label={label} style={{ "--dock-item-base": bounded(itemSize, 36, 64, 40) } as CSSProperties}
+  return <nav ref={root} className={["creative-surface interaction-surface floating-dock", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} data-tiles={tiles} data-mobile-open={mobileOpen} aria-label={label} style={{ "--dock-selection-stroke": "url(#" + id + "-selection)", "--dock-item-base": bounded(itemSize, 36, 64, 40) } as CSSProperties}
     onKeyDown={(event) => { if (mobile && mobileOpen && event.key === "Escape") { event.preventDefault(); setMobileOpen(false); toggle.current?.focus(); } }}
     onBlur={(event) => { if (mobile && !event.currentTarget.contains(event.relatedTarget)) setMobileOpen(false); }}>
+    <svg className="dock-gradient-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs><linearGradient id={id + "-selection"} x2="1" y2="1">
+        <stop offset="0" className="dock-gradient-light" />
+        <stop offset=".55" className="dock-gradient-mid" />
+        <stop offset="1" className="dock-gradient-deep" />
+      </linearGradient></defs>
+    </svg>
     <ul ref={track} id={id} inert={mobile && !mobileOpen} aria-hidden={mobile && !mobileOpen ? true : undefined} style={{ "--dock-count": items.length } as CSSProperties}
       onPointerMove={(event) => { if (event.pointerType !== "touch") pointer.current = event.clientX; }}
       onPointerLeave={() => { pointer.current = null; }}

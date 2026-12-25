@@ -80,6 +80,8 @@ export type CursorFieldOptions = {
   kind: "heart" | "thermal" | "fire"; scope: "page" | "container"; size: number; cellSize: number;
   palette: CursorPalette; trail: boolean; clickEffect: boolean;
   onBurst?: (burst: CursorBurst) => void;
+  onIgnite?: () => void;
+  onClear?: () => void;
 };
 
 const EDITABLE = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [data-cursor-ignore]";
@@ -149,6 +151,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
     hold.fill(0);
     waves.length = sparks.length = 0;
     fire?.clear();
+    options.onClear?.();
     pointer = previous = press = null;
     ctx.setTransform(density || 1, 0, 0, density || 1, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -497,6 +500,7 @@ export function createCursorField(canvas: HTMLCanvasElement, host: HTMLElement, 
   function release(center: Point, now: number, charge: number, double = false) {
     if (fire) {
       fire.ignite(center, now, double ? 1.5 : charge);
+      options.onIgnite?.();
       start();
       return;
     }

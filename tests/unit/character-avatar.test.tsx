@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APPEARANCE_VALUES } from "../../src/components/ui/appearance";
 import { CharacterAvatar } from "../../src/components/ui/character-avatar";
-import { CHARACTER_FACES, CHARACTER_GLASSES, CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_GENDERS, CHARACTER_FACIAL_HAIR, characterSvgBody, characterToSvgString, generateCharacterConfig, normalizeCharacterConfig, type CharacterConfig, type CharacterParts } from "../../src/components/ui/character-art";
+import { CHARACTER_FACES, CHARACTER_FEMALE_HAIR, CHARACTER_GLASSES, CHARACTER_HAIR, CHARACTER_OUTFITS, CHARACTER_GENDERS, CHARACTER_FACIAL_HAIR, characterSvgBody, characterToSvgString, generateCharacterConfig, normalizeCharacterConfig, type CharacterConfig, type CharacterParts } from "../../src/components/ui/character-art";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -60,12 +60,12 @@ describe("character identity and portable artwork", () => {
         expect(normalizeCharacterConfig(JSON.parse(JSON.stringify(config)))).toEqual(config);
         for (const key of ["hair", "glasses", "outfit", "face", "gender", "facialHair"] as const) seen[key].add(config.parts[key]);
       }
-      expect([...seen.hair].sort()).toEqual([...CHARACTER_HAIR].sort());
+      expect([...seen.hair].sort()).toEqual([...CHARACTER_FEMALE_HAIR].sort());
       expect([...seen.glasses].sort()).toEqual([...CHARACTER_GLASSES].sort());
       expect([...seen.outfit].sort()).toEqual([...CHARACTER_OUTFITS].sort());
       expect([...seen.face].sort()).toEqual([...CHARACTER_FACES].sort());
-      expect([...seen.gender].sort()).toEqual(["female", "male"]);
-      expect([...seen.facialHair].sort()).toEqual([...CHARACTER_FACIAL_HAIR].sort());
+      expect([...seen.gender].sort()).toEqual(["female"]);
+      expect([...seen.facialHair]).toEqual(["none"]);
       expect(generateCharacterConfig(42)).toEqual(generateCharacterConfig("42"));
       const altered = generateCharacterConfig("copy");
       altered.colors.skin = "#000000";

@@ -10,14 +10,16 @@ for (const width of [1366, 390]) test(`catalogue, stickers, map and style switch
   await page.setViewportSize({ width, height: width > 800 ? 900 : 844 });
   await page.addInitScript(() => { if (!localStorage.getItem("weakui-palette")) localStorage.setItem("weakui-palette", "light"); });
   await page.goto("/components?style=polished");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("Coming soon");
+  await expect(page.locator(".component-tile")).toHaveCount(2);
   const first = page.locator('.component-tile[data-component="open-wheel-car"]');
   const artwork = first.locator(".demo-preview > .thumbnail-inner svg").first();
   await expect(artwork).toBeVisible();
-  expect((await first.boundingBox())!.y).toBeLessThan(width > 800 ? 350 : 450);
   await first.hover();
   await page.mouse.move(5, 5);
   await expect(artwork).toBeVisible();
   await expect(first.locator(".demo-preview")).toHaveAttribute("data-cursor", "false");
+  await page.getByRole("combobox", { name: "Category" }).selectOption("All");
   await capture(page, "catalogue", width);
   await page.getByRole("searchbox", { name: "Search all components" }).fill("Superbike");
   await expect(page.locator(".component-tile")).toHaveCount(1);

@@ -1,0 +1,29 @@
+@import "./library-base.css";
+
+.blinking-squares {
+  --blinking-square-pitch: 10px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f1eaff;
+  border-radius: 14px;
+  inline-size: 100%;
+  min-block-size: 260px;
+  background-color: #201b30;
+  background-image: linear-gradient(90deg, transparent calc(100% - 2px), #14111d 0),
+    linear-gradient(transparent calc(100% - 2px), #14111d 0);
+  background-size: var(--blinking-square-pitch) var(--blinking-square-pitch);
+}
+.blinking-squares[data-appearance="pixel"],
+.blinking-squares[data-appearance="neobrutalism"],
+.blinking-squares[data-appearance="terminal"] { border-radius: 0; }
+.blinking-squares[data-appearance="retro-os"] { outline: 2px outset var(--line); outline-offset: -2px; border-radius: 3px; }
+
+.blinking-squares-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.blinking-squares-content { position: relative; }

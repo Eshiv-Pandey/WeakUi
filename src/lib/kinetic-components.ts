@@ -31,7 +31,7 @@ export const KINETIC_COMPONENTS: ComponentDefinition[] = [
     props: [
       { name: "items", type: "readonly LayeredMenuItem[]", defaultValue: "Required", description: "Navigation links with id, label and href; optional description, current-page state and target. Links keep native browser behavior." },
       { name: "open / defaultOpen / onOpenChange", type: "boolean / boolean / (open: boolean) => void", defaultValue: "Local / false / not set", description: "Controlled or uncontrolled disclosure state. Escape, close, backdrop and link activation request closure." },
-      { name: "fullScreen / height", type: "boolean / number | string", defaultValue: "false / 520", description: "Inline panel or body-mounted modal navigation; inline surface height in pixels or CSS units. Long menus scroll inside the panel." },
+      { name: "fullScreen / height", type: "boolean / number | string", defaultValue: "true / 520", description: "Inline panel or body-mounted modal navigation; inline surface height in pixels or CSS units. Long menus scroll inside the panel." },
       { name: "brand / children / footer", type: "ReactNode", defaultValue: '"Studio" / not set / not set', description: "Brand mark, page content behind the inline menu and footer content inside the navigation sheet." },
       { name: "numbered / socialLinks / socialLabel", type: "boolean / readonly LayeredMenuSocialLink[] / string", defaultValue: 'true / [] / "Socials"', description: "Small link numbers and an optional bottom row of native social links, each with label, href and optional target." },
       { name: "onNavigate", type: "(item: LayeredMenuItem) => void", defaultValue: "Not set", description: "Called when a native link is activated, alongside its normal navigation." },

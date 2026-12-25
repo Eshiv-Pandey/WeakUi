@@ -1071,7 +1071,7 @@ const componentDefinitions: ComponentDefinition[] = [
       { "name": "seed / config", "type": "string | number / CharacterConfig", "defaultValue": "weakui:portrait", "description": "Stable identity. A supplied versioned config takes priority over the seed." },
       { "name": "size", "type": "number", "defaultValue": "240", "description": "Square size in CSS pixels, clamped from 16 to 2048." },
       { "name": "colors", "type": "Partial<CharacterColors>", "defaultValue": "Generated", "description": "Skin, hair, outfit, accent, background, backgroundEnd, eye and frame. CSS variables use the --character- prefix." },
-      { "name": "parts", "type": "Partial<CharacterParts>", "defaultValue": "Generated", "description": "Separate male and female identity presets, facial hair, hair, glasses, outfit, face, background accents and earrings. Facial hair is rendered only for male identities. Legacy version 1 configs without gender or facialHair normalize to female and none." },
+      { "name": "parts", "type": "Partial<CharacterParts>", "defaultValue": "Generated", "description": "Seeded female portraits with editable hair, glasses, outfit, face, background accents and earrings. Saved version 1 configurations remain supported." },
       { "name": "interactive / blink", "type": "boolean", "defaultValue": "true", "description": "Pointer tracking and seeded blinking. Offscreen or hidden artwork pauses; reduced motion settles every layer." }
     ],
     "keyboard": "The portrait is a named image. Customizer tabs use arrows, Home and End; native fields, copy and export actions work with the keyboard.",
@@ -1250,6 +1250,20 @@ const componentDefinitions: ComponentDefinition[] = [
     ]
   }
 ];
+componentDefinitions.push({
+  slug: "blinking-squares", name: "BlinkingSquares", displayName: "Blinking Squares", category: "Backgrounds & shaders", customizerPreview: true,
+  description: "A fine square grid that lights up under the pointer and leaves a fading violet trail.",
+  file: "components/ui/blinking-squares.tsx",
+  usage: '<BlinkingSquares color="#a88bff" cellSize={10} fadeDuration={750} />',
+  keyboard: "The decorative grid receives no focus and leaves nested content accessible. Reduced motion shows a still grid.",
+  props: [
+    { name: "color", type: "string", defaultValue: '"#a88bff"', description: "CSS color for illuminated squares." },
+    { name: "cellSize / fadeDuration", type: "number / number", defaultValue: "10 / 750", description: "Grid spacing in pixels and trail lifetime in milliseconds." },
+    { name: "interactive", type: "boolean", defaultValue: "true", description: "Light squares as a mouse or pen moves over the grid." },
+    { name: "children / className / style / appearance", type: "ReactNode / string / CSSProperties / Appearance", defaultValue: 'Optional / "polished" appearance', description: "Content above the decorative grid and attributes for styling the surface." },
+  ],
+  notes: ["The static CSS grid stays visible while the canvas draws only the active trail. Animation ends when the trail fades or the grid leaves view."],
+});
 componentDefinitions.push(PAPER_CUT_COMPONENT);
 componentDefinitions.push(...CURSOR_COMPONENTS);
 componentDefinitions.push(...MAP_ORB_COMPONENTS);
@@ -1257,7 +1271,7 @@ componentDefinitions.push(...ATMOSPHERE_COMPONENTS);
 componentDefinitions.push(...KINETIC_COMPONENTS);
 componentDefinitions.push(...ANIME_COMPONENTS);
 componentDefinitions.push(WALL_SWITCH_COMPONENT, ENDLESS_FILM_COMPONENT, ...ADAPTIVE_COMPONENTS, GITHUB_GRAPH_COMPONENT, ...PORTFOLIO_COMPONENTS, ...CREATIVE_COMPONENTS, ...SHADER_COMPONENTS.filter((component) => component.slug !== "shader-canvas"), ...REFERENCE_COMPONENTS, ...HERO_EFFECT_COMPONENTS, STICKER_PACK_COMPONENT);
-const retiredSlugs = new Set(["audio-orb", "glyph-orb"]);
+const retiredSlugs = new Set(["audio-orb", "glyph-orb", "reasoning-trace"]);
 const retiredComponents = componentDefinitions.filter(component => retiredSlugs.has(component.slug));
 export const components: ComponentDefinition[] = componentDefinitions.filter(component => !retiredSlugs.has(component.slug)).map((component) => ({ ...component, ...componentNaming(component.slug), category: categoryForComponent(component) })).sort((a, b) => componentCategories.indexOf(a.category as typeof componentCategories[number]) - componentCategories.indexOf(b.category as typeof componentCategories[number]) || a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
 const legacyAccordion = components.find(component => component.slug === "accordion");

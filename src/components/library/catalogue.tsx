@@ -46,8 +46,9 @@ export function Catalogue() {
     (browse === "all" || entry.primitive === (browse === "foundations")) && entry.search.includes(search),
   ).map(entry => entry.component), [category, browse, search]);
   const groups = [
-    { id: "distinctive", title: "Distinctive components", entries: filtered.filter(component => !isPrimitiveComponent(component)) },
+    { id: "distinctive", title: "Distinctive components", entries: filtered.filter(component => !isPrimitiveComponent(component) && component.category !== "Coming soon") },
     { id: "foundations", title: "UI foundations", entries: filtered.filter(isPrimitiveComponent) },
+    { id: "coming-soon", title: "Coming soon", entries: filtered.filter(component => component.category === "Coming soon") },
   ];
   function renderTile(component: ComponentDefinition, eager = false) {
     return <CatalogueTile key={component.slug} component={component} appearance={appearance} destination={href(`/components/${component.slug}`)} eager={eager} />;

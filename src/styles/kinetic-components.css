@@ -42,7 +42,14 @@
 .cascade-menu-drawer[data-fullscreen="true"] { position: fixed; z-index: 100; overflow: hidden; }
 .cascade-menu-drawer[data-open="true"] { visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .cascade-menu-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: default; }
-.cascade-menu-drawer[data-fullscreen="true"] .cascade-menu-backdrop { background: #161419eb; }
+.cascade-menu-drawer[data-fullscreen="true"] .cascade-menu-backdrop {
+  background: radial-gradient(ellipse at 90% 90%, color-mix(in srgb, var(--kinetic-accent) 23%, #171219), transparent 75%), #161419ee;
+  backdrop-filter: blur(12px);
+}
+.cascade-menu-drawer[data-fullscreen="true"] :is(.cascade-menu-sheet, .cascade-menu-panel) { width: min(100%, clamp(360px, 57vw, 880px)); }
+.cascade-menu-drawer[data-fullscreen="true"] .cascade-menu-panel { padding-inline: clamp(24px, 6vw, 96px); }
+.cascade-menu-drawer[data-fullscreen="true"] .cascade-menu-panel nav li { padding-block: clamp(8px, 2vh, 22px); border-bottom: 1px solid var(--kinetic-line); }
+.cascade-menu-drawer[data-fullscreen="true"] .cascade-menu-panel a strong { font-size: clamp(36px, 6.8vw, 104px); }
 .cascade-menu-sheet, .cascade-menu-panel { position: absolute; inset: 0 0 0 auto; width: clamp(260px, 38vw, 420px); max-width: 100%; transform: translateX(101%); transition: transform 450ms cubic-bezier(.76,0,.24,1); }
 .cascade-menu-sheet-back { background: var(--kinetic-accent); transition-delay: 140ms; }
 .cascade-menu-sheet-middle { background: color-mix(in srgb, var(--kinetic-accent) 36%, var(--kinetic-paper)); transition-delay: 70ms; }
@@ -124,7 +131,8 @@
   .cascade-menu-open-header > span { color: var(--kinetic-ink); }
 }
 @media (max-width: 1023px) {
-  .cascade-menu-sheet, .cascade-menu-panel { width: 100%; }
+  .cascade-menu-sheet, .cascade-menu-panel,
+  .cascade-menu-drawer[data-fullscreen="true"] :is(.cascade-menu-sheet, .cascade-menu-panel) { width: 100%; }
   .cascade-menu-open-header > span { color: var(--kinetic-ink); }
 }
 @media (max-width: 480px) {

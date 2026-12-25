@@ -16,7 +16,7 @@ const viewports = [
 const newSlugs = [
   "label", "kbd", "form", "combobox", "calendar", "date-picker", "input-otp", "file-upload", "rating", "stepper",
   "navigation-menu", "navbar", "sidebar", "context-menu", "hover-card", "scroll-area", "carousel", "code-block",
-  "thinking-indicator", "ai-prompt-composer", "streaming-message", "reasoning-trace", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation", "emberling",
+  "thinking-indicator", "ai-prompt-composer", "streaming-message", "image-generation", "tool-call-card", "agent-plan", "ai-chat", "inline-diff", "approval-card", "chat-orb", "pixel-image-generation", "emberling",
   "ink-sweep-button", "origami-switch", "lantern-checkbox", "paper-fan-disclosure", "pixel-pets",
 ] as const;
 const newComponents = components.filter(({ slug }) => newSlugs.includes(slug as typeof newSlugs[number]));

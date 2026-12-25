@@ -22,7 +22,7 @@ export const CURSOR_COMPONENTS: ComponentDefinition[] = [
         ? "Five CSS colors for char, outer flame, orange, gold and the brightest embers. The arrow uses its own light and shadow."
         : "Five CSS colors for the cool edge, blue, warm, hot and bright bands. Arcade, ember and glacier presets are exported by cursor-surface." },
       { name: "trail / clickEffect", type: "boolean / boolean", defaultValue: "true / true", description: fire
-        ? "Keep trailing embers and enable click sound with a localized scorch. The burn cools to clear in 2.3 seconds. Holding briefly widens the burn, and dragging cancels it."
+        ? "Keep trailing embers and enable fire crackle with a localized scorch. The burn cools to clear in 2.3 seconds. Holding briefly widens the burn, and dragging cancels it."
         : "Keep a fading trail and enable click sound with expanding heat waves. The cursor remains visible above the wave. A press charges for up to 2.2 seconds, a double-click releases a stronger wave, and dragging cancels the charge." },
       { name: "enabled / paused", type: "boolean / boolean", defaultValue: "true / false", description: "Disable or pause the effect, release listeners and clear the canvas. The native pointer remains available." },
       { name: "onBurst", type: "(event: CursorBurst) => void", defaultValue: "Not set", description: "Receives local CSS-pixel x/y coordinates, charged strength and pointer type after a valid release." },

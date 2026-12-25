@@ -1,4 +1,5 @@
 export * from "./src/components/ui/appearance";
+export * from "./src/components/ui/blinking-squares";
 export * from "./src/components/ui/pixel-heart-cursor";
 export * from "./src/components/ui/thermal-cursor";
 export * from "./src/components/ui/fire-cursor";

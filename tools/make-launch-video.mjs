@@ -67,7 +67,7 @@ const SCENES = [
         waitUntil: 'networkidle',
         timeout: 20000,
       });
-    } catch (e) {
+    } catch {
       console.log(`  ⚠️  Timeout on ${scene.url}, continuing...`);
     }
 

@@ -18,8 +18,8 @@ export function PixelIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: 
   return <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shapeRendering="crispEdges" {...props}><path fill="currentColor" fillRule="evenodd" d={shapes[name]} /></svg>;
 }
 
-export function PixelLogo() {
-  return <Image src="/weakui-character.png" width={96} height={96} loading="eager" alt="" aria-hidden="true" />;
+export function WeakUiMark() {
+  return <Image className="weakui-brand-mark" src="/brand/weakui-concepts/logo_final/interlock-green.svg" width={32} height={32} alt="" aria-hidden="true" />;
 }
 
 export function PixelTree({ small = false }: { small?: boolean }) {

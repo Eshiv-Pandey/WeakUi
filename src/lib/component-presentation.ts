@@ -22,8 +22,7 @@ const FEATURED_COMPONENTS = [
 /** Keep navigation alphabetical, but let the catalogue introduce the distinctive work first. */
 export function orderCatalogueComponents(entries: readonly ComponentDefinition[]) {
   const featured = FEATURED_COMPONENTS.flatMap(slug => entries.filter(component => component.slug === slug));
-  const vehicles = entries.filter(component => ["open-wheel-car", "superbike"].includes(component.slug));
-  const distinctive = entries.filter(component => !isPrimitiveComponent(component) && !FEATURED_COMPONENTS.includes(component.slug) && !vehicles.includes(component));
-  const middle = Math.max(0, Math.floor((featured.length + distinctive.length) / 2) - featured.length);
-  return [...featured, ...distinctive.slice(0, middle), ...vehicles, ...distinctive.slice(middle), ...entries.filter(isPrimitiveComponent)];
+  const upcoming = entries.filter(component => component.category === "Coming soon");
+  const distinctive = entries.filter(component => !isPrimitiveComponent(component) && !FEATURED_COMPONENTS.includes(component.slug) && component.category !== "Coming soon");
+  return [...featured, ...distinctive, ...entries.filter(isPrimitiveComponent), ...upcoming];
 }
