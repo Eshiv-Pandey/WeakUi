@@ -11,3 +11,9 @@ export const SECTION_ART_ASSETS = [
   "public/art/sections/woven-glow.webp",
   "public/art/sections/NOTICE.md",
 ] as const;
+
+export const NAVBAR_ART_ASSETS = [
+  "public/art/sections/signal-blue-night.webp",
+  "public/art/sections/navbar-neon-street.webp",
+  "public/art/sections/NOTICE.md",
+] as const;

@@ -89,7 +89,7 @@ export function BlockDemo({ slug, controls = true, theme = "auto" }: { slug: str
     case "neon-hero": content = <NeonHero />; break;
     case "signal-navbar": content = <div className="nb-demo nb-demo-signal"><SignalNavbar homeHref="/blocks/category/navbar" links={navbarLinks} defaultOpen /></div>; break;
     case "glass-morph-navbar": content = <div className="nb-demo nb-demo-glass"><GlassMorphNavbar homeHref="/blocks/category/navbar" links={navbarLinks} /></div>; break;
-    case "edge-tab-navbar": content = <div className="nb-demo nb-demo-edge"><EdgeTabNavbar homeHref="/blocks/category/navbar" links={navbarLinks}><div className="nb-demo-edge-copy"><h2>Project index</h2><p>Use the edge tab to browse.</p></div></EdgeTabNavbar></div>; break;
+    case "edge-tab-navbar": content = <div className="nb-demo nb-demo-edge"><EdgeTabNavbar brand="Nightwalk" homeHref="/blocks/category/navbar" links={navbarLinks}><div className="nb-demo-edge-copy"><h2>After dark</h2></div></EdgeTabNavbar></div>; break;
     case "site-footer": content = <SiteFooter groups={[{ title: "Explore", links }, { title: "Say hello", links: [{ label: "Contact", href: `${landing}#contact` }, { label: "The journal", href: "/blocks/category/blog" }, { label: "The team", href: "/blocks/category/team" }] }]} />; break;
     case "announcement": content = <AnnouncementBar link={{ label: "Take a look", href: landing }} onDismiss={() => setStatus("Announcement dismissed. Reset the preview to bring it back.")} />; break;
     case "feature-story": content = <FeatureStory />; break;

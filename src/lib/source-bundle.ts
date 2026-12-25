@@ -5,7 +5,7 @@ import { componentUsage, type ComponentDefinition } from "./components";
 import type { Appearance } from "../components/ui/appearance";
 import { externalPackage, relativeSourceImport, rewriteSourceImports, sourceAlias, sourceImports, type SourceImport } from "./source-imports";
 import { FOOTER_ASSETS } from "./footer-assets";
-import { SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
+import { NAVBAR_ART_ASSETS, SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
 import { sourceTransport } from "./source-transport-cache";
 
 const NOTICE_SOURCE = "docs/THIRD_PARTY_NOTICES.md";
@@ -26,7 +26,7 @@ function allowedSource(relative: string): boolean {
     || relative === "lib/utils.ts"
     || relative === CURSOR_CLICK_ASSET
     || BUNDLED_FONTS.some((name) => relative === `public/fonts/${name}`)
-    || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS].some((name) => relative === name)
+    || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS, ...NAVBAR_ART_ASSETS].some((name) => relative === name)
     || relative === "LICENSE" || relative === NOTICE_SOURCE;
 }
 
@@ -173,6 +173,7 @@ export async function collectComponentSource(component: ComponentDefinition, app
   if (files["styles/landscape-footers.css"] || files["styles/playful-footers.css"]) for (const asset of FOOTER_ASSETS) await include(asset);
   if (files["styles/section-materials.css"]) for (const asset of [...SECTION_ASSETS, ...FOOTER_ASSETS]) await include(asset);
   if (files["styles/hero-variants.css"]) for (const asset of SECTION_ART_ASSETS) await include(asset);
+  if (files["styles/navbar-images.css"]) for (const asset of [...NAVBAR_ART_ASSETS, "public/fonts/sections/OFL-barlowcondensed.txt"]) await include(asset);
   if (files["styles/landscape-footers.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);
   files["Example.tsx"] = strToU8(example);
   await include("LICENSE");

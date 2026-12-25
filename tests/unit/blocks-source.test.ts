@@ -81,3 +81,20 @@ it("ships outreach backgrounds, original team art and the contact serif font por
     if (slug.includes("team")) expect(item.files.some(file => file.target.endsWith("licenses/TESTIMONIAL_PHOTOS.md"))).toBe(true);
   }
 }, 30000);
+
+it("ships credited and replaceable navbar photos in both install formats", async () => {
+  const entry = findBlock("signal-navbar")!;
+  const files = unzipSync(await blockZip(entry));
+  for (const name of ["signal-blue-night.webp", "navbar-neon-street.webp"]) {
+    expect(files["public/art/sections/" + name]?.byteLength).toBeGreaterThan(100_000);
+  }
+  expect(strFromU8(files["public/art/sections/NOTICE.md"])).toContain("https://unsplash.com/license");
+  expect(files["public/fonts/sections/OFL-barlowcondensed.txt"]).toBeDefined();
+  const registry = await blockRegistryItem(entry);
+  const photos = registry.files.find(file => file.path.endsWith("/navbar-images.css"))!.content;
+  expect(photos.match(/data:image\/webp;base64,/g)).toHaveLength(2);
+  expect(photos.includes('/art/sections/')).toBe(false);
+  const credit = registry.files.find(file => file.path.endsWith("/SECTION_ARTWORK.md"))!.content;
+  expect(credit).toContain("cheng feng");
+  expect(credit).toContain("Harrisun S");
+});

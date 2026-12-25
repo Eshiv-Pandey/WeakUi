@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronDown, Command, Grid2X2, Menu, MoveUpRight, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ArrowUpRight, ChevronDown, Command, X } from "lucide-react";
 import type { BlockProps } from "./shared";
 import "../../../styles/navbar-blocks.css";
 
@@ -12,7 +12,8 @@ export type NavbarBlockProps = BlockProps & {
   links?: readonly NavbarBlockLink[];
   defaultOpen?: boolean;
 };
-export type EdgeTabNavbarProps = NavbarBlockProps & { children?: ReactNode };
+export type SignalNavbarProps = NavbarBlockProps & { imageSrc?: string; secondaryImageSrc?: string };
+export type EdgeTabNavbarProps = NavbarBlockProps & { children?: ReactNode; imageSrc?: string };
 
 const defaultLinks: readonly NavbarBlockLink[] = [
   { label: "Explore", href: "#explore", description: "Find something new", current: true },
@@ -60,30 +61,49 @@ function Brand({ children, href }: { children: ReactNode; href?: string }) {
   return href ? <a className="nb-brand" href={href}>{children}</a> : <span className="nb-brand">{children}</span>;
 }
 
-function NavbarLinks({ links, onSelect }: { links: readonly NavbarBlockLink[]; onSelect: () => void }) {
+function NavbarLinks({ links, onSelect, detailed = false, highlighted, onHighlight }: {
+  links: readonly NavbarBlockLink[];
+  onSelect: () => void;
+  detailed?: boolean;
+  highlighted?: number;
+  onHighlight?: (index: number) => void;
+}) {
   return <ul className="nb-links">{links.map((link, index) => <li key={link.href + link.label}>
-    <a href={link.href} aria-current={link.current ? "page" : undefined} onClick={onSelect}>
-      <span className="nb-link-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-      <span className="nb-link-copy"><strong>{link.label}</strong>{link.description && <small>{link.description}</small>}</span>
-      <ArrowUpRight size={18} aria-hidden="true" />
+    <a href={link.href} aria-current={link.current ? "page" : undefined} data-highlighted={highlighted === index || undefined}
+      onClick={onSelect} onFocus={() => onHighlight?.(index)} onPointerEnter={() => onHighlight?.(index)}>
+      <span className="nb-link-copy"><strong>{link.label}</strong>{detailed && link.description && <small>{link.description}</small>}</span>
+      {detailed && <ArrowUpRight size={18} aria-hidden="true" />}
     </a>
   </li>)}</ul>;
 }
 
-export function SignalNavbar({ brand = "Signal Atlas", homeHref, links = defaultLinks, defaultOpen = false, appearance = "polished", className = "", id }: NavbarBlockProps) {
+function imageBackground(src?: string): CSSProperties | undefined {
+  return src ? { backgroundImage: "url(" + JSON.stringify(src) + ")" } : undefined;
+}
+
+export function SignalNavbar({ brand = "Signal Atlas", homeHref, links = defaultLinks, defaultOpen = false, appearance = "polished", className = "", id, imageSrc, secondaryImageSrc }: SignalNavbarProps) {
   const { open, setOpen, id: menuId, root: rootRef, trigger: triggerRef, closeAfterSelection } = useNavbarDisclosure(defaultOpen);
+  const [highlighted, setHighlighted] = useState<number>();
+  const active = highlighted !== undefined && highlighted < links.length ? highlighted : Math.max(0, links.findIndex(link => link.current));
   return <div ref={rootRef} id={id} className={'nb-root nb-signal ' + className} data-appearance={appearance} data-open={open}>
     <div className="nb-top">
-      <Brand href={homeHref}><MoveUpRight aria-hidden="true" size={23} />{brand}</Brand>
-      <button className="nb-toggle" ref={triggerRef} type="button" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)}>
-        {open ? "Close" : "Explore"}{open ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+      <Brand href={homeHref}>{brand}</Brand>
+      <button className="nb-toggle" ref={triggerRef} type="button" aria-label={open ? "Close" : undefined} aria-expanded={open} aria-controls={menuId}
+        onClick={() => { setHighlighted(undefined); setOpen(!open); }}>
+        {open ? <X size={19} aria-hidden="true" /> : "Explore"}
       </button>
     </div>
     <div className="nb-fold" inert={!open}>
       <div className="nb-fold-content">
         <nav className="nb-signal-panel" id={menuId} aria-label={brand + " navigation"}>
-          <NavbarLinks links={links} onSelect={closeAfterSelection} />
-          <div className="nb-signal-art" aria-hidden="true"><i /><i /><i /></div>
+          <NavbarLinks links={links} onSelect={closeAfterSelection} highlighted={active} onHighlight={setHighlighted} />
+          <div className="nb-signal-visual" data-flipped={active % 2 === 1} aria-hidden="true">
+            <div className="nb-signal-photos">
+              <div className="nb-signal-photo nb-signal-photo-blue" style={imageBackground(imageSrc)} />
+              <div className="nb-signal-photo nb-signal-photo-neon" style={imageBackground(secondaryImageSrc)} />
+            </div>
+            {links[active]?.description && <p>{links[active].description}</p>}
+          </div>
         </nav>
       </div>
     </div>
@@ -103,7 +123,7 @@ export function GlassMorphNavbar({ brand = "Opaline", homeHref, links = defaultL
       <div className="nb-fold" inert={!open}>
         <div className="nb-fold-content">
           <nav className="nb-glass-panel" id={menuId} aria-label={brand + " navigation"}>
-            <NavbarLinks links={links} onSelect={closeAfterSelection} />
+            <NavbarLinks links={links} onSelect={closeAfterSelection} detailed />
           </nav>
         </div>
       </div>
@@ -111,16 +131,17 @@ export function GlassMorphNavbar({ brand = "Opaline", homeHref, links = defaultL
   </div>;
 }
 
-export function EdgeTabNavbar({ brand = "Switchboard", homeHref, links = defaultLinks, defaultOpen = false, appearance = "polished", className = "", id, children }: EdgeTabNavbarProps) {
+export function EdgeTabNavbar({ brand = "Switchboard", homeHref, links = defaultLinks, defaultOpen = false, appearance = "polished", className = "", id, children, imageSrc }: EdgeTabNavbarProps) {
   const { open, setOpen, id: menuId, root: rootRef, trigger: triggerRef, closeAfterSelection } = useNavbarDisclosure(defaultOpen);
   return <div id={id} className={'nb-root nb-edge ' + className} data-appearance={appearance} data-open={open}>
+    <div className="nb-edge-photo" style={imageBackground(imageSrc)} aria-hidden="true" />
     {children && <div className="nb-edge-content">{children}</div>}
     <div className="nb-edge-rail" ref={rootRef}>
       <button className="nb-edge-handle" ref={triggerRef} type="button" aria-expanded={open} aria-controls={menuId} onClick={() => setOpen(!open)}>
-        <span>{open ? <X size={16} aria-hidden="true" /> : <Grid2X2 size={16} aria-hidden="true" />}{open ? "Close" : "Menu"}</span>
+        <span>{open ? "Close" : "Menu"}</span>
       </button>
       <nav className="nb-edge-panel" id={menuId} aria-label={brand + " navigation"} inert={!open}>
-        <Brand href={homeHref}><Grid2X2 aria-hidden="true" size={19} />{brand}</Brand>
+        <Brand href={homeHref}>{brand}</Brand>
         <NavbarLinks links={links} onSelect={closeAfterSelection} />
       </nav>
     </div>

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rework Signal and Edge Tab Navbar with simpler controls and credited night photography. Bundle replaceable photos and license information with the source downloads.
+
 - Make block thumbnails and full-width live previews fill their frames. Keep every block category browsable, including categories without examples.
 - Rename Header to Navbar and add Signal Navbar, Glass Morph Navbar, and Edge Tab Navbar. Retire the first two Auth layouts, the editorial and product heroes, Site Header, Hillside Footer, Bento Overview, and the original examples named Section from the catalogue.
 

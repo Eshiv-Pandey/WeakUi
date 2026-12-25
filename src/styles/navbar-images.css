@@ -1,0 +1,10 @@
+@font-face {
+  font-family: "Navbar Condensed";
+  src: url("/fonts/sections/barlow-condensed-900.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+.nb-signal-photo-blue { background-image: url("/art/sections/signal-blue-night.webp"); }
+.nb-signal-photo-neon, .nb-edge-photo { background-image: url("/art/sections/navbar-neon-street.webp"); }
