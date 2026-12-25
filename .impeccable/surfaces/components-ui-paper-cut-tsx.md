@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-paper-cut-tsx"
-primary_target: "components/ui/paper-cut.tsx"
-related_targets: ["components/ui/paper-cut-art.ts", "components/library/paper-cut-demo.tsx", "styles/paper-cut.css", "styles/paper-cut-demo.css"]
+primary_target: "src/components/ui/paper-cut.tsx"
+related_targets: ["src/components/ui/paper-cut-art.ts", "src/components/library/paper-cut-demo.tsx", "src/styles/paper-cut.css", "src/styles/paper-cut-demo.css"]
 ---
 
 # Paper Cut

@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-adaptive-input-tsx"
-primary_target: "components/ui/adaptive-input.tsx"
-related_targets: ["components/ui/adaptive", "styles/adaptive-cards.css", "components/library/adaptive-demos.tsx", "lib/adaptive-components.ts"]
+primary_target: "src/components/ui/adaptive-input.tsx"
+related_targets: ["src/components/ui/adaptive", "src/styles/adaptive-cards.css", "src/components/library/adaptive-demos.tsx", "src/lib/adaptive-components.ts"]
 ---
 
 # Adaptive input collection

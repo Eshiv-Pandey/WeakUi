@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WeakUi — Launch Video</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #f97316;
+    --orange-light: #fb923c;
+    --orange-dim: rgba(249,115,22,0.15);
+    --bg: #09090b;
+    --surface: #18181b;
+    --surface2: #27272a;
+    --muted: #71717a;
+    --text: #fafafa;
+    --text2: #d4d4d8;
+    --green: #22c55e;
+    --purple: #a855f7;
+    --blue: #3b82f6;
+    --teal: #14b8a6;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ─── SCENE CONTAINER ─── */
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .scene {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .scene.active { opacity: 1; }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress-bar {
+    position: fixed; bottom: 0; left: 0;
+    height: 2px; background: var(--orange);
+    width: 0%; z-index: 100;
+    transition: width 0.1s linear;
+  }
+
+  /* ─── SCENE 0: INTRO / LOGO ─── */
+  #s0 { background: var(--bg); flex-direction: column; gap: 0; }
+
+  .logo-reveal {
+    display: flex; align-items: baseline; gap: 4px;
+    font-size: clamp(72px, 10vw, 120px);
+    font-weight: 900; letter-spacing: -4px;
+    overflow: hidden;
+  }
+  .logo-reveal .word {
+    display: inline-flex; overflow: hidden;
+  }
+  .logo-reveal .char {
+    display: inline-block;
+    transform: translateY(120%);
+    animation: charUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .logo-reveal .dot {
+    color: var(--orange);
+    transform: translateY(120%);
+    animation: charUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s forwards;
+  }
+  @keyframes charUp {
+    to { transform: translateY(0); }
+  }
+
+  .tagline-reveal {
+    font-size: clamp(14px, 2vw, 20px);
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    overflow: hidden; margin-top: 24px;
+  }
+  .tagline-reveal .inner {
+    transform: translateY(100%);
+    animation: charUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards;
+  }
+
+  .intro-line {
+    position: absolute; bottom: 80px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 1.4s forwards;
+  }
+  .intro-line span { font-size: 13px; color: var(--muted); letter-spacing: 0.05em; }
+  .intro-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+
+  /* grid bg for scene 0 */
+  .grid-bg {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(249,115,22,0.04) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(249,115,22,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+  .grid-radial {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, transparent 40%, var(--bg) 100%);
+    pointer-events: none;
+  }
+
+  /* ─── SCENE 1: COMPONENTS ─── */
+  #s1 { flex-direction: column; gap: 64px; overflow: hidden; }
+
+  .scene-label {
+    position: absolute; top: 48px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px; letter-spacing: 0.15em; color: var(--muted);
+    text-transform: uppercase; white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .scene-label::before, .scene-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--surface2), transparent);
+    width: 60px;
+  }
+
+  .big-number {
+    font-size: clamp(100px, 20vw, 200px);
+    font-weight: 900; letter-spacing: -8px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--text) 30%, var(--muted) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .components-grid {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+    max-width: 900px; padding: 0 40px;
+  }
+  .comp-pill {
+    padding: 7px 16px; border-radius: 999px;
+    border: 1px solid var(--surface2);
+    font-size: 13px; color: var(--text2);
+    background: var(--surface);
+    transform: translateY(40px); opacity: 0;
+    white-space: nowrap;
+  }
+  .comp-pill.highlight {
+    border-color: rgba(249,115,22,0.5);
+    background: rgba(249,115,22,0.08);
+    color: var(--orange-light);
+  }
+
+  .scene-heading {
+    font-size: clamp(32px, 5vw, 60px);
+    font-weight: 800; letter-spacing: -2px;
+    text-align: center; line-height: 1.1;
+  }
+  .scene-heading em { font-style: normal; color: var(--orange); }
+  .scene-sub {
+    font-size: clamp(14px, 2vw, 18px);
+    color: var(--muted); text-align: center;
+    max-width: 480px; line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ─── SCENE 2: FIVE STYLES ─── */
+  #s2 { flex-direction: column; gap: 56px; }
+
+  .styles-track {
+    display: flex; gap: 20px;
+    animation: marquee 10s linear infinite;
+    will-change: transform;
+  }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  .style-card {
+    flex-shrink: 0; width: 220px; height: 140px;
+    border-radius: 16px; padding: 20px 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow: hidden;
+  }
+  .style-card.polished {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border: 1px solid rgba(99,102,241,0.3);
+  }
+  .style-card.pixel {
+    background: var(--bg);
+    border: 2px solid var(--surface2);
+    image-rendering: pixelated;
+  }
+  .style-card.neo {
+    background: #f5f0e8; border: 3px solid #000;
+    box-shadow: 4px 4px 0 #000;
+  }
+  .style-card.retro {
+    background: linear-gradient(180deg, #c0c0c0 0%, #a0a0a0 100%);
+    border: 2px solid #fff; border-right-color: #555; border-bottom-color: #555;
+  }
+  .style-card.terminal {
+    background: #0d0d0d; border: 1px solid #333;
+  }
+
+  .style-name {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600;
+  }
+  .style-card.polished .style-name { color: #818cf8; }
+  .style-card.pixel .style-name { color: var(--orange); font-family: 'JetBrains Mono', monospace; }
+  .style-card.neo .style-name { color: #000; }
+  .style-card.retro .style-name { color: #000; }
+  .style-card.terminal .style-name { color: var(--orange); font-family: 'JetBrains Mono', monospace; }
+
+  .style-preview { display: flex; gap: 6px; align-items: flex-end; }
+  .style-btn {
+    height: 28px; border-radius: 6px; padding: 0 12px;
+    font-size: 11px; font-weight: 600; display: flex; align-items: center;
+    white-space: nowrap;
+  }
+  .style-card.polished .style-btn { background: #6366f1; color: #fff; border-radius: 8px; }
+  .style-card.pixel .style-btn { background: transparent; color: var(--orange); border: 2px solid var(--orange); border-radius: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  .style-card.neo .style-btn { background: #000; color: #fff; border-radius: 0; border: 2px solid #000; box-shadow: 2px 2px 0 #666; }
+  .style-card.retro .style-btn { background: linear-gradient(180deg, #fff 0%, #d0d0d0 100%); color: #000; border: 2px solid; border-color: #fff #666 #666 #fff; border-radius: 2px; }
+  .style-card.terminal .style-btn { background: transparent; color: var(--orange); border: 1px solid var(--orange); border-radius: 0; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  .style-input {
+    height: 28px; flex: 1; border-radius: 6px; padding: 0 10px;
+    font-size: 11px;
+  }
+  .style-card.polished .style-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); color: #c7d2fe; border-radius: 8px; }
+  .style-card.pixel .style-input { background: #000; border: 2px solid #333; color: var(--orange); border-radius: 0; font-family: 'JetBrains Mono', monospace; }
+  .style-card.neo .style-input { background: #fff; border: 2px solid #000; color: #000; border-radius: 0; }
+  .style-card.retro .style-input { background: #fff; border: 2px solid; border-color: #666 #fff #fff #666; color: #000; border-radius: 0; }
+  .style-card.terminal .style-input { background: transparent; border: 1px solid #333; color: #ccc; border-radius: 0; font-family: 'JetBrains Mono', monospace; }
+
+  /* ─── SCENE 3: CHARACTERS ─── */
+  #s3 { flex-direction: column; gap: 48px; }
+
+  .chars-row {
+    display: flex; gap: 32px; justify-content: center; align-items: flex-end;
+  }
+  .char-card {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    opacity: 0; transform: translateY(60px);
+  }
+  .char-avatar {
+    border-radius: 20px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .char-name { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* SVG character faces */
+  .mascot-svg { width: 80px; height: 80px; }
+  .mascot-lg { width: 110px; height: 110px; }
+
+  /* ─── SCENE 4: BLOCKS ─── */
+  #s4 { flex-direction: column; gap: 48px; overflow: hidden; }
+
+  .blocks-marquee-wrap {
+    width: 100%; overflow: hidden;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .blocks-row {
+    display: flex; gap: 16px;
+  }
+  .blocks-row:nth-child(even) { animation: marquee-rev 20s linear infinite; }
+  .blocks-row:nth-child(odd)  { animation: marquee 20s linear infinite; }
+  @keyframes marquee-rev { from{transform:translateX(-50%)} to{transform:translateX(0)} }
+
+  .block-chip {
+    flex-shrink: 0; padding: 10px 20px; border-radius: 10px;
+    border: 1px solid var(--surface2); background: var(--surface);
+    font-size: 13px; color: var(--text2); white-space: nowrap;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .block-chip .cat { font-size: 10px; color: var(--muted); }
+  .block-chip.orange { border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.07); color: var(--orange-light); }
+  .block-chip.purple { border-color: rgba(168,85,247,0.3); background: rgba(168,85,247,0.07); color: #c084fc; }
+  .block-chip.blue { border-color: rgba(59,130,246,0.3); background: rgba(59,130,246,0.07); color: #93c5fd; }
+  .block-chip.green { border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.07); color: #86efac; }
+
+  /* ─── SCENE 5: CODE / INSTALL ─── */
+  #s5 { flex-direction: column; gap: 40px; }
+
+  .code-window {
+    background: var(--surface); border: 1px solid var(--surface2);
+    border-radius: 16px; overflow: hidden; width: min(600px, 90vw);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+  }
+  .code-titlebar {
+    background: var(--surface2); padding: 12px 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .code-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .code-dot.red { background: #ff5f57; }
+  .code-dot.yellow { background: #ffbd2e; }
+  .code-dot.green { background: #28c840; }
+  .code-title { margin-left: 8px; font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+  .code-body { padding: 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 2; }
+  .code-line { display: flex; gap: 0; }
+  .tok-comment { color: #52525b; }
+  .tok-keyword { color: #c084fc; }
+  .tok-string { color: #86efac; }
+  .tok-fn { color: #93c5fd; }
+  .tok-var { color: var(--orange-light); }
+  .tok-plain { color: var(--text2); }
+  .tok-orange { color: var(--orange); }
+  .cursor-blink {
+    display: inline-block; width: 2px; height: 1em;
+    background: var(--orange); vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* terminal command */
+  .cmd-box {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--surface2);
+    border-radius: 12px; padding: 16px 24px; width: min(600px, 90vw);
+  }
+  .cmd-prompt { color: var(--orange); font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; }
+  .cmd-text { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--text2); }
+
+  /* ─── SCENE 6: STICKERS ─── */
+  #s6 { flex-direction: column; gap: 48px; }
+
+  .stickers-scatter {
+    position: relative; width: 700px; height: 320px; max-width: 95vw;
+  }
+  .sticker-item {
+    position: absolute;
+    transform: rotate(var(--rot)) scale(0) translateY(30px);
+    transform-origin: center;
+    font-size: clamp(32px, 6vw, 64px);
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    animation: stickerPop var(--dur) cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) forwards;
+    will-change: transform;
+  }
+  @keyframes stickerPop {
+    to { transform: rotate(var(--rot)) scale(1) translateY(0); }
+  }
+
+  .sticker-label {
+    position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; color: var(--muted); white-space: nowrap; letter-spacing: 0.05em;
+  }
+
+  /* ─── SCENE 7: ICONS ─── */
+  #s7 { flex-direction: column; gap: 48px; }
+
+  .icons-grid {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 20px;
+    max-width: 640px;
+  }
+  .icon-cell {
+    aspect-ratio: 1; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    transform: scale(0.5); opacity: 0;
+    animation: iconPop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) forwards;
+  }
+  @keyframes iconPop { to { transform: scale(1); opacity: 1; } }
+  .icon-cell:hover { background: var(--surface2); transform: scale(1.05); }
+  .icon-cell.glow { border-color: rgba(249,115,22,0.4); background: rgba(249,115,22,0.07); }
+
+  /* ─── SCENE 8: AI COMPONENTS ─── */
+  #s8 { flex-direction: column; gap: 40px; }
+
+  .ai-chat-preview {
+    width: min(560px, 90vw);
+    background: var(--surface); border: 1px solid var(--surface2);
+    border-radius: 16px; overflow: hidden;
+  }
+  .ai-header {
+    padding: 16px 20px; border-bottom: 1px solid var(--surface2);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .ai-orb {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: conic-gradient(var(--orange) 0deg, var(--purple) 120deg, var(--blue) 240deg);
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-name { font-size: 14px; font-weight: 600; }
+  .ai-status { font-size: 11px; color: var(--green); }
+  .ai-messages { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .ai-msg {
+    display: flex; gap: 10px; align-items: flex-start;
+    opacity: 0; transform: translateY(16px);
+  }
+  .ai-msg .bubble {
+    padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+    max-width: 80%;
+  }
+  .ai-msg.user { flex-direction: row-reverse; }
+  .ai-msg.user .bubble { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); color: var(--text2); border-radius: 12px 2px 12px 12px; }
+  .ai-msg.ai .bubble { background: var(--surface2); color: var(--text2); border-radius: 2px 12px 12px 12px; }
+  .ai-mini-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .thinking-dots span {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); margin: 0 2px;
+    animation: thinkDot 1.2s ease infinite;
+  }
+  .thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes thinkDot { 0%,100%{transform:translateY(0);opacity:0.4} 50%{transform:translateY(-6px);opacity:1} }
+
+  /* ─── SCENE 9: OUTRO ─── */
+  #s9 { flex-direction: column; gap: 32px; }
+
+  .outro-logo {
+    font-size: clamp(48px, 8vw, 96px);
+    font-weight: 900; letter-spacing: -3px;
+  }
+  .outro-logo .dot { color: var(--orange); }
+
+  .outro-links {
+    display: flex; gap: 20px;
+  }
+  .outro-link {
+    padding: 12px 28px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .outro-link.primary {
+    background: var(--orange); color: #000;
+  }
+  .outro-link.secondary {
+    background: var(--surface); border: 1px solid var(--surface2); color: var(--text2);
+  }
+  .outro-tagline {
+    font-size: clamp(14px, 2vw, 18px); color: var(--muted); text-align: center;
+  }
+  .outro-stats {
+    display: flex; gap: 40px; margin-top: 8px;
+  }
+  .stat-item { text-align: center; }
+  .stat-num { font-size: 36px; font-weight: 800; color: var(--text); }
+  .stat-num span { color: var(--orange); }
+  .stat-lbl { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; margin-top: 4px; }
+
+  .url-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 20px; border-radius: 999px;
+    border: 1px solid var(--surface2); background: var(--surface);
+    font-size: 13px; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+    margin-top: 8px;
+  }
+  .url-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  .url-orange { color: var(--orange); }
+
+  /* ─── SHARED ANIMATIONS ─── */
+  .fade-in { opacity: 0; animation: fadeIn 0.7s ease forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  .slide-up { opacity: 0; transform: translateY(40px); animation: slideUp 0.7s ease forwards; }
+  @keyframes slideUp { to { opacity: 1; transform: none; } }
+
+  .scene-bg-glow {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(249,115,22,0.06) 0%, transparent 70%);
+  }
+
+  /* skip / progress controls */
+  #controls {
+    position: fixed; bottom: 24px; right: 24px; z-index: 200;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .ctrl-btn {
+    padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--surface2);
+    color: var(--text2); font-size: 12px; font-family: 'Inter', sans-serif;
+    letter-spacing: 0.03em;
+  }
+  .ctrl-btn:hover { background: var(--surface2); }
+  .scene-counter {
+    font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ─── TRANSITION OVERLAY ─── */
+  #transition-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    background: var(--bg);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+  #transition-overlay.in { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <!-- Scene 0: Logo Intro -->
+  <div class="scene active" id="s0">
+    <div class="grid-bg"></div>
+    <div class="grid-radial"></div>
+    <div class="scene-bg-glow"></div>
+    <div style="text-align:center; position:relative; z-index:1;">
+      <div class="logo-reveal">
+        <div class="word">
+          <span class="char" style="animation-delay:0.05s">W</span><span class="char" style="animation-delay:0.1s">e</span><span class="char" style="animation-delay:0.15s">a</span><span class="char" style="animation-delay:0.2s">k</span><span class="char" style="animation-delay:0.25s">U</span><span class="char" style="animation-delay:0.3s">i</span>
+        </div><span class="dot">.</span>
+      </div>
+      <div class="tagline-reveal">
+        <div class="inner">Expressive React components</div>
+      </div>
+    </div>
+    <div class="intro-line">
+      <div class="intro-dot"></div>
+      <span>Open source · Five styles · Yours to build with</span>
+      <div class="intro-dot"></div>
+    </div>
+  </div>
+
+  <!-- Scene 1: 138 Components -->
+  <div class="scene" id="s1">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Components</span></div>
+    <div style="text-align:center; position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:40px;">
+      <div class="big-number fade-in">138</div>
+      <div class="components-grid" id="compGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 2: Five Styles -->
+  <div class="scene" id="s2">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Five Appearances</span></div>
+    <div style="display:flex; flex-direction:column; gap:56px; align-items:center; width:100%; position:relative; z-index:1;">
+      <div style="text-align:center;">
+        <div class="scene-heading fade-in">One component.<br><em>Five personalities.</em></div>
+        <div class="scene-sub fade-in" style="animation-delay:0.2s">Switch styles with a single prop — no rewrites, no rebuilds.</div>
+      </div>
+      <div style="width:100%; overflow:hidden; mask-image:linear-gradient(90deg,transparent,black 15%,black 85%,transparent);">
+        <div class="styles-track" id="stylesTrack"><!-- filled by JS --></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 3: Characters & Avatars -->
+  <div class="scene" id="s3">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Avatars & Characters</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:48px; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading">Give your app<br><em>a little character.</em></div>
+        <div class="scene-sub" style="margin-top:12px;">Infinite Avatar · Mascot · CharacterAvatar · Emberling<br>All deterministic. All original.</div>
+      </div>
+      <div class="chars-row" id="charsRow"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- Scene 4: Blocks -->
+  <div class="scene" id="s4">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Blocks</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:48px; width:100%; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading">Page blocks,<br>ready to <em>ship.</em></div>
+        <div class="scene-sub" style="margin-top:12px;">Heroes · Auth · Footers · Bento · Pricing · FAQs and more.</div>
+      </div>
+      <div class="blocks-marquee-wrap" id="blocksMarquee"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- Scene 5: Install / Code -->
+  <div class="scene" id="s5">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Open Source · MIT</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:32px; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading">Copy the source.<br><em>Make it yours.</em></div>
+        <div class="scene-sub" style="margin-top:12px;">shadcn registry install or download the ZIP — your choice.</div>
+      </div>
+      <div class="cmd-box fade-in" style="animation-delay:0.3s;">
+        <span class="cmd-prompt">$</span>
+        <span class="cmd-text">npx shadcn@latest add "https://weakui.vercel.app/r/button.json?style=terminal"</span>
+      </div>
+      <div class="code-window fade-in" style="animation-delay:0.5s;">
+        <div class="code-titlebar">
+          <div class="code-dot red"></div>
+          <div class="code-dot yellow"></div>
+          <div class="code-dot green"></div>
+          <span class="code-title">button.tsx</span>
+        </div>
+        <div class="code-body">
+          <div class="code-line"><span class="tok-keyword">import</span><span class="tok-plain"> { </span><span class="tok-var">Button</span><span class="tok-plain"> } </span><span class="tok-keyword">from</span><span class="tok-string"> "@/weakui/components/ui/button"</span><span class="tok-plain">;</span></div>
+          <div class="code-line"><span class="tok-keyword">import</span><span class="tok-plain"> </span><span class="tok-keyword">type</span><span class="tok-plain"> { </span><span class="tok-var">Appearance</span><span class="tok-plain"> } </span><span class="tok-keyword">from</span><span class="tok-string"> "@/weakui/components/ui/appearance"</span><span class="tok-plain">;</span></div>
+          <div class="code-line" style="margin-top:8px;"></div>
+          <div class="code-line"><span class="tok-keyword">const</span><span class="tok-plain"> </span><span class="tok-var">appearance</span><span class="tok-plain">: </span><span class="tok-fn">Appearance</span><span class="tok-plain"> = </span><span class="tok-string">"neobrutalism"</span><span class="tok-plain">;</span></div>
+          <div class="code-line" style="margin-top:8px;"></div>
+          <div class="code-line"><span class="tok-plain">&lt;</span><span class="tok-fn">Button</span><span class="tok-plain"> </span><span class="tok-var">appearance</span><span class="tok-plain">={</span><span class="tok-var">appearance</span><span class="tok-plain">}&gt;</span><span class="tok-plain">Launch something great</span><span class="tok-plain">&lt;/</span><span class="tok-fn">Button</span><span class="tok-plain">&gt;</span><span class="cursor-blink"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 6: Stickers -->
+  <div class="scene" id="s6">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>70 Original Stickers</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:48px; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading"><em>70</em> original stickers.<br>npm installable.</div>
+        <div class="scene-sub" style="margin-top:12px;"><code style="background:var(--surface);padding:3px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--orange)">npm install weakui-stickers</code></div>
+      </div>
+      <div class="stickers-scatter" id="stickersScatter"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- Scene 7: Morphing Icons -->
+  <div class="scene" id="s7">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>Morphing Icons</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:48px; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading"><em>40 paired</em> icons<br>that morph on command.</div>
+        <div class="scene-sub" style="margin-top:12px;">Animate from one state to another. Five appearances. Pure CSS.</div>
+      </div>
+      <div class="icons-grid" id="iconsGrid"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- Scene 8: AI Components -->
+  <div class="scene" id="s8">
+    <div class="scene-bg-glow"></div>
+    <div class="scene-label"><span>AI & Chat</span></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:40px; position:relative; z-index:1;">
+      <div>
+        <div class="scene-heading">AI-ready<br><em>out of the box.</em></div>
+        <div class="scene-sub" style="margin-top:12px;">13 components: Chat, Streaming, Agent Plan, Thinking Loader and more.</div>
+      </div>
+      <div class="ai-chat-preview">
+        <div class="ai-header">
+          <div class="ai-orb"></div>
+          <div>
+            <div class="ai-name">Emberling Assistant</div>
+            <div class="ai-status">● Online</div>
+          </div>
+        </div>
+        <div class="ai-messages" id="aiMessages">
+          <div class="ai-msg user" id="msg1">
+            <div class="ai-mini-avatar" style="background:rgba(249,115,22,0.15);">🧑</div>
+            <div class="bubble">Build me something with a little character.</div>
+          </div>
+          <div class="ai-msg ai" id="msg2">
+            <div class="ai-mini-avatar" style="background:var(--surface2);">🔥</div>
+            <div class="bubble">
+              <div class="thinking-dots"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+          <div class="ai-msg ai" id="msg3" style="display:none;">
+            <div class="ai-mini-avatar" style="background:var(--surface2);">🔥</div>
+            <div class="bubble">With pleasure. Here's your <strong>WeakUi</strong> component — expressive, accessible, and ready to ship. ✨</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene 9: Outro -->
+  <div class="scene" id="s9">
+    <div class="grid-bg"></div>
+    <div class="grid-radial"></div>
+    <div class="scene-bg-glow"></div>
+    <div style="text-align:center; display:flex; flex-direction:column; align-items:center; gap:28px; position:relative; z-index:1;">
+      <div class="outro-logo fade-in">WeakUi<span class="dot">.</span></div>
+      <div class="outro-tagline fade-in" style="animation-delay:0.2s">Build something with a little character.</div>
+      <div class="outro-stats slide-up" style="animation-delay:0.4s;">
+        <div class="stat-item">
+          <div class="stat-num">138<span>+</span></div>
+          <div class="stat-lbl">Components</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">5</div>
+          <div class="stat-lbl">Appearances</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">70<span>+</span></div>
+          <div class="stat-lbl">Stickers</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">40<span>+</span></div>
+          <div class="stat-lbl">Icons</div>
+        </div>
+      </div>
+      <div class="url-badge slide-up" style="animation-delay:0.6s;">
+        <div class="dot"></div>
+        <span class="url-orange">weakui</span><span>.vercel.app</span>
+      </div>
+      <div class="outro-links slide-up" style="animation-delay:0.8s;">
+        <a class="outro-link primary" href="https://weakui.vercel.app" target="_blank">Explore Components ↗</a>
+        <a class="outro-link secondary" href="https://github.com/Eshiv-Pandey/WeakUi" target="_blank">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Progress & Controls -->
+<div id="progress-bar"></div>
+<div id="transition-overlay"></div>
+<div id="controls">
+  <span class="scene-counter" id="sceneCounter">1 / 10</span>
+  <button class="ctrl-btn" id="btnPrev">← Prev</button>
+  <button class="ctrl-btn" id="btnNext">Next →</button>
+  <button class="ctrl-btn" id="btnPlay" style="color:var(--orange)">❚❚ Pause</button>
+</div>
+
+<script>
+// ─── DATA ───
+const COMPONENTS = [
+  'Button', 'Input', 'Select', 'Checkbox', 'Calendar', 'Slider', 'Stepper', 'Rating',
+  'Dialog', 'Sheet', 'Popover', 'Toast', 'Tooltip', 'Alert', 'Progress',
+  'Avatar', 'Badge', 'Card', 'Table', 'Tabs', 'Accordion', 'Sidebar', 'Navbar',
+  'CodeBlock', 'StatCard', 'Carousel', 'EmptyState',
+  'GamerBoy', 'GlassPlayer', 'VinylPlayer', 'RetroCamera', 'AudioOrb',
+  'OpenWheelCar', 'Superbike', 'Helmet', 'MiniDriver', 'RaceStartLights',
+  'AnimeFire', 'FlowingWater', 'DriftingClouds', 'FlowingGrass', 'LiquidMetal',
+  'GrainGradient', 'FrostedGlass', 'ElectricBolt', 'GlyphOrb',
+  'FilmStrip', 'FocusCards', 'JournalStack', 'PhotoGarland',
+  'BloomTrail', 'BubbleWrap', 'SeasonTree', 'TrailHero', 'PaperCut',
+  'CipherText', 'FlipBoard', 'MaskedHeading', 'WiggleText',
+  'FloatingDock', 'HaloButton', 'WallSwitch', 'MorphInput',
+  'AvatarEditor', 'MascotAvatar', 'CharacterAvatar', 'Emberling',
+  'AIChat', 'StreamingMessage', 'AgentPlan', 'ThinkingLoader', 'ChatOrb',
+  'AdaptiveInput', 'FocusTimerCard', 'InkSweepButton', 'OrigamiSwitch', 'LanternCheckbox',
+];
+const HIGHLIGHT = ['GamerBoy', 'Emberling', 'AIChat', 'OpenWheelCar', 'FlowingWater', 'GrainGradient', 'VinylPlayer', 'MascotAvatar', 'TrailHero', 'DriftingClouds'];
+
+const BLOCKS = [
+  { name: 'Hero', cat: 'Landing', cls: 'orange' },
+  { name: 'Auth Form', cat: 'Auth', cls: 'purple' },
+  { name: 'Pricing Cards', cat: 'Pricing', cls: 'orange' },
+  { name: 'Bento Grid', cat: 'Bento', cls: 'blue' },
+  { name: 'Footer', cat: 'Layout', cls: 'green' },
+  { name: 'Stats Row', cat: 'Data', cls: 'orange' },
+  { name: 'Team Section', cat: 'People', cls: 'purple' },
+  { name: 'FAQ Accordion', cat: 'Content', cls: 'blue' },
+  { name: 'Contact Form', cat: 'Forms', cls: 'green' },
+  { name: 'Newsletter', cat: 'Marketing', cls: 'orange' },
+  { name: 'Testimonials', cat: 'Social', cls: 'purple' },
+  { name: 'Dashboard', cat: 'App', cls: 'blue' },
+  { name: 'Notifications', cat: 'App', cls: 'green' },
+  { name: 'App Shell', cat: 'Layout', cls: 'orange' },
+  { name: 'Settings', cat: 'App', cls: 'purple' },
+  { name: 'Blog List', cat: 'Content', cls: 'blue' },
+  { name: 'Careers Page', cat: 'HR', cls: 'green' },
+  { name: 'Logo Cloud', cat: 'Marketing', cls: 'orange' },
+  { name: 'CTA Block', cat: 'Marketing', cls: 'purple' },
+  { name: '404 Page', cat: 'Error', cls: 'blue' },
+  { name: 'Integrations', cat: 'Product', cls: 'green' },
+  { name: 'Image Gallery', cat: 'Media', cls: 'orange' },
+  { name: 'Announcement', cat: 'UI', cls: 'purple' },
+  { name: 'Header Bar', cat: 'Layout', cls: 'blue' },
+];
+
+const STICKERS = [
+  { emoji: '🔥', label: 'Flame', pos: { top: '10%', left: '5%' }, rot: '-12deg', delay: '0s', dur: '0.5s' },
+  { emoji: '⚡', label: 'Bolt', pos: { top: '5%', left: '20%' }, rot: '8deg', delay: '0.1s', dur: '0.5s' },
+  { emoji: '🌊', label: 'Wave', pos: { top: '0%', left: '38%' }, rot: '-5deg', delay: '0.15s', dur: '0.5s' },
+  { emoji: '🌱', label: 'Nature', pos: { top: '5%', left: '58%' }, rot: '10deg', delay: '0.2s', dur: '0.5s' },
+  { emoji: '🎮', label: 'Gaming', pos: { top: '8%', left: '75%' }, rot: '-8deg', delay: '0.25s', dur: '0.5s' },
+  { emoji: '🌸', label: 'Blossom', pos: { top: '35%', left: '0%' }, rot: '15deg', delay: '0.3s', dur: '0.5s' },
+  { emoji: '🏍️', label: 'Bike', pos: { top: '40%', left: '17%' }, rot: '-10deg', delay: '0.35s', dur: '0.5s' },
+  { emoji: '🎵', label: 'Music', pos: { top: '38%', left: '40%' }, rot: '6deg', delay: '0.4s', dur: '0.5s' },
+  { emoji: '☁️', label: 'Cloud', pos: { top: '35%', left: '62%' }, rot: '-7deg', delay: '0.45s', dur: '0.5s' },
+  { emoji: '🎪', label: 'Fun', pos: { top: '38%', left: '82%' }, rot: '12deg', delay: '0.5s', dur: '0.5s' },
+  { emoji: '🌈', label: 'Color', pos: { top: '68%', left: '5%' }, rot: '-14deg', delay: '0.55s', dur: '0.5s' },
+  { emoji: '🦋', label: 'Flutter', pos: { top: '65%', left: '22%' }, rot: '9deg', delay: '0.6s', dur: '0.5s' },
+  { emoji: '🍊', label: 'Orange', pos: { top: '70%', left: '42%' }, rot: '-3deg', delay: '0.65s', dur: '0.5s' },
+  { emoji: '🚀', label: 'Launch', pos: { top: '65%', left: '62%' }, rot: '15deg', delay: '0.7s', dur: '0.5s' },
+  { emoji: '✨', label: 'Sparkle', pos: { top: '68%', left: '80%' }, rot: '-11deg', delay: '0.75s', dur: '0.5s' },
+];
+
+const ICONS = ['⏯', '🔊', '🔇', '❤️', '🔖', '📎', '🔗', '🏠',
+               '📧', '🔔', '⚙️', '🔍', '➕', '✖', '✓', '→',
+               '☀️', '🌙', '📅', '⏰', '📊', '📁', '💬', '🛒',
+               '🎨', '📷', '🎬', '🎧', '💻', '📱', '🖥', '⌨️'];
+
+// ─── POPULATE ───
+function populateCompGrid() {
+  const grid = document.getElementById('compGrid');
+  COMPONENTS.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'comp-pill' + (HIGHLIGHT.includes(c) ? ' highlight' : '');
+    el.textContent = c;
+    el.style.animationDelay = (i * 0.03) + 's';
+    el.style.animation = `slideUp 0.5s ease ${i * 0.025}s forwards`;
+    grid.appendChild(el);
+  });
+}
+
+function populateStyles() {
+  const track = document.getElementById('stylesTrack');
+  const cards = [
+    { cls: 'polished', name: 'Polished', btn: 'Create', input: 'Workspace name' },
+    { cls: 'pixel', name: 'Pixelated', btn: 'RUN', input: '> search...' },
+    { cls: 'neo', name: 'Neobrutalism', btn: 'SUBMIT', input: 'Enter name' },
+    { cls: 'retro', name: 'Retro OS', btn: 'OK', input: 'File name:' },
+    { cls: 'terminal', name: 'Terminal', btn: '[EXEC]', input: '$ query' },
+  ];
+  // duplicate for seamless loop
+  [...cards, ...cards].forEach(c => {
+    const el = document.createElement('div');
+    el.className = `style-card ${c.cls}`;
+    el.innerHTML = `
+      <span class="style-name">${c.name}</span>
+      <div class="style-preview">
+        <input class="style-input" value="${c.input}" readonly />
+        <div class="style-btn">${c.btn}</div>
+      </div>`;
+    track.appendChild(el);
+  });
+}
+
+function populateChars() {
+  const row = document.getElementById('charsRow');
+  const chars = [
+    { emoji: '🧊', label: 'Mascot · Idle', size: 80, bg: 'rgba(59,130,246,0.1)', border: 'rgba(59,130,246,0.2)' },
+    { emoji: '🌸', label: 'CharacterAvatar', size: 100, bg: 'rgba(236,72,153,0.1)', border: 'rgba(236,72,153,0.2)' },
+    { emoji: '🔥', label: 'Emberling', size: 120, bg: 'rgba(249,115,22,0.1)', border: 'rgba(249,115,22,0.3)' },
+    { emoji: '🎮', label: 'MiniDriver', size: 100, bg: 'rgba(34,197,94,0.1)', border: 'rgba(34,197,94,0.2)' },
+    { emoji: '🌊', label: 'MascotAvatar', size: 80, bg: 'rgba(20,184,166,0.1)', border: 'rgba(20,184,166,0.2)' },
+  ];
+  chars.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'char-card';
+    el.style.animationDelay = (i * 0.1) + 's';
+    el.innerHTML = `
+      <div class="char-avatar" style="width:${c.size}px;height:${c.size}px;background:${c.bg};border:1px solid ${c.border};">
+        <span style="font-size:${c.size * 0.5}px;">${c.emoji}</span>
+      </div>
+      <span class="char-name">${c.label}</span>`;
+    row.appendChild(el);
+  });
+}
+
+function populateBlocks() {
+  const container = document.getElementById('blocksMarquee');
+  // 3 rows
+  const rows = [[], [], []];
+  BLOCKS.forEach((b, i) => rows[i % 3].push(b));
+  // duplicate each row for seamless loop
+  rows.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'blocks-row';
+    [...row, ...row].forEach(b => {
+      const chip = document.createElement('div');
+      chip.className = `block-chip ${b.cls}`;
+      chip.innerHTML = `${b.name} <span class="cat">${b.cat}</span>`;
+      rowEl.appendChild(chip);
+    });
+    container.appendChild(rowEl);
+  });
+}
+
+function populateStickers() {
+  const container = document.getElementById('stickersScatter');
+  STICKERS.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sticker-item';
+    el.style.cssText = `top:${s.pos.top};left:${s.pos.left};--rot:${s.rot};--delay:${s.delay};--dur:${s.dur};animation-play-state:paused;`;
+    el.innerHTML = `${s.emoji}<span class="sticker-label">${s.label}</span>`;
+    container.appendChild(el);
+  });
+}
+
+function populateIcons() {
+  const grid = document.getElementById('iconsGrid');
+  ICONS.forEach((icon, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'icon-cell' + (i % 7 === 0 ? ' glow' : '');
+    cell.style.setProperty('--delay', (i * 0.05) + 's');
+    cell.style.animationPlayState = 'paused';
+    cell.textContent = icon;
+    grid.appendChild(cell);
+  });
+}
+
+// ─── SCENE ENGINE ───
+const SCENES = ['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9'];
+const DURATIONS = [3500, 4500, 5000, 4500, 5000, 5000, 4500, 4500, 5000, 0];
+let current = 0;
+let timer = null;
+let playing = true;
+let startTime = null;
+let elapsed = 0;
+const overlay = document.getElementById('transition-overlay');
+const progressBar = document.getElementById('progress-bar');
+const counter = document.getElementById('sceneCounter');
+
+function activateScene(idx) {
+  SCENES.forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.classList.toggle('active', i === idx);
+  });
+  counter.textContent = `${idx + 1} / ${SCENES.length}`;
+
+  // Scene-specific triggers
+  if (idx === 6) { // stickers
+    document.querySelectorAll('.sticker-item').forEach(el => {
+      el.style.animationPlayState = 'running';
+    });
+  }
+  if (idx === 7) { // icons
+    document.querySelectorAll('.icon-cell').forEach(el => {
+      el.style.animationPlayState = 'running';
+    });
+  }
+  if (idx === 8) { // AI chat
+    setTimeout(() => {
+      const msg1 = document.getElementById('msg1');
+      const msg2 = document.getElementById('msg2');
+      const msg3 = document.getElementById('msg3');
+      msg1.style.animation = 'slideUp 0.4s ease 0.3s forwards';
+      msg2.style.animation = 'slideUp 0.4s ease 1.2s forwards';
+      setTimeout(() => {
+        msg2.style.display = 'none';
+        msg3.style.display = 'flex';
+        msg3.style.animation = 'slideUp 0.4s ease forwards';
+      }, 2800);
+    }, 100);
+  }
+  if (idx === 3) { // characters
+    document.querySelectorAll('.char-card').forEach((el, i) => {
+      el.style.animation = `slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${0.1 + i * 0.1}s forwards`;
+    });
+  }
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= SCENES.length) return;
+  overlay.classList.add('in');
+  clearTimeout(timer);
+  setTimeout(() => {
+    // reset stickers/icons for re-entry
+    if (idx === 6) {
+      document.querySelectorAll('.sticker-item').forEach(el => {
+        el.style.animationPlayState = 'paused';
+        void el.offsetWidth; // reflow
+      });
+    }
+    if (idx === 7) {
+      document.querySelectorAll('.icon-cell').forEach(el => {
+        el.style.animationPlayState = 'paused';
+        void el.offsetWidth;
+      });
+    }
+    if (idx === 8) {
+      const msg1 = document.getElementById('msg1');
+      const msg2 = document.getElementById('msg2');
+      const msg3 = document.getElementById('msg3');
+      msg1.style.animation = '';
+      msg2.style.display = 'flex';
+      msg3.style.display = 'none';
+      msg2.style.animation = '';
+      void msg1.offsetWidth;
+    }
+    current = idx;
+    activateScene(current);
+    overlay.classList.remove('in');
+    progressBar.style.width = '0%';
+    if (playing && DURATIONS[current] > 0) startProgress();
+  }, 250);
+}
+
+function next() { goTo(current + 1 < SCENES.length ? current + 1 : 0); }
+function prev() { goTo(current - 1 >= 0 ? current - 1 : 0); }
+
+function startProgress() {
+  startTime = Date.now();
+  elapsed = 0;
+  updateProgress();
+}
+
+function updateProgress() {
+  if (!playing) return;
+  elapsed = Date.now() - startTime;
+  const pct = Math.min((elapsed / DURATIONS[current]) * 100, 100);
+  progressBar.style.width = pct + '%';
+  if (elapsed >= DURATIONS[current]) {
+    next();
+  } else {
+    timer = requestAnimationFrame(updateProgress);
+  }
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play';
+  if (playing) {
+    startTime = Date.now() - elapsed;
+    updateProgress();
+  } else {
+    cancelAnimationFrame(timer);
+  }
+}
+
+// ─── KEYBOARD ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  if (e.key === 'p' || e.key === 'P') togglePlay();
+});
+
+document.getElementById('btnNext').addEventListener('click', next);
+document.getElementById('btnPrev').addEventListener('click', prev);
+document.getElementById('btnPlay').addEventListener('click', togglePlay);
+
+// ─── INIT ───
+populateCompGrid();
+populateStyles();
+populateChars();
+populateBlocks();
+populateStickers();
+populateIcons();
+activateScene(0);
+setTimeout(() => startProgress(), 100);
+</script>
+</body>
+</html>

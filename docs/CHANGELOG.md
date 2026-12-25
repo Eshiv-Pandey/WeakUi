@@ -2,9 +2,14 @@
 
 ## Unreleased
 
-- Rebuild Thinking States as a brighter, larger light-board. Give Image Ribbon a dense continuous S-shaped stack and Glass Sphere Slider original reflective SVG materials.
-- Add GlassSphereSlider with native range and drag selection, ImageRibbon with hover lift and animated modal expansion, and 36 accessible ThinkingStates patterns.
-- Let spatial previews fill their canvas, widen the chat workspace, and load structural interaction styles with the preview shell to reduce layout shifts.
+- Replace the landing opening with the supplied green character turning right and breathing widening fire through stones to reveal Stickers, Components, Morphicons and Blocks. Add direct library access, skip and pause controls, and static reduced-motion navigation.
+- Enlarge shared character branding, remove its exterior matte and add a transparent portrait favicon derived from the supplied artwork.
+- Lead the catalogue with Flowing Water, Grain Gradient, Flowing Grass, Photo Garland, Retro Player, Helmet, Mini Driver and Thinking States. Move vehicles into the middle and retire Audio Orb and Glyph Orb from discovery while retaining their source compatibility.
+- Rework FilmStrip as a horizontal contact strip with a large selected photograph, refresh the Sidebar workspace example, center and enlarge previews, and raise Liquid Metal's rendering budget to 2,073,600 pixels at 30fps.
+- Add Pixel Pets' happy, thinking, angry, sleeping and idle expressions, expression-change callbacks and sizes up to 256px. Keep the public 48px default and show larger 160px pets in the demo.
+- Remove Glass Sphere Slider from the public catalog and source exports. Give Thinking States vivid purple and lavender lights with crisp highlights against near-black surfaces.
+- Let Thinking States fill its preview canvas and load its styles with the preview shell to reduce layout shifts; widen the chat workspace.
+- Add Pixel Pets, a keyboard-accessible group of six original animated companions with downloadable artwork.
 - Refresh the component, block and sticker cards and navigation feedback. Restore the Anime Fire style presets, clear Bloom Trail's center and add optional mechanical sound to Wheel Select.
 - Restore Ink Sweep Button's press-and-release brush burst. Add PaperFanDisclosure with keyboard interaction, reduced motion and source downloads across five appearances.
 - Add a privacy notice, explicit analytics preferences and private security reporting instructions.

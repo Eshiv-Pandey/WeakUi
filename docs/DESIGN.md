@@ -42,6 +42,15 @@ colors:
   reference-logo-leaf: "#bed184"
   reference-nav-glass: "rgb(189 210 226 / .045)"
   reference-action-glass: "rgb(218 228 238 / .15)"
+  fire-ground: "#090b09"
+  fire-ink: "#f3f0df"
+  fire-highlight: "#a7ed6a"
+  fire-muted: "#a8ac9f"
+  fire-focus: "#b9f17f"
+  fire-hot: "#fff4b3"
+  fire-amber: "#ffbe36"
+  fire-orange: "#ff731a"
+  fire-tip: "#ef3c14"
 typography:
   display:
     fontFamily: "var(--font-body), sans-serif"
@@ -115,6 +124,23 @@ typography:
     fontFamily: "WeakUi Pixel, monospace"
   portfolio-devanagari:
     fontFamily: "Portfolio Devanagari, sans-serif"
+  fire-display:
+    fontFamily: "var(--font-body), sans-serif"
+    fontSize: "clamp(44px, 6.2vw, 88px)"
+    fontWeight: 550
+    lineHeight: 1.02
+    letterSpacing: "-.04em"
+  fire-display-mobile:
+    fontFamily: "var(--font-body), sans-serif"
+    fontSize: "clamp(40px, 8vw, 64px)"
+    fontWeight: 550
+    lineHeight: 1.02
+    letterSpacing: "-.04em"
+  fire-destination:
+    fontFamily: "var(--font-body), sans-serif"
+    fontSize: "clamp(14px, 1.5vw, 22px)"
+    fontWeight: 550
+    letterSpacing: "-.025em"
 rounded:
   square: "0px"
   small: "8px"
@@ -216,6 +242,29 @@ components:
     textColor: "#f9fafc"
     rounded: "{rounded.pill}"
     padding: "11px 23px"
+  brand-mark:
+    width: "96px"
+    height: "96px"
+  landing-brand-mark:
+    width: "84px"
+    height: "84px"
+  library-brand-mark:
+    width: "75px"
+    height: "75px"
+  library-brand-mark-collapsed:
+    width: "44px"
+    height: "48px"
+  scenic-brand-mark:
+    width: "87px"
+    height: "87px"
+  scenic-brand-mark-mobile:
+    width: "78px"
+    height: "78px"
+  fire-destination-label:
+    backgroundColor: "{colors.fire-ground}"
+    textColor: "{colors.fire-ink}"
+    typography: "{typography.fire-destination}"
+    padding: "8px 6px"
 ---
 
 # Design System: WeakUi
@@ -224,17 +273,17 @@ components:
 
 **Creative North Star: "A pixel soul. A polished finish."**
 
-WeakUi pairs expressive component artwork with a precise, neutral workspace. The orange pixel character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
+WeakUi pairs expressive component artwork with a precise, neutral workspace. The supplied green character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
 
-The landing is a scoped expression of that identity: an original flowing blue dither field behind a clear HTML heading and two actions on a dark page. An oversized photographic MaskedHeading and an interactive TrailHero follow as working exhibits. Blue, black and photographic materials belong to this surface; the component library keeps its established light and dark workspace palettes. The owner's forest painting, photographed orange and leaf, rooted trees and anchored bird wingbeats remain available at `/scenic`, while pricing retains its existing scenic interface treatment.
+The landing is a scoped expression of that identity: the large character turns right and breathes a widening trapezoid of orange fire through four stones, revealing native offering links on a dark green-black stage. An oversized photographic MaskedHeading and an interactive TrailHero follow as working exhibits. Lime, fire and photographic materials belong to this surface; the component library keeps its established light and dark workspace palettes. The owner's forest painting, photographed orange and leaf, rooted trees and anchored bird wingbeats remain available at `/scenic`, while pricing retains its existing scenic interface treatment.
 
 Component appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.
 
 **Key Characteristics:**
 
-- Orange pixel branding alongside readable interface typography.
+- Supplied green character branding alongside readable interface typography.
 - Neutral light and dark workspaces with a separate appearance choice.
-- Reference-led component artwork with local dither, photographic, botanical and scenic materials.
+- Reference-led component artwork with local fire, dither, photographic, botanical and scenic materials.
 - Visible field boundaries, exact editable values and a persistent live preview.
 - Distinct depth and shape language for all five component appearances.
 
@@ -259,7 +308,7 @@ The shared palette places warm orange against near-neutral paper, charcoal and b
 - **Focus:** a neutral keyboard outline in each palette, independent of the selected accent. Components with their own material may inherit their readable foreground for focus.
 - **Reference white, soft, rule, ground and sky:** scoped scenic and pricing text, boundary and backdrop roles. The retained token values remain unchanged. Their glass colors retain the source CSS alpha values rather than becoming opaque surface colors.
 
-The current landing's blue dither field, near-black page and pale content are local artwork roles in `src/styles/effect-landing.css` and `src/components/ui/dither-cta.tsx`. MossText's brown serif ink, sage leaves and tiny pale flowers are one botanical component treatment. These values do not replace shared accent, palette or focus bindings. The landing's exact local colors belong to its surface brief.
+The current opening's green-black ground, pale content, lime emphasis and white-hot-to-orange flame are local roles in `src/styles/fire-landing.css` and `src/components/landing/fire-breath-renderer.ts`, recorded by the `fire-*` frontmatter tokens. The shared character is the supplied artwork, with its exterior matte removed; its colors are not new workspace roles. DitherFlow's blue field and MossText's brown serif ink, sage leaves and tiny pale flowers remain local component treatments. These values do not replace shared accent, palette or focus bindings.
 
 The portfolio exports preserve the source palette in `src/styles/portfolio-tokens.css`, under their own `--portfolio-*` variables. Marigold, indigo, teal, rose, maroon and cream keep their source light and dark pairs. The footer retains its terracotta frame, printed card, ink, rules and monument colors. Its light-mode muted copy has a component-only accessibility override (`--portfolio-fx-muted: #5b3e35`) for readable small links and contact text over the animated card. The source token file remains unchanged. These are component artwork materials and a scoped readability correction; they do not replace or extend the shared workspace palette.
 
@@ -285,7 +334,7 @@ The `portfolio-*` typography entries are source-specific roles and aliases. Port
 | Pixel display | Established pixel branding and the Pixelated appearance. |
 | Terminal | Monospaced controls in the Terminal appearance. |
 
-The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `src/styles/reference-landing.css`. The dither landing and oversized photographic heading use the existing body family with their own fluid scales. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
+The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `src/styles/reference-landing.css`. The fire opening and oversized photographic heading use the existing body family with their own fluid scales. The opening's weight-550 headline uses `fire-display`, changing to `fire-display-mobile` at 800px; destination labels become 15px on mobile. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
 
 **The Readable Controls Rule.** Keep editor labels, values and documentation readable at working density. Pixel typography belongs to the pixel appearance, established brand treatments and source-specific authored components that require it.
 
@@ -301,7 +350,7 @@ At widths up to 800px, the stage sits above the inspector and the navigation mov
 
 FrostedGlass owns the container that reflows its optional side actions below the pane. This layout travels with the installed component and responds to the space available inside an embed, independently of the library workspace.
 
-The current landing uses a sticky neutral header, a centered dither CTA, two working exhibits and a compact footer. A bounded page width (1280px) keeps content and actions together. At widths up to 700px the exhibits stack, the hero tightens and the header's GitHub link moves out of the visible navigation; GitHub remains available in the hero and footer. Heading, copy, links and controls are HTML. See [the landing surface brief](../.impeccable/surfaces/app-page-tsx.md) for its exact geometry and [the playground surface brief](../.impeccable/surfaces/components-library-component-detail-tsx.md) for the separate editing contract.
+The current landing uses a sticky header, a scroll-driven character scene, two working exhibits and the grouped footer. The fire scene sticks 84px below the page top across a 320svh section, with a bounded 1280px heading and the character on the left. Below 800px, its scroll section becomes 280svh, the character remains fully visible and the four destination labels form two readable rows below the horizontal encounter. Reduced motion removes the scroll choreography and shows the destination links. The exhibits stack below 700px. Heading, copy, links and controls are HTML. See [the landing surface brief](../.impeccable/surfaces/app-page-tsx.md) for its exact geometry and [the playground surface brief](../.impeccable/surfaces/components-library-component-detail-tsx.md) for the separate editing contract.
 
 The preserved `/scenic` landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the source crop, and portrait views retain the image height. The photographed orange and citrus leaf occupy the former red sun's position, with the original birds in front at fixed body positions. Top-center glass navigation and the lower-left WeakUi title retain "Components with a little more warmth." The scenic scene has no separate Get Started action, divider, bottom copy, footer or visible pause control. Its detailed contract and historical review receipts are in [the scenic surface brief](../.impeccable/surfaces/app-scenic-page-tsx.md).
 
@@ -315,7 +364,7 @@ Portfolio demos preserve full scene widths and authored heights inside the artwo
 
 Depth is material-specific. Polished controls and standard cards use subtle ambient shadows. Pixelated and Neobrutalism use solid offset shadows. Retro OS uses opposing light and dark bevels. Terminal uses fine lines and flat surfaces. The workspace stage and inspector rely on tone and borders rather than ornamental shadow.
 
-The preserved landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). The current landing uses ordered dither and a quiet shade behind fixed content. Photographic glyph fills and temporary TrailHero photographs provide their own local image layers. GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the shadow and motion vocabulary, which the frontmatter schema cannot represent.
+The preserved landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). The current opening uses a clipped flame field, shaded stone fragments and a local character shadow. Photographic glyph fills and temporary TrailHero photographs provide their own local image layers. GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the shadow and motion vocabulary, which the frontmatter schema cannot represent.
 
 Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain their stepped timing where authored. Reduced-motion rules remove decorative CSS animation and transitions, and canvas components retain their static presentation. Preserved scenic movement remains localized to clouds, tree crowns and the original birds' outer wings. The photographed orange and leaf remain protected, rooted trunks stay anchored, and each bird retains its center and fixed body strip. Reduced motion restores the birds' original wing pose.
 
@@ -331,8 +380,8 @@ Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain
 | Retro OS | Square window geometry with raised or inset bevels. |
 | Terminal | Square, precise rules and monospaced density. |
 | Workspace | Moderately rounded stage and inspector, compact field corners and a pill dock. |
-| Scenic controls | Thin outlined pills above the photograph; the logo keeps its original stepped silhouette. |
-| Dither landing | A softly rounded effect stage, compact rectangular link actions and quiet ruled exhibit captions. |
+| Scenic controls | Thin outlined pills above the photograph and a contained, enlarged character silhouette. |
+| Fire landing | A widening trapezoid, faceted stones, a full character silhouette and readable native link labels. |
 
 The canonical primitive radii are in the frontmatter. Appearance-specific tokens in `src/styles/library-base.css` and `src/styles/appearances.css` continue to govern subcomponents.
 
@@ -364,7 +413,9 @@ Alerts use outlined SVG status symbols beside the title and message; the polishe
 
 ### Navigation and playground dock
 
-Library navigation keeps brand and search stationary while the component list scrolls. A shared category map groups components by purpose for navigation, search and the catalogue. Entries follow that category order and alphabetize within each group using an explicit English locale, keeping adjacent-component navigation deterministic. The active entry uses readable text and a visible neutral boundary. Scenic and pricing navigation retain their compact five-item arrangement with the orange logo at the center. The existing reference navigation styles and tokens serve those surfaces; the reference action styles and tokens remain in use on pricing. The current landing places the orange pixel wordmark at the left of a neutral header and Components, Blocks, Docs and GitHub at the right, with its own compact mobile treatment.
+Library navigation keeps brand and search stationary while the component list scrolls. A shared category map groups components by purpose; navigation alphabetizes within each group using an explicit English locale, keeping adjacent-component navigation deterministic. The catalogue separately leads with Flowing Water, Grain Gradient, Flowing Grass, Photo Garland, Retro Player, Helmet, Mini Driver and Thinking States, places vehicles in the middle and follows distinctive components with primitives. Audio Orb and Glyph Orb are retired from discovery while their legacy source paths remain compatible. The active entry uses readable text and a visible neutral boundary. Scenic and pricing navigation retain their compact five-item arrangement with the enlarged character at the center. The existing reference navigation styles and tokens serve those surfaces; the reference action styles and tokens remain in use on pricing. The current landing places the character wordmark at the left of a dark header and Components, Blocks, Docs and GitHub at the right, with a native mobile disclosure.
+
+The shared `PixelLogo` uses `public/weakui-character.png` at a default 96px square. Surface sizes are 84px on the landing, 75px in expanded library navigation, 44 by 48px when collapsed, and 87px on scenic navigation with a 78px mobile override. The transparent 64px portrait in `src/app/icon.png` is a separate browser-tab crop. The enlarged artwork retains object-fit containment rather than stretching its silhouette.
 
 The documentation sidebar's major offering icons loop while visible; hover or focus pauses their morph and passing text wave at the current state. One per-document activity clock coordinates the mounted navigation trees, with hidden-tab, offscreen and reduced-motion handling. Group icons remain tied to hover, focus or disclosure state. The white wave and these local icon behaviors preserve the existing purple offering headings, green Installation heading, layout and tree connectors.
 
@@ -375,6 +426,16 @@ The playground dock contains Preview, Usage and Source, followed by the document
 The shared palette shelf presents named color strips in two columns, with an accent outline and pressed state identifying a selected study. Fire, gradient, meadow and sky editors share this pattern while keeping their individual color fields. Custom studies are named, saved and removable on the current device, with storage feedback presented as status text. Component study colors remain editable artwork, not workspace theme tokens.
 
 The public gradient editor is GrainGradient. ShaderCanvas remains an installable composition engine, while its former catalogue route leads to that single editor.
+
+### Character opening and preview refinements
+
+The opening scene uses GSAP ScrollTrigger with Lenis for wheel scrolling. Scroll turns the supplied front artwork into an original matching right-facing profile, grows the flame to 30 percent reach, then carries it to the right edge and breaks the stones as it arrives. All four destinations remain native links; keyboard focus reveals a label before its scroll reveal. Explore the library and Skip animation provide direct access. Pause stops the flame's internal painting while scroll continues to own the pose, reach and stone sequence. Reduced motion shows static navigation without the flame or stone choreography. Before scroll setup, links are visible.
+
+The Canvas 2D flame paints at a 30fps ceiling with device pixel ratio capped at 1.5. It observes explicit pause, hidden documents and offscreen state; it has no fixed total pixel cap. These are source limits, not a device benchmark. The transparent front character and portrait favicon are derived from the owner-supplied `public/weakui-logo.png` by `tools/prepare-brand-assets.py`, with provenance embedded in the PNGs. The profile SVG records its original variation in its source.
+
+PixelPets provides six original pixel companions and five expressions: idle, happy, thinking, angry and sleeping. Its default size remains 48px, clamped to 24-256px; the demo starts at 160px. Native button activation cycles a temporary reaction for 860ms, calls `onPet` and `onExpressionChange`, then returns to the supplied expression. The original red anger mark is one local expression cue. Motion observes animation, visibility and reduced-motion settings, while names and mood descriptions remain accessible. See [the component guide](components/pixel-pets.md).
+
+FilmStrip now places a large selected photograph above a horizontal contact strip with pressed selection state and native buttons. The Sidebar demo presents a working workspace example. Preview artwork is centered and given more of its available stage; full-field effects retain full-stage coverage. Liquid Metal's local renderer budget is 2,073,600 backing pixels and 30fps. Existing component props, shared workspace materials and source distribution layouts continue to govern these examples.
 
 ### Landscape and nature surfaces
 
@@ -410,7 +471,7 @@ AnimatedTruck retains the artwork's 570:328 proportions, contact shadow, separat
 
 StickerSocialIcons retains the original physical sticker silhouettes, local material colors, rotations and SVG marks. Optional profile cards open on focus as well as hover; a profile without card data remains a labeled link. Reduced motion retains visible still artwork. These authored components keep the library's theme, accessibility and installation conventions without creating a new library-wide visual world.
 
-### Audio orb and players
+### Legacy audio orb and players
 
 AudioOrb adapts the MIT Live Orb color wash to coral (#f58b6b), mint (#74d7bb) and blue (#8094e8), with smaller capsule eyes drawn into the WebGL surface. A transparent canvas surrounds its single antialiased silhouette without a separate rim or circular border band. Typed `showEyes`, `eyeColor`, `interactive` and `blink` props retain gaze and natural blinking. These are editable component colors and behaviors, not workspace palette roles. Real audio energy supplied through `getAnalyser` or `audioLevel` drives expansion, edge movement and internal flow. Typed `sensitivity` accepts 0.25 to 4, defaults to 1.6 and is editable in the demo. Optional `tracks` and `showControls` connect Play music to the shared playback engine and Listen to local microphone analysis. Microphone activation requires a user gesture, reports denied permission and stops its media tracks on stop, hide and unmount. The local rendering budget is 180,000 pixels at 30 frames per second. Offscreen and hidden-tab motion pauses, reduced motion retains a still, and unavailable WebGL retains a gradient and capsule-eye fallback that recovers when the context returns.
 
@@ -420,7 +481,7 @@ WavePlayer uses a wide photographic cover, pale blue controls in light mode and 
 
 ### Dither, photographic and botanical components
 
-DitherFlow is the public background-only Canvas 2D fluid field with ordered dithering and optional pointer lighting. It renders no built-in heading, prose or actions, and accepts caller-owned content. Its renderer uses a 260,000-pixel backing-image budget and a 30fps paint ceiling; these are source-defined local budgets, not measured performance claims. Flow speed and dither-cell size are bounded, with explicit pause, zero-speed, visibility and reduced-motion states. DitherCta remains a compatibility composition for the landing and saved installation URLs, retaining its original heading level, description and native link API. The DitherFlow and TrailHero playgrounds fill the entire central stage, with their settings in the inspector and the photograph action clear of the view dock.
+DitherFlow is the public background-only Canvas 2D fluid field with ordered dithering and optional pointer lighting. It renders no built-in heading, prose or actions, and accepts caller-owned content. Its renderer uses a 260,000-pixel backing-image budget and a 30fps paint ceiling; these are source-defined local budgets, not measured performance claims. Flow speed and dither-cell size are bounded, with explicit pause, zero-speed, visibility and reduced-motion states. DitherCta remains a compatibility composition for saved installation URLs, retaining its original heading level, description and native link API. The DitherFlow and TrailHero playgrounds fill the entire central stage, with their settings in the inspector and the photograph action clear of the view dock.
 
 MaskedHeading presents oversized, tightly set photographic letters without extra explanatory preview copy. A mixed-image configuration gives successive letters distinct local photographs; a single image or muted video may span the complete wrapped heading. The semantic heading remains available while media loads or fails. Reveal, replay, pointer parallax, drift, outline and explicit pause remain configurable, and reduced motion keeps still glyph fills. Photographs keep their existing `public/photos/keepsakes/NOTICE.md` provenance.
 
@@ -438,9 +499,9 @@ These source-based November 24 records supersede the previous `/` forest composi
 
 ### Do:
 
-- **Do** retain the WeakUi name and existing orange pixel logo.
+- **Do** retain the WeakUi name and supplied green character, including its transparent exterior and enlarged surface-specific sizing.
 - **Do** use semantic palette variables so light and dark surfaces, borders, text and focus adapt together.
-- **Do** keep photographic, botanical, scenic and dither materials local to their component or surface contracts.
+- **Do** keep fire, photographic, botanical, scenic and dither materials local to their component or surface contracts.
 - **Do** keep all five component appearances available without turning them into palette choices.
 - **Do** provide visible keyboard focus, descriptive field labels, precise value entry and useful disabled states.
 - **Do** keep navigation and page copy in HTML and preserve static content when motion or WebGL is unavailable.
@@ -448,7 +509,7 @@ These source-based November 24 records supersede the previous `/` forest composi
 
 ### Don't:
 
-- **Don't** replace the library's neutral workspace palette with a surface's scenic, photographic, botanical or dither colors.
+- **Don't** replace the library's neutral workspace palette with a surface's fire, scenic, photographic, botanical or dither colors.
 - **Don't** spread glass across editor fields or reduce their visible boundaries.
 - **Don't** let decorative effect layers obscure semantic headings, actions or navigation.
 - **Don't** present API documentation as editable controls.
@@ -561,3 +622,10 @@ The owner's proportion correction shortens the waving glove by approximately 20%
 The dark landing world extends to the project footer, `/report-issue` and `/sponsors`: Geist typography, near-black surfaces, quiet borders, blue emphasis and the existing orange pixel mark. Grouped Explore, Project and Keep it growing links close the landing. Mobile navigation uses a native disclosure with Escape focus restoration. The report page gives writing space to the draft and lets GitHub own final submission. Sponsorship has an explicit pending state until payment onboarding is complete.
 
 The anime controls use original ink, folded-paper and lantern artwork in five appearances. The 27 November revision gives InkSweepButton a cream face that compresses on press and rebounds with brushwork and a hand-lettered ZIP. OrigamiSwitch sends a folded-paper thumb between the ends of a capsule, with streaks that follow its travel. LanternCheckbox sits inside a square stamp. A diagonal flare and embers clear to reveal its ink check. All three controls have a readable resting state with reduced motion.
+
+
+## Character opening verification, 6 December 2026
+
+Build `dyIabgjDG4kY62Wa-zZPu` passes production build, full TypeScript, copy, exact-build trace and bundle checks. Scoped landing lint is clean; repository lint has no errors and one pre-existing unused-variable warning in the untracked launch-video tool. Production component interactions at 1440px desktop and 390px mobile report no page errors, horizontal overflow, pending previews or broken media. Fresh landing recaptures verify the right-facing turn, complete mobile character, readable 15px two-row destination links with 44px targets, full reach, reverse scrolling and reduced-motion navigation.
+
+The independent verdict is ship at the scope of the two material corrections: right-facing ignition pose and complete mobile silhouette with readable, separated two-row links are resolved. All nine updated landing captures are valid and tied to that build. Earlier dither, scenic and component review receipts in this document retain their named historical scopes. These source budgets and browser observations do not measure physical-device performance or certify complete WCAG compliance.

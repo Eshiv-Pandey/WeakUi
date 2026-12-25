@@ -23,6 +23,7 @@ playwright.config.ts
 vitest.config.ts
 .storybook
 packages/stickers/*
+packages/mcp/
 !packages/stickers/package.json
 *.tsbuildinfo
 next-env.d.ts

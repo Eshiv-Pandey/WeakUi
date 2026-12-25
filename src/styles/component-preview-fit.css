@@ -46,15 +46,33 @@
 }
 .workspace-view :is(.demo-cipher-text, .demo-wiggle-text) .reference-text-exhibit > :is(.cipher-text, .wiggle-text) { max-width: 100%; }
 
-/* The planet is a canvas interaction; give its renderer the available stage rather than a fixed sample height. */
-.workspace-view .demo-glyph-orb .creative-demo-preview { padding: 0; }
-.workspace-view .demo-glyph-orb .creative-demo-preview > .glyph-orb { width: 100%; height: var(--workbench-height) !important; max-height: none; border-radius: 0; }
+/* Workbench wrappers share the available stage, including demos with portalled controls. */
+.workspace-view .detail-demo-content > .creative-workbench { width: 100%; }
+.workspace-view .detail-demo-content > .creative-demo { flex: 1; width: 100%; min-height: 100%; }
+.workspace-view .detail-demo-content .creative-demo > .creative-workbench { flex: 1; width: 100%; }
+.workspace-view .creative-workbench > .creative-demo-preview { box-sizing: border-box; }
 
-/* Spatial galleries own the canvas; the global dock keeps its own clear space. */
-.workspace-view .detail-demo:is(.demo-glass-sphere-slider,.demo-image-ribbon,.demo-thinking-states) .creative-workbench > .creative-demo-preview { padding: 0; }
-.workspace-view .demo-glass-sphere-slider .glass-sphere-slider { display: flex; flex-direction: column; height: var(--workbench-height); min-height: 420px; border-radius: 0; padding-bottom: 74px; }
-.workspace-view .demo-glass-sphere-slider .glass-sphere-rail { flex: 1; min-height: 230px; }
-.workspace-view .demo-image-ribbon .image-ribbon { height: var(--workbench-height); min-height: 420px; border-radius: 0; padding-bottom: 74px; }
+/* Give full-canvas effects the stage without shrinking them inside a padded wrapper. */
+.workspace-view :is(.demo-flowing-grass, .demo-flowing-water, .demo-grain-gradient, .demo-liquid-metal) .detail-demo-content { padding: 0; }
+.workspace-view :is(.demo-flowing-grass, .demo-flowing-water, .demo-grain-gradient, .demo-liquid-metal) .creative-demo-preview { padding: 0; }
+.workspace-view :is(.demo-flowing-grass, .demo-flowing-water, .demo-grain-gradient, .demo-liquid-metal) .shader-canvas { width: 100%; height: var(--workbench-height) !important; border-radius: 0; }
+.workspace-view .liquid-metal canvas { image-rendering: auto; }
+
+/* Balance objects within the usable canvas above the floating view dock. */
+.workspace-view .demo-vinyl-player .vinyl-player { --vinyl-size: min(440px, calc((var(--workbench-height) - 154px) * .86)) !important; flex-shrink: 0; }
+.workspace-view .demo-frosted-glass .frosted-glass { width: min(100%, 660px); }
+.workspace-view .demo-frosted-glass .frosted-glass-layout { grid-template-columns: minmax(0, 1fr) 120px; }
+.workspace-view .demo-frosted-glass .frosted-glass-stage { max-height: calc(var(--workbench-height) - 160px); }
+@container frosted-glass (max-width: 540px) {
+  .workspace-view .demo-frosted-glass .frosted-glass-layout { width: min(100%, 420px); grid-template-columns: 1fr; }
+  .workspace-view .demo-frosted-glass .frosted-glass-stage { max-height: calc(var(--workbench-height) - 250px); }
+}
+
+/* Thinking States owns the canvas; the global dock keeps its own clear space. */
+.workspace-view .demo-film-strip .film-strip { max-height: calc(var(--workbench-height) - 150px); }
+.workspace-view .demo-film-strip .film-strip-featured { flex-shrink: 1; }
+.workspace-view .demo-film-strip :is(.film-strip-scroll, .film-strip-caption, .film-strip-heading) { flex-shrink: 0; }
+.workspace-view .detail-demo.demo-thinking-states .creative-workbench > .creative-demo-preview { padding: 0; }
 .workspace-view .thinking-states-demo-stage { width: 100%; min-height: var(--workbench-height); padding-bottom: 84px; }
 
 /* Conversation demos use the available width while preserving a readable line length. */

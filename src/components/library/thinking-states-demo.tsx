@@ -6,7 +6,7 @@ import { CreativeWorkbench } from "../ui/creative-editor-slot";
 import { ThinkingStates, THINKING_PATTERNS } from "../ui/thinking-states";
 import { ShaderCheck, ShaderColor, ShaderRange, ShaderSelect } from "./shader-demo-controls";
 
-const colors = ["#ff896d", "#84b7ff", "#ffda78", "#c4a1ff", "#7fe1e8", "#ffb477", "#ff94c2", "#8ce3b5"];
+const colors = ["#a855f7", "#c084fc", "#7c3aed", "#e879f9", "#9333ea", "#d946ef", "#8b5cf6", "#f0abfc"];
 const title = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
 export default function ThinkingStatesDemo({ appearance = "polished", thumbnail = false }: { appearance?: Appearance; thumbnail?: boolean }) {

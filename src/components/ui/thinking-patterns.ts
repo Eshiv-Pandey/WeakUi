@@ -43,5 +43,5 @@ export function thinkingIntensity(pattern: ThinkingPattern, column: number, row:
     case "sweep": v = glow(x + y - 6 * Math.sin(t), .8); break;
     case "gathering": v = glow(r - (1 + 3 * wave(t)), 1) * Math.pow(wave(a * 4 - t), 4); break;
   }
-  return Math.max(.09, Math.min(1, .09 + v * .91));
+  return Math.max(.08, Math.min(1, .08 + v * .92));
 }

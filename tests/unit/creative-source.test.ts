@@ -28,7 +28,7 @@ it("shows one gradient editor and keeps the shader engine installable", () => {
   expect(components.some(({slug}) => slug === "livery-editor" || slug === "helmet-editor")).toBe(false);
   expect(componentsInCollection("pixel").filter((component) => component.collection).map(({ slug }) => slug)).toEqual([]);
   expect(componentsInCollection("retro-os").filter((component) => component.collection).map(({ slug }) => slug)).toEqual(["retro-camera", "retro-player"]);
-  for (const component of CREATIVE_COMPONENTS) expect(componentsInCollection("polished").some(entry => entry.slug === component.slug)).toBe(!component.collection || component.collection === "polished");
+  for (const component of CREATIVE_COMPONENTS) expect(componentsInCollection("polished").some(entry => entry.slug === component.slug)).toBe(component.slug !== "audio-orb" && (!component.collection || component.collection === "polished"));
   expect(findComponent("season-tree")?.collection).toBe("polished");
 });
 
@@ -42,6 +42,7 @@ it("includes the cloud lookup and complete reference license in ZIP and registry
   const registry = await componentRegistryItem(component, "polished");
   expect(registry.files.some(({ path, content }) => path.endsWith("THIRD_PARTY_NOTICES.md") && content.includes("Shader Sky"))).toBe(true);
 });
+
 it("ships expressive pets and their artwork in both installation formats for every appearance", async () => {
   const pet = findComponent("pixel-pets")!;
   for (const appearance of APPEARANCE_VALUES) {

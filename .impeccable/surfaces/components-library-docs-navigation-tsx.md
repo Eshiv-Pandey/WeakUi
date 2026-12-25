@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-library-docs-navigation-tsx"
-primary_target: "components/library/docs-navigation.tsx"
-related_targets: ["components/library/docs-navigation-motion.tsx", "components/library/block-section-nav.tsx", "styles/docs-navigation.css", "styles/block-collection.css", "components/library/library-shell.tsx"]
+primary_target: "src/components/library/docs-navigation.tsx"
+related_targets: ["src/components/library/docs-navigation-motion.tsx", "src/components/library/block-section-nav.tsx", "src/styles/docs-navigation.css", "src/styles/block-collection.css", "src/components/library/library-shell.tsx"]
 mode: "Read"
 ---
 

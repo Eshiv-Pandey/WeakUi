@@ -71,7 +71,7 @@ Verify production builds as well as development previews: Next.js may order and 
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Blue dither landing with expressive React component previews |
+| `/` | Scroll-driven character and fire scene, four offering links and working component exhibits |
 | `/scenic` | Blue Hour engraving and paper-texture landing |
 | `/classic` | Original landing, interactive playground, and GamerBoy |
 | `/pricing` | MIT license and free-use information |
@@ -83,8 +83,7 @@ Verify production builds as well as development previews: Next.js may order and 
 | `/components/[slug]` | Live preview, usage, source, props, and keyboard guidance |
 | `/stickers` | Sticker editor, placement playground and npm installation |
 | `/components/morphing-icons` | Forty paired icons, animation previews and reusable source |
-| `/components/glass-sphere-slider` | Reflective glass, pearl and metal materials with drag and keyboard selection |
-| `/components/image-ribbon` | A dense S-shaped photo ribbon with hover lift and an expanding lightbox |
+| `/components/pixel-pets` | Six original pixel pets with five moods, keyboard activation and tap reactions |
 | `/components/thinking-states` | Thirty-six selectable animated light patterns |
 | `/components/liquid-metal` | Reflective chrome ribbons with editable finish and motion |
 | `/components/grain-gradient` | Gradient playground with ordered effects and pointer interactions |

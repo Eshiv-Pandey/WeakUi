@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-github-graph-tsx"
-primary_target: "components/ui/github-graph.tsx"
-related_targets: ["styles/github-graph.css", "components/library/github-graph-demo.tsx", "lib/github-graph-component.ts"]
+primary_target: "src/components/ui/github-graph.tsx"
+related_targets: ["src/styles/github-graph.css", "src/components/library/github-graph-demo.tsx", "src/lib/github-graph-component.ts"]
 ---
 
 # GitHub contribution graph

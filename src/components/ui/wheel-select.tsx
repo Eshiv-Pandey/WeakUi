@@ -12,11 +12,11 @@ import "../../styles/kinetic-components.css";
 export type WheelSelectOption = { id: string; label: string; description?: string; icon?: ReactNode; disabled?: boolean };
 export type WheelSelectProps = AppearanceProps & {
   options: readonly WheelSelectOption[]; value?: string; defaultValue?: string; onValueChange?: (id: string) => void;
-  sound?: boolean; loop?: boolean; curve?: number; visibleOptions?: number; accent?: string; label?: string; theme?: CreativeTheme;
+  sound?: boolean; loop?: boolean; curve?: number; visibleOptions?: number; accent?: string; label?: string; showLabel?: boolean; showDescription?: boolean; theme?: CreativeTheme;
 };
 
 /** Large type follows a curved wheel, settling into sharp focus at its center. */
-export function WheelSelect({ options, value, defaultValue, onValueChange, sound = true, loop = false, curve = 1, visibleOptions = 5, accent = "#46765b", label = "Choose an option", theme = "auto", appearance = "polished", className }: WheelSelectProps) {
+export function WheelSelect({ options, value, defaultValue, onValueChange, sound = true, loop = false, curve = 1, visibleOptions = 5, accent = "#46765b", label = "Choose an option", showLabel = true, showDescription = true, theme = "auto", appearance = "polished", className }: WheelSelectProps) {
   const enabled = options.filter(option => !option.disabled), [selected, setChoice] = useKineticValue(enabled.map(option => option.id), value, defaultValue, onValueChange);
   const index = Math.max(0, options.findIndex(option => option.id === selected)), enabledIndex = enabled.findIndex(option => option.id === selected), current = options[index];
   const root = useRef<HTMLDivElement>(null), gesture = useRef<{ y: number; index: number; option?: string } | null>(null), moved = useRef(false), wheelDelta = useRef(0), typeahead = useRef({ text: "", time: 0 });
@@ -56,7 +56,7 @@ export function WheelSelect({ options, value, defaultValue, onValueChange, sound
     element.addEventListener("wheel", wheel, { passive: false }); return () => element.removeEventListener("wheel", wheel);
   }, [hasOptions]);
   return <section className={["creative-surface choice-dial", className].filter(Boolean).join(" ")} data-theme={resolved} data-appearance={appearance} aria-label={label} style={{ "--kinetic-accent": accent } as CSSProperties}>
-    <div className="choice-dial-heading"><h3>{label}</h3><span>{enabled.length ? enabledIndex + 1 : 0} / {enabled.length}</span></div>
+    <div className="choice-dial-heading"><h3 className={showLabel ? undefined : "sr-only"}>{label}</h3><span>{enabled.length ? enabledIndex + 1 : 0} / {enabled.length}</span></div>
     {!enabled.length ? <p className="kinetic-empty">No available options.</p> : <>
       <div ref={root} className="choice-dial-wheel" role="listbox" tabIndex={0} aria-label={label} aria-activedescendant={`${id}-${index}`} onKeyDown={event => {
         const next = event.key === "ArrowDown" ? enabledIndex + 1 : event.key === "ArrowUp" ? enabledIndex - 1 : event.key === "PageDown" ? enabledIndex + 3 : event.key === "PageUp" ? enabledIndex - 3 : event.key === "Home" ? 0 : event.key === "End" ? enabled.length - 1 : null;
@@ -70,7 +70,7 @@ export function WheelSelect({ options, value, defaultValue, onValueChange, sound
           return <div id={`${id}-${position}`} key={option.id} role="option" aria-selected={active} aria-disabled={option.disabled || undefined} className="choice-dial-option" hidden={Math.abs(distance) > radius} data-selected={active} data-option-id={option.id} title={option.label} style={{ "--option-distance": distance, "--option-depth": Math.abs(distance), "--option-curve": bounded(curve, 0, 1.6, 1) } as CSSProperties} onClick={event => { if (event.detail === 0 && !option.disabled) choose(option.id); }}><span className="choice-dial-option-icon">{option.icon}</span><span>{option.label}</span></div>;
         })}</div>
       </div>
-      <div className="choice-dial-footer"><p aria-live="polite">{current?.description ?? "Scroll, drag or use the arrow keys."}</p><div><button type="button" className="kinetic-icon" aria-label="Previous option" disabled={!loop && enabledIndex <= 0} onClick={() => move(enabledIndex - 1)}><KineticArrow direction="up" /></button><button type="button" className="kinetic-icon" aria-label="Next option" disabled={!loop && enabledIndex === enabled.length - 1} onClick={() => move(enabledIndex + 1)}><KineticArrow direction="down" /></button></div></div>
+      <div className="choice-dial-footer">{showDescription && <p aria-live="polite">{current?.description ?? "Scroll, drag or use the arrow keys."}</p>}<div><button type="button" className="kinetic-icon" aria-label="Previous option" disabled={!loop && enabledIndex <= 0} onClick={() => move(enabledIndex - 1)}><KineticArrow direction="up" /></button><button type="button" className="kinetic-icon" aria-label="Next option" disabled={!loop && enabledIndex === enabled.length - 1} onClick={() => move(enabledIndex + 1)}><KineticArrow direction="down" /></button></div></div>
     </>}
   </section>;
 }

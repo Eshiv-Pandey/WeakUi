@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-outreach-blocks"
-primary_target: "components/ui/blocks/stats-variants.tsx"
-related_targets: ["components/ui/blocks/announcement-variants.tsx", "components/ui/blocks/contact-variants.tsx", "components/ui/blocks/team-variants.tsx", "lib/outreach-blocks.ts"]
+primary_target: "src/components/ui/blocks/stats-variants.tsx"
+related_targets: ["src/components/ui/blocks/announcement-variants.tsx", "src/components/ui/blocks/contact-variants.tsx", "src/components/ui/blocks/team-variants.tsx", "src/lib/outreach-blocks.ts"]
 ---
 
 # Stats, announcements, contact and team additions

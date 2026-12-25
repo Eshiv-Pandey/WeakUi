@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-blocks-section-expansion"
-primary_target: "components/ui/blocks/bento-variants.tsx"
-related_targets: ["components/ui/blocks/hero-variants.tsx", "components/library/block-catalogue.tsx"]
+primary_target: "src/components/ui/blocks/bento-variants.tsx"
+related_targets: ["src/components/ui/blocks/hero-variants.tsx", "src/components/library/block-catalogue.tsx"]
 ---
 
 # Bento and hero additions

@@ -1,0 +1,26 @@
+{
+  "name": "weakui-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local MCP server for the WeakUi React component catalogue",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "bin": { "weakui-mcp": "./dist/server.js" },
+  "files": ["dist", "registry.json", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "generate": "node scripts/generate-registry.mjs",
+    "start": "node dist/server.js",
+    "test": "npm run build && node --test tests/stdio.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "tsx": "^4.20.6",
+    "typescript": "~5.9.3"
+  }
+}

@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "app-scenic-page-tsx"
-primary_target: "app/scenic/page.tsx"
-related_targets: ["components/landing/reference-scene.tsx", "components/landing/reference-scene-config.ts", "components/landing/reference-shaders.ts", "styles/reference-landing.css", "public/landing/README.md", "docs/landing/landing-scene.md"]
+primary_target: "src/app/scenic/page.tsx"
+related_targets: ["src/components/landing/reference-scene.tsx", "src/components/landing/reference-scene-config.ts", "src/components/landing/reference-shaders.ts", "src/styles/reference-landing.css", "public/landing/README.md", "docs/landing/landing-scene.md"]
 ---
 
 # Preserved forest landing
@@ -27,7 +27,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 ## Implementation and provenance
 
-`app/scenic/page.tsx` mounts the preserved scene and retains only navigation, the heading and the tagline as visible page content. `reference-scene-config.ts` selects `sunset-flight-scene.png`, `sunset-birds.png` and aligned cloud, tree, fruit/leaf protection and empty flower masks. Cloud sampling protects both destination and source orange/leaf pixels, and stays inside the sky mask so terrain cannot leak into the clouds. Birds occupy their own foreground layer, allowing clouds to flow behind them. The CSS fallback retains `sunset-scene.png`, and both render paths use the same proportional crop. The tagline's local backdrop shade uses `rgb(7 13 18 / .24)`, an inset of `-20px -28px` and a blur of `16px`; these are landing-only legibility values, not shared tokens. The renderer pauses offscreen or in hidden tabs, respects reduced motion, restores its WebGL context and retains CSS fallback content with JavaScript disabled.
+`src/app/scenic/page.tsx` mounts the preserved scene and retains only navigation, the heading and the tagline as visible page content. `reference-scene-config.ts` selects `sunset-flight-scene.png`, `sunset-birds.png` and aligned cloud, tree, fruit/leaf protection and empty flower masks. Cloud sampling protects both destination and source orange/leaf pixels, and stays inside the sky mask so terrain cannot leak into the clouds. Birds occupy their own foreground layer, allowing clouds to flow behind them. The CSS fallback retains `sunset-scene.png`, and both render paths use the same proportional crop. The tagline's local backdrop shade uses `rgb(7 13 18 / .24)`, an inset of `-20px -28px` and a blur of `16px`; these are landing-only legibility values, not shared tokens. The renderer pauses offscreen or in hidden tabs, respects reduced motion, restores its WebGL context and retains CSS fallback content with JavaScript disabled.
 
 The orange cutout comes from Renee Comet's public-domain National Cancer Institute photograph. Its attached photographic leaf and stem come from Petr Kratochvil's CC0 `Clementine_orange.jpg`. Deterministic local preparation reconstructs the former red sun's background. The flight plate removes the original bird ink locally to supply sky beneath the wings, then recomposites the photographed orange and leaf at their exact positions. The original bird pigments are extracted into a 4 by 4 padded atlas rather than replaced with new artwork. The still mask protects only the orange and leaf; `sunset-birds-motion-mask.png` excludes wing occlusion from stationary-fruit measurements. Runtime uses local PNGs, each carrying origin and preparation metadata. No image generation was used. See the [forest landing notes](../../docs/landing/landing-scene.md).
 

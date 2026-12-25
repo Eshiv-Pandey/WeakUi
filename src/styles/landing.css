@@ -3,7 +3,7 @@
 .skip-link:focus { transform: translateY(0); }
 .site-header { position: relative; z-index: 5; display: flex; align-items: center; justify-content: space-between; min-height: 96px; gap: 24px; }
 .wordmark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; white-space: nowrap; font-size: 26px; font-weight: 700; letter-spacing: -.06em; line-height: 1.2; }
-.wordmark > svg { width: 32px; height: 32px; }
+.wordmark > img { width: 96px; height: 96px; object-fit: contain; }
 .wordmark-dot { color: var(--primary-text); }
 .site-header nav { display: flex; gap: 32px; font-size: 13px; font-weight: 500; }
 .site-header nav a, .footer-links a { text-decoration: none; text-underline-offset: 5px; }

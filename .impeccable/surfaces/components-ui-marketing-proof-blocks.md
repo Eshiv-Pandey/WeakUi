@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-ui-marketing-proof-blocks"
-primary_target: "components/ui/blocks/testimonial-variants.tsx"
-related_targets: ["components/ui/blocks/pricing-variants.tsx", "components/ui/blocks/faq-variants.tsx", "components/library/block-demo.tsx", "lib/blocks.ts"]
+primary_target: "src/components/ui/blocks/testimonial-variants.tsx"
+related_targets: ["src/components/ui/blocks/pricing-variants.tsx", "src/components/ui/blocks/faq-variants.tsx", "src/components/library/block-demo.tsx", "src/lib/blocks.ts"]
 ---
 
 # Testimonial, pricing and FAQ additions

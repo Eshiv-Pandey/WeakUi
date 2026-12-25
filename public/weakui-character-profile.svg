@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="256" viewBox="0 0 240 256" fill="none">
+  <!-- Original right-facing variation of the existing user supplied WeakUi character. -->
+  <g stroke="#102319" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M64 48Q39 27 38 47L54 64M49 75Q22 63 27 82L45 93M45 104Q17 99 25 118L46 123M52 137Q24 140 34 157L57 155M56 167Q32 177 45 189L62 184" fill="#19C85E"/>
+    <path d="M83 29Q77 4 90 4Q101 5 101 27M111 27Q114 8 124 16L131 35" fill="#20CA62"/>
+    <path d="M82 28C109 16 139 26 157 44C174 60 185 68 214 71Q237 74 235 92L232 124Q230 146 208 150L166 159Q169 189 185 210L196 246H61L62 222C43 239 16 231 9 214Q4 201 17 205Q40 217 55 195L60 143C41 117 39 74 55 49Q65 34 82 28Z" fill="#A4F44D"/>
+    <path d="M59 143Q75 162 87 177Q76 196 80 221L91 246H61L62 222C44 237 16 231 9 214Q4 201 17 205Q40 217 55 195Z" fill="#7CE73E" stroke="none"/>
+    <path d="M140 169Q160 183 170 215L176 246H100Q94 224 105 195Q117 173 140 169Z" fill="#22C85A" stroke-width="3"/>
+    <path d="M115 199Q136 185 156 204M109 218Q138 203 165 225M108 238Q137 222 172 241" stroke-width="3"/>
+    <path d="M131 158Q139 166 146 163L167 153Q178 150 179 160Q181 170 168 176L145 186Q129 188 119 176" fill="#A4F44D"/>
+    <path d="M165 154L170 162M172 155L176 160" stroke-width="2"/>
+    <path d="M134 92Q170 99 233 89L232 124Q229 143 205 146L158 145Q132 137 128 113Q125 99 134 92Z" fill="#101A12"/>
+    <path d="M147 96L157 115L167 99M179 98L188 115L198 97M211 95L220 112L231 92" fill="#FFF9E3" stroke="none"/>
+    <path d="M158 140Q150 118 162 118Q175 116 177 133Q185 113 197 118Q210 124 205 143" fill="#FF263C" stroke="#C50E31" stroke-width="3"/>
+    <path d="M166 123L170 135M193 123L190 135" stroke="#FF6971" stroke-width="4"/>
+    <path d="M208 143L213 132L222 131L223 140" fill="#FFF9E3" stroke="none"/>
+    <ellipse cx="130" cy="65" rx="21" ry="26" transform="rotate(-13 130 65)" fill="#FFF9E3" stroke-width="3"/>
+    <ellipse cx="138" cy="67" rx="14" ry="20" transform="rotate(-13 138 67)" fill="#0D160F" stroke="none"/>
+    <circle cx="141" cy="57" r="6" fill="#FFF9E3" stroke="none"/>
+    <path d="M110 34Q126 27 141 37" stroke-width="3"/>
+    <ellipse cx="219" cy="79" rx="4" ry="2.7" fill="#17391B" stroke="none"/>
+    <path d="M104 117Q111 122 118 118" stroke="#4DCF49" stroke-width="3"/>
+  </g>
+</svg>

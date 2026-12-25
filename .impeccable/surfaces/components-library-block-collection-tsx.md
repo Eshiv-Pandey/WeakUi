@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-library-block-collection-tsx"
-primary_target: "components/library/block-collection.tsx"
-related_targets: ["components/library/block-catalogue.tsx","components/library/block-section-nav.tsx","app/blocks/category/[category]/page.tsx","styles/block-collection.css","components/ui/blocks/auth.tsx","components/ui/blocks/auth-variants.tsx","styles/auth-blocks.css"]
+primary_target: "src/components/library/block-collection.tsx"
+related_targets: ["src/components/library/block-catalogue.tsx","src/components/library/block-section-nav.tsx","src/app/blocks/category/[category]/page.tsx","src/styles/block-collection.css","src/components/ui/blocks/auth.tsx","src/components/ui/blocks/auth-variants.tsx","src/styles/auth-blocks.css"]
 ---
 
 # Category block collections

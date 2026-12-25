@@ -1,54 +1,62 @@
 ---
 version: 1
 slug: "app-page-tsx"
-primary_target: "app/page.tsx"
-related_targets: ["components/ui/dither-cta.tsx", "components/ui/dither-flow.tsx", "components/ui/masked-heading.tsx", "components/ui/trail-hero.tsx", "components/ui/moss-text.tsx", "styles/effect-landing.css", "styles/dither-cta.css", "styles/masked-heading.css", "styles/trail-hero.css", "styles/moss-text.css", "lib/hero-effect-components.ts", "app/scenic/page.tsx"]
-mode: "Persuade"
+primary_target: "src/app/page.tsx"
+related_targets: ["src/components/landing/fire-landing.tsx", "src/components/landing/fire-breath-renderer.ts", "src/components/landing/pixel-icon.tsx", "src/components/landing/effect-chrome.tsx", "src/components/ui/dither-cta.tsx", "src/components/ui/dither-flow.tsx", "src/components/ui/masked-heading.tsx", "src/components/ui/trail-hero.tsx", "src/components/ui/moss-text.tsx", "src/styles/fire-landing.css", "src/styles/effect-landing.css", "src/styles/dither-cta.css", "src/styles/masked-heading.css", "src/styles/trail-hero.css", "src/styles/moss-text.css", "src/lib/hero-effect-components.ts", "src/app/scenic/page.tsx"]
+mode: "Experience"
 ---
 
-# Blue dither landing
+# Character and fire landing
 
-Mode: Persuade. Scope: `/`, with the forest landing retained at `/scenic` and the earlier library landing retained at `/classic`.
+Mode: Experience with direct library navigation. Scope: `/`, its opening scene and shared character visibility. The forest landing remains at `/scenic` and the earlier library landing at `/classic`.
 
-The November 24 direction replaces the root forest composition with an original blue fluid dither CTA inspired by the requested public reference at [useplanes CTA 1](https://useplanes.com/components/cta-1). It also presents an oversized photographic MaskedHeading without extra preview copy and a photographic TrailHero interaction. One floral Leaf Wreath-inspired MossText style from [Moss Type](https://moss-type.vercel.app/) extends the component library. These are scoped artwork treatments; the orange pixel identity, neutral workspace and five appearance choices remain established.
+The December 6 direction replaces the blue dither opening with the owner's pinned character-and-fire composition. It preserves the photographic MaskedHeading and TrailHero exhibits, existing footer, neutral workspace and all five component appearances. The direction is recorded in `output/playwright/direction-contract.md`.
 
 ## Direction contract
 
-THESIS: Introduce expressive React components through a direct blue dither CTA, then let visitors try two working photographic exhibits and reach reusable source.
+THESIS: The existing green character breathes a widening trapezoid of fire that uncovers four real destinations as the visitor scrolls.
 
-OWN-WORLD: A near-black page, fluid cobalt and pale-blue ordered dither, fixed white neo-grotesque lettering and two compact actions. The orange pixel logo remains in a quiet sticky header. Photographs occupy letterforms and the interaction field below the CTA. These local colors, image layers and fluid type sizes do not replace the shared workspace palette, focus roles or appearance system.
+OWN-WORLD: Keep the dark landing, pale type and supplied character. Lime character artwork and orange fire own this scene. Keep the neutral workspace and all five component appearances.
 
-STORY: A visitor reads "Expressive React components." and "Open source. Five styles. Yours to build with.", follows Explore components or View source on GitHub, tries Masked heading and Image trail, then can reach component documentation, installation or the MIT license. Components, Blocks, Docs and GitHub are directly available in navigation.
+STORY: Turn right, ignite to thirty percent reach, extend across the canvas and break stones revealing Stickers, Components, Morphicons and Blocks. Every label is a native link, with an always available direct catalogue action and skip link.
 
-FIRST VIEWPORT: The header spans a bounded 1280px content width with 32px side insets on desktop and a minimum height of 72px. The orange pixel wordmark sits left; four links sit right. The dither hero shares that width, starts 32px below the header and uses a centered headline with a 15-character line measure, local `clamp(44px, 7.4vw, 100px)` size, weight 650, line height 1.03 and tracking -.04em. A short description and two native link actions follow. The animated canvas stays behind the semantic content beneath a quiet dark shade. Below, "Give them a try." introduces two equal exhibit columns: the photographic word "Imagine." and an image-trail heading, each followed by a quiet title and Try it link. A restrained footer contains the product line, MIT license, Getting started and GitHub.
+FIRST VIEWPORT: A large heading and library action sit above a large left mascot, with four stones across the right and a quiet scroll hint. The mascot turns from the supplied front artwork to an original matching right-facing profile. The fire starts at that mouth and widens toward the right edge. Mobile keeps the full silhouette and horizontal encounter, then arranges readable destination links in two rows below it. Reduced motion shows all destinations without scroll choreography.
 
-At widths up to 700px, the header height becomes 64px, navigation tightens and its GitHub link is hidden while the hero and footer retain GitHub access. The hero uses 12px side insets, a 540px minimum height and local `clamp(42px, 10vw, 66px)` headline sizing. Exhibits stack in reading order and their minimum stage height becomes 320px. The footer wraps. These are implementation geometry values awaiting the final desktop and mobile review.
+FORM: A precisely user-specified scroll scene using GSAP ScrollTrigger, Lenis and Canvas 2D fire. Keep headings, navigation, destination links, pause and skip controls in HTML. Keep working exhibits and footer below the scene, with the existing local photographs and their notices.
 
-FORM: Implement an independent analytic Canvas 2D fluid field and ordered dither rather than shipping reference artwork or runtime code. Keep content, headings, navigation, links and the keyboard skip link in HTML. Reuse the existing licensed local keepsake photographs for the exhibits. Preserve the forest source and its original assets in the separate scenic route.
-
-FINISH: Record the completed production build, interactions, source distribution and bounded desktop/mobile finish review for this batch. Existing forest builds and verdicts cannot supply the new landing verdict.
+FINISH: Unreviewed and undocumented is unfinished. Finish requires a production build, desktop/mobile recaptures, the scoped reviewer verdict, synchronized DESIGN.md and sidecar, and provenance for the shipping character rasters.
 
 ## Implementation
 
-`app/page.tsx` composes DitherCta as the page h1, MaskedHeading with four local photographs and `reveal="none"`, TrailHero with the same photographs, and native header/footer navigation. The page uses its fixed dark local material in either host palette. Its headline, supporting sentence, actions, exhibit captions and footer do not move with the background.
+`src/app/page.tsx` composes FireLanding as the page h1, followed by MaskedHeading with four local photographs and `reveal="none"`, TrailHero with the same photographs, and the existing native header/footer navigation. The opening reads "Small details. Wild possibilities." and keeps an Explore the library link available throughout the scene.
 
-DitherCta exposes background, ink, highlight, bounded speed and dot size, optional pointer lighting, explicit pause, native link actions, an h1/h2/h3 choice and optional custom children. Its default field is `#030712`, `#244be8` and `#93c5fd`; the page ground is `#050505`. A `rgb(0 4 18 / .27)` shade supports fixed white copy. The Canvas 2D resize calculation uses a nominal 260,000-pixel backing-image budget independent of device pixel ratio. Painting is throttled to 30fps on the existing motion-activity clock; these are source budgets, not a device benchmark. Hidden-tab, offscreen, reduced-motion, explicit pause and zero-speed states stop automatic painting. The HTML and CSS background remain available when JavaScript or Canvas 2D is unavailable.
+The 320svh scroll section contains a sticky scene at an 84px top offset. Its heading is bounded to 1280px, with local `clamp(44px, 6.2vw, 88px)` sizing, weight 550, line height 1.02 and tracking -.04em. The character size is `clamp(260px, 29vw, 440px)`. Below 800px the scroll section becomes 280svh, the character uses `clamp(145px, 31vw, 235px)` and the heading uses `clamp(40px, 8vw, 64px)`. Destination labels become a two-column grid with 15px type and 44px minimum targets. Existing exhibit stacking remains at 700px.
 
-MaskedHeading defaults to a mixed photographic letter collage in its component demo and retains optional single-image and muted-video modes. Each letter is measured against the loaded font, clipped to its own glyph and filled from the existing local photo set. Loading or failed media leaves semantic text available. The stage contains only the heading; customization controls live in the inspector. Reveal, replay, parallax, drift, outline and pause retain their existing APIs. The landing exhibit uses a small drift setting and no entrance reveal.
+GSAP scroll progress crossfades the front artwork into the right-facing profile, first grows flame reach to .3, then extends it to 1. Stone fragments break and each label reveals when the flame arrives. Lenis smooths wheel movement with a .9 duration and leaves touch scrolling native. The four native destinations are `/stickers`, `/components`, `/components/morphing-icons` and `/blocks`. Keyboard focus exposes a destination label even before its scroll reveal. Skip animation links directly to `#landing-library`.
 
-TrailHero retains fixed content above a temporary photo layer, caps active photographs at twelve, bounds photo width/lifetime/minimum pointer travel, and provides pointer, tap and native Show a photograph inputs. Pointer movement does not intercept native touch scrolling. Reduced motion retains still content; explicit pause, offscreen state and hidden documents suspend the activity clock. An empty image array has a labeled empty state.
+The Canvas 2D flame has a 30fps paint ceiling and a device-pixel-ratio cap of 1.5, with no fixed total pixel cap. A widening clipped trapezoid carries a white-hot, amber, orange and red field with moving flame strands and embers. Explicit pause stops its internal painting; scrolling still controls the turn, reach and stone sequence. Hidden documents and offscreen sections suppress painting. Reduced motion removes scroll setup, stones and flame, exposing all links in a static scene. Before scroll setup, labels remain visible. The flame's CSS core and semantic navigation remain when Canvas 2D is unavailable. Effects, observers, GSAP media state and Lenis listeners are cleaned up on unmount.
 
-MossText is one static Leaf Wreath-inspired treatment, with independently drawn seeded sage leaves, stems and daisies attached to the actual Cormorant Garamond strokes. Rasterized glyphs provide attachment points, including counters and explicit line breaks. Its label automatically fits the available width, with bounded maximum size and density. Density zero gives plain lettering. Painting is scheduled only after font readiness, setting changes or resize, with no idle animation loop. A semantic text span remains usable without JavaScript or canvas. This component belongs to the library and is not an additional landing exhibit.
+MaskedHeading remains the photographic word "Imagine." with four licensed local photographs, a small drift and no entrance reveal. Its existing image/video, reveal, parallax, outline and pause APIs remain available in the library. TrailHero keeps fixed text above a temporary photo layer, a twelve-photo cap, bounded photo size and lifetime, pointer/tap/native-button inputs, native touch scrolling and its visibility, pause and reduced-motion handling. MossText remains a library component with original botanical glyph artwork and the existing licensed Cormorant Garamond face; it is not an additional landing exhibit. DitherFlow remains the public background-only fluid field, while DitherCta preserves saved registry and ZIP APIs.
 
 ## Assets and identity
 
-The CTA is original procedural code without a new raster asset. Landing photographs are `coast.jpg`, `desert.jpg`, `forest.jpg` and `summit.jpg` from the existing local keepsake set, whose source and license information is retained in `public/photos/keepsakes/NOTICE.md`. Additional demo photographs use that same documented set. Consumers can supply their own images.
+`public/weakui-character.png` is derived from the owner-supplied `public/weakui-logo.png` by removing only its connected exterior dark matte and preserving internal outlines. `src/app/icon.png` is a transparent 64px portrait crop of that artwork. `tools/prepare-brand-assets.py` reproduces both, with provenance embedded in the PNG metadata. `public/weakui-character-profile.svg` is an original matching right-facing variation and records that origin in its source. The flame and stones are original procedural/vector artwork.
 
-MossText uses the `WeakUi Moss Serif` CSS alias for `public/fonts/footer/cormorant-garamond-latin.woff2`. Its existing `OFL-cormorant-garamond.txt` carries SIL OFL 1.1. The normal serif face and botanical materials stay local to this component.
+Shared `PixelLogo` dimensions are 96px by default, 84px on the landing, 75px in expanded library navigation, 44 by 48px when collapsed, and 87px on scenic navigation with a 78px mobile override. Object-fit containment preserves the silhouette. These sizes are the approved brand change; the shared orange accent, workspace palette, Geist body type and five appearance contracts remain authoritative.
 
-Shared primitive tokens, Geist body type, the orange pixel logo and Polished, Pixelated, Neobrutalism, Retro OS and Terminal remain authoritative for library surfaces. The forest source, masks and photographic-orange provenance remain in [the preserved scenic brief](app-scenic-page-tsx.md).
+Landing photographs remain `coast.jpg`, `desert.jpg`, `forest.jpg` and `summit.jpg` from the existing local keepsake set, with source and licensing retained in `public/photos/keepsakes/NOTICE.md`. MossText retains `public/fonts/footer/cormorant-garamond-latin.woff2` and its existing `OFL-cormorant-garamond.txt` SIL OFL 1.1 notice. The forest source, masks and photographic-orange provenance remain in [the preserved scenic brief](app-scenic-page-tsx.md).
 
-## Review evidence
+## Current review evidence, 6 December 2026
+
+Production build `dyIabgjDG4kY62Wa-zZPu` passes build, full TypeScript, copy, exact-build source-trace and bundle checks. Scoped landing ESLint is clean. Repository lint has no errors and one pre-existing unused-variable warning in the untracked `tools/make-launch-video.mjs`.
+
+An isolated commit snapshot passes full TypeScript and 119 targeted tests across nine suites, including spatial compatibility. Affected source, ZIP and registry checks also pass. Production component interactions at 1440px desktop and 390px mobile report no page errors, horizontal overflow, pending previews or broken media. Fresh landing recaptures confirm the right profile replacing the front on turn, the complete mobile character at x=0..145, readable 15px two-row destination labels with 44px targets, all four revealed links, reach 1, reverse scrolling and reduced-motion navigation.
+
+The independent verdict is ship, scoped to the two material findings: the right-facing ignition pose is resolved, and the complete mobile silhouette with readable, separated two-row links is resolved. All nine updated landing captures are valid and tied to build `dyIabgjDG4kY62Wa-zZPu`. This verdict covers those fixes and viewports; it does not establish physical-device performance or complete WCAG compliance.
+
+## Historical review evidence, 24 November 2026
+
+The following receipts describe the previous dither opening and its component refinements, not the current character opening.
 
 Source documentation was refreshed on November 24, 2026. Available current captures include `output/playwright/landing-desktop.png`, `output/playwright/landing-mobile.png`, `output/playwright/moss-standalone/desktop.png` and `output/playwright/moss-standalone/mobile.png`. Their availability is not a completed finish verdict.
 

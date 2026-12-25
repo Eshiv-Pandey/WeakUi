@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "components-library-block-catalogue-tsx"
-primary_target: "components/library/block-catalogue.tsx"
-related_targets: ["components/library/block-detail.tsx","styles/blocks-library.css","components/ui/blocks","styles/blocks.css"]
+primary_target: "src/components/library/block-catalogue.tsx"
+related_targets: ["src/components/library/block-detail.tsx","src/styles/blocks-library.css","src/components/ui/blocks","src/styles/blocks.css"]
 ---
 
 # Blocks collection

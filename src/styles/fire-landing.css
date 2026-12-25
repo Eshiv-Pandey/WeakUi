@@ -1,0 +1,72 @@
+html.lenis { height: auto; scroll-behavior: auto; }
+html.lenis body { height: auto; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.fire-landing { --fire-reach: 0; position: relative; min-height: 320svh; background: #090b09; }
+.fire-scene { position: sticky; top: 84px; display: flex; flex-direction: column; height: calc(100svh - 84px); min-height: 600px; overflow: hidden; isolation: isolate; color: #f3f0df; background: radial-gradient(ellipse at 13% 75%, #25351b55, transparent 48%), #090b09; }
+.fire-scene::after { content: ""; position: absolute; z-index: -1; bottom: 20%; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, #aeb28b25 20% 90%, transparent); }
+.fire-scene-heading { position: relative; z-index: 3; width: min(1280px, calc(100% - 80px)); margin: 0 auto; padding-top: clamp(28px, 6svh, 72px); }
+.fire-scene-heading h1 { margin: 0; max-width: 14ch; font-size: clamp(44px, 6.2vw, 88px); font-weight: 550; line-height: 1.02; letter-spacing: -.04em; text-wrap: balance; }
+.fire-scene-heading h1 > span { color: #a7ed6a; }
+.fire-scene-heading p { margin: 22px 0 16px; color: #a8ac9f; font-size: clamp(13px, 1.2vw, 16px); line-height: 1.65; }
+.fire-explore { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: #f3f0df; font-size: 13px; text-decoration: none; }
+.fire-explore:hover { color: #a7ed6a; }
+.fire-scene-stage { --mascot-size: clamp(260px, 29vw, 440px); position: absolute; inset: 38% 0 8%; perspective: 1000px; }
+.fire-mascot { position: absolute; z-index: 4; width: var(--mascot-size); left: max(2vw, calc((100vw - 1400px) / 2)); top: 50%; transform: translateY(-45%); }
+.fire-mascot-turn { position: relative; transform-origin: 65% 58%; will-change: transform; }
+.fire-mascot-turn img { display: block; width: 100%; height: auto; object-fit: contain; filter: drop-shadow(0 16px 20px #0005); }
+.fire-mascot-turn .fire-mascot-profile { position: absolute; inset: 0; height: 100%; opacity: 0; }
+.fire-mascot-ground { position: absolute; z-index: -1; inset: auto 8% -8% 8%; height: 7%; border-radius: 50%; background: #0008; filter: blur(8px); }
+.fire-breath { position: absolute; z-index: 5; top: 13%; left: calc(var(--mascot-size) * .96 + 2vw); width: calc(100% - var(--mascot-size) * .96 - 2vw); height: 72%; opacity: 0; transform: scaleX(var(--fire-reach)); transform-origin: 0 50%; pointer-events: none; clip-path: polygon(0 46.5%, 100% 5%, 100% 95%, 0 53.5%); }
+.fire-breath canvas { display: block; width: 100%; height: 100%; }
+.fire-breath-core { position: absolute; inset: 0; background: linear-gradient(90deg, #fff4ba99, #ffcc491a 50%, transparent); clip-path: polygon(0 49%, 100% 28%, 100% 72%, 0 51%); }
+.fire-stations { position: absolute; z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: 10px; left: 30%; right: 3%; top: 22%; height: 65%; }
+.fire-station { position: relative; display: grid; align-items: center; justify-items: center; min-width: 0; min-height: 190px; color: #f3f0df; text-decoration: none; }
+.fire-stone { width: clamp(80px, 10.5vw, 150px); overflow: visible; filter: drop-shadow(0 12px 8px #0005); }
+.stone-fragment { transform-origin: 80px 90px; }
+.stone-crack { opacity: 0; }
+.fire-station-label { position: absolute; top: 85%; width: max-content; max-width: 100%; padding: 8px 6px; background: #090b09; opacity: 0; transform: translateY(10px); }
+.fire-station-label strong { display: flex; align-items: center; justify-content: center; gap: 8px; color: #f3f0df; font-size: clamp(14px, 1.5vw, 22px); font-weight: 550; letter-spacing: -.025em; }
+.fire-station-label > span { display: block; margin-top: 8px; color: #b5b6a7; text-align: center; font-size: 11px; line-height: 1.6; }
+.fire-station:hover .fire-station-label strong { color: #b9f17f; }
+.fire-station:focus-visible { outline: 2px solid #b9f17f; outline-offset: 5px; border-radius: 8px; }
+.fire-station:focus-visible .fire-stone { visibility: hidden; }
+.fire-station:focus-visible .fire-station-label { opacity: 1 !important; transform: none !important; }
+.fire-scene-footer { position: absolute; z-index: 5; bottom: 26px; left: 40px; right: 40px; display: flex; justify-content: space-between; align-items: center; gap: 16px; color: #959b8b; font-size: 11px; }
+.fire-scene-footer > span, .fire-scene-footer > div, .fire-scene-footer a { display: flex; align-items: center; gap: 10px; }
+.fire-scene-footer a { min-height: 40px; color: inherit; text-decoration: none; }
+.fire-scene-footer button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid #4d5544; border-radius: 50%; color: #c5cabd; background: transparent; cursor: pointer; }
+.fire-scene-footer button:hover, .fire-scene-footer a:hover { color: #f3f0df; }
+.fire-scene-footer :focus-visible, .fire-explore:focus-visible { outline: 2px solid #b9f17f; outline-offset: 4px; }
+.fire-landing:not([data-scroll-ready]) { min-height: 100svh; }
+.fire-landing:not([data-scroll-ready]) .fire-stone { opacity: .65; }
+.fire-landing:not([data-scroll-ready]) .fire-station-label { opacity: 1; transform: none; }
+@media (max-width: 800px) {
+  .fire-landing { min-height: 280svh; }
+  .fire-scene { top: 84px; min-height: 560px; }
+  .fire-scene-heading { width: calc(100% - 36px); padding-top: 30px; }
+  .fire-scene-heading h1 { font-size: clamp(40px, 8vw, 64px); }
+  .fire-scene-heading p { font-size: 13px; margin-block: 16px 8px; }
+  .fire-scene-stage { --mascot-size: clamp(145px, 31vw, 235px); inset: 43% 0 8%; }
+  .fire-mascot { left: 0; top: 38%; }
+  .fire-breath { left: calc(var(--mascot-size) * .96); width: calc(100% - var(--mascot-size) * .96); top: 2%; height: 70%; }
+  .fire-stations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); left: 18px; right: 18px; top: 68%; height: auto; gap: 8px 18px; }
+  .fire-stone { position: absolute; top: -124px; width: clamp(36px, 10vw, 72px); }
+  .fire-station:nth-child(1) .fire-stone { left: 42%; }
+  .fire-station:nth-child(2) .fire-stone { left: 58%; }
+  .fire-station:nth-child(3) .fire-stone { left: 74%; }
+  .fire-station:nth-child(4) .fire-stone { left: 90%; }
+  .fire-station { display: contents; }
+  .fire-station-label { position: static; width: auto; max-width: none; min-height: 44px; padding: 10px 0; border-bottom: 1px solid #424a37; background: #090b09; }
+  .fire-station-label strong { justify-content: space-between; font-size: 15px; gap: 8px; }
+  .fire-station-label strong svg { width: 16px; height: 16px; }
+  .fire-station-label > span { display: none; }
+  .fire-station:focus-visible .fire-station-label { outline: 2px solid #b9f17f; outline-offset: 3px; }
+  .fire-scene-footer { left: 18px; right: 18px; bottom: 16px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fire-landing { min-height: 0; }
+  .fire-scene { position: relative; top: 0; }
+  .fire-stone, .fire-breath, .fire-scene-footer button { display: none; }
+  .fire-station-label { opacity: 1; transform: none; top: 50%; }
+  .fire-scene-footer > span { visibility: hidden; }
+}

@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import Image from "next/image";
 
 const shapes = {
   arrow: "M2 7h9V4h2v2h2v4h-2v2h-2V9H2z",
@@ -18,7 +19,7 @@ export function PixelIcon({ name, ...props }: SVGProps<SVGSVGElement> & { name: 
 }
 
 export function PixelLogo() {
-  return <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" shapeRendering="crispEdges"><path fill="#242b20" d="M12 2h8v4h6v4h4v16h-4v4H6v-4H2V10h4V6h6z" /><path fill="var(--primary)" d="M8 8h16v4h4v12h-4v4H8v-4H4V12h4z" /><path fill="var(--grass-mid)" d="M16 0h12v4H16zM12 4h8v4h-8z" /><path fill="#242b20" d="M10 14h4v6h-4zM20 14h4v6h-4zM14 22h6v2h-6z" /></svg>;
+  return <Image src="/weakui-character.png" width={96} height={96} loading="eager" alt="" aria-hidden="true" />;
 }
 
 export function PixelTree({ small = false }: { small?: boolean }) {
