@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { require as loadTypeScript } from "tsx/cjs/api";
 
 const { APPEARANCES } = loadTypeScript("../../../src/components/ui/appearance", import.meta.url);
+const { isComingSoonComponent } = loadTypeScript("../../../src/lib/component-categories", import.meta.url);
 const { components } = loadTypeScript("../../../src/lib/components", import.meta.url);
 const { collectComponentSource } = loadTypeScript("../../../src/lib/source-bundle", import.meta.url);
 const { relocateSource } = loadTypeScript("../../../src/lib/source-imports", import.meta.url);
@@ -16,7 +17,7 @@ async function generate() {
   // The site's public ZIP collector resolves approved component folders from cwd.
   process.chdir(repository);
   const entries = [];
-  for (const component of components) {
+  for (const component of components.filter(component => !isComingSoonComponent(component))) {
     const appearance = component.collection ?? "polished";
     const { files, dependencies, devDependencies } = await collectComponentSource(component, appearance);
     const example = `examples/${component.slug}.tsx`;

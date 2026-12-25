@@ -4,7 +4,7 @@ import path from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { blocks, blockCategories, findBlock, findBlockCategory, findInstallableBlock } from "../../src/lib/blocks";
+import { blocks, blockCategories, blockSections, upcomingBlockCategories, findBlock, findBlockCategory, findInstallableBlock } from "../../src/lib/blocks";
 import { blockSource, blockRegistryItem, blockZip } from "../../src/lib/block-source";
 import { GET as sourceGet } from "../../src/app/api/blocks/[slug]/route";
 import { GET as registryGet } from "../../src/app/r/[name]/route";
@@ -15,8 +15,11 @@ it("preserves categories and exposes only the active block examples", () => {
   expect(blocks.filter(block => block.category === "Navbar").map(block => block.slug)).toEqual(["signal-navbar", "glass-morph-navbar", "edge-tab-navbar"]);
   expect(blockCategories).not.toContain("Header");
   expect(findBlockCategory("newsletter")).toBe("Newsletter");
+  expect(upcomingBlockCategories).toEqual(["Newsletter", "Blog", "Careers", "File Upload", "Widgets"]);
+  expect(blockSections.filter(section => upcomingBlockCategories.includes(section.category))).toEqual([]);
+  expect(blockSections.filter(section => section.category === "Coming soon")).toHaveLength(1);
   expect(blocks.some(block => /Section$/.test(block.name))).toBe(false);
-  for (const slug of ["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview", "pricing-section", "testimonials", "faq", "contact", "newsletter", "journal", "team", "careers", "file-upload", "stats"]) {
+  for (const slug of ["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview", "pricing-section", "testimonials", "faq", "contact", "newsletter", "journal", "team", "careers", "file-upload", "stats", "focus-widget"]) {
     expect(findBlock(slug), slug).toBeUndefined();
     expect(findInstallableBlock(slug), slug).toBeDefined();
   }

@@ -1,9 +1,11 @@
+import { isComingSoonComponent } from "./component-categories";
 import { findComponent, type ComponentDefinition } from "./components";
 
 /** Saved installation URLs retain APIs that differ from their public replacement. */
 export function findComponentSource(slug: string): ComponentDefinition | undefined {
   const component = findComponent(slug);
-  if (!component || slug !== "dither-cta") return component;
+  if (!component || isComingSoonComponent(component)) return undefined;
+  if (slug !== "dither-cta") return component;
   return {
     ...component,
     slug: "dither-cta",

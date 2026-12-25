@@ -77,8 +77,10 @@ test("retained categories and navbar previews fill their canvas and support keyb
   expect(oldCategory.status()).toBe(308);
   expect(oldCategory.headers().location).toBe("/blocks/category/navbar");
   await page.goto("/blocks/category/newsletter");
-  await expect(page.getByRole("heading", { name: "Newsletter", exact: true })).toBeVisible();
-  await expect(page.locator(".bc-collection-count")).toHaveText("0 examples");
+  await expect(page).toHaveURL(/\/blocks\/category\/coming-soon$/);
+  await expect(page.getByRole("heading", { name: "Coming soon", exact: true })).toBeVisible();
+  await expect(page.locator(".bc-collection-count")).toHaveText("5 categories");
+  await expect(page.getByRole("list", { name: "Upcoming block categories" }).getByRole("listitem")).toHaveText(["Newsletter", "Blog", "Careers", "File Upload", "Widgets"]);
 
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });

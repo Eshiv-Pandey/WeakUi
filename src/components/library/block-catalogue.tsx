@@ -3,13 +3,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowUpRight } from "lucide-react";
-import { blocks, blockCategories, blockCategoryHref, type BlockCategory } from "../../lib/blocks";
+import { blocks, blockSections, upcomingBlockCategories, blockCategoryHref, type BlockCategory } from "../../lib/blocks";
 import { Input } from "../ui/input";
 import { BlockThumbnail } from "./block-thumbnail";
 import { GalleryCardArrow } from "./gallery-card-arrow";
 import "../../styles/blocks-library.css";
 
-const sections = blockCategories.map(category => ({ category, entries: blocks.filter(block => block.category === category) }));
 const searchableBlocks = blocks.map(block => ({ block, text: `${block.title} ${block.name} ${block.slug} ${block.category} ${block.description}`.toLowerCase() }));
 
 export function BlockCatalogue() {
@@ -18,10 +17,10 @@ export function BlockCatalogue() {
   const examples = useMemo(() => searchableBlocks.filter(({ block, text }) => (family === "All" || block.family === family) && text.includes(query.trim().toLowerCase())).map(({ block }) => block), [query, family]);
   const showExamples = view === "examples" || Boolean(query.trim());
   function clear() { setQuery(""); setFamily("All"); }
-  return <div className="blocks-catalogue"><header className="blocks-intro"><h1>Blocks</h1><span className="blocks-result-count" role="status">{showExamples ? `${examples.length} examples` : `${sections.length} sections`}</span></header>
+  return <div className="blocks-catalogue"><header className="blocks-intro"><h1>Blocks</h1><span className="blocks-result-count" role="status">{showExamples ? `${examples.length} examples` : `${blockSections.length} sections`}</span></header>
     <div className="blocks-toolbar" role="group" aria-label="Block tools">
       <div className="blocks-view-switch" role="group" aria-label="Browse blocks"><button type="button" aria-label="Browse sections" aria-pressed={!showExamples} onClick={() => { setView("sections"); clear(); }}>Sections</button><button type="button" aria-label="All examples" aria-pressed={showExamples} onClick={() => setView("examples")}>Examples</button></div>
-      <div className="blocks-filters"><Input type="search" label="Search blocks" hideLabel icon={<Search size={15} />} placeholder="Search blocks..." value={query} onChange={event => setQuery(event.target.value)} /><label className="blocks-category-picker"><span className="blocks-visually-hidden">Open a section</span><select aria-label="Block category" value="All" onChange={event => { if (event.target.value !== "All") router.push(blockCategoryHref(event.target.value as BlockCategory)); }}><option value="All">All sections</option>{sections.map(({ category }) => <option key={category}>{category}</option>)}</select></label></div>
+      <div className="blocks-filters"><Input type="search" label="Search blocks" hideLabel icon={<Search size={15} />} placeholder="Search blocks..." value={query} onChange={event => setQuery(event.target.value)} /><label className="blocks-category-picker"><span className="blocks-visually-hidden">Open a section</span><select aria-label="Block category" value="All" onChange={event => { if (event.target.value !== "All") router.push(blockCategoryHref(event.target.value as BlockCategory)); }}><option value="All">All sections</option>{blockSections.map(({ category }) => <option key={category}>{category}</option>)}</select></label></div>
       {showExamples && <label className="blocks-family-picker"><span className="blocks-visually-hidden">Block family</span><select aria-label="Block family" value={family} onChange={event => setFamily(event.target.value)}>{["All", "Marketing", "Content", "Workspace", "Templates"].map(item => <option value={item} key={item}>{item === "All" ? "All families" : item}</option>)}</select></label>}
     </div>
     {showExamples ? <><div className="blocks-grid">{examples.map((block, index) =>
@@ -29,10 +28,10 @@ export function BlockCatalogue() {
         <div className="block-card-stage"><BlockThumbnail block={block} eager={index < 4} /></div>
         <div className="gallery-card-caption block-card-label"><h2>{block.title}</h2><GalleryCardArrow /></div>
       </Link>)}</div>{!examples.length && <div className="blocks-empty"><h2>No matching examples.</h2><p>Try another name or explore every section.</p><button type="button" onClick={clear}>Clear filters</button></div>}</>
-      : <div className="blocks-grid block-categories-grid">{sections.map(({ category, entries }, index) =>
+      : <div className="blocks-grid block-categories-grid">{blockSections.map(({ category, entries }, index) =>
         <Link className="gallery-card block-card block-category-card" key={category} href={blockCategoryHref(category)}>
           <div className="block-card-stage">{entries.length ? <BlockThumbnail block={entries[0]} eager={index < 4} /> : <div className="block-thumbnail block-empty-thumbnail" aria-hidden="true" />}</div>
-          <div className="gallery-card-caption block-card-label"><h2>{category}</h2><span className="block-card-count">{entries.length} {entries.length === 1 ? "example" : "examples"}</span><GalleryCardArrow /></div>
+          <div className="gallery-card-caption block-card-label"><h2>{category}</h2><span className="block-card-count">{category === "Coming soon" ? upcomingBlockCategories.length + " categories" : entries.length + (entries.length === 1 ? " example" : " examples")}</span><GalleryCardArrow /></div>
         </Link>)}</div>}
     <div className="blocks-catalogue-note"><Link href="/docs">Setup guide <ArrowUpRight size={16} /></Link></div>
   </div>;

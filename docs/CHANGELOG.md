@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Hide the inspector style picker for single-style components and keep unreleased component previews and source out of public views.
+- Retire the standalone Focus Widget example and consolidate empty block categories under Coming soon.
+- Animate Wildseed, Current, and Folio on entry with staggered cards, temporary grid expansion, and count-ups for the Folio metrics.
+
 - Rework Signal and Edge Tab Navbar with simpler controls and credited night photography. Bundle replaceable photos and license information with the source downloads.
 
 - Make block thumbnails and full-width live previews fill their frames. Keep every block category browsable, including categories without examples.

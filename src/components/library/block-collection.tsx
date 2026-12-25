@@ -12,7 +12,7 @@ import { Popover } from "../ui/popover";
 import "../../styles/blocks-library.css";
 import "../../styles/block-collection.css";
 
-export type BlockCollectionProps = { category: BlockCategory; entries: BlockDefinition[] };
+export type BlockCollectionProps = { category: BlockCategory; entries: BlockDefinition[]; upcoming?: readonly BlockCategory[] };
 
 const subscribe = () => () => {};
 const widths = [
@@ -157,14 +157,14 @@ function CollectionEntry({ block, origin }: { block: BlockDefinition; origin: st
   </section>;
 }
 
-export function BlockCollection({ category, entries }: BlockCollectionProps) {
+export function BlockCollection({ category, entries, upcoming }: BlockCollectionProps) {
   const origin = useSyncExternalStore(subscribe, () => window.location.origin, () => "http://localhost:3000");
   return <div className="block-collection">
     <header className="bc-collection-heading">
       <Link className="bc-back" href="/blocks"><ArrowLeft size={16} aria-hidden="true" />All blocks</Link>
       <h1>{category}</h1>
-      <span className="bc-collection-count">{entries.length} {entries.length === 1 ? "example" : "examples"}</span>
+      <span className="bc-collection-count">{upcoming ? upcoming.length + " categories" : entries.length + (entries.length === 1 ? " example" : " examples")}</span>
     </header>
-    <div className="bc-collection-entries">{entries.length ? entries.map(block => <CollectionEntry key={block.slug} block={block} origin={origin} />) : <p className="bc-empty" role="status">There are no blocks in this category yet. <Link href="/blocks">Browse all blocks.</Link></p>}</div>
+    {upcoming ? <ul className="bc-upcoming-categories" aria-label="Upcoming block categories">{upcoming.map(name => <li key={name}>{name}</li>)}</ul> : <div className="bc-collection-entries">{entries.length ? entries.map(block => <CollectionEntry key={block.slug} block={block} origin={origin} />) : <p className="bc-empty" role="status">There are no blocks in this category yet. <Link href="/blocks">Browse all blocks.</Link></p>}</div>}
   </div>;
 }

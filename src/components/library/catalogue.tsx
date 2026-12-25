@@ -2,6 +2,7 @@
 import { Fragment, memo, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { componentCategories, components, type ComponentDefinition } from "../../lib/components";
+import { isComingSoonComponent } from "../../lib/component-categories";
 import { isPrimitiveComponent, orderCatalogueComponents } from "../../lib/component-presentation";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -26,11 +27,13 @@ const browseOptions = [
 ] as const;
 
 const CatalogueTile = memo(function CatalogueTile({ component, appearance, destination, eager = false }: { component: ComponentDefinition; appearance: ReturnType<typeof useLibrary>["appearance"]; destination: string; eager?: boolean }) {
-  return <article className={`gallery-card component-tile tile-${component.slug}`} data-component={component.slug} data-primitive={isPrimitiveComponent(component)} data-preview-fit={FULL_CANVAS_PREVIEWS.has(component.slug) ? "fill" : undefined}>
-    <PreviewCard label={`${component.displayName ?? component.name} preview`} demo={component.demo} staticPreview={STATIC_PREVIEWS.has(component.slug)} autonomous={AUTONOMOUS_PREVIEWS.has(component.slug)} pixel={appearance === "pixel"} interactive={false} intentOnly={component.slug !== "thinking-states"} eager={eager}><ComponentDemo slug={component.slug} appearance={appearance} thumbnail /></PreviewCard>
+  const upcoming = isComingSoonComponent(component);
+  const style = component.collection ?? appearance;
+  return <article className={`gallery-card component-tile tile-${component.slug}`} data-component={component.slug} data-coming-soon={upcoming || undefined} data-primitive={isPrimitiveComponent(component)} data-preview-fit={FULL_CANVAS_PREVIEWS.has(component.slug) ? "fill" : undefined}>
+    {upcoming ? <div className="catalogue-upcoming-preview" aria-hidden="true"><div /></div> : <PreviewCard label={`${component.displayName ?? component.name} preview`} demo={component.demo} staticPreview={STATIC_PREVIEWS.has(component.slug)} autonomous={AUTONOMOUS_PREVIEWS.has(component.slug)} pixel={style === "pixel"} interactive={false} intentOnly={component.slug !== "thinking-states"} eager={eager}><ComponentDemo slug={component.slug} appearance={style} thumbnail /></PreviewCard>}
     <div className="gallery-card-caption component-tile-copy">
       <h2><IntentLink href={destination}>{component.displayName ?? component.name}<GalleryCardArrow /></IntentLink></h2>
-      <span className="sr-only tile-category">{component.category}</span>
+      <span className={upcoming ? "catalogue-upcoming-label" : "sr-only tile-category"}>{component.category}</span>
     </div>
   </article>;
 });
@@ -62,7 +65,7 @@ export function Catalogue() {
     </div>
     <div className="component-grid" data-appearance={appearance}>{groups.filter(group => group.entries.length).map((group, groupIndex) => <Fragment key={group.id}>
       <div className="catalogue-group-title"><h2>{group.title}</h2></div>
-      {groupIndex === 0 ? <><div className="catalogue-featured-row" role="group" aria-label="Featured components">{group.entries.slice(0, 3).map(component => renderTile(component, true))}</div>{group.entries.slice(3).map(component => renderTile(component))}</> : group.entries.map(component => renderTile(component))}
+      {groupIndex === 0 ? <><div className="catalogue-featured-row" role="group" aria-label="Featured components">{group.entries.slice(0, 3).map(component => renderTile(component, !isComingSoonComponent(component)))}</div>{group.entries.slice(3).map(component => renderTile(component))}</> : group.entries.map(component => renderTile(component))}
     </Fragment>)}</div>
     {!filtered.length && <div className="catalogue-empty"><h2>No components match yet.</h2><p>Try a different name or clear the filters to explore everything.</p><Button variant="secondary" onClick={() => { setQuery(""); setCategory("All"); setBrowse("all"); }}>Clear filters</Button></div>}
     <AppearanceShowcase />

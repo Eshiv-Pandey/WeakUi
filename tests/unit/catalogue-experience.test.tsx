@@ -29,7 +29,13 @@ it.each(APPEARANCE_VALUES)("keeps the complete catalogue findable in %s and lead
   expect(screen.getByRole("link", { name: "Agent Plan" })).toBeVisible();
   expect(container.querySelectorAll('.component-thumbnail[data-eager="true"]')).toHaveLength(3);
   expect(tiles.slice(0, 3).every(tile => tile.querySelector('.component-thumbnail[data-eager="true"]'))).toBe(true);
-  expect(tiles.filter(tile => tile.dataset.component !== "thinking-states").every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);
+  expect(tiles.filter(tile => tile.dataset.component !== "thinking-states" && !tile.dataset.comingSoon).every(tile => tile.querySelector('.component-thumbnail[data-intent-only="true"]'))).toBe(true);
+  const upcomingTiles = tiles.filter(tile => tile.dataset.comingSoon);
+  expect(upcomingTiles).toHaveLength(2);
+  for (const tile of upcomingTiles) {
+    expect(tile.querySelector(".catalogue-upcoming-preview")).toBeInTheDocument();
+    expect(tile.querySelector(".component-thumbnail")).toBeNull();
+  }
   expect(container.querySelector('.tile-thinking-states .component-thumbnail')).toHaveAttribute("data-intent-only", "false");
   const styles = container.querySelector("#ui-styles")!;
   expect(tiles[2].compareDocumentPosition(styles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

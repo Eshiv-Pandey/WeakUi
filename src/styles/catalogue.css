@@ -117,3 +117,22 @@
 }
 @media (max-width: 480px) { .catalogue-featured-row { grid-auto-columns: calc(100% - 26px); gap: 16px; } }
 @media (prefers-reduced-motion: reduce) { .component-tile, .appearance-showcase-choice { transition: none; } }
+
+.catalogue-upcoming-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #100c18;
+}
+.catalogue-upcoming-preview > div {
+  width: 76%;
+  height: 62%;
+  background: radial-gradient(ellipse at 30% 48%, #9264df80, transparent 61%),
+    radial-gradient(ellipse at 71% 65%, #ff793750, transparent 64%);
+  filter: blur(clamp(16px, 4vw, 33px));
+  opacity: .8;
+}
+.catalogue-upcoming-label { color: var(--muted); font-size: 11px; }

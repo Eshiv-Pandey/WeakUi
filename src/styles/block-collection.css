@@ -116,3 +116,19 @@
   .bc-view-switch button { font-size: 0; gap: 0; width: 40px; height: 40px; padding: 8px; }
   .bc-workbench-toolbar .bc-action { min-height: 40px; }
 }
+
+.bc-upcoming-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 24px 0;
+  list-style: none;
+}
+.bc-upcoming-categories > li {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}

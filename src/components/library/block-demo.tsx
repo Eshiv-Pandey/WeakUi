@@ -15,7 +15,7 @@ import { WildseedBento, CurrentBento, RevenueBento, StudioBento, NeonBento } fro
 import { SiteFooter, AnnouncementBar } from "../ui/blocks/navigation";
 import { FeatureStory, LogoCloud, IntegrationDirectory, CallToAction } from "../ui/blocks/marketing";
 import { ImageGallery, EmptyPage } from "../ui/blocks/content";
-import { AppShell, WorkspaceOverview, SettingsPanel, NotificationInbox, FocusWidget } from "../ui/blocks/workspace";
+import { AppShell, WorkspaceOverview, SettingsPanel, NotificationInbox } from "../ui/blocks/workspace";
 import { StudioLanding, StudioWorkspace } from "../ui/blocks/templates";
 import { StackedTestimonials, CollageTestimonials, PortraitTestimonials, InfiniteTestimonials } from "../ui/blocks/testimonial-variants";
 import { GlassPricing, TicketPricing } from "../ui/blocks/pricing-variants";
@@ -111,7 +111,6 @@ export function BlockDemo({ slug, controls = true, theme = "auto" }: { slug: str
     case "workspace-overview": content = <WorkspaceOverview onCreate={() => setStatus("Demo: connect your project creation flow in onCreate.")} onOpen={project => setStatus(`Demo: ${project.name} selected.`)} />; break;
     case "settings": content = <SettingsPanel onSave={service} />; break;
     case "notifications": content = <NotificationInbox onRead={service} />; break;
-    case "focus-widget": content = <FocusWidget />; break;
     case "studio-landing": content = <StudioLanding onSubscribe={service} onContact={service} onChoosePlan={chosen} />; break;
     case "studio-workspace": content = <StudioWorkspace onSave={service} />; break;
     default: return <p>Preview not available.</p>;

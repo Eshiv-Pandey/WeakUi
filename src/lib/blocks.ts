@@ -7,7 +7,7 @@ import { HERO_BLOCKS } from "./hero-blocks";
 import { TESTIMONIAL_BLOCKS, PRICING_BLOCKS, FAQ_BLOCKS } from "./marketing-proof-blocks";
 import { STATS_BLOCKS, ANNOUNCEMENT_BLOCKS, CONTACT_BLOCKS, TEAM_BLOCKS } from "./outreach-blocks";
 
-export const blockCategories = ["Auth", "Hero", "Navbar", "Footer", "Features", "Bento", "Pricing", "Testimonials", "Logo Cloud", "Integrations", "FAQ", "Contact", "Newsletter", "Blog", "Team", "Careers", "Image Gallery", "CTA", "Announcement", "Not Found", "App Shell", "Dashboard", "Settings", "Notifications", "File Upload", "Stats", "Widgets", "Templates"] as const;
+export const blockCategories = ["Auth", "Hero", "Navbar", "Footer", "Features", "Bento", "Pricing", "Testimonials", "Logo Cloud", "Integrations", "FAQ", "Contact", "Newsletter", "Blog", "Team", "Careers", "Image Gallery", "CTA", "Announcement", "Not Found", "App Shell", "Dashboard", "Settings", "Notifications", "File Upload", "Stats", "Widgets", "Templates", "Coming soon"] as const;
 export type BlockCategory = typeof blockCategories[number];
 export type BlockDefinition = Omit<ComponentDefinition, "category"> & { title: string; category: BlockCategory; family: "Marketing" | "Content" | "Workspace" | "Templates"; preview: "landscape" | "compact" | "page" };
 const p = (name: string, type: string, description: string, defaultValue = "Not set"): PropDoc => ({ name, type, description, defaultValue });
@@ -84,12 +84,15 @@ const [originalFooter] = blockDefinitions.splice(blockDefinitions.findIndex(item
 blockDefinitions.push(originalFooter);
 blockDefinitions.push(...NAVBAR_BLOCKS);
 
-const retiredSlugs = new Set(["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview"]);
+const retiredSlugs = new Set(["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview", "focus-widget"]);
 const isRetired = (entry: BlockDefinition) => retiredSlugs.has(entry.slug)
   || /(?:^|-)section(?:-|$)/i.test(entry.slug)
   || /Section$/.test(entry.name)
   || /\bsection\b/i.test(entry.title);
 export const blocks = blockDefinitions.filter(entry => !isRetired(entry));
+const sections = blockCategories.map(category => ({ category, entries: blocks.filter(block => block.category === category) }));
+export const upcomingBlockCategories = sections.filter(section => section.category !== "Coming soon" && section.entries.length === 0).map(section => section.category);
+export const blockSections = sections.filter(section => section.entries.length > 0 || section.category === "Coming soon");
 
 export function blockCategorySlug(category: BlockCategory) { return category.toLowerCase().replaceAll(" ", "-"); }
 export function blockCategoryHref(category: BlockCategory) { return `/blocks/category/${blockCategorySlug(category)}`; }

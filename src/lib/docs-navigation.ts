@@ -2,6 +2,7 @@ import { components, type ComponentDefinition } from "./components";
 import { ANIME_COMPONENT_SLUGS } from "./anime-components";
 
 export type DocsNavigationEntry = {
+  comingSoon?: boolean;
   id: string;
   label: string;
   href: string;
@@ -69,7 +70,7 @@ export function createDocsNavigation(definitions: readonly ComponentDefinition[]
     const explicit = creativeGroups.findIndex(group => (group.slugs as readonly string[]).includes(component.slug));
     const inferred = creativeGroups.findIndex(group => group.categories.test(component.category));
     const target = primitiveSlugs.has(component.slug) ? primitives : groups[explicit >= 0 ? explicit : inferred] || groups.find(group => group.id === "layout")!;
-    target.entries.push({ id: component.slug, slug: component.slug, label: component.displayName ?? component.name, href: `/components/${component.slug}`, description: component.description, keywords: [component.category, target.label, component.name, ...(component.keywords ?? [])] });
+    target.entries.push({ id: component.slug, slug: component.slug, label: component.displayName ?? component.name, href: `/components/${component.slug}`, description: component.category === "Coming soon" ? "Coming soon" : component.description, comingSoon: component.category === "Coming soon", keywords: [component.category, target.label, component.name, ...(component.keywords ?? [])] });
   }
   return [primitives, ...groups].filter(group => group.entries.length).map(group => ({ ...group, entries: group.entries.sort((a, b) => a.label.localeCompare(b.label, "en")) }));
 }

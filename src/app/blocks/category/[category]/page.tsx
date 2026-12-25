@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { blockCategories, blockCategoryHref, blockCategorySlug, blocks, findBlockCategory } from "../../../../lib/blocks";
+import { notFound, redirect } from "next/navigation";
+import { blockCategories, blockCategoryHref, blockCategorySlug, blocks, findBlockCategory, upcomingBlockCategories } from "../../../../lib/blocks";
 import { BlockCollection } from "../../../../components/library/block-collection";
 
 type CategoryPageProps = { params: Promise<{ category: string }> };
@@ -14,6 +14,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const category = findBlockCategory((await params).category);
   if (!category) return { title: "Block category not found | WeakUi" };
+  if (category === "Coming soon") return {
+    title: "Coming soon | WeakUi Blocks",
+    description: "Block categories in development.",
+    alternates: { canonical: blockCategoryHref(category) },
+  };
   const count = blocks.filter(block => block.category === category).length;
   return {
     title: `${category} blocks | WeakUi`,
@@ -28,5 +33,6 @@ export default async function BlockCategoryPage({ params }: CategoryPageProps) {
   const category = findBlockCategory((await params).category);
   if (!category) notFound();
   const entries = blocks.filter(block => block.category === category);
-  return <BlockCollection key={category} category={category} entries={entries} />;
+  if (upcomingBlockCategories.includes(category)) redirect(blockCategoryHref("Coming soon"));
+  return <BlockCollection key={category} upcoming={category === "Coming soon" ? upcomingBlockCategories : undefined} category={category} entries={entries} />;
 }

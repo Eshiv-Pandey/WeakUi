@@ -6,6 +6,10 @@ export const componentCategories = [
 ] as const;
 
 export type LibraryCategory = typeof componentCategories[number];
+export function isComingSoonComponent(component: { category: string }) {
+  return component.category === "Coming soon";
+}
+
 export type ComponentCategory = LibraryCategory | "Forms & actions" | "Navigation & disclosure" | "Play" | "Human avatars";
 
 const groups: Partial<Record<LibraryCategory, readonly string[]>> = {

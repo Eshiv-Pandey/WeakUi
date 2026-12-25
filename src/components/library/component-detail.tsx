@@ -25,7 +25,9 @@ function DocumentationIcon({ action }: { action: "copy" | "check" | "download" |
 }
 
 export function ComponentDetail({ component, source, preview }: { component: ComponentDefinition; source: string; preview?: ReactNode }) {
-  const { appearance, chooseAppearance, href } = useLibrary();
+  const { appearance: libraryAppearance, chooseAppearance, href } = useLibrary();
+  const appearance = component.collection ?? libraryAppearance;
+  const styles = component.collection ? APPEARANCES.filter(item => item.value === component.collection) : APPEARANCES;
   const [view, setView] = useState<View>("preview");
   const [reset, setReset] = useState(0);
   const [copy, setCopy] = useState("");
@@ -111,7 +113,7 @@ export function ComponentDetail({ component, source, preview }: { component: Com
           <div className="workspace-inspector-switch" role="group" aria-label="Inspector view"><button type="button" aria-pressed={inspectorView === "edit"} onClick={() => setInspectorView("edit")}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3v5m0 4v5M10 3v9m0 4v1m6-14v1m0 4v9M1 8h6m0 4h6m0-8h6"/></svg>Customize</button><button type="button" aria-pressed={inspectorView === "api"} onClick={() => setInspectorView("api")}><ViewIcon view="docs" />API reference</button></div>
           <div className="workspace-inspector-body">
             <div className="workspace-editor" hidden={inspectorView !== "edit"}>
-              {component.slug !== "morphing-icons" && <div className="workspace-appearance-picker"><p id={`${component.slug}-style-hint`}>Comes in 5 styles. Try another look.</p><label className="sr-only" htmlFor={`${component.slug}-style`}>Component style</label><select id={`${component.slug}-style`} value={appearance} aria-describedby={`${component.slug}-style-hint`} onChange={event => chooseAppearance(parseAppearance(event.target.value))}>{APPEARANCES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></div>}
+              {component.slug !== "morphing-icons" && styles.length > 1 && <div className="workspace-appearance-picker"><p id={`${component.slug}-style-hint`}>Comes in {styles.length} styles. Try another look.</p><label className="sr-only" htmlFor={`${component.slug}-style`}>Component style</label><select id={`${component.slug}-style`} value={appearance} aria-describedby={`${component.slug}-style-hint`} onChange={event => chooseAppearance(parseAppearance(event.target.value))}>{styles.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></div>}
               <div ref={setInspector} className="workspace-controls ui" data-appearance={appearance} />
               <details className="workspace-stage-settings"><summary>Canvas settings<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div><div className="workspace-surface-picker"><span>Background</span><div role="group" aria-label="Preview background">{(["auto", "light", "dark"] as const).map((tone) => <button type="button" key={tone} data-tone={tone} aria-pressed={surface === tone} onClick={() => setSurface(tone)}><i aria-hidden="true" />{tone[0].toUpperCase() + tone.slice(1)}</button>)}</div></div>{!component.customizerPreview && <EditorRange label="Preview size" value={scale} min={50} max={150} step={5} onChange={setScale} formatValue={(value) => `${value}%`} />}</div></details>
               <div className="workspace-demo-instructions"><p>{component.description}</p><p>Try it on the canvas. Open API reference for the props you can use in your project.</p><a href="#component-api" onClick={readDocumentation}>Read the component guide</a></div>
@@ -137,7 +139,7 @@ export function ComponentDetail({ component, source, preview }: { component: Com
       </div>
     </section>
     <section className="detail-section component-properties"><h2>A few useful props.</h2><p className="props-scroll-hint">Scroll horizontally to view all columns.</p><div className="props-scroll" role="region" aria-label={`${component.displayName ?? component.name} properties`} tabIndex={0}><table className="props-table"><colgroup><col className="prop-column-name"/><col className="prop-column-type"/><col className="prop-column-description"/></colgroup><thead><tr><th scope="col">Prop</th><th scope="col">Type / default</th><th scope="col">What it does</th></tr></thead><tbody>{[
-      { name: "appearance", type: APPEARANCE_VALUES.map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling for this component." },
+      { name: "appearance", type: (component.collection ? [component.collection] : APPEARANCE_VALUES).map((value) => `"${value}"`).join(" | "), defaultValue: '"' + (component.collection ?? "polished") + '"', description: component.collection ? "The authored style for this component." : "Choose Polished, Pixelated, Neobrutalism, Retro OS, or Terminal styling for this component." },
       { name: "className", type: "string", defaultValue: "Not set", description: "Extend the outer component styles." }, ...component.props,
     ].map((prop) => <tr key={prop.name}><th scope="row"><code className="prop-name">{prop.name}</code></th><td><code className="prop-type">{prop.type}</code>{prop.defaultValue && <small className="prop-default"><span>Default</span><code>{prop.defaultValue}</code></small>}</td><td>{prop.description}</td></tr>)}</tbody></table></div></section>
     {!!component.notes?.length && <section className="component-notes"><h2>Using this component.</h2>{component.notes.map((note) => <p key={note}>{note}</p>)}</section>}

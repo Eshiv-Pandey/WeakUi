@@ -4,17 +4,19 @@ import { useId, useState } from "react";
 import { ArrowUpRight, Check, Circle, Flower2, Leaf, MoveUpRight, Radio, Sun, Waves, Zap } from "lucide-react";
 import { NeonOrbit, useNeonBorders } from "./neon-borders";
 import { BlockFrame, BlockPhoto, type BlockAction, type BlockProps } from "./shared";
+import { BentoCount, BentoNumericText, useBentoEntrance } from "./bento-motion";
 import { SectionArt, SectionLink, SectionPhone, SectionRosette } from "./section-visuals";
 import "../../../styles/bento-variants.css";
 
 export type WildseedBentoProps = BlockProps & {
   brand?: string; title?: string; description?: string; action?: BlockAction;
-  images?: { forest?: string; coast?: string; flowers?: string };
+  images?: { forest?: string; coast?: string; flowers?: string }; animate?: boolean;
 };
 
-export function WildseedBento({ brand = "wildseed", title = "Little shifts.\nLasting roots.", description = "Good things grow when we make a little room.", action = { label: "Explore our world", href: "#about" }, images, ...props }: WildseedBentoProps) {
+export function WildseedBento({ brand = "wildseed", title = "Little shifts.\nLasting roots.", description = "Good things grow when we make a little room.", action = { label: "Explore our world", href: "#about" }, images, animate = true, ...props }: WildseedBentoProps) {
+  const grid = useBentoEntrance(animate);
   return <BlockFrame {...props} className={`sb-section sb-wildseed ${props.className ?? ""}`}>
-    <div className="sb-wild-grid">
+    <div ref={grid} className="sb-wild-grid">
       <article className="sb-wild-start"><h2>GROW<br />YOUR<br />OWN WAY.</h2><SectionArt kind="sprout" /></article>
       <div className="sb-photo-cell sb-wild-forest"><BlockPhoto photo="forest" src={images?.forest} alt="Sunlight through a forest canopy" /></div>
       <article className="sb-wild-message"><h2>{title}</h2><Leaf size={58} strokeWidth={1.4} aria-hidden="true" /></article>
@@ -31,12 +33,13 @@ export function WildseedBento({ brand = "wildseed", title = "Little shifts.\nLas
 
 export type CurrentBentoProps = BlockProps & {
   brand?: string; title?: string; description?: string; action?: BlockAction;
-  images?: { city?: string; coast?: string; road?: string };
+  images?: { city?: string; coast?: string; road?: string }; animate?: boolean;
 };
 
-export function CurrentBento({ brand = "current", title = "Go somewhere\nthat moves you.", description = "The everyday, with a different point of view.", action = { label: "Find your next move", href: "#collection" }, images, ...props }: CurrentBentoProps) {
+export function CurrentBento({ brand = "current", title = "Go somewhere\nthat moves you.", description = "The everyday, with a different point of view.", action = { label: "Find your next move", href: "#collection" }, images, animate = true, ...props }: CurrentBentoProps) {
+  const grid = useBentoEntrance(animate);
   return <BlockFrame {...props} className={`sb-section sb-current ${props.className ?? ""}`}>
-    <div className="sb-current-grid">
+    <div ref={grid} className="sb-current-grid">
       <div className="sb-photo-cell sb-current-city"><BlockPhoto photo="city" src={images?.city} alt="Architecture from a different perspective" /><span>TAKE THE<br />LONG WAY.</span></div>
       <div className="sb-photo-cell sb-current-coast"><BlockPhoto photo="coast" src={images?.coast} alt="An open coastline" /><span>OUT OF<br />OFFICE.</span></div>
       <div className="sb-current-signal"><Zap size={96} strokeWidth={1.5} aria-hidden="true" /></div>
@@ -60,28 +63,30 @@ const revenuePeriods: RevenuePeriod[] = [
 ];
 export type RevenueBentoProps = BlockProps & {
   brand?: string; title?: string; action?: BlockAction; periods?: RevenuePeriod[];
-  currency?: string; rating?: string; customerQuote?: string; customerName?: string;
+  currency?: string; rating?: string; customerQuote?: string; customerName?: string; animate?: boolean;
 };
 
-export function RevenueBento({ brand = "folio", title = "The whole picture.\nA clearer view.", action = { label: "Explore the workspace", href: "#workspace" }, periods = revenuePeriods, currency = "USD", rating = "4.9", customerQuote = "A little clarity changes everything.", customerName = "Alex, studio owner", ...props }: RevenueBentoProps) {
+export function RevenueBento({ brand = "folio", title = "The whole picture.\nA clearer view.", action = { label: "Explore the workspace", href: "#workspace" }, periods = revenuePeriods, currency = "USD", rating = "4.9", customerQuote = "A little clarity changes everything.", customerName = "Alex, studio owner", animate = true, ...props }: RevenueBentoProps) {
+  const grid = useBentoEntrance(animate);
   const [chosen, setChosen] = useState(""), chartId = useId();
   const current = periods.find(period => period.id === chosen) ?? periods[0];
   const values = current?.series ?? [], max = Math.max(1, ...values);
-  const format = (value: number) => new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(value);
+  const format = new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format;
+  const formatUsers = new Intl.NumberFormat("en", { notation: "compact" }).format;
   const area = values.length ? `M0 150 ${values.map((value, index) => `L${index * 400 / Math.max(1, values.length - 1)} ${140 - value / max * 110}`).join(" ")} L400 150Z` : "";
   return <BlockFrame {...props} className={`sb-section sb-revenue ${props.className ?? ""}`}>
-    <div className="sb-revenue-grid">
+    <div ref={grid} className="sb-revenue-grid">
       <div className="sb-revenue-brand"><h2>{brand}<Circle size={9} fill="currentColor" aria-hidden="true" /></h2></div>
       <div className="sb-revenue-app"><h3>Your work.<br />Within reach.</h3><SectionPhone brand={brand} /></div>
-      <article className="sb-revenue-users" aria-live="polite"><span>New users</span><strong>{current ? new Intl.NumberFormat("en", { notation: "compact" }).format(current.users) : "0"}</strong><span className="sb-revenue-growth">{current?.growth ?? "No data"}</span></article>
-      <article className="sb-revenue-rating"><span>Community rating</span><strong>{rating}<ArrowUpRight size={23} aria-hidden="true" /></strong><div className="sb-revenue-avatars" aria-hidden="true"><span>AL</span><span>RM</span><span>JK</span></div></article>
+      <article className="sb-revenue-users" aria-live="polite"><span>New users</span><strong><BentoCount value={current?.users ?? 0} format={formatUsers} animate={animate} /></strong><span className="sb-revenue-growth"><BentoNumericText text={current?.growth ?? "No data"} animate={animate} /></span></article>
+      <article className="sb-revenue-rating"><span>Community rating</span><strong><BentoNumericText text={rating} animate={animate} /><ArrowUpRight size={23} aria-hidden="true" /></strong><div className="sb-revenue-avatars" aria-hidden="true"><span>AL</span><span>RM</span><span>JK</span></div></article>
       <article className="sb-revenue-story"><h2>{title}</h2><SectionRosette /><SectionLink action={action} /></article>
       <article className="sb-revenue-quote"><div><SectionArt kind="pebble" /></div><blockquote>{customerQuote}</blockquote><span>{customerName}</span></article>
       <article className="sb-revenue-chart">
         <div className="sb-revenue-chart-top"><h3>Revenue rhythm</h3>{periods.length > 0 && <div role="group" aria-label="Revenue period">{periods.map(period => <button type="button" key={period.id} aria-pressed={period.id === current?.id} aria-controls={chartId} onClick={() => setChosen(period.id)}>{period.label}</button>)}</div>}</div>
-        <div id={chartId} aria-live="polite"><svg viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label={`${current?.label ?? "No"} revenue trend: ${values.join(", ") || "no data"}`}><path d={area} fill="#b59aec" /><path d={area} fill="#d8c8fa" transform="translate(0 25)" /><path d={area} fill="#efe7ff" transform="translate(0 47)" /></svg><div className="sb-revenue-total"><span>{current?.label ?? "No"} revenue</span><strong>{format(current?.revenue ?? 0)}</strong></div></div>
+        <div id={chartId} aria-live="polite"><svg viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label={`${current?.label ?? "No"} revenue trend: ${values.join(", ") || "no data"}`}><path d={area} fill="#b59aec" /><path d={area} fill="#d8c8fa" transform="translate(0 25)" /><path d={area} fill="#efe7ff" transform="translate(0 47)" /></svg><div className="sb-revenue-total"><span>{current?.label ?? "No"} revenue</span><strong><BentoCount value={current?.revenue ?? 0} format={format} animate={animate} /></strong></div></div>
       </article>
-      <article className="sb-revenue-donut"><div className="sb-revenue-donut-shape" aria-hidden="true"><span>+23%</span></div><h3>Room to grow.</h3><p>From the first idea<br />to the next chapter.</p></article>
+      <article className="sb-revenue-donut"><div className="sb-revenue-donut-shape" aria-hidden="true"><span><BentoNumericText text="+23%" animate={animate} /></span></div><h3>Room to grow.</h3><p>From the first idea<br />to the next chapter.</p></article>
     </div>
     <p className="sb-sample">Illustrative workspace data and community story.</p>
   </BlockFrame>;
