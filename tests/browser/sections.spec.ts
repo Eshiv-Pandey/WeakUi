@@ -5,12 +5,11 @@ import { mkdir } from "node:fs/promises";
 const bentos = [
   ["wildseed-bento", ".sb-wildseed"], ["current-bento", ".sb-current"],
   ["revenue-bento", ".sb-revenue"], ["studio-bento", ".sb-studio"],
-  ["neon-bento", ".sb-neon-bento"], ["bento-overview", ".ob-bento-overview"],
+  ["neon-bento", ".sb-neon-bento"],
 ];
 const heroes = [
   ["playground-hero", ".sb-playground-hero"], ["oddkin-hero", ".sb-oddkin-hero"],
   ["woven-hero", ".sb-woven-hero"], ["neon-hero", ".sb-neon-hero"],
-  ["editorial-hero", ".ob-editorial-hero"], ["product-hero", ".ob-product-hero"],
 ];
 const sections = process.env.SECTIONS_SCOPE === "hero" ? heroes : process.env.SECTIONS_SCOPE === "bento" ? bentos : [...bentos, ...heroes];
 test.beforeAll(async () => { await mkdir("out/section-expansion/captures", { recursive: true }); });

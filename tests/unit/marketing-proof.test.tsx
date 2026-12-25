@@ -66,10 +66,10 @@ it("preserves accordion keyboard navigation in its new FAQ section", async () =>
   first.focus(); await user.keyboard("{Enter}"); expect(first).toHaveAttribute("aria-expanded", "true");
   await user.keyboard("{ArrowDown}"); expect(screen.getByRole("button", { name: "Can I bring my team?" })).toHaveFocus();
 });
-it("orders new blocks before incumbents and keeps legacy accordion source lookup", () => {
-  expect(blocks.filter(block => block.category === "Testimonials").map(block => block.slug)).toEqual(["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "testimonials"]);
-  expect(blocks.filter(block => block.category === "Pricing").map(block => block.slug)).toEqual(["glass-pricing", "ticket-pricing", "pricing-section"]);
-  expect(blocks.filter(block => block.category === "FAQ").map(block => block.slug)).toEqual(["folder-faq", "bubble-faq", "poster-faq", "accordion-faq", "faq"]);
+it("orders active blocks and keeps legacy accordion source lookup", () => {
+  expect(blocks.filter(block => block.category === "Testimonials").map(block => block.slug)).toEqual(["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials"]);
+  expect(blocks.filter(block => block.category === "Pricing").map(block => block.slug)).toEqual(["glass-pricing", "ticket-pricing"]);
+  expect(blocks.filter(block => block.category === "FAQ").map(block => block.slug)).toEqual(["folder-faq", "bubble-faq", "poster-faq", "accordion-faq"]);
   expect(components.some(component => component.slug === "accordion")).toBe(false);
   expect(findComponent("accordion")?.file).toBe("components/ui/accordion.tsx");
 });

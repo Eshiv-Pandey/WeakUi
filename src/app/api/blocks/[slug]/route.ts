@@ -1,9 +1,9 @@
-import { findBlock } from "../../../../lib/blocks";
+import { findInstallableBlock } from "../../../../lib/blocks";
 import { blockSource, blockZip } from "../../../../lib/block-source";
 import { captureServerResponse } from "../../../../lib/analytics-server";
 export const runtime = "nodejs";
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
-  const block = findBlock((await params).slug);
+  const block = findInstallableBlock((await params).slug);
   if (!block) return new Response("Block not found", { status: 404 });
   const headers = { "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" };
   try {

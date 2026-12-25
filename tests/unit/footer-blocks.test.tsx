@@ -1,14 +1,14 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { BlueHourFooter } from "../../src/components/ui/blocks/landscape-footers";
-import { blocks } from "../../src/lib/blocks";
+import { blocks, findInstallableBlock } from "../../src/lib/blocks";
 import { blockRegistryItem, blockSource } from "../../src/lib/block-source";
 
 afterEach(cleanup);
 
-it("keeps all five reference footers first and the original simple footer last", () => {
+it("keeps the active reference footers first and the original simple footer last", () => {
   expect(blocks.filter(block => block.category === "Footer").map(block => block.slug)).toEqual([
-    "blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer", "pavilion-footer", "site-footer",
+    "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer", "pavilion-footer", "site-footer",
   ]);
 });
 
@@ -34,7 +34,7 @@ it("validates newsletter input, prevents duplicate submissions and recovers afte
 
 it("includes original artwork and font notices in ZIP source and embeds assets in registry transport", async () => {
   for (const slug of ["blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer"]) {
-    const entry = blocks.find(block => block.slug === slug)!;
+    const entry = findInstallableBlock(slug)!;
     const source = await blockSource(entry);
     expect(source.files["styles/library-base.css"]).toBeDefined();
     const registry = await blockRegistryItem(entry);

@@ -3,6 +3,7 @@
 import { Sun, Sparkles, Check, Folder, ArrowUpRight, Mail, Upload, Bell, Plus, Puzzle } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { BlockDefinition } from "../../lib/blocks";
+import "../../styles/navbar-previews.css";
 
 const Photo = ({ scene }: { scene: string }) => <div className={`bt-photo bt-${scene}`} />;
 const Brand = () => <span className="bt-brand"><Sun />Daylight</span>;
@@ -14,7 +15,7 @@ const capturedPreviews = new Set([
   "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
   "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing",
   "folder-faq", "bubble-faq", "poster-faq", "accordion-faq", "wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento",
-  "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer",
+  "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer",
   "neon-sign-404", "chai-break-404", "pavilion-footer",
 ]);
 function CapturedThumbnail({ block, eager }: { block: BlockDefinition; eager: boolean }) {
@@ -52,7 +53,11 @@ export function BlockThumbnail({ block, eager = false }: { block: BlockDefinitio
   switch (block.category) {
     case "Auth": content = <AuthMiniature slug={block.slug} />; break;
     case "Hero": content = <div className="bt-hero"><div><Brand /><strong>{block.slug === "product-hero" ? "Less juggling.\nMore doing." : "Good things need\na little room."}</strong><p>A thoughtful space for ideas and good work.</p><Action>Find your space</Action></div>{block.slug === "product-hero" ? <div className="bt-plan"><strong>A good day<br />to make progress.</strong>{["Make a little space", "Bring the team together", "Ship something thoughtful"].map(text => <span key={text}><Check />{text}</span>)}</div> : <Photo scene="desert" />}</div>; break;
-    case "Header": content = <div className="bt-header"><Brand /><span>Our approach</span><span>Features</span><span>Plans</span><Action>Get in touch</Action></div>; break;
+    case "Navbar": return <div className={'block-thumbnail nb-mini nb-mini-' + block.slug} aria-hidden="true">
+      {block.slug === "signal-navbar" && <><div className="nb-mini-signal-top">Signal Atlas <span>Explore</span></div><div className="nb-mini-signal-body"><div><strong>Collections</strong><strong>Components</strong><strong>Guide</strong></div><div className="nb-mini-art"><i /><i /><i /></div></div></>}
+      {block.slug === "glass-morph-navbar" && <div className="nb-mini-glass"><div>Opaline <span>Browse⌄</span></div><strong>Collections</strong><strong>Components</strong><strong>Guide</strong></div>}
+      {block.slug === "edge-tab-navbar" && <><div className="nb-mini-edge-tab"><span>Menu</span></div><strong>Project index</strong></>}
+    </div>;
     case "Footer": content = <div className="bt-footer"><div><Brand /><h3>Make a little space<br />for good work.</h3></div><div><strong>Explore</strong><span>Our approach</span><span>Features</span><span>Plans</span></div><div><strong>Say hello</strong><span>Contact us</span><span>The journal</span><span>The team</span></div><footer>Daylight<span>Thoughtfully made, every day.</span></footer></div>; break;
     case "Announcement": content = <div className="bt-announcement"><p>A fresh chapter is here. Come take a look.</p><span>What&apos;s new<ArrowUpRight /></span><Plus /></div>; break;
     case "Logo Cloud": content = <div className="bt-logos"><p>Different teams. A shared way forward.</p><div>{["Northbank", "Common Ground", "FIELDWORK", "Made Studio", "Sunday"].map(name => <strong key={name}>{name}</strong>)}</div></div>; break;

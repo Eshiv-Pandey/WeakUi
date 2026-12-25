@@ -161,6 +161,7 @@ export * from "./src/components/ui/pavilion-footer";
 export * from "./src/components/ui/blocks/auth";
 export * from "./src/components/ui/blocks/heroes";
 export * from "./src/components/ui/blocks/navigation";
+export * from "./src/components/ui/blocks/navbar-variants";
 export * from "./src/components/ui/blocks/marketing";
 export * from "./src/components/ui/blocks/content";
 export * from "./src/components/ui/blocks/forms";

@@ -81,6 +81,7 @@ const config: NextConfig = {
     ...COMPONENT_RENAMES.map(({ previous, slug }) => ({ source: `/components/${previous}`, destination: `/components/${slug}`, permanent: true })),
     { source: "/components/accordion", destination: "/blocks/accordion-faq", permanent: true },
     { source: "/blocks/auth", destination: "/blocks/category/auth", permanent: true },
+    { source: "/blocks/category/header", destination: "/blocks/category/navbar", permanent: true },
     { source: "/components/neon-sign-404", destination: "/blocks/neon-sign-404", permanent: true },
     { source: "/components/chai-break-404", destination: "/blocks/chai-break-404", permanent: true },
     { source: "/components/pavilion-footer", destination: "/blocks/pavilion-footer", permanent: true },

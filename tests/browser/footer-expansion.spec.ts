@@ -3,8 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const slugs = ["blue-hour-footer", "studio-footer", "colony-footer", "hillside-footer", "skyline-footer"];
-const selectors = [".lf-blue-hour", ".pf-studio", ".pf-colony", ".lf-hillside", ".skyline-footer"];
+const slugs = ["blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer"];
+const selectors = [".lf-blue-hour", ".pf-studio", ".pf-colony", ".skyline-footer"];
 const captures = path.resolve("out/iteration/footer-expansion/captures");
 test.beforeAll(async () => { await mkdir(captures, { recursive: true }); });
 
@@ -26,7 +26,7 @@ test("footer endpoints ship portable images, fonts and notices with private path
   expect(files.some(file => /^(out\/|references\/|\.git\/|\.env)|USER_INSTRUCTIONS|AGENTS\.md|CONTRIBUTION_RULES/.test(file))).toBe(false);
 });
 
-test("all five footer compositions render at desktop and phone widths in both palettes", async ({ page }) => {
+test("all four footer compositions render at desktop and phone widths in both palettes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   for (const width of [1440, 390]) {

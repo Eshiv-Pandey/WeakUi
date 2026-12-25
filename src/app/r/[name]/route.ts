@@ -1,7 +1,7 @@
 import { isAppearance } from "../../../components/ui/appearance";
 import { findComponentSource } from "../../../lib/component-source-definition";
 import { componentRegistryItem } from "../../../lib/component-registry";
-import { findBlock } from "../../../lib/blocks";
+import { findInstallableBlock } from "../../../lib/blocks";
 import { blockRegistryItem } from "../../../lib/block-source";
 import { captureServerResponse } from "../../../lib/analytics-server";
 import { sourceTransport } from "../../../lib/source-transport-cache";
@@ -13,7 +13,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ name
   const { name } = await params;
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?:\.json)?$/.test(name)) return Response.json({ error: "Component not found" }, { status: 404 });
   if (name.startsWith("block-")) {
-    const block = findBlock(name.replace(/\.json$/, "").slice(6));
+    const block = findInstallableBlock(name.replace(/\.json$/, "").slice(6));
     if (!block) return Response.json({ error: "Block not found" }, { status: 404 });
     const style = new URL(request.url).searchParams.get("style");
     if (style && style !== "polished") return Response.json({ error: "Blocks support the Polished collection" }, { status: 400 });

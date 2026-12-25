@@ -4,7 +4,7 @@ import { mkdir } from "node:fs/promises";
 
 const footers = [
   ["blue-hour-footer", ".lf-blue-hour"], ["studio-footer", ".pf-studio"],
-  ["colony-footer", ".pf-colony"], ["hillside-footer", ".lf-hillside"],
+  ["colony-footer", ".pf-colony"],
   ["skyline-footer", ".skyline-footer"], ["pavilion-footer", ".pavilion-footer"],
   ["site-footer", ".ob-site-footer"],
 ];

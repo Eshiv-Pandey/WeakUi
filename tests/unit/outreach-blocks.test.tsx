@@ -46,8 +46,11 @@ it("keeps empty data collections explicit", () => {
   render(<><PulseStats periods={[]} /><PosterStats metrics={[]} />{[CollageTeam, FlipTeam, CharacterTeam, PosterTeam].map((Component, index) => <Component key={index} members={[]} />)}</>);
   expect(screen.getAllByText("No statistics to show yet.")).toHaveLength(2); expect(screen.getAllByText("No team members to show yet.")).toHaveLength(4);
 });
-it("places every new layout ahead of its incumbent and includes one neobrutalist variant", () => {
-  for (const [category, incumbent, expected] of [["Stats", "stats", 4], ["Announcement", "announcement", 4], ["Contact", "contact", 5], ["Team", "team", 5]] as const) {
-    const entries = blocks.filter(block => block.category === category); expect(entries).toHaveLength(expected); expect(entries.at(-1)?.slug).toBe(incumbent); expect(entries.some(entry => entry.slug.startsWith("poster-"))).toBe(true);
+it("keeps the active outreach layouts and one poster per category", () => {
+  for (const [category, expected] of [["Stats", 3], ["Announcement", 4], ["Contact", 4], ["Team", 4]] as const) {
+    const entries = blocks.filter(block => block.category === category);
+    expect(entries).toHaveLength(expected);
+    expect(entries.filter(entry => entry.slug.startsWith("poster-"))).toHaveLength(1);
   }
+  expect(blocks.filter(block => block.category === "Announcement").at(-1)?.slug).toBe("announcement");
 });

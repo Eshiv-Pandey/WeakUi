@@ -9,7 +9,7 @@ import { BlockThumbnail } from "./block-thumbnail";
 import { GalleryCardArrow } from "./gallery-card-arrow";
 import "../../styles/blocks-library.css";
 
-const sections = blockCategories.map(category => ({ category, entries: blocks.filter(block => block.category === category) })).filter(section => section.entries.length);
+const sections = blockCategories.map(category => ({ category, entries: blocks.filter(block => block.category === category) }));
 const searchableBlocks = blocks.map(block => ({ block, text: `${block.title} ${block.name} ${block.slug} ${block.category} ${block.description}`.toLowerCase() }));
 
 export function BlockCatalogue() {
@@ -31,7 +31,7 @@ export function BlockCatalogue() {
       </Link>)}</div>{!examples.length && <div className="blocks-empty"><h2>No matching examples.</h2><p>Try another name or explore every section.</p><button type="button" onClick={clear}>Clear filters</button></div>}</>
       : <div className="blocks-grid block-categories-grid">{sections.map(({ category, entries }, index) =>
         <Link className="gallery-card block-card block-category-card" key={category} href={blockCategoryHref(category)}>
-          <div className="block-card-stage"><BlockThumbnail block={entries[0]} eager={index < 4} /></div>
+          <div className="block-card-stage">{entries.length ? <BlockThumbnail block={entries[0]} eager={index < 4} /> : <div className="block-thumbnail block-empty-thumbnail" aria-hidden="true" />}</div>
           <div className="gallery-card-caption block-card-label"><h2>{category}</h2><span className="block-card-count">{entries.length} {entries.length === 1 ? "example" : "examples"}</span><GalleryCardArrow /></div>
         </Link>)}</div>}
     <div className="blocks-catalogue-note"><Link href="/docs">Setup guide <ArrowUpRight size={16} /></Link></div>

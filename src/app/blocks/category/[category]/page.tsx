@@ -8,7 +8,7 @@ type CategoryPageProps = { params: Promise<{ category: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return blockCategories.filter(category => blocks.some(block => block.category === category)).map(category => ({ category: blockCategorySlug(category) }));
+  return blockCategories.map(category => ({ category: blockCategorySlug(category) }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
@@ -28,6 +28,5 @@ export default async function BlockCategoryPage({ params }: CategoryPageProps) {
   const category = findBlockCategory((await params).category);
   if (!category) notFound();
   const entries = blocks.filter(block => block.category === category);
-  if (!entries.length) notFound();
   return <BlockCollection key={category} category={category} entries={entries} />;
 }

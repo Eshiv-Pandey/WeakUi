@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Make block thumbnails and full-width live previews fill their frames. Keep every block category browsable, including categories without examples.
+- Rename Header to Navbar and add Signal Navbar, Glass Morph Navbar, and Edge Tab Navbar. Retire the first two Auth layouts, the editorial and product heroes, Site Header, Hillside Footer, Bento Overview, and the original examples named Section from the catalogue.
+
 - Add Blinking Squares, a pointer-lit grid with a fading trail and installable source.
 - Make full screen the Layered Menu default and give the demo a new editorial layout. Default Floating Dock's launch bounce on and flow a purple gradient through the selected icon.
 - Default Anime Fire to Blue hour and play synthesized crackle while Fire Cursor burns. Simplify the Morphing Icons inspector and use female presets in the Character Avatar customizer.

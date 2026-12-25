@@ -7,8 +7,6 @@ const captures = path.resolve(".impeccable/review/auth-expansion");
 const sceneThumbnails = path.resolve("out/iteration/auth-expansion/scene-thumbnails");
 const success = "Demo complete. No account was created or authenticated.";
 const layouts = [
-  { slug: "auth-panel", name: "AuthPanel", title: "A thoughtful welcome", heading: "Good to have you back.", mode: "sign-in", file: "components/ui/blocks/auth.tsx" },
-  { slug: "quiet-auth", name: "QuietAuth", title: "A quiet place to begin.", heading: "Welcome to your space.", mode: "sign-in", file: "components/ui/blocks/auth-variants.tsx" },
   { slug: "studio-auth", name: "StudioAuth", title: "Small starts. Open doors.", heading: "Start something good.", mode: "sign-in", file: "components/ui/blocks/auth-variants.tsx" },
   { slug: "contrast-auth", name: "ContrastAuth", title: "A different kind of bright.", heading: "Find your flow.", mode: "sign-in", file: "components/ui/blocks/auth-variants.tsx" },
   { slug: "playful-auth", name: "PlayfulAuth", title: "Good ideas start together.", heading: "Good to meet you.", mode: "sign-up", file: "components/ui/blocks/auth-variants.tsx" },
@@ -60,7 +58,7 @@ test.beforeAll(async () => {
   await Promise.all([mkdir(captures, { recursive: true }), mkdir(sceneThumbnails, { recursive: true })]);
 });
 
-test("catalogue starts with sections and opens the five-layout Auth collection", async ({ page }) => {
+test("catalogue starts with sections and opens the three-layout Auth collection", async ({ page }) => {
   await page.goto("/blocks");
   const main = page.locator("#library-main");
   await expect(main.getByRole("heading", { level: 1, name: "Blocks" })).toBeVisible();
@@ -68,11 +66,11 @@ test("catalogue starts with sections and opens the five-layout Auth collection",
   await expect(main.getByRole("button", { name: "All examples", exact: true })).toHaveAttribute("aria-pressed", "false");
   const authCategory = main.getByRole("link").filter({ has: page.getByRole("heading", { level: 2, name: "Auth", exact: true }) });
   await expect(authCategory).toHaveAttribute("href", "/blocks/category/auth");
-  await expect(authCategory).toContainText("5 examples");
+  await expect(authCategory).toContainText("3 examples");
   await authCategory.click();
   await expect(page).toHaveURL(/\/blocks\/category\/auth$/);
   await expect(main.getByRole("heading", { level: 1, name: "Auth", exact: true })).toBeVisible();
-  await expect(main.locator("section[id^='block-']")).toHaveCount(5);
+  await expect(main.locator("section[id^='block-']")).toHaveCount(3);
 
   for (const layout of layouts) {
     const entry = entryFor(page, layout.title), live = previewFor(page, layout.name);
@@ -173,7 +171,7 @@ test("the embedded demo validates and completes sign-in, signup, recovery and ve
 
 test("keyboard account navigation clears credentials and continues at the new first field", async ({ page }) => {
   await page.goto("/blocks/category/auth");
-  const live = previewFor(page, "QuietAuth");
+  const live = previewFor(page, "StudioAuth");
   const flow = live.getByRole("combobox", { name: "Auth flow", exact: true });
   const accountActions = live.getByRole("group", { name: "Account action", exact: true });
   await live.getByLabel(/^Email address/).fill("previous@example.com");
@@ -240,7 +238,7 @@ test("ContrastAuth and PlayfulAuth paint different form surfaces in inherited li
 });
 
 for (const palette of ["light", "dark"] as const) {
-  test(`all five Auth blocks meet automated accessibility checks in ${palette} previews`, async ({ page }) => {
+  test(`all three Auth blocks meet automated accessibility checks in ${palette} previews`, async ({ page }) => {
     await page.goto("/blocks/category/auth");
     await setPagePalette(page, palette);
     for (const layout of layouts) {
@@ -261,29 +259,29 @@ for (const palette of ["light", "dark"] as const) {
 for (const failure of ["http", "incomplete"] as const) {
   test(`source loads lazily, reports ${failure} failure and retries the real endpoint`, async ({ page }) => {
     let requests = 0;
-    await page.route(/\/api\/blocks\/quiet-auth\?format=source$/, async route => {
+    await page.route(/\/api\/blocks\/studio-auth\?format=source$/, async route => {
       requests++;
       if (requests > 1) return route.continue();
       if (failure === "http") await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
       else await route.fulfill({ status: 200, json: { files: {} } });
     });
     await page.goto("/blocks/category/auth");
-    const entry = entryFor(page, "A quiet place to begin.");
+    const entry = entryFor(page, "Small starts. Open doors.");
     expect(requests, "source should not load before Code is opened").toBe(0);
-    await entry.getByRole("button", { name: "QuietAuth source code", exact: true }).click();
+    await entry.getByRole("button", { name: "StudioAuth source code", exact: true }).click();
     await expect(entry.getByRole("alert")).toContainText(failure === "http" ? "The source could not be loaded." : "The source response is incomplete.");
-    await expect(entry.getByRole("link", { name: "Download QuietAuth source ZIP", exact: true })).toHaveAttribute("href", "/api/blocks/quiet-auth");
+    await expect(entry.getByRole("link", { name: "Download StudioAuth source ZIP", exact: true })).toHaveAttribute("href", "/api/blocks/studio-auth");
     await capture(entry, `source-${failure}-error-desktop.png`);
     expect(requests).toBe(1);
-    await entry.getByRole("button", { name: "Retry QuietAuth source", exact: true }).click();
+    await entry.getByRole("button", { name: "Retry StudioAuth source", exact: true }).click();
     const file = "components/ui/blocks/auth-variants.tsx";
-    await expect(entry.getByRole("combobox", { name: "QuietAuth source file", exact: true })).toHaveValue(file);
-    await expect(entry.getByRole("region", { name: `QuietAuth ${file} source`, exact: true })).toContainText("export function QuietAuth");
+    await expect(entry.getByRole("combobox", { name: "StudioAuth source file", exact: true })).toHaveValue(file);
+    await expect(entry.getByRole("region", { name: `StudioAuth ${file} source`, exact: true })).toContainText("export function StudioAuth");
     await expect(entry.getByRole("alert")).toHaveCount(0);
     expect(requests).toBe(2);
-    await entry.getByRole("button", { name: "QuietAuth preview", exact: true }).click();
-    await entry.getByRole("button", { name: "QuietAuth source code", exact: true }).click();
-    await expect(entry.getByRole("combobox", { name: "QuietAuth source file", exact: true })).toHaveValue(file);
+    await entry.getByRole("button", { name: "StudioAuth preview", exact: true }).click();
+    await entry.getByRole("button", { name: "StudioAuth source code", exact: true }).click();
+    await expect(entry.getByRole("combobox", { name: "StudioAuth source file", exact: true })).toHaveValue(file);
     expect(requests, "a loaded source bundle is retained across view changes").toBe(2);
   });
 }
@@ -296,25 +294,25 @@ test("blocked clipboard access exposes focused, selected install and source fall
     });
   });
   await page.goto("/blocks/category/auth");
-  const entry = entryFor(page, "A quiet place to begin.");
-  await entry.getByRole("button", { name: "Copy QuietAuth install command", exact: true }).click();
+  const entry = entryFor(page, "Small starts. Open doors.");
+  await entry.getByRole("button", { name: "Copy StudioAuth install command", exact: true }).click();
   await expect(entry.getByText("Clipboard access is unavailable. Copy the selected text below.", { exact: true })).toBeVisible();
-  const install = `npx shadcn@latest add "${new URL(page.url()).origin}/r/block-quiet-auth.json"`;
-  const fallback = entry.getByRole("textbox", { name: "QuietAuth install command", exact: true });
+  const install = `npx shadcn@latest add "${new URL(page.url()).origin}/r/block-studio-auth.json"`;
+  const fallback = entry.getByRole("textbox", { name: "StudioAuth install command", exact: true });
   await expect(fallback).toHaveValue(install);
   await expect(fallback).toHaveJSProperty("readOnly", true);
   await expect(fallback).toBeFocused();
   expect(await fallback.evaluate(element => ({ start: (element as HTMLTextAreaElement).selectionStart, end: (element as HTMLTextAreaElement).selectionEnd }))).toEqual({ start: 0, end: install.length });
   await capture(entry, "install-clipboard-fallback-desktop.png");
 
-  await entry.getByRole("button", { name: "QuietAuth source code", exact: true }).click();
+  await entry.getByRole("button", { name: "StudioAuth source code", exact: true }).click();
   await expect(fallback).toHaveCount(0);
   const file = "components/ui/blocks/auth-variants.tsx";
-  const source = entry.getByRole("region", { name: `QuietAuth ${file} source`, exact: true });
-  await expect(source).toContainText("export function QuietAuth");
+  const source = entry.getByRole("region", { name: `StudioAuth ${file} source`, exact: true });
+  await expect(source).toContainText("export function StudioAuth");
   const sourceText = (await source.textContent())!;
-  await entry.getByRole("button", { name: `Copy QuietAuth ${file}`, exact: true }).click();
-  const sourceFallback = entry.getByRole("textbox", { name: "QuietAuth source file", exact: true });
+  await entry.getByRole("button", { name: `Copy StudioAuth ${file}`, exact: true }).click();
+  const sourceFallback = entry.getByRole("textbox", { name: "StudioAuth source file", exact: true });
   await expect(sourceFallback).toHaveValue(sourceText);
   await expect(sourceFallback).toBeFocused();
   expect(await sourceFallback.evaluate(element => ({ start: (element as HTMLTextAreaElement).selectionStart, end: (element as HTMLTextAreaElement).selectionEnd }))).toEqual({ start: 0, end: sourceText.length });

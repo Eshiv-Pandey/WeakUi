@@ -4,17 +4,25 @@ import path from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import ts from "typescript";
 import { expect, it } from "vitest";
-import { blocks, blockCategories, findBlock } from "../../src/lib/blocks";
+import { blocks, blockCategories, findBlock, findBlockCategory, findInstallableBlock } from "../../src/lib/blocks";
 import { blockSource, blockRegistryItem, blockZip } from "../../src/lib/block-source";
 import { GET as sourceGet } from "../../src/app/api/blocks/[slug]/route";
 import { GET as registryGet } from "../../src/app/r/[name]/route";
 
-it("covers every researched section with unique, trusted original entries", () => {
-  expect(blocks).toHaveLength(75); expect(new Set(blocks.map(block => block.slug)).size).toBe(75);
-  expect(blocks.filter(block => block.category === "Auth")).toHaveLength(5);
+it("preserves categories and exposes only the active block examples", () => {
+  expect(new Set(blocks.map(block => block.slug)).size).toBe(blocks.length);
+  expect(blocks.filter(block => block.category === "Auth").map(block => block.slug)).toEqual(["studio-auth", "contrast-auth", "playful-auth"]);
+  expect(blocks.filter(block => block.category === "Navbar").map(block => block.slug)).toEqual(["signal-navbar", "glass-morph-navbar", "edge-tab-navbar"]);
+  expect(blockCategories).not.toContain("Header");
+  expect(findBlockCategory("newsletter")).toBe("Newsletter");
+  expect(blocks.some(block => /Section$/.test(block.name))).toBe(false);
+  for (const slug of ["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview", "pricing-section", "testimonials", "faq", "contact", "newsletter", "journal", "team", "careers", "file-upload", "stats"]) {
+    expect(findBlock(slug), slug).toBeUndefined();
+    expect(findInstallableBlock(slug), slug).toBeDefined();
+  }
   expect(blocks.filter(block => block.category === "Not Found").map(block => block.slug)).toEqual(expect.arrayContaining(["neon-sign-404", "chai-break-404"]));
   expect(findBlock("pavilion-footer")?.category).toBe("Footer");
-  for (const category of blockCategories) expect(blocks.some(block => block.category === category)).toBe(true);
+  for (const block of blocks) expect(blockCategories).toContain(block.category);
   for (const slug of ["../USER_INSTRUCTIONS", "%2e%2e", "auth-panel.tsx", "AUTH-PANEL"]) expect(findBlock(slug)).toBeUndefined();
 });
 it("extracts and typechecks every usage example with complete standalone dependencies", async () => {
@@ -22,7 +30,8 @@ it("extracts and typechecks every usage example with complete standalone depende
   for (const block of blocks) {
     const bundle = await blockSource(block);
     expect(bundle.files[block.file]).toBeDefined(); expect(Object.keys(bundle.files).some(file => file.endsWith(".css"))).toBe(true); expect(bundle.dependencies).not.toContain("next");
-    if (block.file.startsWith("components/ui/blocks/") && !["landscape-footers", "playful-footers", "skyline-footer"].some(file => block.file.endsWith(`${file}.tsx`))) { expect(bundle.files["styles/blocks.css"]).toBeDefined(); expect(bundle.dependencies).toContain("lucide-react"); }
+    if (block.category === "Navbar") expect(bundle.files["styles/navbar-blocks.css"]).toBeDefined();
+    else if (block.file.startsWith("components/ui/blocks/") && !["landscape-footers", "playful-footers", "skyline-footer"].some(file => block.file.endsWith(`${file}.tsx`))) { expect(bundle.files["styles/blocks.css"]).toBeDefined(); expect(bundle.dependencies).toContain("lucide-react"); }
     expect(strFromU8(bundle.files["README.md"])).toContain("fictional"); expect(strFromU8(bundle.files["README.md"])).not.toContain("all five appearances");
     for (const [relative, bytes] of Object.entries(bundle.files)) {
       expect(relative).not.toMatch(/AGENTS|USER_INSTRUCTIONS|CONTRIBUTION_RULES|out\/|\.env/);
@@ -39,11 +48,11 @@ it("extracts and typechecks every usage example with complete standalone depende
 }, 90000);
 it("ships portable registry fonts and photos with notices, and truthful installation docs", async () => {
   for (const slug of ["auth-panel", "studio-auth", "contrast-auth", "studio-landing", "studio-workspace"]) {
-    const item = await blockRegistryItem(findBlock(slug)!);
+    const item = await blockRegistryItem(findInstallableBlock(slug)!);
     expect(item.type).toBe("registry:block"); expect(item.docs).toContain("Polished"); expect(item.docs).toContain("fictional"); expect(item.docs).not.toContain("all five appearances");
     const files = item.files.map(file => file.content).join("\n"); expect(files).toContain("data:image/jpeg;base64,"); expect(files).toContain("data:font/woff2;base64,"); expect(files).not.toMatch(/url\(["']?\/fonts\//);
     expect(item.files.some(file => file.target.endsWith("licenses/KEEPSAKE_PHOTOS.md"))).toBe(true);
-    const zip = unzipSync(await blockZip(findBlock(slug)!)); expect(zip["public/photos/keepsakes/NOTICE.md"]).toBeDefined(); expect(zip["Example.tsx"]).toBeDefined();
+    const zip = unzipSync(await blockZip(findInstallableBlock(slug)!)); expect(zip["public/photos/keepsakes/NOTICE.md"]).toBeDefined(); expect(zip["Example.tsx"]).toBeDefined();
   }
 }, 30000);
 it("rejects unknown and malformed routes before reading files", async () => {

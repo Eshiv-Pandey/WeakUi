@@ -4,12 +4,12 @@ import { expect, it } from "vitest";
 import { blocks, findBlock } from "../../src/lib/blocks";
 import { blockSource, blockRegistryItem } from "../../src/lib/block-source";
 
-it("places all new Bento compositions above the original in reference order", () => {
-  expect(blocks.filter(block => block.category === "Bento").map(block => block.slug)).toEqual(["wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento", "bento-overview"]);
+it("keeps the five active Bento compositions in reference order", () => {
+  expect(blocks.filter(block => block.category === "Bento").map(block => block.slug)).toEqual(["wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento"]);
 });
 
-it("places the new Hero compositions before both existing openings", () => {
-  expect(blocks.filter(block => block.category === "Hero").map(block => block.slug)).toEqual(["playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "editorial-hero", "product-hero"]);
+it("keeps the four active Hero compositions in reference order", () => {
+  expect(blocks.filter(block => block.category === "Hero").map(block => block.slug)).toEqual(["playground-hero", "oddkin-hero", "woven-hero", "neon-hero"]);
 });
 
 it("embeds the original woven material and preserves its attribution in registry installs", async () => {
