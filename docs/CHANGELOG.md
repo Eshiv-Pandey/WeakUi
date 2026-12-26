@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Replace the homepage with a crimson root landscape, a windblown traveler, animated dust, a library showcase and a full footer.
+
 - Add a pointing driver and animated lettering to the Coming soon block card. Start Bento motion when its preview comes into view and let testimonial rows pause individually on hover or keyboard focus.
 
 - Hide the inspector style picker for single-style components and keep unreleased component previews and source out of public views.

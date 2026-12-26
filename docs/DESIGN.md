@@ -275,7 +275,7 @@ components:
 
 WeakUi pairs expressive component artwork with a precise, neutral workspace. The supplied green character, Geist interface type, restrained borders and clearly differentiated component appearances form the shared identity. The working example gets visual priority; navigation and editing controls remain legible around it.
 
-The landing is a scoped expression of that identity: the large character turns right and breathes a widening trapezoid of orange fire through four stones, revealing native offering links on a dark green-black stage. An oversized photographic MaskedHeading and an interactive TrailHero follow as working exhibits. Lime, fire and photographic materials belong to this surface; the component library keeps its established light and dark workspace palettes. The owner's forest painting, photographed orange and leaf, rooted trees and anchored bird wingbeats remain available at `/scenic`, while pricing retains its existing scenic interface treatment.
+The landing pairs an obsidian background with crimson backlight, deeply textured roots and a silhouetted traveler. The figure stands on a branch while wind catches the coat and fine dust drifts across the scene. The forest landing remains available at `/scenic`.
 
 Component appearances are independent of palette. Polished, Pixelated, Neobrutalism, Retro OS and Terminal retain their own geometry, typography and depth. The landing and playground composition contracts live in their respective .impeccable/surfaces briefs.
 
@@ -308,7 +308,7 @@ The shared palette places warm orange against near-neutral paper, charcoal and b
 - **Focus:** a neutral keyboard outline in each palette, independent of the selected accent. Components with their own material may inherit their readable foreground for focus.
 - **Reference white, soft, rule, ground and sky:** scoped scenic and pricing text, boundary and backdrop roles. The retained token values remain unchanged. Their glass colors retain the source CSS alpha values rather than becoming opaque surface colors.
 
-The current opening's green-black ground, pale content, lime emphasis and white-hot-to-orange flame are local roles in `src/styles/fire-landing.css` and `src/components/landing/fire-breath-renderer.ts`, recorded by the `fire-*` frontmatter tokens. The shared character is the supplied artwork, with its exterior matte removed; its colors are not new workspace roles. DitherFlow's blue field and MossText's brown serif ink, sage leaves and tiny pale flowers remain local component treatments. These values do not replace shared accent, palette or focus bindings.
+The opening uses its own crimson, warm white and obsidian palette. The art files live under `public/art/roots` and the page styles are scoped in `src/styles/roots.css`.
 
 The portfolio exports preserve the source palette in `src/styles/portfolio-tokens.css`, under their own `--portfolio-*` variables. Marigold, indigo, teal, rose, maroon and cream keep their source light and dark pairs. The footer retains its terracotta frame, printed card, ink, rules and monument colors. Its light-mode muted copy has a component-only accessibility override (`--portfolio-fx-muted: #5b3e35`) for readable small links and contact text over the animated card. The source token file remains unchanged. These are component artwork materials and a scoped readability correction; they do not replace or extend the shared workspace palette.
 
@@ -334,7 +334,7 @@ The `portfolio-*` typography entries are source-specific roles and aliases. Port
 | Pixel display | Established pixel branding and the Pixelated appearance. |
 | Terminal | Monospaced controls in the Terminal appearance. |
 
-The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `src/styles/reference-landing.css`. The fire opening and oversized photographic heading use the existing body family with their own fluid scales. The opening's weight-550 headline uses `fire-display`, changing to `fire-display-mobile` at 800px; destination labels become 15px on mobile. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
+The system uses role-specific sizes rather than one universal type ratio. Long descriptions remain in the body family; code and editable hex values use monospace. Scenic mobile sizing is scoped in `src/styles/reference-landing.css`. The landing headline uses the local regular and italic Cormorant Garamond fonts with fluid sizing. MossText uses the local `WeakUi Moss Serif` alias for the existing self-hosted Cormorant Garamond asset, with Georgia and serif fallbacks. Its normal weight-600 lettering and botanical fit are component-local, with the existing SIL OFL license retained alongside the font.
 
 **The Readable Controls Rule.** Keep editor labels, values and documentation readable at working density. Pixel typography belongs to the pixel appearance, established brand treatments and source-specific authored components that require it.
 
@@ -350,7 +350,7 @@ At widths up to 800px, the stage sits above the inspector and the navigation mov
 
 FrostedGlass owns the container that reflows its optional side actions below the pane. This layout travels with the installed component and responds to the space available inside an embed, independently of the library workspace.
 
-The current landing uses a sticky header, a scroll-driven character scene, two working exhibits and the grouped footer. The fire scene sticks 84px below the page top across a 320svh section, with a bounded 1280px heading and the character on the left. Below 800px, its scroll section becomes 280svh, the character remains fully visible and the four destination labels form two readable rows below the horizontal encounter. Reduced motion removes the scroll choreography and shows the destination links. The exhibits stack below 700px. Heading, copy, links and controls are HTML. See [the landing surface brief](../.impeccable/surfaces/app-page-tsx.md) for its exact geometry and [the playground surface brief](../.impeccable/surfaces/components-library-component-detail-tsx.md) for the separate editing contract.
+The opening fills the viewport. The navigation, headline and library link are HTML, with an independent canvas for motion. The illustration remains visible when motion is reduced. The library showcase and footer follow in normal document flow.
 
 The preserved `/scenic` landscape follows the owner's forest painting with a proportional cover crop that keeps tree crowns visible on wide screens. CSS and WebGL share the source crop, and portrait views retain the image height. The photographed orange and citrus leaf occupy the former red sun's position, with the original birds in front at fixed body positions. Top-center glass navigation and the lower-left WeakUi title retain "Components with a little more warmth." The scenic scene has no separate Get Started action, divider, bottom copy, footer or visible pause control. Its detailed contract and historical review receipts are in [the scenic surface brief](../.impeccable/surfaces/app-scenic-page-tsx.md).
 
@@ -364,7 +364,7 @@ Portfolio demos preserve full scene widths and authored heights inside the artwo
 
 Depth is material-specific. Polished controls and standard cards use subtle ambient shadows. Pixelated and Neobrutalism use solid offset shadows. Retro OS uses opposing light and dark bevels. Terminal uses fine lines and flat surfaces. The workspace stage and inspector rely on tone and borders rather than ornamental shadow.
 
-The preserved landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). The current opening uses a clipped flame field, shaded stone fragments and a local character shadow. Photographic glyph fills and temporary TrailHero photographs provide their own local image layers. GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the shadow and motion vocabulary, which the frontmatter schema cannot represent.
+The preserved landscape's painted image carries its depth. A feathered shade stays local to the tagline, supporting its existing color, typography and position while leaving the exposed forest intact. Its navigation and the related pricing surface's action use a restrained blur (16px); the playground dock uses a stronger blur with saturation (24px, 1.55). The opening layers ash, growing tendrils and moving fabric over the root scene. Photographic glyph fills and temporary TrailHero photographs provide their own local image layers. GlassPlayer and FrostedGlass retain their own translucent component materials. The sidecar records the shadow and motion vocabulary, which the frontmatter schema cannot represent.
 
 Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain their stepped timing where authored. Reduced-motion rules remove decorative CSS animation and transitions, and canvas components retain their static presentation. Preserved scenic movement remains localized to clouds, tree crowns and the original birds' outer wings. The photographed orange and leaf remain protected, rooted trunks stay anchored, and each bird retains its center and fixed body strip. Reduced motion restores the birds' original wing pose.
 
@@ -381,7 +381,7 @@ Transitions provide brief state feedback. Pixelated and Retro OS/Terminal retain
 | Terminal | Square, precise rules and monospaced density. |
 | Workspace | Moderately rounded stage and inspector, compact field corners and a pill dock. |
 | Scenic controls | Thin outlined pills above the photograph and a contained, enlarged character silhouette. |
-| Fire landing | A widening trapezoid, faceted stones, a full character silhouette and readable native link labels. |
+| Root landing | Curving roots, a backlit traveler, windblown fabric and small drifting specks. |
 
 The canonical primitive radii are in the frontmatter. Appearance-specific tokens in `src/styles/library-base.css` and `src/styles/appearances.css` continue to govern subcomponents.
 

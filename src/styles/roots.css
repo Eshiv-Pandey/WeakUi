@@ -1,0 +1,470 @@
+@font-face {
+  font-family: "Roots Garamond";
+  src: url("/fonts/footer/cormorant-garamond-latin.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Roots Garamond";
+  src: url("/fonts/film/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+.roots-page {
+  --edge: clamp(24px, 4.3vw, 96px);
+  --obsidian: #070606;
+  --wine: #25090d;
+  --wine-deep: #150709;
+  --wine-glow: rgba(126, 22, 28, 0.42);
+  --warm-white: #fff3df;
+  --warm-muted: rgba(255, 243, 223, 0.78);
+  --warm-dim: rgba(255, 243, 223, 0.56);
+  --scarlet: #c9241b;
+  --hairline: rgba(255, 243, 223, 0.14);
+  background: var(--obsidian);
+  color: var(--warm-white);
+  overflow-x: clip;
+}
+:where(.roots-page) a { text-decoration: none; color: inherit; }
+.roots-page :focus-visible { outline: 2px solid var(--warm-white); outline-offset: 3px; box-shadow: none; }
+.roots-skip {
+  position: fixed;
+  z-index: 100;
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--warm-white);
+  color: var(--obsidian);
+  font-size: 14px;
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.roots-skip:focus { transform: translateY(0); }
+
+/* Hero */
+.roots-landing {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 360px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  padding: clamp(22px, 4.3vh, 60px) var(--edge) clamp(32px, 7vh, 96px);
+  color: #fff3df;
+  background: #070606 url("/art/roots/crossing.webp") 67% 50% / cover no-repeat;
+}
+.roots-landscape, .roots-landing::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -2;
+}
+.roots-landing::after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(7, 6, 6, 0.56) 0%, transparent 24%, transparent 56%, rgba(7, 6, 6, 0.72) 84%, #070606 100%),
+    radial-gradient(ellipse at left bottom, rgba(7, 6, 6, 0.68), transparent 52%);
+}
+.roots-nav, .roots-wordmark, .roots-links, .roots-nav a, .roots-actions, .roots-actions :is(a, button) {
+  display: flex;
+  align-items: center;
+}
+.roots-nav {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  font-size: clamp(14px, 1vw, 18px);
+  font-weight: 500;
+}
+.roots-nav a { gap: 4px; text-shadow: 0 1px 6px #430602; }
+.roots-wordmark { font-size: clamp(24px, 2vw, 38px); letter-spacing: -.06em; font-weight: 750; line-height: 1; }
+.roots-wordmark img { width: 1.05em; margin-right: .2em; filter: brightness(0) invert(96%) sepia(16%); }
+.roots-links { gap: clamp(22px, 2.6vw, 64px); }
+.roots-links a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.roots-nav .effect-mobile-menu { display: none; }
+.roots-intro p {
+  margin: 0 0 .95rem .22em;
+  font-size: clamp(10px, .87vw, 16px);
+  font-weight: 500;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.roots-intro h1 {
+  margin: 0;
+  font: 400 min(8.6vw, 13.6vh)/.78 "Roots Garamond", Georgia, serif;
+  letter-spacing: -.06em;
+}
+.roots-intro em { font-weight: 400; }
+.roots-actions { gap: 12px; }
+.roots-actions :is(a, button) {
+  height: 52px;
+  justify-content: center;
+  border-radius: 999px;
+  transition: color .2s, background-color .2s;
+}
+.roots-actions a { gap: 24px; padding: 0 22px; color: #1a0e0f; background: #fff3df; font-size: 15px; font-weight: 550; }
+.roots-actions button { width: 52px; border: 1px solid #fff3df99; color: inherit; background: #1c080b44; }
+.roots-actions button:hover { color: #1a0e0f; background: #fff3df; }
+.roots-actions a:hover { background: #fff; }
+
+/* Library showcase */
+.roots-shell {
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding-inline: var(--edge);
+}
+.roots-obsidian {
+  background: var(--obsidian);
+  padding: clamp(64px, 10vw, 136px) 0 clamp(72px, 10vw, 136px);
+}
+.roots-catalog-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(18px, 3.5vw, 56px);
+  align-items: end;
+  margin-bottom: clamp(40px, 5.5vw, 72px);
+}
+.roots-catalog-head h2 {
+  margin: 0;
+  font: 400 clamp(2.6rem, 5.6vw, 5.2rem)/0.9 "Roots Garamond", Georgia, serif;
+  letter-spacing: -0.045em;
+  color: var(--warm-white);
+}
+.roots-catalog-head em {
+  font-style: italic;
+  font-weight: 400;
+}
+.roots-catalog-copy {
+  margin: 0;
+  max-width: 44ch;
+  justify-self: end;
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.6;
+  color: var(--warm-muted);
+}
+.roots-docs-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--warm-white);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: rgba(255, 243, 223, 0.45);
+  white-space: nowrap;
+  transition: text-decoration-color 0.2s ease;
+}
+.roots-docs-link:hover {
+  text-decoration-color: var(--warm-white);
+}
+
+/* Flat two-column media grid */
+.roots-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 3.6vw, 52px) clamp(20px, 2.4vw, 34px);
+}
+.roots-item {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.roots-stage {
+  position: relative;
+  aspect-ratio: 320 / 167;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: var(--wine-deep);
+}
+.roots-item-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--warm-white);
+}
+.roots-item-caption h3 {
+  margin: 0;
+  font: 400 clamp(1.5rem, 2.1vw, 2.15rem)/1 "Roots Garamond", Georgia, serif;
+  letter-spacing: -0.025em;
+  color: var(--warm-white);
+}
+.roots-item-caption svg {
+  flex: none;
+  color: var(--warm-muted);
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+.roots-item:hover .roots-item-caption svg {
+  color: var(--warm-white);
+  transform: translate(3px, -3px);
+}
+
+/* Preview stages */
+.roots-preview-components {
+  background:
+    radial-gradient(circle at 50% 52%, var(--wine-glow), transparent 64%),
+    var(--wine-deep);
+}
+.roots-preview-components .liquid-metal {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+.roots-preview-blocks::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wine-deep) url("/blocks/woven-hero.webp") center / cover no-repeat;
+  filter: grayscale(1) sepia(1) saturate(4) hue-rotate(315deg);
+  transition: transform 0.5s ease;
+}
+.roots-item:hover .roots-preview-blocks::before {
+  transform: scale(1.03);
+}
+.roots-preview-morph {
+  padding: clamp(16px, 2.4vw, 28px);
+  background:
+    radial-gradient(circle at 50% 50%, var(--wine-glow), transparent 68%),
+    var(--wine);
+}
+.roots-morph-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(20px, 3.6vw, 48px);
+  color: var(--warm-white);
+}
+.roots-preview-stickers {
+  background:
+    radial-gradient(circle at 30% 25%, var(--wine-glow), transparent 62%),
+    var(--wine-deep);
+}
+.roots-sticker-cluster {
+  position: relative;
+  width: min(82%, 340px);
+  aspect-ratio: 16 / 9;
+  filter: grayscale(1) sepia(.4) saturate(1.8);
+}
+.roots-sticker {
+  position: absolute;
+  top: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 12px 24px rgba(7, 6, 6, 0.55));
+  transition: transform 0.35s ease;
+}
+.roots-sticker-spark {
+  left: 4%;
+  background-image: url("/art/footer/playful-sticker-spark.webp");
+  transform: translateY(-48%) rotate(-12deg);
+}
+.roots-sticker-sun {
+  left: 29%;
+  z-index: 2;
+  background-image: url("/art/footer/playful-sticker-sun.webp");
+  transform: translateY(-54%) rotate(4deg);
+}
+.roots-sticker-smile {
+  right: 4%;
+  background-image: url("/art/footer/playful-sticker-smile.webp");
+  transform: translateY(-44%) rotate(11deg);
+}
+.roots-item:hover .roots-sticker-spark { transform: translateY(-53%) rotate(-15deg); }
+.roots-item:hover .roots-sticker-sun { transform: translateY(-59%) rotate(6deg); }
+.roots-item:hover .roots-sticker-smile { transform: translateY(-49%) rotate(14deg); }
+
+/* Footer */
+.roots-footer {
+  position: relative;
+  background:
+    linear-gradient(to bottom, #070606 0%, transparent 50%),
+    url("/art/roots/understory.webp") center bottom / 100% auto no-repeat,
+    #070606;
+  border-top: 1px solid var(--hairline);
+  padding: clamp(56px, 8vw, 108px) 0 clamp(24px, 4vw, 48px);
+}
+.roots-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.roots-footer-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(22px, 1.8vw, 28px);
+  font-weight: 750;
+  letter-spacing: -0.055em;
+  margin-bottom: 12px;
+  color: var(--warm-white);
+}
+.roots-footer-mark img {
+  width: 1.05em;
+  filter: brightness(0) invert(96%) sepia(16%);
+}
+.roots-footer-brand p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--warm-muted);
+}
+.roots-credit-link {
+  color: var(--warm-white);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: rgba(255, 243, 223, 0.45);
+  transition: text-decoration-color 0.2s ease;
+}
+.roots-credit-link:hover {
+  text-decoration-color: var(--warm-white);
+}
+.roots-footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 48px);
+}
+.roots-footer-col {
+  min-width: 0;
+}
+.roots-footer-col h2 {
+  margin: 0 0 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--warm-dim);
+}
+.roots-footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.roots-footer-col a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 15px;
+  color: var(--warm-muted);
+  transition: color 0.2s ease;
+}
+.roots-footer-col a:hover {
+  color: var(--warm-white);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.roots-footer-display {
+  margin: clamp(48px, 8vw, 112px) 0 0;
+  text-align: center;
+  user-select: none;
+  overflow: visible;
+}
+.roots-footer-display span {
+  display: block;
+  font: 400 clamp(3.8rem, 21vw, 22rem)/0.82 "Roots Garamond", Georgia, serif;
+  letter-spacing: -0.06em;
+  color: var(--warm-white);
+}
+.roots-footer-display em {
+  font-style: italic;
+  font-weight: 400;
+}
+.roots-footer-dot {
+  font-weight: 400;
+  color: var(--scarlet);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roots-actions button { display: none; }
+  .roots-item-caption svg,
+  .roots-preview-blocks::before,
+  .roots-sticker {
+    transition: none;
+  }
+  .roots-item:hover .roots-item-caption svg,
+  .roots-item:hover .roots-preview-blocks::before {
+    transform: none;
+  }
+  .roots-item:hover .roots-sticker-spark { transform: translateY(-48%) rotate(-12deg); }
+  .roots-item:hover .roots-sticker-sun { transform: translateY(-54%) rotate(4deg); }
+  .roots-item:hover .roots-sticker-smile { transform: translateY(-44%) rotate(11deg); }
+}
+@media (max-width: 960px) {
+  .roots-catalog-head,
+  .roots-footer-top {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+  .roots-catalog-copy {
+    justify-self: start;
+  }
+}
+@media (max-width: 850px) {
+  .roots-links { display: none; }
+  .roots-nav .effect-mobile-menu { display: block; position: relative; z-index: 1; }
+  .roots-nav summary { cursor: pointer; list-style: none; padding: 10px 0 10px 16px; display: flex; gap: 12px; align-items: center; }
+  .roots-nav summary::-webkit-details-marker { display: none; }
+  .roots-nav summary span { font-size: 22px; line-height: 1; }
+  .roots-nav details[open] summary span { transform: rotate(45deg); }
+  .roots-nav details div {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    background: #1a0909;
+    width: min(265px, 80vw);
+    max-height: min(65svh, 360px);
+    overflow-y: auto;
+    border-radius: 14px;
+    padding: 12px 22px;
+  }
+  .roots-nav details a { min-height: 44px; font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .roots-showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .roots-footer-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .roots-footer-col a {
+    min-height: 36px;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .roots-landing {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    padding-bottom: 4svh;
+    min-height: 540px;
+  }
+  .roots-intro h1 { font-size: min(16vw, 9.5svh); }
+  .roots-intro p { margin-bottom: 12px; }
+  .roots-actions { margin-top: clamp(22px, 4svh, 40px); justify-content: space-between; }
+  .roots-actions :is(a, button) { height: 46px; }
+  .roots-actions button { width: 46px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .roots-landing { padding-block: 16px 26px; }
+  .roots-actions :is(a, button) { height: 42px; }
+  .roots-actions button { width: 42px; }
+  .roots-actions a { padding: 0 14px; font-size: 13px; gap: 10px; }
+  .roots-intro p { margin-bottom: 8px; }
+}

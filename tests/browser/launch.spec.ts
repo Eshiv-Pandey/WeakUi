@@ -501,6 +501,39 @@ test("launch Emberling stays visible without JavaScript and its former page redi
   await context.close();
 });
 
+test("homepage keeps the scene and navigation usable across motion preferences", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const scene = page.locator(".roots-landscape");
+  await expect(scene).toHaveAttribute("data-motion", "running");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Explore library" })).toBeFocused();
+  await page.getByRole("button", { name: "Pause scene" }).click();
+  await expect(scene).toHaveAttribute("data-motion", "paused");
+  await page.getByRole("button", { name: "Resume scene" }).click();
+  await expect(scene).toHaveAttribute("data-motion", "running");
+  await page.getByRole("contentinfo").scrollIntoViewIfNeeded();
+  await expect(scene).toHaveAttribute("data-motion", "paused");
+  await expect(page.locator("main h3")).toHaveText(["Components", "Blocks", "Morphing icons", "Stickers"]);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(scene).toHaveAttribute("data-motion", "reduced");
+  await expect(page.getByRole("button", { name: "Pause scene" })).toBeHidden();
+  const menu = page.locator(".roots-nav summary");
+  await menu.click();
+  const blocks = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Blocks" });
+  await expect(blocks).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(blocks).toBeHidden();
+  await expect(menu).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("launch SEO serves the complete sitemap robots and a 1200 by 630 OG image", async ({ page, request }, info) => {
   await page.goto("/");
   await metadata(page, "/");
@@ -508,9 +541,12 @@ test("launch SEO serves the complete sitemap robots and a 1200 by 630 OG image",
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+  const categories = blockCategories.filter(category =>
+    category === "Coming soon" || blocks.some(block => block.category === category)
+  );
   expect(urls.sort()).toEqual([
-    "/", "/components", "/blocks", "/stickers", "/docs", "/portfolio", "/pricing", "/classic", "/report-issue", "/sponsors", "/privacy", "/license",
-    ...components.map(({ slug }) => `/components/${slug}`), ...blockCategories.map(blockCategoryHref), ...blocks.map(({ slug }) => `/blocks/${slug}`),
+    "/", "/components", "/blocks", "/stickers", "/docs", "/portfolio", "/pricing", "/classic", "/report-issue", "/brand", "/sponsors", "/privacy", "/license",
+    ...components.map(({ slug }) => `/components/${slug}`), ...categories.map(blockCategoryHref), ...blocks.map(({ slug }) => `/blocks/${slug}`),
   ].sort());
   const license = await request.get("/license");
   expect(license.status()).toBe(200);
