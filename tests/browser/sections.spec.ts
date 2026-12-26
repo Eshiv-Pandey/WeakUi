@@ -66,6 +66,29 @@ test("catalogue ordering, agent prompt and keyboard revenue controls work", asyn
   await expect(page.locator(".sb-neon-panel[data-lit='true']")).toHaveCount(5);
 });
 
+test("each Bento entrance waits until its own grid comes into view", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/blocks/category/bento");
+  const wildseed = page.locator(".sb-wild-grid");
+  const current = page.locator(".sb-current-grid");
+  const folio = page.locator(".sb-revenue-grid");
+  await expect(wildseed).toHaveAttribute("data-bento-motion", "active");
+  await expect(current).toHaveAttribute("data-motion", "paused");
+  await expect(folio).toHaveAttribute("data-motion", "paused");
+  await current.evaluate(grid => {
+    window.scrollBy({ top: grid.getBoundingClientRect().top + 32 - innerHeight, behavior: "instant" });
+  });
+  await expect.poll(() => current.evaluate(grid => Math.round(innerHeight - grid.getBoundingClientRect().top))).toBe(32);
+  await expect(current).toHaveAttribute("data-motion", "paused");
+  await expect(current).not.toHaveAttribute("data-bento-motion", "active");
+  await current.evaluate(grid => grid.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(current).toHaveAttribute("data-bento-motion", "active");
+  await expect(folio).not.toHaveAttribute("data-bento-motion", "active");
+  await folio.evaluate(grid => grid.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(folio).toHaveAttribute("data-bento-motion", "active");
+});
+
 test("Hero collection leads with the new layouts and has a portable prompt", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/blocks/category/hero");

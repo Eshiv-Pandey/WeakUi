@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Pause, Play, Quote, Sparkles, Star, ThumbsUp } from "lucide-react";
+import { ArrowLeft, ArrowRight, Quote, Sparkles, Star, ThumbsUp } from "lucide-react";
 import { BlockFrame, type BlockProps } from "./shared";
 import { customerStories, type CustomerStory } from "./testimonial-data";
 import { useMotionActivity } from "../use-motion-activity";
@@ -43,13 +43,12 @@ export function PortraitTestimonials({ title = "A fresh perspective.", descripti
 export type InfiniteTestimonialsProps = TestimonialBlockProps & { duration?: number; animate?: boolean };
 export function InfiniteTestimonials({ title = "Good words travel.", description = "A few voices from the people making things.", testimonials = customerStories, duration = 55, animate = true, ...props }: InfiniteTestimonialsProps) {
   const root = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   useMotionActivity(root);
   const seconds = Math.min(180, Math.max(15, Number.isFinite(duration) ? duration : 55));
-  return <BlockFrame {...props} className={`sb-section mt-infinite ${props.className ?? ""}`}><div ref={root} className="mt-stream-root" data-animate={animate} data-paused={paused}><header><div><h2>{title}</h2><p>{description}</p></div>{testimonials.length > 0 && animate && <button type="button" className="mt-motion-toggle" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}{paused ? "Resume motion" : "Pause motion"}</button>}</header>{testimonials.length ? <div className="mt-stream-viewport" tabIndex={0} role="region" aria-label="Moving testimonials. Focus to pause.">{Array.from({ length: 4 }, (_, row) => {
+  return <BlockFrame {...props} className={`sb-section mt-infinite ${props.className ?? ""}`}><div ref={root} className="mt-stream-root" data-animate={animate}><header><div><h2>{title}</h2><p>{description}</p></div></header>{testimonials.length ? <div className="mt-stream-viewport" role="region" aria-label="Testimonials">{Array.from({ length: 4 }, (_, row) => {
     const stories = testimonials.filter((_, index) => index % 4 === row);
     const source = stories.length ? stories : testimonials.slice(0, 1);
     const repeated = Array.from({ length: Math.ceil(8 / source.length) }, () => source).flat();
-    return <div className="mt-stream-row" key={row} data-direction={row % 2 === 0 ? "left" : "right"}><div className="mt-stream-track" style={{ "--stream-duration": `${seconds + row * 4}s`, "--stream-delay": `${-row * 9}s` } as CSSProperties}>{[0, 1].map(copy => <ul key={copy} className="mt-stream-group" aria-label={copy === 0 ? `Testimonials row ${row + 1}` : undefined} aria-hidden={copy === 1 || undefined}>{repeated.map((story, index) => <li key={`${story.name}-${index}`} className="mt-stream-pill" aria-hidden={index >= source.length || stories.length === 0 || undefined}><StoryAvatar story={story} /><div><p>{story.shortQuote ?? story.quote}</p><span>{story.name}</span></div></li>)}</ul>)}</div></div>;
+    return <div className="mt-stream-row" key={row} data-direction={row % 2 === 0 ? "left" : "right"} tabIndex={animate ? 0 : undefined} role="group" aria-label={`Testimonials row ${row + 1}`}><div className="mt-stream-track" style={{ "--stream-duration": `${seconds + row * 4}s`, "--stream-delay": `${-row * 9}s` } as CSSProperties}>{[0, 1].map(copy => <ul key={copy} className="mt-stream-group" aria-hidden={copy === 1 || undefined}>{repeated.map((story, index) => <li key={`${story.name}-${index}`} className="mt-stream-pill" aria-hidden={index >= source.length || stories.length === 0 || undefined}><StoryAvatar story={story} /><div><p>{story.shortQuote ?? story.quote}</p><span>{story.name}</span></div></li>)}</ul>)}</div></div>;
   })}</div> : <p className="mt-empty">No stories to show yet.</p>}</div></BlockFrame>;
 }

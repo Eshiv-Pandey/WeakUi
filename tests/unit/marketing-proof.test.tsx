@@ -21,14 +21,17 @@ it.each([StackedTestimonials, PortraitTestimonials])("navigates stories, wraps a
   expect(screen.getByText("First story.")).toBeVisible();
   expect(screen.queryByRole("button", { name: "Next testimonial" })).not.toBeInTheDocument();
 });
-it("keeps only original stories in the four-row reading tree and exposes pause", async () => {
+it("keeps only original stories in the four-row reading tree and focuses each row", async () => {
   const user = userEvent.setup(); const { container, rerender } = render(<InfiniteTestimonials testimonials={stories} />);
   expect([...container.querySelectorAll(".mt-stream-row")].map(row => row.getAttribute("data-direction"))).toEqual(["left", "right", "left", "right"]);
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
-  await user.click(screen.getByRole("button", { name: "Pause motion" }));
-  expect(screen.getByRole("button", { name: "Resume motion" })).toHaveAttribute("aria-pressed", "true");
-  rerender(<InfiniteTestimonials testimonials={stories} animate={false} />);
+  await user.tab();
+  expect(screen.getByRole("group", { name: "Testimonials row 1" })).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole("group", { name: "Testimonials row 2" })).toHaveFocus();
   expect(screen.queryByRole("button", { name: /motion/ })).not.toBeInTheDocument();
+  rerender(<InfiniteTestimonials testimonials={stories} animate={false} />);
+  expect(screen.getByRole("group", { name: "Testimonials row 1" })).not.toHaveAttribute("tabindex");
   expect(container.querySelector(".mt-stream-root")).toHaveAttribute("data-animate", "false");
 });
 it("renders empty testimonial and FAQ collections without invented fallback content", () => {

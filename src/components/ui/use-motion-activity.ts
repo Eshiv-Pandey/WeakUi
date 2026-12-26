@@ -14,6 +14,8 @@ export type MotionCallbacks = {
   onStatus?: (status: MotionStatus, time: number) => void;
   /** Disable the inherited CSS clock when a renderer only uses frame callbacks. */
   publishClock?: boolean;
+  /** Adjust the viewport area that starts and suspends playback. */
+  intersectionRootMargin?: string;
 };
 
 /** One observed, visibility-aware frame loop. Importing this module is SSR-safe. */
@@ -72,7 +74,7 @@ export function createMotionActivity(element: MotionElement, callbacks: MotionCa
   const observer = typeof window.IntersectionObserver === "function" ? new window.IntersectionObserver(([entry]) => {
     onScreen = Boolean(entry?.isIntersecting);
     synchronize();
-  }) : null;
+  }, { rootMargin: callbacks.intersectionRootMargin }) : null;
   observer?.observe(element);
   const playback = typeof window.MutationObserver === "function" ? new window.MutationObserver(synchronize) : null;
   for (let parent = element.parentElement; parent; parent = parent.parentElement) {
@@ -107,6 +109,7 @@ export function useMotionActivity<T extends MotionElement>(ref: RefObject<T | nu
   const latest = useRef(callbacks);
   const publishClock = callbacks.publishClock !== false;
   const paused = callbacks.paused === true;
+  const { intersectionRootMargin } = callbacks;
   useEffect(() => { latest.current = callbacks; }, [callbacks]);
   useEffect(() => {
     const element = ref.current;
@@ -116,7 +119,8 @@ export function useMotionActivity<T extends MotionElement>(ref: RefObject<T | nu
       onFrame: (frame) => latest.current.onFrame?.(frame),
       onStatus: (status, time) => latest.current.onStatus?.(status, time),
       publishClock,
+      intersectionRootMargin,
     });
     return () => activity.destroy();
-  }, [ref, publishClock, paused]);
+  }, [ref, publishClock, paused, intersectionRootMargin]);
 }

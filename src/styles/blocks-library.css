@@ -44,7 +44,51 @@
 .block-thumbnail { aspect-ratio: 1200 / 650; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); position: relative; transition: border-color 140ms ease-out; }
 .block-card-stage { overflow: hidden; }
 .block-card-stage .block-thumbnail { border: 0; border-radius: 0; }
-.block-empty-thumbnail { background: var(--surface-soft); }
+.block-coming-soon {
+  display: grid;
+  grid-template-columns: 42% auto;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  padding-inline: 6%;
+  container-type: inline-size;
+  background: radial-gradient(ellipse at 22% 74%, #f3cdc2 0%, transparent 48%), #eee9e5;
+}
+.block-coming-soon-driver { position: relative; align-self: end; margin-bottom: 8%; filter: drop-shadow(0 2px 0 #fffaf5) drop-shadow(0 4px 1px #831f2d38); }
+.block-coming-soon .block-coming-soon-driver svg { display: block; width: 100%; height: auto; }
+.block-coming-soon-driver::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  bottom: 6%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd077 0 9%, #5b453a 10% 16%, #3b3739 17% 29%, #202027 30% 46%, #bc322f 47% 51%, #202024 52% 69%, #0f1014 70%);
+  box-shadow: 4px 2px 0 #2c232a;
+}
+.block-coming-soon-title {
+  display: flex;
+  flex-direction: column;
+  gap: .09em;
+  color: #231920;
+  font: italic 900 clamp(16px, 11cqw, 82px)/.87 var(--font-body), sans-serif;
+  letter-spacing: -.08em;
+  text-transform: uppercase;
+  transform: rotate(-5deg);
+}
+.block-coming-soon-title span:last-child { color: #bd192b; }
+@media (prefers-reduced-motion: no-preference) {
+  .block-coming-soon[data-in-view] .block-coming-soon-title span {
+    animation: block-coming-soon-lettering 1.35s cubic-bezier(.18,.7,.28,1) both;
+  }
+  .block-coming-soon[data-in-view] .block-coming-soon-title span:last-child { animation-delay: 140ms; }
+}
+@keyframes block-coming-soon-lettering {
+  0% { opacity: .2; transform: translate(16%, 18%) skewX(12deg) scale(.94); }
+  55% { opacity: 1; transform: translate(-2%, -5%) skewX(-4deg) scale(1.03); }
+  100% { opacity: 1; transform: none; }
+}
 .block-card-label { flex: 1; min-height: 49px; padding: 8px 13px 8px 16px; }
 .block-card-label h2 { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; letter-spacing: -.025em; }
 .block-card-count { flex: none; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }

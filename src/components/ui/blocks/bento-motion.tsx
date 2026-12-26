@@ -6,6 +6,11 @@ import { createMotionActivity } from "../use-motion-activity";
 const emphasisDuration = 4000;
 const countDuration = 1100;
 
+// Let the cards move past the viewport edge before starting their entrances.
+function bentoViewportMargin() {
+  return `-64px 0px -${Math.min(160, Math.round(window.innerHeight / 4))}px 0px`;
+}
+
 /** Play once on entry, and leave the authored grid in place afterwards. */
 export function useBentoEntrance(animate: boolean) {
   const ref = useRef<HTMLDivElement>(null);
@@ -15,6 +20,7 @@ export function useBentoEntrance(animate: boolean) {
 
     const activity = createMotionActivity(grid, {
       publishClock: false,
+      intersectionRootMargin: bentoViewportMargin(),
       onStatus(status) {
         if (status === "running") grid.dataset.bentoMotion = "active";
         if (status === "reduced") delete grid.dataset.bentoMotion;
@@ -49,6 +55,7 @@ export function BentoCount({ value, format, animate }: {
 
     const activity = createMotionActivity(metric, {
       publishClock: false,
+      intersectionRootMargin: bentoViewportMargin(),
       onStatus(status, time) {
         if (status === "running" && time === 0) setFrame({ target: value, value: 0 });
         if (status === "reduced") setFrame(undefined);

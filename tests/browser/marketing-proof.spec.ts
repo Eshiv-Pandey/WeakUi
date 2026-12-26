@@ -17,7 +17,6 @@ for (const width of [1280, 390]) test(`new blocks at ${width}px`, async ({ page 
     if (width === 1280) await page.locator(".orange-block").screenshot({ path: `out/marketing-proof/${slug}-thumbnail.png` });
     if (slug === "infinite-testimonials") {
       await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.getByRole("button", { name: "Pause motion" }).click();
       await page.screenshot({ path: `out/marketing-proof/${slug}-moving-${width}.png`, fullPage: true });
       if (width === 1280) await page.locator(".orange-block").screenshot({ path: `out/marketing-proof/${slug}-thumbnail.png` });
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -41,14 +40,20 @@ test("four alternating tracks travel, pause, resume and become readable static l
   const start = await positions(); await page.waitForTimeout(350); const end = await positions();
   end.forEach((value, index) => expect(index % 2 ? value > start[index] : value < start[index]).toBe(true));
   expect(await page.locator(".mt-stream-row").evaluateAll(rows => rows.every(row => { const groups = row.querySelectorAll(".mt-stream-group"); return Math.abs(groups[0].getBoundingClientRect().width - groups[1].getBoundingClientRect().width) < 1; }))).toBe(true);
-  await page.getByRole("button", { name: "Pause motion" }).click();
-  expect(await tracks.evaluateAll(elements => elements.every(element => getComputedStyle(element).animationPlayState === "paused"))).toBe(true);
-  await page.getByRole("button", { name: "Resume motion" }).click(); await page.mouse.move(0, 0);
-  expect(await tracks.first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe("running");
-  await page.locator(".mt-stream-viewport").hover();
-  expect(await tracks.first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe("paused");
-  await page.mouse.move(0, 0); await page.locator(".mt-stream-viewport").focus();
-  expect(await tracks.first().evaluate(element => getComputedStyle(element).animationPlayState)).toBe("paused");
+  await expect(page.getByRole("button", { name: /pause motion/i })).toHaveCount(0);
+  const rows = page.getByRole("group", { name: /Testimonials row/ });
+  const playback = () => tracks.evaluateAll(elements => elements.map(element => getComputedStyle(element).animationPlayState));
+  await rows.nth(1).hover();
+  await expect.poll(playback).toEqual(["running", "paused", "running", "running"]);
+  await rows.nth(2).hover();
+  await expect.poll(playback).toEqual(["running", "running", "paused", "running"]);
+  await page.mouse.move(0, 0);
+  await expect.poll(playback).toEqual(["running", "running", "running", "running"]);
+  await page.keyboard.press("Tab");
+  await rows.first().focus();
+  await expect.poll(playback).toEqual(["paused", "running", "running", "running"]);
+  await page.keyboard.press("Tab");
+  await expect.poll(playback).toEqual(["running", "paused", "running", "running"]);
   await page.evaluate(() => { (document.activeElement as HTMLElement).blur(); const spacer = document.createElement("div"); spacer.style.height = "2000px"; document.body.append(spacer); window.scrollTo(0, 1800); });
   await expect(root).toHaveAttribute("data-motion", "paused");
   await page.evaluate(() => window.scrollTo(0, 0)); await expect(root).toHaveAttribute("data-motion", "running");
