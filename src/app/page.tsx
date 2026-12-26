@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { WeakUiMark } from "../components/landing/pixel-icon";
 import { EffectMobileMenu } from "../components/landing/effect-mobile-menu";
+import { RootsFooter } from "../components/landing/roots-footer";
 import { RootLandscape } from "../components/landing/root-landscape";
 import { LiquidMetal } from "../components/ui/liquid-metal";
 import { MorphIcon } from "../components/ui/morphing-icons";
-import { MAINTAINER_URL, PROJECT_GITHUB_URL } from "../lib/site-links";
+import { PROJECT_GITHUB_URL } from "../lib/site-links";
 import "../styles/roots.css";
 
 export const metadata = {
@@ -106,57 +107,6 @@ export default function Home() {
       </section>
     </main>
 
-    <footer className="roots-footer">
-      <div className="roots-shell">
-        <div className="roots-footer-top">
-          <div className="roots-footer-brand">
-            <Link className="roots-footer-mark" href="/" aria-label="WeakUi home">
-              <WeakUiMark />
-              <span>WeakUi.</span>
-            </Link>
-            <p>
-              Made by <a href={MAINTAINER_URL} className="roots-credit-link">Eshiv Pandey</a>.
-            </p>
-          </div>
-
-          <nav className="roots-footer-nav" aria-label="Footer navigation">
-            <div className="roots-footer-col">
-              <h2>Library</h2>
-              <ul>
-                <li><Link href="/components" prefetch={false}>Components</Link></li>
-                <li><Link href="/blocks" prefetch={false}>Blocks</Link></li>
-                <li><Link href="/components/morphing-icons" prefetch={false}>Morphing icons</Link></li>
-                <li><Link href="/stickers" prefetch={false}>Stickers</Link></li>
-              </ul>
-            </div>
-            <div className="roots-footer-col">
-              <h2>Resources</h2>
-              <ul>
-                <li><Link href="/docs" prefetch={false}>Docs</Link></li>
-                <li><Link href="/brand" prefetch={false}>Brand</Link></li>
-                <li><Link href="/sponsors" prefetch={false}>Sponsors</Link></li>
-                <li>
-                  <a href={PROJECT_GITHUB_URL}>
-                    GitHub <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div className="roots-footer-col">
-              <h2>Project</h2>
-              <ul>
-                <li><Link href="/license" prefetch={false}>License</Link></li>
-                <li><Link href="/privacy" prefetch={false}>Privacy</Link></li>
-                <li><Link href="/report-issue" prefetch={false}>Report issue</Link></li>
-              </ul>
-            </div>
-          </nav>
-        </div>
-
-        <div className="roots-footer-display" aria-hidden="true">
-          <span>Weak<em>Ui</em><b className="roots-footer-dot">.</b></span>
-        </div>
-      </div>
-    </footer>
+    <RootsFooter />
   </div>;
 }
