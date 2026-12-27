@@ -1252,17 +1252,19 @@ const componentDefinitions: ComponentDefinition[] = [
 ];
 componentDefinitions.push({
   slug: "blinking-squares", name: "BlinkingSquares", displayName: "Blinking Squares", category: "Backgrounds & shaders", customizerPreview: true,
-  description: "A fine square grid that lights up under the pointer and leaves a fading violet trail.",
+  description: "A fine image mosaic with a fading cursor trail and fluid click transitions.",
   file: "components/ui/blinking-squares.tsx",
-  usage: '<BlinkingSquares color="#a88bff" cellSize={10} fadeDuration={750} />',
-  keyboard: "The decorative grid receives no focus and leaves nested content accessible. Reduced motion shows a still grid.",
+  usage: '<BlinkingSquares cellSize={17} fadeDuration={1100} />',
+  keyboard: "Focus the mosaic and press Enter or Space to change image. Reduced motion changes the image instantly.",
   props: [
-    { name: "color", type: "string", defaultValue: '"#a88bff"', description: "CSS color for illuminated squares." },
-    { name: "cellSize / fadeDuration", type: "number / number", defaultValue: "10 / 750", description: "Grid spacing in pixels and trail lifetime in milliseconds." },
-    { name: "interactive", type: "boolean", defaultValue: "true", description: "Light squares as a mouse or pen moves over the grid." },
+    { name: "images", type: "readonly string[]", defaultValue: "Local demo photos", description: "Images displayed across the tiles. Click to reveal the next image." },
+    { name: "theme", type: '"auto" | "light" | "dark"', defaultValue: '"auto"', description: "Background and grid palette." },
+    { name: "color", type: "string", defaultValue: "Theme highlight", description: "CSS color for illuminated square outlines." },
+    { name: "cellSize / fadeDuration", type: "number / number", defaultValue: "17 / 1100", description: "Grid pitch in pixels and trail lifetime in milliseconds." },
+    { name: "interactive", type: "boolean", defaultValue: "true", description: "Enable the pointer trail and click transitions." },
     { name: "children / className / style / appearance", type: "ReactNode / string / CSSProperties / Appearance", defaultValue: 'Optional / "polished" appearance', description: "Content above the decorative grid and attributes for styling the surface." },
   ],
-  notes: ["The static CSS grid stays visible while the canvas draws only the active trail. Animation ends when the trail fades or the grid leaves view."],
+  notes: ["Images fill the mosaic with cover cropping. Motion pauses outside the viewport. An empty images array shows the outlined grid."],
 });
 componentDefinitions.push(PAPER_CUT_COMPONENT);
 componentDefinitions.push(...CURSOR_COMPONENTS);

@@ -1,29 +1,24 @@
 @import "./library-base.css";
-
 .blinking-squares {
-  --blinking-square-pitch: 10px;
+  --blinking-square-pitch: 17px;
+  --blinking-background: #0b0c0e;
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  color: #f1eaff;
-  border-radius: 14px;
+  color: #f3f3f3;
   inline-size: 100%;
   min-block-size: 260px;
-  background-color: #201b30;
-  background-image: linear-gradient(90deg, transparent calc(100% - 2px), #14111d 0),
-    linear-gradient(transparent calc(100% - 2px), #14111d 0);
-  background-size: var(--blinking-square-pitch) var(--blinking-square-pitch);
+  background: var(--blinking-background);
 }
-.blinking-squares[data-appearance="pixel"],
-.blinking-squares[data-appearance="neobrutalism"],
-.blinking-squares[data-appearance="terminal"] { border-radius: 0; }
-.blinking-squares[data-appearance="retro-os"] { outline: 2px outset var(--line); outline-offset: -2px; border-radius: 3px; }
-
-.blinking-squares-trail {
+.blinking-squares[data-theme="light"] { --blinking-background: #fff; color: #141418; }
+.blinking-squares[data-interactive="true"] { cursor: crosshair; }
+.blinking-squares[data-interactive="true"]:active { cursor: grabbing; }
+.blinking-squares::after {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
+  background: radial-gradient(circle at center, transparent 50%, var(--blinking-background) 100%);
 }
-.blinking-squares-content { position: relative; }
+.blinking-squares-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.blinking-squares-content { position: relative; z-index: 1; }
