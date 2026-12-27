@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowUp, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { WeakUiMark } from "./pixel-icon";
 import { useMotionActivity } from "../ui/use-motion-activity";
 import { MAINTAINER_URL, PROJECT_GITHUB_URL } from "../../lib/site-links";
@@ -16,14 +16,18 @@ void main() {
 }
 `;
 
-// Real-time ray-casted curved elliptical light tunnel: (x / 1.66)^2 + (y / 0.96)^2 = 1
+// Real-time ray-casted 3D rectangular light tunnel with pointer-steered parallax,
+// interactive light-wave pulses, and smooth anti-aliased architectural light ribs.
 const FRAGMENT_SHADER = `
 precision highp float;
 
 varying vec2 v_uv;
 uniform vec2 u_res;
 uniform float u_time;
+uniform float u_travel;
 uniform vec2 u_pointer;
+uniform float u_hoverGlow;
+uniform float u_pulse;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -35,84 +39,102 @@ void main() {
   vec2 uv = v_uv;
   float aspect = u_res.x / max(u_res.y, 1.0);
 
-  // Subtle camera steering & horizon roll driven by damped pointer
+  // Smooth camera steering & horizon roll driven by pointer
   vec2 ptr = (u_pointer - 0.5) * 2.0;
   vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
   p.y += 0.04;
 
-  float roll = -ptr.x * 0.016;
+  float roll = -ptr.x * 0.048;
   float cr = cos(roll);
   float sr = sin(roll);
   p = mat2(cr, -sr, sr, cr) * p;
 
-  vec3 ro = vec3(ptr.x * 0.14, ptr.y * 0.075, 0.0);
-  vec3 rd = normalize(vec3(p.x - ptr.x * 0.032, p.y - ptr.y * 0.018, 0.94));
+  vec3 ro = vec3(ptr.x * 0.48, ptr.y * 0.26, 0.0);
+  vec3 rd = normalize(vec3(p.x - ptr.x * 0.12, p.y - ptr.y * 0.06, 0.94));
 
-  // Analytical ray-elliptical cylinder solve: (x / 1.66)^2 + (y / 0.96)^2 = 1
-  vec2 rad = vec2(1.66, 0.96);
-  vec2 o = ro.xy / rad;
-  vec2 d = rd.xy / rad;
-  float a = max(dot(d, d), 1e-6);
-  float b = dot(o, d);
-  float c = dot(o, o) - 1.0;
-  float disc = max(b * b - a * c, 0.0);
-  float t = (-b + sqrt(disc)) / a;
+  // Rectangular 3D corridor half-dimensions
+  float halfW = 1.66;
+  float halfH = 0.96;
 
+  // Analytical ray-plane intersections for left/right walls and ceiling/floor
+  float sx = rd.x >= 0.0 ? 1.0 : -1.0;
+  float sy = rd.y >= 0.0 ? 1.0 : -1.0;
+  float tx = (sx * halfW - ro.x) / (abs(rd.x) < 1e-4 ? 1e-4 * sx : rd.x);
+  float ty = (sy * halfH - ro.y) / (abs(rd.y) < 1e-4 ? 1e-4 * sy : rd.y);
+
+  bool isSide = tx < ty;
+  float t = min(tx, ty);
   vec3 hit = ro + rd * t;
   float z = hit.z;
 
-  // Continuous shading around the curved wall (no corner creases)
-  vec2 hitNorm = clamp(hit.xy / rad, -1.0, 1.0);
-  float sideWeight = hitNorm.x * hitNorm.x;
+  // Normalized coordinate across each wall (-1..1)
+  float wallCoord = isSide ? (hit.y / halfH) : (hit.x / halfW);
 
-  // Calm forward flow & smooth curved architectural light ribs
-  float zFlow = z - u_time * 0.72;
-  float aa = exp(-z * 0.14);
-  float majorBay = 0.5 + 0.5 * cos(zFlow * 2.1);
-  float ribWave = 0.5 + 0.5 * cos(zFlow * 8.5);
-  float ribSq = ribWave * ribWave;
-  float ribSharp = ribSq * ribSq * aa;
-  float slitWave = 0.5 + 0.5 * cos(zFlow * 17.0);
-  float slit2 = slitWave * slitWave;
-  float slit4 = slit2 * slit2;
-  float fineSlit = slit4 * slit4 * 0.26 * exp(-z * 0.20);
-  float wavePulse = 0.74 + 0.26 * sin(z * 0.34 - u_time * 0.85 + hitNorm.x * 0.4);
-  float ribs = ribSharp * 0.52 + fineSlit + majorBay * 0.24 * exp(-z * 0.06);
+  // Smooth forward flow along the corridor
+  float zFlow = z - u_travel;
 
-  // Dim crimson palette with a small warm center
+  // Anti-aliased architectural light ribs & recessed luminous bays
+  float aa = exp(-z * 0.11);
+  float majorBay = 0.5 + 0.5 * cos(zFlow * 2.2);
+  float ribSharp = pow(0.5 + 0.5 * cos(zFlow * 12.0), 4.0) * aa;
+  float fineSlit = pow(0.5 + 0.5 * cos(zFlow * 24.0), 9.0) * 0.36 * exp(-z * 0.18);
+  float wavePulse = 0.58 + 0.42 * sin(z * 0.38 - u_time * 1.25 + wallCoord * 0.45);
+
+  float ribs = ribSharp * 0.72 + fineSlit + majorBay * 0.32 * exp(-z * 0.06);
+
+  // Interactive click light ring surging from the portal toward the viewer
+  float ringZ = mix(15.0, 0.4, u_pulse);
+  float ringEnv = sin(u_pulse * 3.14159) * exp(-abs(z - ringZ) * 0.65);
+
+  // Soft architectural wall falloff & 4 diagonal corner crease highlights
+  float wallSoft = 0.66 + 0.34 * cos(wallCoord * 3.14159 * 0.5);
+  float cornerDist = abs(tx - ty) / max(t, 0.001);
+  float cornerEdge = exp(-cornerDist * 16.0) * exp(-z * 0.065);
+
+  // Vanishing-point portal radiance
+  float portal = smoothstep(2.5, 15.0, z);
+  float coreBloom = smoothstep(6.2, 21.0, z);
+
+  // Lush palette harmonized with WeakUi Roots obsidian + crimson + coral + warm cream
   vec3 cObsidian = vec3(0.027, 0.024, 0.024); // #070606
-  vec3 cDeep     = vec3(0.042, 0.011, 0.017);
-  vec3 cWine     = vec3(0.160, 0.021, 0.038);
-  vec3 cCrimson  = vec3(0.420, 0.052, 0.076);
-  vec3 cEmber    = vec3(0.750, 0.205, 0.135);
-  vec3 cWarm     = vec3(0.950, 0.610, 0.420);
-  vec3 cCore     = vec3(1.000, 0.880, 0.740);
+  vec3 cDeep     = vec3(0.052, 0.014, 0.024);
+  vec3 cBerry    = vec3(0.35, 0.04, 0.11);
+  vec3 cCrimson  = vec3(0.84, 0.15, 0.21);
+  vec3 cCoral    = vec3(0.99, 0.48, 0.36);
+  vec3 cPeach    = vec3(1.00, 0.78, 0.68);
+  vec3 cWhite    = vec3(1.00, 0.96, 0.91);
 
-  float depthMix = 1.0 - exp(-z * 0.22);
-  vec3 wallColor = mix(cDeep, cWine, smoothstep(0.06, 0.36, depthMix));
-  wallColor = mix(wallColor, cCrimson, smoothstep(0.32, 0.76, depthMix));
-  wallColor = mix(wallColor, cEmber, smoothstep(0.74, 0.98, depthMix));
+  float depthMix = clamp(z / 11.5, 0.0, 1.0);
+  vec3 wallColor = mix(cDeep, cBerry, smoothstep(0.0, 0.28, depthMix));
+  wallColor = mix(wallColor, cCrimson, smoothstep(0.18, 0.58, depthMix));
+  wallColor = mix(wallColor, cCoral, smoothstep(0.48, 0.85, depthMix));
+  wallColor = mix(wallColor, cPeach, smoothstep(0.76, 1.0, depthMix));
 
-  float wallCurve = 0.72 + 0.28 * sideWeight;
-  vec3 col = wallColor * wallCurve;
+  float surfaceGain = isSide ? 1.08 : 0.78;
+  vec3 col = wallColor * (0.58 + 0.42 * wallSoft) * surfaceGain;
 
-  // Subtle glowing elliptical ribs
-  vec3 ribColor = mix(cCrimson, cEmber, smoothstep(0.28, 0.90, depthMix));
-  col += ribColor * ribs * wavePulse * (0.60 + 0.44 * sideWeight);
+  // Glowing architectural ribs & interactive surge ring
+  vec3 ribColor = mix(cCrimson, cPeach, smoothstep(0.15, 0.85, depthMix + wavePulse * 0.25));
+  col += ribColor * ribs * wavePulse * (isSide ? 0.76 : 0.54);
+  col += mix(cCoral, cWhite, 0.65) * ringEnv * (0.65 + 0.35 * ribs);
 
-  // Small warm vanishing-point center
-  float innerGlow = smoothstep(7.5, 17.0, z);
-  float warmHalo = smoothstep(10.5, 23.5, z);
-  float warmCore = smoothstep(17.0, 34.0, z);
-  col = mix(col, cEmber, innerGlow * 0.50);
-  col = mix(col, cWarm, warmHalo * 0.58);
-  col = mix(col, cCore, warmCore * 0.76);
+  // Corner crease highlights defining the 3D corridor geometry
+  col += mix(cCoral, cWhite, 0.45) * cornerEdge * (0.30 + u_hoverGlow * 0.16);
+
+  // Radiant vanishing-point light portal boosted subtly on link hover
+  col = mix(col, cPeach, portal * (0.72 + u_hoverGlow * 0.08));
+  col = mix(col, cWhite, coreBloom * (0.90 + u_hoverGlow * 0.06));
+
+  // Seamless obsidian canopy fade at the very top edge so it melts into the section above
+  float topCanopy = smoothstep(0.56, 1.0, uv.y);
+  col = mix(col, col * 0.36 + cObsidian * 0.64, topCanopy * 0.82);
+  float topSeam = smoothstep(1.0, 0.86, uv.y);
+  col = mix(cObsidian, col, topSeam);
 
   // Gentle vignette & organic micro-grain
-  vec2 vp = (uv - 0.5) * vec2(1.16, 1.05);
-  float vig = 1.0 - 0.32 * dot(vp, vp);
-  col *= max(vig, 0.48);
-  float grain = (hash21(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.012;
+  float vig = 1.0 - 0.24 * dot((uv - 0.5) * vec2(1.12, 1.0), (uv - 0.5) * vec2(1.12, 1.0));
+  col *= vig;
+  float grain = (hash21(gl_FragCoord.xy + fract(u_time)) - 0.5) * 0.015;
   col = max(col + grain, cObsidian);
 
   gl_FragColor = vec4(col, 1.0);
@@ -134,14 +156,19 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
 export function RootsFooter() {
   const footerRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [paused, setPaused] = useState(false);
 
   const elapsedRef = useRef(0);
+  const travelRef = useRef(0);
+  const speedBoostRef = useRef(0);
+  const hoverTargetRef = useRef(0);
+  const hoverCurrentRef = useRef(0);
+  const pulseRef = useRef(1); // 1 = idle, 0..1 = active light wave
   const pointerTargetRef = useRef({ x: 0.5, y: 0.5 });
   const pointerCurrentRef = useRef({ x: 0.5, y: 0.5 });
+  const lastPointerRef = useRef({ x: 0.5, y: 0.5 });
   const drawRef = useRef<((dt: number) => void) | null>(null);
 
-  // WebGL curved elliptical light tunnel setup
+  // WebGL 3D rectangular light tunnel setup
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -186,7 +213,10 @@ export function RootsFooter() {
     const posLoc = gl.getAttribLocation(program, "a_pos");
     const resLoc = gl.getUniformLocation(program, "u_res");
     const timeLoc = gl.getUniformLocation(program, "u_time");
+    const travelLoc = gl.getUniformLocation(program, "u_travel");
     const pointerLoc = gl.getUniformLocation(program, "u_pointer");
+    const hoverLoc = gl.getUniformLocation(program, "u_hoverGlow");
+    const pulseLoc = gl.getUniformLocation(program, "u_pulse");
 
     let contextLost = false;
 
@@ -207,12 +237,22 @@ export function RootsFooter() {
       if (contextLost || gl.isContextLost()) return;
       elapsedRef.current += dt;
 
-      // Subtle slow exponential pointer damping toward target or neutral center
+      // Smooth exponential pointer damping toward target or neutral center
       const target = pointerTargetRef.current;
       const current = pointerCurrentRef.current;
-      const damping = 1 - Math.exp(-dt * 2.0);
-      current.x += (target.x - current.x) * damping;
-      current.y += (target.y - current.y) * damping;
+      const pointerDamping = 1 - Math.exp(-dt * 5.5);
+      current.x += (target.x - current.x) * pointerDamping;
+      current.y += (target.y - current.y) * pointerDamping;
+
+      speedBoostRef.current *= Math.exp(-dt * 3.5);
+      travelRef.current += dt * (1.1 + speedBoostRef.current * 2.4 + hoverCurrentRef.current * 0.45);
+
+      const hoverDamping = 1 - Math.exp(-dt * 6.0);
+      hoverCurrentRef.current += (hoverTargetRef.current - hoverCurrentRef.current) * hoverDamping;
+
+      if (pulseRef.current < 1) {
+        pulseRef.current = Math.min(1, pulseRef.current + dt * 1.15);
+      }
 
       gl.useProgram(program);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -220,7 +260,10 @@ export function RootsFooter() {
       gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
       gl.uniform2f(resLoc, canvas.width, canvas.height);
       gl.uniform1f(timeLoc, elapsedRef.current);
+      gl.uniform1f(travelLoc, travelRef.current);
       gl.uniform2f(pointerLoc, current.x, current.y);
+      gl.uniform1f(hoverLoc, hoverCurrentRef.current);
+      gl.uniform1f(pulseLoc, pulseRef.current);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
 
@@ -257,7 +300,6 @@ export function RootsFooter() {
   }, []);
 
   useMotionActivity(footerRef, {
-    paused,
     publishClock: false,
     onFrame({ delta }) {
       drawRef.current?.(Math.min(delta / 1000, 0.05));
@@ -270,6 +312,12 @@ export function RootsFooter() {
     if (!rect.width || !rect.height) return;
     const nx = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
     const ny = Math.min(Math.max(1 - (event.clientY - rect.top) / rect.height, 0), 1);
+    const dx = nx - lastPointerRef.current.x;
+    const dy = ny - lastPointerRef.current.y;
+    const velocity = Math.min(Math.hypot(dx, dy) * 18, 1.4);
+    speedBoostRef.current = Math.max(speedBoostRef.current, velocity);
+    lastPointerRef.current.x = nx;
+    lastPointerRef.current.y = ny;
     pointerTargetRef.current.x = nx;
     pointerTargetRef.current.y = ny;
   };
@@ -277,11 +325,20 @@ export function RootsFooter() {
   const handlePointerReset = () => {
     pointerTargetRef.current.x = 0.5;
     pointerTargetRef.current.y = 0.5;
+    hoverTargetRef.current = 0;
   };
 
-  const handleBackToTop = () => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "instant" : "smooth" });
+  const handlePointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType === "touch") return;
+    pulseRef.current = 0;
+  };
+
+  const handleInteractiveEnter = () => {
+    hoverTargetRef.current = 1;
+  };
+
+  const handleInteractiveLeave = () => {
+    hoverTargetRef.current = 0;
   };
 
   return (
@@ -291,6 +348,7 @@ export function RootsFooter() {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerReset}
       onPointerCancel={handlePointerReset}
+      onPointerDown={handlePointerDown}
     >
       <canvas ref={canvasRef} className="roots-tunnel-canvas" aria-hidden="true" />
 
@@ -301,6 +359,8 @@ export function RootsFooter() {
               className="roots-footer-mark"
               href="/"
               aria-label="WeakUi home"
+              onMouseEnter={handleInteractiveEnter}
+              onMouseLeave={handleInteractiveLeave}
             >
               <WeakUiMark />
               <span>WeakUi.</span>
@@ -313,6 +373,8 @@ export function RootsFooter() {
               <a
                 href={MAINTAINER_URL}
                 className="roots-credit-link"
+                onMouseEnter={handleInteractiveEnter}
+                onMouseLeave={handleInteractiveLeave}
               >
                 eshiv pandey
               </a>
@@ -322,6 +384,8 @@ export function RootsFooter() {
           <nav
             className="roots-footer-nav"
             aria-label="Footer navigation"
+            onMouseEnter={handleInteractiveEnter}
+            onMouseLeave={handleInteractiveLeave}
           >
             <div className="roots-footer-col">
               <h2>library</h2>
@@ -361,28 +425,6 @@ export function RootsFooter() {
             <span>© {new Date().getUTCFullYear()} weakui</span>
             <span className="roots-footer-sep" aria-hidden="true">/</span>
             <span>open source under mit</span>
-          </div>
-
-          <div className="roots-footer-controls">
-            <button
-              type="button"
-              className="roots-footer-toggle"
-              aria-label={paused ? "Resume light" : "Pause light"}
-              aria-pressed={paused}
-              onClick={() => setPaused((value) => !value)}
-            >
-              {paused ? <Play size={12} fill="currentColor" aria-hidden="true" /> : <Pause size={12} fill="currentColor" aria-hidden="true" />}
-              <span>{paused ? "resume light" : "pause light"}</span>
-            </button>
-
-            <button
-              type="button"
-              className="roots-back-top"
-              onClick={handleBackToTop}
-            >
-              <span>back to top</span>
-              <ArrowUp size={13} aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>
