@@ -12,22 +12,32 @@ import "../../styles/docs-navigation.css";
 
 const { version } = packageInfo;
 
-export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
+export function GettingStarted({ serverAvatar, intro }: { serverAvatar: ReactNode; intro?: ReactNode }) {
   const { href } = useLibrary();
-  return <>
+  return <div className="docs-reading">
+    {intro && <>
     <div className="library-heading docs-index-heading">
-      <h1>Getting started.</h1>
-      <p>Stickers, morphing icons, components and blocks. Explore a preview, make it your own, then bring it into your React project.</p>
-      <a className="text-link docs-install-link" href="#installation">Set up your project <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12 12 4M4 4h8v8" /></svg></a>
+      <h1>Documentation</h1>
+      <p>Install WeakUi, customize its components, and bring them into your React project.</p>
+      <Link className="text-link docs-install-link" href={href("/docs/getting-started")}>Read the setup guide <span aria-hidden="true">↗</span></Link>
     </div>
+    {intro}
+    <h2 className="docs-offerings-heading">Explore the library</h2>
     <ul className="docs-signature-index" aria-label="Main offerings">
       {OFFERING_LINKS.map(entry => <li key={entry.id}><Link prefetch={false} href={entry.href.startsWith("/components") ? href(entry.href) : entry.href}><strong>{entry.label}</strong><span>{entry.description}</span></Link></li>)}
     </ul>
+    </>}
+    <div className="docs-article-layout">
     <nav className="docs-page-links" aria-label="On this page">
       <h2>On this page</h2>
       <div>{DOC_SECTIONS.map(section => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}</div>
     </nav>
-    <div className="docs-content">
+    <article className="docs-content" aria-label="Getting started guide">
+      {!intro && <header className="docs-article-heading">
+        <Link href="/docs">Documentation</Link>
+        <h1>Getting started</h1>
+        <p>Set up WeakUi and install your first component.</p>
+      </header>}
       <section id="installation">
         <h2>Install what you need.</h2>
         <p>In a React 19 and TypeScript app configured for the shadcn CLI, open a component and copy its install command. The CLI adds the source, styles and dependencies to your project in <code>weakui/</code>. Import the runnable example from <code>weakui/examples/</code>.</p>
@@ -95,6 +105,7 @@ export function GettingStarted({ serverAvatar }: { serverAvatar: ReactNode }) {
         <p>This catalogue and its install registry use the same source version. Installed components remain editable in your project.</p>
         <a className="text-link" href="https://github.com/Eshiv-Pandey/WeakUi/blob/main/CHANGELOG.md">Read the changelog</a>
       </section>
+    </article>
     </div>
-  </>;
+  </div>;
 }
