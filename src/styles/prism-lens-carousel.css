@@ -15,10 +15,10 @@
 .plc-rail[data-dragging="true"] { cursor: grabbing; }
 .plc-rail:focus-visible, .plc-controls button:focus-visible { outline: 2px solid #4d428e; }
 .plc-rail ul {
-  --plc-card-width: clamp(214px, 22cqi, 298px);
-  width: max-content; min-width: 100%; min-height: clamp(405px, 46cqi, 650px);
-  display: flex; align-items: center; justify-content: center; gap: clamp(23px, 3.3cqi, 43px);
-  margin: 0; padding: 2px clamp(9px, 1.2cqi, 22px) 22px; list-style: none;
+  --plc-card-width: clamp(118px, 21.55cqi, 340px);
+  width: max-content; min-width: 100%; min-height: clamp(405px, 52cqi, 800px);
+  display: flex; align-items: center; justify-content: center; gap: clamp(15px, 3.2cqi, 48px);
+  margin: 0; padding: 2px 1.9cqi; list-style: none;
 }
 .plc-rail li { flex: 0 0 var(--plc-card-width); width: var(--plc-card-width); }
 .plc-rail img {
@@ -37,9 +37,13 @@
   display: grid; place-items: center; border: 1px solid #27243a29; border-radius: 50%; width: 36px; height: 36px; padding: 0;
   color: #343045; background: #ffffffdc; cursor: pointer; pointer-events: auto;
 }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .plc-controls { opacity: 0; transition: opacity .18s; }
+  .plc:hover .plc-controls, .plc:focus-within .plc-controls { opacity: 1; }
+}
 .plc-controls button:hover { background: white; }
 .plc:not([data-appearance="polished"]) .plc-controls button { border-radius: 3px; border: 2px solid currentColor; }
 .plc-controls button[aria-disabled="true"] { opacity: .55; cursor: default; }
 @container (max-width: 520px) {
-  .plc-rail ul { --plc-card-width: clamp(210px, 64cqi, 290px); min-height: clamp(408px, 128cqi, 565px); padding-bottom: 37px; }
+  .plc-rail ul { --plc-card-width: clamp(190px, 78cqi, 330px); min-height: clamp(416px, 158cqi, 680px); gap: 10cqi; padding-inline: 6cqi; }
 }

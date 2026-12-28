@@ -79,18 +79,19 @@
 }
 .sp-site .sp-hero h1 {
   position: absolute;
-  top: 47%;
+  top: 48%;
   left: 50%;
   translate: -50% -50%;
   z-index: 2;
-  font-size: min(15.3cqw, 24svh);
+  white-space: nowrap;
+  font-size: min(16.2cqw, 25svh);
   letter-spacing: -.064em;
   font-weight: 720;
   padding-right: .06em;
   pointer-events: none;
   color: var(--sp-ink);
 }
-.sp-strip { position: absolute; inset: 82px 1.8% 12%; touch-action: pan-y; cursor: grab; }
+.sp-strip { position: absolute; inset: 65px 1.8% 14%; touch-action: pan-y; cursor: grab; }
 .sp-strip:active, .sp-strip:active > div { cursor: grabbing; }
 .sp-strip > div {
   position: absolute;
@@ -102,7 +103,7 @@
   transform: scale(0);
   pointer-events: none;
 }
-.sp-strip > div img { border-radius: 13px; }
+.sp-strip > div img { border-radius: 19px; }
 .sp-hero > p { position: absolute; bottom: 3.6%; left: var(--sp-pad); max-width: 13.8em; font-weight: 480; }
 .sp-site .sp-hero > a, .sp-site .sp-drag {
   position: absolute;
@@ -356,7 +357,7 @@
   .sp-head nav a { font-size: 24px; }
   .sp-hero { min-height: 540px; max-height: 940px; }
   .sp-strip { inset: 96px 2% max(18%, 140px); }
-  .sp-site .sp-hero h1 { font-size: 24cqw; }
+  .sp-site .sp-hero h1 { font-size: 23cqw; top: 45%; }
   .sp-hero > p { max-width: 82%; bottom: 22px; font-size: 17px; }
   .sp-site .sp-hero > a { display: none; }
   .sp-site .sp-drag { bottom: 97px; font-size: 12px; padding: 6px 12px; }

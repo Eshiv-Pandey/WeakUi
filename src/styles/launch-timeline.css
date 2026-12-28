@@ -2,7 +2,7 @@
 
 .launch-timeline, .launch-timeline * { box-sizing: border-box; }
 .launch-timeline {
-  --lt-step: 11px;
+  --lt-step: 10px;
   --lt-half: calc(var(--lt-step) * var(--lt-last) / 2);
   display: grid;
   align-items: center;
@@ -51,12 +51,12 @@
   color: #f4f4f4;
   background: #202020;
   box-shadow: inset 0 0 0 1px #ffffff07;
-  letter-spacing: -.012em;
+  letter-spacing: 0;
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  text-wrap: wrap;
 }
-.lt-detail strong { display: block; font: inherit; font-weight: 550; }
-.lt-detail p { margin: 4px 0 0; font: inherit; font-size: .94em; color: #a0a0a0; }
+.lt-detail strong { display: block; font: inherit; font-weight: 500; }
+.lt-detail p { margin: 4px 0 0; font: inherit; font-size: 13px; color: #999; }
 @media (pointer: coarse) { .launch-timeline { --lt-step: 18px; padding-inline: 14px; } }
 @media (prefers-reduced-motion: reduce) { .lt-rail span, .lt-detail { transition: none; } }
 @media (forced-colors: active) { .lt-rail span { background: CanvasText; } .lt-detail { border: 1px solid; } }

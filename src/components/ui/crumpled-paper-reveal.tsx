@@ -13,7 +13,7 @@ export type CrumpledPaperRevealProps = AppearanceProps & {
 };
 
 type Point = readonly [number, number];
-const W = 240, H = 300, NX = 10, NY = 12;
+const W = 240, H = 300, NX = 13, NY = 16;
 const noise = (n: number) => {
   const x = Math.sin((n + 19.71) * 91.77) * 11919.323;
   return x - Math.floor(x);
@@ -21,8 +21,8 @@ const noise = (n: number) => {
 const mesh = Array.from({ length: (NX + 1) * (NY + 1) }, (_, i) => {
   const c = i % (NX + 1), r = Math.floor(i / (NX + 1));
   return [
-    c * W / NX + (c === 0 || c === NX ? 0 : (noise(i * 2) - .5) * 19),
-    r * H / NY + (r === 0 || r === NY ? 0 : (noise(i * 2 + 1) - .5) * 19),
+    c * W / NX + (c === 0 || c === NX ? 0 : (noise(i * 2) - .5) * 12),
+    r * H / NY + (r === 0 || r === NY ? 0 : (noise(i * 2 + 1) - .5) * 12),
   ] as const;
 });
 const triangles = Array.from({ length: NX * NY }, (_, i) => {
@@ -33,22 +33,16 @@ const triangles = Array.from({ length: NX * NY }, (_, i) => {
 function fold(i: number, seed: number): Point {
   const [x, y] = mesh[i];
   const u = x / W * 2 - 1, v = y / H * 2 - 1;
-  const width = seed === 1 ? 78 : 62, height = seed === 1 ? 70 : 83;
+  const width = seed === 1 ? 71 : 55, height = seed === 1 ? 60 : 75;
   return [
-    W / 2 + width * u * Math.sqrt(1 - .42 * v * v) + (noise(i * 3 + seed * 421) - .5) * 29 + 4 * Math.sin(v * 9),
-    H / 2 + height * v * Math.sqrt(1 - .45 * u * u) + (noise(i * 3 + 1 + seed * 421) - .5) * 27 + 5 * Math.sin(u * 7),
+    W / 2 + width * u * Math.sqrt(1 - .42 * v * v) + (noise(i * 3 + seed * 421) - .5) * 19 + 4 * Math.sin(v * 9),
+    H / 2 + height * v * Math.sqrt(1 - .45 * u * u) + (noise(i * 3 + 1 + seed * 421) - .5) * 21 + 5 * Math.sin(u * 7),
   ];
 }
 
-function affine([p, q, r]: Point[], [a, b, c]: Point[]) {
-  const ux = q[0] - p[0], uy = q[1] - p[1], vx = r[0] - p[0], vy = r[1] - p[1];
-  const det = ux * vy - uy * vx;
-  const coords = [0, 1].map(axis => [
-    (((b[axis] - a[axis]) * vy - (c[axis] - a[axis]) * uy) / det),
-    (((c[axis] - a[axis]) * ux - (b[axis] - a[axis]) * vx) / det),
-  ]);
-  const [[m, n], [s, t]] = coords;
-  return [m, s, n, t, a[0] - m * p[0] - n * p[1], a[1] - s * p[0] - t * p[1]].map(value => value.toFixed(4)).join(",");
+// Interpolate vertices directly to avoid rotating faces away from the sheet.
+function outline(points: Point[]) {
+  return "M" + points.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
 }
 
 function makeFaces(seed: number) {
@@ -57,13 +51,13 @@ function makeFaces(seed: number) {
     const flat = triangle.map(index => mesh[index]), folded = triangle.map(index => points[index]);
     const x = (flat[0][0] + flat[1][0] + flat[2][0]) / 3, y = (flat[0][1] + flat[1][1] + flat[2][1]) / 3;
     const light = noise(i + 912 * seed), crease = noise(i + 191 * seed) < .14;
-    const blue = seed === 1 && (y < 221 || x < 60) && x > 12 && x < 224;
-    const shade = crease ? 39 + light * 15 : 66 + light * 31;
+    const blue = seed === 1 && (y < 221 || x < 60) && x > 10 && x < 183;
+    const shade = crease ? 41 + light * 21 : 71 + light * 28;
     return {
-      points: flat.map(point => point.join(",")).join(" "),
-      fold: "matrix(" + affine(flat, folded) + ")",
+      unfold: outline(flat),
+      fold: outline(folded),
       rest: blue ? `hsl(${201 + light * 12} 54% ${shade * .71}%)` : `hsl(39 ${12 + light * 20}% ${shade}%)`,
-      flat: `hsl(40 40% ${83 + light * 14}%)`,
+      flat: `hsl(40 40% ${90 + light * 4}%)`,
       delay: `${Math.round((Math.abs(x - W / 2) / W + Math.abs(y - H / 2) / H) * 150)}ms`,
     };
   });
@@ -121,8 +115,28 @@ export function CrumpledPaperReveal({
       event.stopPropagation();
     }}>
     <svg className="cpr-mesh" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
-      {faces.map((face, index) => <polygon key={index} points={face.points}
-        style={{ "--cpr-fold": face.fold, "--cpr-rest": face.rest, "--cpr-flat": face.flat, "--cpr-delay": face.delay } as CSSProperties} />)}
+      <defs>
+        <filter id={panel + "-grain"} colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".065 .09" numOctaves="4" seed={variant === "letter" ? 2 : 6} result="paper" />
+          <feDisplacementMap in="SourceGraphic" in2="paper" scale="11" xChannelSelector="R" yChannelSelector="G" result="wrinkled" />
+          <feDiffuseLighting in="paper" surfaceScale="3.6" diffuseConstant="1.24" result="light">
+            <feDistantLight azimuth="220" elevation="54" />
+          </feDiffuseLighting>
+          <feComposite in="light" in2="wrinkled" operator="in" result="texture" />
+          <feBlend in="texture" in2="wrinkled" mode="multiply" />
+        </filter>
+      </defs>
+      <g filter={open ? undefined : "url(#" + panel + "-grain)"}>
+        {faces.map((face, index) => <path className="cpr-face" key={index} d={open ? face.unfold : face.fold}
+          style={{
+            "--cpr-fold": 'path("' + face.fold + '")', "--cpr-unfold": 'path("' + face.unfold + '")',
+            "--cpr-rest": face.rest, "--cpr-flat": face.flat, "--cpr-delay": face.delay,
+          } as CSSProperties} />)}
+      </g>
+      <svg x="0" y="0" width="240" height="300" className="cpr-texture">
+        <rect width="100%" height="100%" fill="#faf5eb" filter={"url(#" + panel + "-grain)"} />
+        <path d="M132 0 240 151M0 204 240 197M0 56 91 300" fill="none" stroke="#84765f" strokeWidth=".8" />
+      </svg>
     </svg>
     <button className="cpr-hit" type="button" aria-label={label} aria-expanded={open} aria-controls={panel}
       onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setFocused(true); }}

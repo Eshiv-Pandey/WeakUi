@@ -3,13 +3,15 @@
 @font-face { font-family: "Paper Script"; src: url("/fonts/footer/pacifico-latin.woff2") format("woff2"); font-display: swap; }
 .cpr, .cpr * { box-sizing: border-box; }
 .cpr { position: relative; isolation: isolate; width: min(100%, 298px); aspect-ratio: 4 / 5; container-type: inline-size; color: #212b40; }
-.cpr-mesh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(8px 13px 5px #21190f54); transition: filter .55s ease; }
+.cpr-mesh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(13px 19px 4px #21190f54); transition: filter .55s ease; }
 .cpr[data-open="true"] .cpr-mesh { filter: drop-shadow(2px 3px 6px #21190f48); }
-.cpr-mesh polygon {
-  transform: var(--cpr-fold); fill: var(--cpr-rest); stroke: var(--cpr-rest); stroke-width: .32;
-  transition: transform .65s cubic-bezier(.2,.75,.26,1), fill .47s ease, stroke .47s ease;
+.cpr-texture { opacity: 0; transition: opacity .18s; }
+.cpr[data-open="true"] .cpr-texture { opacity: .14; mix-blend-mode: multiply; transition-delay: .4s; }
+.cpr-mesh .cpr-face {
+  d: var(--cpr-fold); fill: var(--cpr-rest); stroke: var(--cpr-rest); stroke-width: .65;
+  transition: d .65s cubic-bezier(.2,.75,.26,1), fill .47s ease, stroke .47s ease;
 }
-.cpr[data-open="true"] .cpr-mesh polygon { transform: matrix(1,0,0,1,0,0); fill: var(--cpr-flat); stroke: var(--cpr-flat); transition-delay: var(--cpr-delay); }
+.cpr[data-open="true"] .cpr-mesh .cpr-face { d: var(--cpr-unfold); fill: var(--cpr-flat); stroke: var(--cpr-flat); transition-delay: var(--cpr-delay); }
 .cpr-sheet {
   position: absolute; inset: 0; opacity: 0; transform: scale(.52, .54) rotate(-4deg);
   visibility: hidden; pointer-events: none; overflow: auto; scrollbar-width: thin;
@@ -26,11 +28,12 @@
 .cpr[data-open="true"] .cpr-hit { inset: 0; border-radius: 2px; }
 .cpr[data-open="true"] .cpr-sheet :is(a, button, input, select, textarea) { pointer-events: auto; }
 .cpr-letter, .cpr-note { min-height: 100%; padding: 8% 9%; line-height: 1.38; }
-.cpr-letter { font: 400 .83em/1.55 "Paper Script", cursive; }
+.cpr-letter { font: 400 .8em/1.64 "Paper Script", cursive; color: #302e38bc; }
 .cpr[data-appearance="pixel"] .cpr-note { font-family: var(--font-display); }
 .cpr[data-appearance="terminal"] .cpr-letter { font-family: var(--font-mono); }
 .cpr-letter small, .cpr-letter span { display: block; text-align: right; }
-.cpr-letter p { margin: .65em 0; }
+.cpr-letter p { margin: .85em 0; }
+.cpr-letter span { font-size: 1.22em; line-height: 1.35; padding-right: 14%; transform: rotate(-5deg); }
 .cpr-note { font-family: ui-monospace, monospace; font-size: .84em; }
 .cpr-note h3 { margin: 1em 0; font: 700 1.35em/1.15 ui-monospace, monospace; }
 .cpr-note p { margin: .7em 0; }
@@ -40,5 +43,5 @@
 .cpr-print svg { min-height: 0; flex: 1 1 auto; width: 100%; }
 .cpr-print figcaption { display: flex; justify-content: space-between; gap: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  .cpr-mesh, .cpr-mesh polygon, .cpr[data-open="true"] .cpr-mesh polygon, .cpr-sheet, .cpr[data-open="true"] .cpr-sheet { transition: none; }
+  .cpr[data-open="true"] .cpr-texture, .cpr-texture, .cpr-mesh, .cpr-mesh .cpr-face, .cpr[data-open="true"] .cpr-mesh .cpr-face, .cpr-sheet, .cpr[data-open="true"] .cpr-sheet { transition: none; }
 }

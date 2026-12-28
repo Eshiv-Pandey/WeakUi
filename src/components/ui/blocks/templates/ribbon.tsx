@@ -20,7 +20,7 @@ const loop = (value: number, length: number) => ((value % length) + length) % le
 // their spacing even where the path bends sharply around the two ends.
 function center(t: number, vertical: boolean) {
   const x = 545 * Math.sin(t);
-  const y = -203 * Math.sin(t * 2) - 84 * Math.sin(t);
+  const y = -(vertical ? 223 : 203) * Math.sin(t * 2) - (vertical ? 62 : 84) * Math.sin(t);
   return vertical ? { x: y, y: x } : { x, y };
 }
 
@@ -44,7 +44,7 @@ function track(vertical: boolean) {
     const angle = Math.atan2(b.y - a.y, b.x - a.x);
     const depth = Math.cos(t);
     const roll = Math.cos(2 * t + 0.48);
-    const half = (vertical ? 100 : 94) * (0.91 + 0.16 * depth) * (0.72 + 0.28 * roll);
+    const half = (vertical ? 112 : 99) * (0.91 + 0.16 * depth) * (0.87 + 0.13 * roll);
     const nx = -Math.sin(angle) * half + Math.cos(angle) * 27 * Math.sin(2 * t);
     const ny = Math.cos(angle) * half + Math.sin(angle) * 27 * Math.sin(2 * t);
     return { left: { x: x - nx, y: y - ny }, right: { x: x + nx, y: y + ny }, depth };
@@ -77,18 +77,18 @@ export function Ribbon({ paused }: { paused: boolean }) {
     function paint() {
       const position = shift.current + step;
       tiles.forEach((tile, i) => {
-        const start = edge(position + i - .47), end = edge(position + i + .47);
+        const start = edge(position + i - .487), end = edge(position + i + .487);
         const depth = (start.depth + end.depth) * .5;
         const matrix = project(start.left, end.left, end.right, start.right);
         tile.style.transform = "scale(" + scale + ") " + matrix;
         tile.style.zIndex = depth > 0 ? "3" : "1";
-        tile.style.opacity = String(.82 + .18 * depth);
+        tile.style.opacity = String(.95 + .05 * depth);
       });
     }
     const resize = new ResizeObserver(() => {
       vertical = node.clientWidth < node.clientHeight * 1.04;
       edge = track(vertical);
-      scale = vertical ? Math.min(node.clientWidth / 703, node.clientHeight / 1250) :
+      scale = vertical ? Math.min(node.clientWidth / 703, node.clientHeight / 1290) :
         Math.min(node.clientWidth / 1340, node.clientHeight / 713);
       paint();
     });

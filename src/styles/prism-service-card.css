@@ -5,13 +5,13 @@
   container: services / inline-size;
   font: 450 14px/1.45 var(--font-body), Arial, sans-serif;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1350px;
   text-align: left;
 }
 .psc ul {
   display: grid;
   grid-template-columns: repeat(var(--psc-columns), minmax(0, 1fr));
-  gap: 12px;
+  gap: clamp(7px, .9cqi, 14px);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -27,8 +27,8 @@
   width: 100%;
   aspect-ratio: .78;
   min-height: min-content;
-  padding: clamp(16px, 6.85cqi, 28px);
-  border-radius: 12px;
+  padding: clamp(10px, 6.85cqi, 28px);
+  border-radius: min(4cqi, 14px);
   background: var(--psc-color);
   color: var(--psc-ink);
   text-decoration: none;
@@ -81,13 +81,13 @@
 }
 .psc [data-picture="true"] .psc-strip i:first-child::after,
 .psc [data-picture="false"] .psc-strip i:last-child::after { opacity: 1; }
-.psc-cap { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 26px; font: 600 12px/1.2 var(--font-mono); }
+.psc-cap { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6cqi; font: 600 clamp(9px, 4cqi, 13px)/1.2 var(--font-mono); }
 .psc-arrow {
   display: grid;
   place-items: center;
   margin-left: auto;
-  width: 30px;
-  height: 30px;
+  width: clamp(20px, 10.5cqi, 34px);
+  aspect-ratio: 1;
   border-radius: 50%;
   color: var(--psc-color);
   background: var(--psc-ink);
@@ -96,14 +96,14 @@
 .psc-copy h3 {
   margin: 0;
   overflow-wrap: anywhere;
-  font: 630 clamp(22px, 9.5cqi, 34px)/1.05 var(--font-body), Arial, sans-serif;
+  font: 630 clamp(13px, 9.2cqi, 34px)/1.05 var(--font-body), Arial, sans-serif;
   letter-spacing: -.055em;
 }
 .psc-copy p {
   grid-area: 2 / 1;
   margin: 7px 0 0;
   color: inherit;
-  font: 450 clamp(13px, 4.9cqi, 16px)/1.45 var(--font-body), Arial, sans-serif;
+  font: 450 clamp(10px, 4.6cqi, 16px)/1.45 var(--font-body), Arial, sans-serif;
   letter-spacing: -.012em;
   opacity: .84;
   max-height: 7em;
@@ -114,13 +114,13 @@
   display: inline-flex;
   align-items: center;
   align-self: end;
-  gap: 7px;
+  gap: 2cqi;
   background: white;
   color: #111;
-  font-size: 13px;
+  font-size: clamp(10px, 4.3cqi, 14px);
   font-weight: 550;
-  padding: 7px 14px;
-  margin-top: 9px;
+  padding: 2cqi 4.5cqi;
+  margin-top: 3cqi;
   border-radius: 30px;
   transform: translateY(10px);
   opacity: 0;
@@ -132,7 +132,7 @@
 .psc:not([data-appearance="polished"]) li a { border-radius: 2px; }
 .psc[data-appearance="terminal"] h3 { font-family: var(--font-mono); }
 .psc[data-appearance="pixel"] h3 { font-family: var(--font-display); }
-@container services (max-width: 880px) {
+@container services (max-width: 559px) {
   .psc ul { grid-template-columns: repeat(min(2, var(--psc-columns)), minmax(0, 1fr)); gap: 16px; }
   .psc li a { aspect-ratio: .92; }
 }

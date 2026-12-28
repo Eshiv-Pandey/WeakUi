@@ -34,13 +34,13 @@ void main() {
   float t = uTime * .32;
   vec2 current = vec2(sin(t + p.y * 5.), cos(.74 * t - 3. * p.x));
   vec2 uv = p + current * .054;
-  float flow = uv.y * .64 + uv.x * .78
+  float flow = uv.y * .58 + uv.x * .71
     + sin(uv.x * 5. - uv.y * 3.2 + t) * .12
     + sin(uv.y * 8. + uv.x * 4. - t * .8) * .064
     + (noise(uv * 4.7 + vec2(t * .22, -t * .13)) - .5) * .21;
   vec3 dark = mix(vec3(.019, .011, .02), uColor * .18, smoothstep(.19, .5, flow));
   vec3 color = mix(dark, uColor, smoothstep(.37, .89, flow));
-  color = mix(color, mix(uColor, vec3(1., .98, .93), .86), smoothstep(.87, 1.25, flow));
+  color = mix(color, mix(uColor, vec3(1., .98, .93), .86), smoothstep(.93, 1.25, flow));
   color += (hash(gl_FragCoord.xy) - .5) * .012;
   gl_FragColor = vec4(color, 1.);
 }
@@ -56,6 +56,7 @@ export function LiquidShaderNavbar({
   const renderer = useRef<ReturnType<typeof createCreativeWebGL> | null>(null);
   const [open, setOpen] = useState(defaultOpen);
   const [highlight, setHighlight] = useState<number | null>(null);
+  const marker = open ? highlight ?? links.findIndex(link => link.current) : -1;
   const [ready, setReady] = useState(false);
   const activeColor = highlight == null ? color : links[highlight]?.color ?? colors[highlight % colors.length];
 
@@ -115,7 +116,7 @@ export function LiquidShaderNavbar({
     observer.observe(panel);
     observer.observe(row);
     return () => observer.disconnect();
-  }, [highlight]);
+  }, [marker, links]);
 
   function closeAfterNavigation(event: React.MouseEvent<HTMLAnchorElement>) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -140,7 +141,7 @@ export function LiquidShaderNavbar({
         <span className="lsn-mobile-caption">Navigate</span>
         <nav aria-label={label}><ul>
           {links.map((link, index) => <li key={link.href + link.label}>
-            <a href={link.href} aria-current={link.current ? "page" : undefined} data-highlighted={highlight === index || undefined}
+            <a href={link.href} aria-current={link.current ? "page" : undefined} data-highlighted={marker === index || undefined}
               onPointerEnter={event => { if (event.pointerType === "mouse" || event.pointerType === "pen") setHighlight(index); }}
               onFocus={() => setHighlight(index)} onClick={closeAfterNavigation}>
               {link.label}<sup aria-hidden="true">{String(index + 1).padStart(2, "0")}</sup>
@@ -148,7 +149,7 @@ export function LiquidShaderNavbar({
           </li>)}
         </ul></nav>
         {action && <a className="lsn-action" href={action.href} onFocus={() => setHighlight(null)} onPointerEnter={() => setHighlight(null)} onClick={closeAfterNavigation}>{action.label}<ArrowUpRight size={12} aria-hidden="true" /></a>}
-        <div className="lsn-glint" aria-hidden="true" data-visible={highlight != null}>
+        <div className="lsn-glint" aria-hidden="true" data-visible={marker >= 0}>
           <svg viewBox="0 0 68 11" fill="none"><path d="M0 .5C17 .5 19 10 34 10S51 .5 68 .5" stroke="currentColor" /></svg>
         </div>
       </div>

@@ -15,7 +15,7 @@ export type LaunchTimelineProps = AppearanceProps & {
 
 const launches: readonly LaunchEvent[] = [
   { title: "Preview · New dashboard", description: "The first group of teams gets access to the new workspace." },
-  { title: "Launch 1 · Billing redesign", description: "Invoices move into the dashboard, the old portal retires." },
+  { title: "Launch 1 · Billing redesign", description: "Invoices move into the dashboard. The old portal retires." },
   { title: "Launch 2 · Team invites", description: "Invite an entire team with a single, expiring link." },
   { title: "Launch 3 · Quick search", description: "Jump to a project, a file or a teammate from anywhere." },
   { title: "Launch 4 · Drafts", description: "Pick up an unfinished note on any of your devices." },

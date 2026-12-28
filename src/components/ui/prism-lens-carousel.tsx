@@ -37,8 +37,8 @@ function paintLens(surface: HTMLCanvasElement, rail: HTMLElement, images: readon
 
   const lens = clamp(strength, 0, 1);
   const unit = (x: number) => clamp((x - width * .5) / (width * .5), -1.35, 1.35);
-  const projectX = (x: number) => x + lens * width * .046 * unit(x) ** 3;
-  const scaleY = (x: number) => 1 + lens * .34 * unit(x) ** 4;
+  const projectX = (x: number) => x + lens * width * .081 * unit(x) ** 5;
+  const scaleY = (x: number) => 1 + lens * .31 * unit(projectX(x)) ** 6;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
 
@@ -47,7 +47,7 @@ function paintLens(surface: HTMLCanvasElement, rail: HTMLElement, images: readon
     const w = box.width, h = box.height, mid = box.top - view.top + h / 2;
     if (right < -34 || left > width + 34 || !w || !h) return;
     const corner = Math.min(w * .105, 31);
-    const slice = Math.max(2, Math.ceil(w / 125));
+    const slice = Math.max(1, Math.ceil(w / 300));
     const sectionCount = Math.ceil(w / slice);
     const curve = (x: number) => {
       const a = Math.max(0, corner - Math.min(x, w - x));
@@ -95,6 +95,7 @@ export function PrismLensCarousel({
   images = sampleImages, label = "Prism photo carousel", strength = .86, id, className = "", appearance = "polished",
 }: PrismLensCarouselProps) {
   const rail = useRef<HTMLDivElement>(null), surface = useRef<HTMLCanvasElement>(null);
+  const initialized = useRef(false);
   const drawing = useRef<() => void>(() => {});
   const drag = useRef<{ pointer: number; x: number; left: number; started: boolean } | null>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
@@ -108,6 +109,12 @@ export function PrismLensCarousel({
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
+        // Begin between frames on narrow screens to show the drag direction.
+        if (!initialized.current && node.clientWidth) {
+          initialized.current = true;
+          const second = node.querySelectorAll("li")[1];
+          if (second && node.clientWidth <= 520) node.scrollLeft = second.offsetLeft - node.clientWidth * .4;
+        }
         paintLens(canvas, node, images, strength);
         const start = node.scrollLeft <= 1, end = node.scrollLeft + node.clientWidth >= node.scrollWidth - 1;
         setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
