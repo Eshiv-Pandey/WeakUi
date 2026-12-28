@@ -4,7 +4,7 @@ import path from "node:path";
 import { COMPONENT_RENAMES } from "./src/lib/component-aliases";
 
 // Keep downloadable source traces scoped to public library files.
-const downloadableSource = ["./src/components/ui/**/*", "./src/lib/avatar/**/*", "./src/lib/utils.ts", "./src/styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./docs/THIRD_PARTY_NOTICES.md"];
+const downloadableSource = ["./src/components/ui/**/*", "./src/lib/avatar/**/*", "./src/lib/utils.ts", "./src/styles/**/*", "./public/portfolio/**/*", "./public/art/footer/**/*", "./public/art/sections/**/*", "./public/art/templates/**/*", "./public/fonts/**/*", "./public/audio/weakui/**/*", "./public/photos/keepsakes/**/*", "./LICENSE", "./docs/THIRD_PARTY_NOTICES.md"];
 // Turbopack can conservatively trace the project around dynamic fs paths.
 // Enumerate only shallow directory entries at config time, then exclude exact
 // non-public paths. Runtime chunks and installed packages remain untouched.
@@ -15,7 +15,7 @@ const traceScopes: Record<string, readonly string[]> = {
   docs: ["THIRD_PARTY_NOTICES.md"],
   "src/lib": ["avatar", "utils.ts"],
   public: ["fonts", "audio", "photos", "portfolio", "art"],
-  "public/art": ["footer", "sections"],
+  "public/art": ["footer", "sections", "templates"],
   "public/photos": ["keepsakes"],
 };
 const nonPublicSources = Object.entries(traceScopes).flatMap(([folder, retained]) =>

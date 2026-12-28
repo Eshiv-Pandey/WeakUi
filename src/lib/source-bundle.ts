@@ -8,6 +8,7 @@ import { FOOTER_ASSETS } from "./footer-assets";
 import { NAVBAR_ART_ASSETS, SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
 import { sourceTransport } from "./source-transport-cache";
 
+const MONO_VARIABLE = "public/fonts/portfolio/geist-mono-variable.woff2";
 const NOTICE_SOURCE = "docs/THIRD_PARTY_NOTICES.md";
 
 export type ComponentSourceBundle = { files: Record<string, Uint8Array>; dependencies: string[]; devDependencies: string[] };
@@ -24,6 +25,8 @@ function allowedSource(relative: string): boolean {
   return /^(?:components\/ui\/|lib\/avatar\/).+\.tsx?$/.test(relative)
     || /^styles\/.+\.(?:css|css\.d\.ts)$/.test(relative)
     || relative === "lib/utils.ts"
+    || /^public\/art\/templates\/(?:[a-z-]+\.webp|NOTICE\.md)$/.test(relative)
+    || relative === MONO_VARIABLE
     || relative === CURSOR_CLICK_ASSET
     || BUNDLED_FONTS.some((name) => relative === `public/fonts/${name}`)
     || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS, ...NAVBAR_ART_ASSETS].some((name) => relative === name)
@@ -38,6 +41,7 @@ function sourceScope(relative: string): string {
   if (relative.startsWith("public/audio/")) return "public/audio";
   if (relative.startsWith("public/portfolio/")) return "public/portfolio";
   if (relative.startsWith("public/art/footer/")) return "public/art/footer";
+  if (relative.startsWith("public/art/templates/")) return "public/art/templates";
   if (relative.startsWith("public/art/sections/")) return "public/art/sections";
   if (relative.startsWith("public/photos/keepsakes/")) return "public/photos/keepsakes";
   return relative;
@@ -105,6 +109,8 @@ export async function collectComponentSource(component: ComponentDefinition, app
                 ? await realpath(path.join(root, "public/portfolio", normalized.slice("public/portfolio/".length)))
               : normalized.startsWith("public/art/footer/")
                 ? await realpath(path.join(root, "public/art/footer", normalized.slice("public/art/footer/".length)))
+              : normalized.startsWith("public/art/templates/")
+                ? await realpath(path.join(root, "public/art/templates", normalized.slice("public/art/templates/".length)))
               : normalized.startsWith("public/art/sections/")
                 ? await realpath(path.join(root, "public/art/sections", normalized.slice("public/art/sections/".length)))
               : normalized.startsWith("public/photos/keepsakes/")
@@ -137,6 +143,8 @@ export async function collectComponentSource(component: ComponentDefinition, app
               ? await readFile(path.join(root, "public/portfolio", normalized.slice("public/portfolio/".length)))
             : normalized.startsWith("public/art/footer/")
                 ? await readFile(path.join(root, "public/art/footer", normalized.slice("public/art/footer/".length)))
+            : normalized.startsWith("public/art/templates/")
+                ? await readFile(path.join(root, "public/art/templates", normalized.slice("public/art/templates/".length)))
             : normalized.startsWith("public/art/sections/")
                 ? await readFile(path.join(root, "public/art/sections", normalized.slice("public/art/sections/".length)))
             : normalized.startsWith("public/photos/keepsakes/")
@@ -161,6 +169,15 @@ export async function collectComponentSource(component: ComponentDefinition, app
     await include("lib/avatar/png.ts");
   }
   for (const font of BUNDLED_FONTS) await include("public/fonts/" + font);
+  // Include only the local photographs referenced by this template's modules.
+  for (const [file, bytes] of Object.entries(files)) {
+    if (!file.startsWith("components/ui/blocks/templates/")) continue;
+    for (const match of Buffer.from(bytes).toString("utf8").matchAll(/"(\/art\/templates\/[a-z-]+\.webp)"/g)) {
+      await include("public" + match[1]);
+      await include("public/art/templates/NOTICE.md");
+    }
+  }
+  if (files[MONO_VARIABLE]) await include("public/fonts/portfolio/OFL-geist-mono.txt");
   if (files["styles/chai-break-404.css"]) for (const asset of CREATIVE_FONT_ASSETS) await include(asset);
   if (files["styles/endless-film.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);
   if (files["styles/moss-text.css"]) await include("public/fonts/footer/OFL-cormorant-garamond.txt");

@@ -39,7 +39,7 @@ test("desktop and phone renders have loaded assets, keyboard access and no horiz
       expect(await page.locator("img").evaluateAll(images => images.every(image => (image as HTMLImageElement).naturalWidth > 0)), slug).toBe(true);
       await page.screenshot({ path: path.join(captures, `${slug}-${viewport.name}.png`), fullPage: true });
       if (slug === "catalogue" && viewport.name === "desktop") { await page.getByRole("button", { name: "All examples", exact: true }).click(); for (const block of blocks) await page.locator(`.block-card[href="/blocks/${block.slug}"]`).screenshot({ path: path.join(captures, `card-${block.slug}.png`) }); }
-      if (["playground-hero", "woven-hero", "studio-landing", "studio-workspace", "glass-morph-navbar", "focus-widget"].includes(slug)) {
+      if (["playground-hero", "woven-hero", "spindle-studio", "maren-portfolio", "glass-morph-navbar", "focus-widget"].includes(slug)) {
         await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; }); await page.screenshot({ path: path.join(captures, `${slug}-dark-${viewport.name}.png`), fullPage: true });
       }
     }
@@ -60,9 +60,9 @@ test("review corrections preserve preview composition, dark anchor contrast and 
   await page.setViewportSize({ width: Math.round(embedded.width), height: 1000 }); await page.goto("/preview/blocks/contrast-auth");
   const standalone = await page.locator(".ob-auth-contrast").evaluate(element => element.querySelector(".ob-contrast-art-copy h2")!.getBoundingClientRect().top - element.querySelector(".ob-contrast-art")!.getBoundingClientRect().top);
   expect(Math.abs(embedded.offset - standalone)).toBeLessThan(2);
-  for (const slug of ["playground-hero", "woven-hero", "studio-landing"]) {
+  for (const slug of ["playground-hero", "woven-hero", "spindle-studio"]) {
     await page.goto(`/preview/blocks/${slug}`); await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
-    const result = await new AxeBuilder({ page }).include(".orange-block").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); expect(result.violations, `${slug} dark contrast`).toEqual([]);
+    const result = await new AxeBuilder({ page }).include(slug === "spindle-studio" ? ".wu-site" : ".orange-block").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze(); expect(result.violations, `${slug} dark contrast`).toEqual([]);
   }
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/blocks/contrast-auth");
   const props = page.getByRole("region", { name: "ContrastAuth props" }); expect(await props.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);

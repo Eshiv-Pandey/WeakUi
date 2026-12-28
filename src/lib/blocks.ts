@@ -17,6 +17,17 @@ const native = "Tab follows the native focus order. Enter follows links and subm
 function block(slug: string, name: string, title: string, category: BlockCategory, family: BlockDefinition["family"], file: string, description: string, props: PropDoc[], usage: string, keyboard = native, preview: BlockDefinition["preview"] = "landscape"): BlockDefinition {
   return { slug, name, title, category, family, description, props: [...props, ...common], usage, keyboard, file: `components/ui/blocks/${file}.tsx`, collection: "polished", notes, preview };
 }
+function template(slug: string, name: string, title: string, description: string): BlockDefinition {
+  const entry = block(slug, name, title, "Templates", "Templates", `templates/${slug}`, description, [
+    p("onContact", "(inquiry: ProjectInquiry) => void | Promise<void>", "Submit the brief using your own service."),
+    p("email", "string", "Destination for direct mail and the fallback draft.", slug === "spindle-studio" ? "hello@spindle.example" : "hello@maren.example"),
+  ], `<${name} onContact={async (inquiry) => console.info(inquiry)} />`, native + " Escape closes mobile navigation. Use the motion button to pause continuous animation.", "page");
+  return { ...entry, notes: [
+    "This Polished template uses its own art direction in both themes. Mount the page at full width. Its internal views use hash links and support browser history.",
+    "The people, projects, metrics and testimonials are fictional. Replace the content, contact address, photography and policy text before publishing.",
+    "Supply onContact from a client component and validate inquiries on your server. Without it, the form opens a draft in the visitor's email app. The example only logs the inquiry.",
+  ] };
+}
 const title = p("title", "string", "Section heading.", "Demonstration heading");
 const description = p("description", "string", "Supporting copy.", "Demonstration copy");
 const action = p("action", "BlockAction", "Link with label and href. Supply a real destination.", "Demonstration anchor");
@@ -49,8 +60,8 @@ const blockDefinitions: BlockDefinition[] = [
   block("file-upload", "UploadSection", "A place for your files", "File Upload", "Workspace", "forms", "File selection and drag/drop with type, size and count checks before a callback-owned upload.", [title, p("accept", "string", "Comma-separated extensions or MIME patterns.", "image/*,.pdf"), p("maxFiles", "number", "Maximum selected files.", "5"), p("maxBytes", "number", "Maximum size of each file.", "10485760"), p("onUpload", "(files: File[]) => void | Promise<void>", "Upload through your storage service. Validate again on your server.")], '<UploadSection accept="image/*,.pdf" onUpload={async (files) => console.info(files.map(file => file.name))} />', native + " Choose files opens the native picker. Selected files have named removal buttons."),
   block("stats", "StatsSection", "Progress in perspective", "Stats", "Workspace", "content", "A readable activity overview with labelled weekly values and illustrative summary data.", [title, p("stats", "{ label: string; value: string; detail: string }[]", "Your summary metrics; samples are illustrative."), p("bars", "number[]", "Activity values for the weekly chart.", "Seven sample values")], '<StatsSection />'),
   block("focus-widget", "FocusWidget", "One thing at a time", "Widgets", "Workspace", "workspace", "A focus timer that uses elapsed wall time, with pause, reset and completion feedback.", [p("duration", "number", "Initial duration in seconds. Remount to start a new duration.", "1500"), p("task", "string", "Initial editable focus label."), p("onComplete", "() => void", "Called once when a running session completes.")], '<FocusWidget duration={25 * 60} onComplete={() => console.info("complete")} />', native, "compact"),
-  block("studio-landing", "StudioLanding", "The Daylight studio", "Templates", "Templates", "templates", "A complete marketing composition: navigation, hero, features, plans, FAQ, newsletter, contact and footer.", [p("onSubscribe", "(email: string) => void | Promise<void>", "Connect subscriptions."), p("onContact", "(values: ContactSubmission) => void | Promise<void>", "Connect contact messages."), p("onChoosePlan", '(plan: string, billing: "monthly" | "yearly") => void', "Connect plan selection.")], '<StudioLanding onSubscribe={async (email) => console.info(email)} onContact={async (values) => console.info(values)} onChoosePlan={(plan, billing) => console.info(plan, billing)} />', native, "page"),
-  block("studio-workspace", "StudioWorkspace", "A day in the studio", "Templates", "Templates", "templates", "A composed workspace and focus timer with responsive navigation and preferences.", [p("onSave", "(values: WorkspaceSettings) => void | Promise<void>", "Persist preferences.")], '<StudioWorkspace onSave={async (values) => console.info(values)} />', native, "page"),
+  template("spindle-studio", "SpindleStudio", "Spindle Studio", "An independent studio site with a draggable photo ribbon, six case studies, services, a team and a project brief."),
+  template("maren-portfolio", "MarenPortfolio", "Maren Portfolio", "A designer portfolio with a luminous introduction, eight projects, service packages, articles and an inquiry form."),
 ];
 const authBase = blockDefinitions.find(item => item.slug === "auth-panel")!;
 blockDefinitions.push(...[

@@ -13,8 +13,11 @@ Auth has five distinct layouts and Footer has seven. Other categories have one t
 - `/blocks/category/<slug>#block-<block-slug>`: a specific example within a category. Category names use lowercase hyphenated slugs, such as `image-gallery` and `file-upload`.
 - `/blocks/<block-slug>`: dedicated documentation, typed props and usage examples.
 - `/blocks/editorial-hero` and `/blocks/product-hero`: two distinct openings.
-- `/blocks/studio-landing`: a composed marketing page with working section navigation.
-- `/blocks/studio-workspace`: a responsive workspace with a daily agenda, project view, notifications, preferences and a focus timer.
+- `/blocks/spindle-studio` includes a draggable photo loop, a project archive, services, studio and an inquiry form.
+- `/blocks/maren-portfolio` includes a floating menu, project stories, packages, notes, contact and legal pages.
+
+Both templates use hash links for internal navigation and include their own responsive art direction, local photographs and licenses. Set `email` for the mail draft or pass `onContact` to connect a submission handler. Replace all fictional data before publishing.
+
 - `/preview/blocks/<slug>`: standalone previews outside the documentation shell.
 
 The catalogue starts with category cards. Search and All examples expose individual entries, while the category navigation lists each section's examples and links to their live previews. Browse and category headers keep a compact title and navigation without the oversized introductory paragraph and count panels.
@@ -82,7 +85,7 @@ The five new layouts use typed application data and retain their local artwork a
 | File Upload | UploadSection |
 | Stats | StatsSection |
 | Widgets | FocusWidget |
-| Templates | StudioLanding, StudioWorkspace |
+| Templates | SpindleStudio, MarenPortfolio |
 
 ## Moved scene blocks
 

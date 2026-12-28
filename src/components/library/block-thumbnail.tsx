@@ -11,6 +11,7 @@ const Action = ({ children = "Let's begin" }: { children?: ReactNode }) => <b>{c
 const Field = ({ label }: { label: string }) => <div className="bt-field"><span>{label}</span><i /></div>;
 const projectNames = ["A fresh identity", "The everyday journal", "A better welcome"];
 const capturedPreviews = new Set([
+  "spindle-studio", "maren-portfolio",
   "dot-stats", "pulse-stats", "poster-stats", "poster-announcement", "reminder-announcement", "scene-announcement",
   "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
   "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing",
@@ -21,6 +22,7 @@ const capturedPreviews = new Set([
 function CapturedThumbnail({ block, eager }: { block: BlockDefinition; eager: boolean }) {
   const img = useRef<HTMLImageElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const template = block.category === "Templates";
   const compact = ["neon-sign-404", "chai-break-404", "pavilion-footer"].includes(block.slug);
   useEffect(() => {
     const node = img.current;
@@ -30,7 +32,7 @@ function CapturedThumbnail({ block, eager }: { block: BlockDefinition; eager: bo
     {state !== "ready" && <div className="block-thumbnail-placeholder"><strong>{block.title}</strong><span>{state === "error" ? "Preview unavailable. Open the block to try it." : "Loading preview..."}</span></div>}
     {/* These are local captures of the actual blocks; no remote image service is needed. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img ref={img} className="block-thumbnail-image" src={`/blocks/${block.slug}.webp`} alt="" width={compact ? 760 : 1200} height={compact ? 600 : 650} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setState("ready")} onError={() => setState("error")} />
+    <img ref={img} className="block-thumbnail-image" src={`/blocks/${block.slug}.webp`} alt="" width={template ? 1080 : compact ? 760 : 1200} height={template ? 672 : compact ? 600 : 650} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setState("ready")} onError={() => setState("error")} />
   </div>;
 }
 function Agenda() {
@@ -82,7 +84,6 @@ export function BlockThumbnail({ block, eager = false }: { block: BlockDefinitio
     case "File Upload": content = <div className="bt-upload"><h3>Give your files a place to land.</h3><p>Choose your files, then send them on their way.</p><div><Upload /><strong>Drop them right here.</strong><p>Or choose files from your device.</p><span>Choose files</span><small>Up to 5 files, 10 MB each.</small></div></div>; break;
     case "Stats": content = <div className="bt-stats"><h3>A little progress, in perspective.</h3><div><dl>{["Projects in motion", "Tasks completed", "Focus time"].map((text, index) => <div key={text}><dt>{text}</dt><dd>{["12", "48", "32h"][index]}</dd></div>)}</dl><aside><span>This week&apos;s rhythm</span><div>{[3, 5, 4, 8, 6, 9, 7].map((value, index) => <i key={index} style={{ height: `${value * 9}px` }} />)}</div></aside></div></div>; break;
     case "Widgets": content = <div className="bt-timer"><h3>One thing at a time.</h3><strong>25<span>:</span>00</strong><b>Make a little progress</b></div>; break;
-    case "Templates": content = block.slug === "studio-workspace" ? <div className="bt-composed-workspace"><div className="bt-app"><aside><Brand /><span>Your day</span><span>Projects</span><span>Updates</span></aside><Agenda /></div><div className="bt-mini-focus"><strong>One thing at a time.</strong><span>25:00</span><b>Make a little progress</b></div></div> : <div className="bt-composed-landing"><div className="bt-header"><Brand /><span>Features</span><span>Plans</span><Action>Get in touch</Action></div><div className="bt-hero"><div><strong>Good things need<br />a little room.</strong><p>A thoughtful space for good work.</p><Action>Meet your next chapter</Action></div><Photo scene="desert" /></div></div>; break;
   }
   return <div className="block-thumbnail" aria-hidden="true" data-family={block.family} data-category={block.category}>{content}</div>;
 }

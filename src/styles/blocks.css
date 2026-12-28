@@ -376,9 +376,6 @@
 .ob-sidebar-person > svg { margin-left: auto; }
 .ob-app-content { min-width: 0; }
 .ob-app-mobile { display: none; }
-.ob-template > .ob-container + .ob-container .orange-block { border-top: 1px solid var(--line); }
-.ob-workspace-template { display: grid; grid-template-columns: minmax(0,1fr) 290px; gap: 20px; padding: 20px; background: var(--surface); }
-.ob-workspace-focus { padding-top: 25px; }
 
 @container (max-width: 850px) {
   .orange-block { --ob-space: 30px; }
@@ -506,7 +503,6 @@
   .ob-workspace-label { margin: 0 0 15px; }
   .ob-app-sidebar nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
-@container (max-width: 1000px) { .ob-workspace-template { grid-template-columns: minmax(0,1fr); } .ob-workspace-focus { padding: 0; } }
 .ob-focus-header h2 { margin: 0; font-size: 26px; }
 .ob-focus-header { margin-bottom: 24px; }
 @media (prefers-reduced-motion: reduce) { .orange-block *, .orange-block *::before, .orange-block *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
