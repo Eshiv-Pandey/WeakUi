@@ -34,6 +34,13 @@ it("extracts and typechecks every usage example with complete standalone depende
     const bundle = await blockSource(block);
     expect(bundle.files[block.file]).toBeDefined(); expect(Object.keys(bundle.files).some(file => file.endsWith(".css"))).toBe(true); expect(bundle.dependencies).not.toContain("next");
     if (block.category === "Navbar") expect(bundle.files["styles/navbar-blocks.css"]).toBeDefined();
+    else if (block.slug === "maren-testimonials") {
+      expect(bundle.files["styles/maren-testimonials.css"]).toBeDefined();
+      expect(bundle.dependencies).toContain("lucide-react");
+      expect(bundle.files["components/ui/blocks/templates/maren-portfolio.tsx"]).toBeUndefined();
+      expect(bundle.files["styles/maren-portfolio.css"]).toBeUndefined();
+      expect(Object.keys(bundle.files).filter(file => file.endsWith(".webp"))).toHaveLength(6);
+    }
     else if (block.category === "Templates") expect(bundle.files["styles/template-site.css"]).toBeDefined();
     else if (block.file.startsWith("components/ui/blocks/") && !["landscape-footers", "playful-footers", "skyline-footer"].some(file => block.file.endsWith(`${file}.tsx`))) { expect(bundle.files["styles/blocks.css"]).toBeDefined(); expect(bundle.dependencies).toContain("lucide-react"); }
     expect(strFromU8(bundle.files["README.md"])).toContain("fictional"); expect(strFromU8(bundle.files["README.md"])).not.toContain("all five appearances");
@@ -51,15 +58,15 @@ it("extracts and typechecks every usage example with complete standalone depende
   expect("output" in result && result.output.some(output => output.type === "chunk" && output.isEntry)).toBe(true);
 }, 90000);
 it("ships portable registry fonts and photos with notices, and truthful installation docs", async () => {
-  for (const slug of ["auth-panel", "studio-auth", "contrast-auth", "spindle-studio", "maren-portfolio"]) {
+  for (const slug of ["auth-panel", "studio-auth", "contrast-auth", "spindle-studio", "maren-portfolio", "maren-testimonials"]) {
     const item = await blockRegistryItem(findInstallableBlock(slug)!);
     expect(item.type).toBe("registry:block"); expect(item.docs).toContain("Polished"); expect(item.docs).toContain("fictional"); expect(item.docs).not.toContain("all five appearances");
-    const template = findInstallableBlock(slug)?.category === "Templates";
+    const templatePhotos = findInstallableBlock(slug)?.category === "Templates" || slug === "maren-testimonials";
     const files = item.files.map(file => file.content).join("\n");
-    expect(files).toContain(template ? "data:image/webp;base64," : "data:image/jpeg;base64,");
+    expect(files).toContain(templatePhotos ? "data:image/webp;base64," : "data:image/jpeg;base64,");
     expect(files).not.toContain('"/art/templates/'); expect(files).toContain("data:font/woff2;base64,"); expect(files).not.toMatch(/url\(["']?\/fonts\//);
-    expect(item.files.some(file => file.target.endsWith(template ? "licenses/TEMPLATE_PHOTOGRAPHY.md" : "licenses/KEEPSAKE_PHOTOS.md"))).toBe(true);
-    const zip = unzipSync(await blockZip(findInstallableBlock(slug)!)); expect(zip[template ? "public/art/templates/NOTICE.md" : "public/photos/keepsakes/NOTICE.md"]).toBeDefined(); expect(zip["Example.tsx"]).toBeDefined();
+    expect(item.files.some(file => file.target.endsWith(templatePhotos ? "licenses/TEMPLATE_PHOTOGRAPHY.md" : "licenses/KEEPSAKE_PHOTOS.md"))).toBe(true);
+    const zip = unzipSync(await blockZip(findInstallableBlock(slug)!)); expect(zip[templatePhotos ? "public/art/templates/NOTICE.md" : "public/photos/keepsakes/NOTICE.md"]).toBeDefined(); expect(zip["Example.tsx"]).toBeDefined();
   }
 }, 30000);
 it("rejects unknown and malformed routes before reading files", async () => {

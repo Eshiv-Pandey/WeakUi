@@ -1,0 +1,138 @@
+@font-face {
+  font-family: "Maren Text";
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maren Mono";
+  src: url("/fonts/portfolio/geist-mono-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.mp-review-container { container: maren-reviews / inline-size; width: 100%; min-width: 0; }
+.orange-block.mp-reviews {
+  --mp-mono: "Maren Mono", ui-monospace, monospace;
+  --mp-card-gap: 20px;
+  --mp-card-width: clamp(276px, 22.5cqw, 400px);
+  width: 100%;
+  padding: 9cqw max(8.2cqw, 50cqw - 660px) clamp(64px, 8.4cqw, 150px);
+  color-scheme: light;
+  background: #f4f4f6;
+  color: #101016;
+  text-align: left;
+  font: 420 16px/1.45 "Maren Text", Arial, sans-serif;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+.mp-reviews, .mp-reviews * { box-sizing: border-box; }
+.mp-reviews :is(h2, p, blockquote) { margin: 0; }
+.mp-review-heading {
+  display: grid;
+  grid-template-columns: 60% 35%;
+  align-items: end;
+  justify-content: space-between;
+  gap: 4%;
+  margin-bottom: clamp(30px, 3.6cqw, 66px);
+}
+.mp-reviews .mp-review-heading small {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  color: #53525a;
+  font: 500 clamp(11px, .92cqw, 16px)/1.35 var(--mp-mono);
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+}
+.mp-review-heading small::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #5350dc; }
+.mp-reviews .mp-review-heading h2 {
+  font: 475 clamp(34px, 3cqw, 48px)/1.15 var(--mp-mono);
+  letter-spacing: -.08em;
+  text-wrap: balance;
+}
+.mp-review-heading h2 span { display: block; white-space: pre-line; color: #686870; }
+.mp-review-heading > div:last-child { display: flex; align-items: center; gap: 16px; }
+.mp-review-heading p { max-width: 28em; font-size: clamp(16px, 1.2cqw, 20px); color: #55555e; line-height: 1.5; }
+.mp-reviews .mp-review-heading .wu-motion {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: white;
+  cursor: pointer;
+}
+.mp-reviews .mp-review-heading .wu-motion:hover { background: #e2e2eb; }
+.mp-reviews :is(.wu-motion, .mp-marquee):focus-visible { outline: 3px solid #5350dc; outline-offset: 3px; }
+.mp-reviews .mp-marquee {
+  margin-inline: -3cqw;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.mp-marquee[data-moving=true] {
+  overflow: clip;
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.mp-marquee:focus-visible { mask-image: none; }
+.mp-review-track, .mp-review-track > div { display: flex; min-width: 100%; width: max-content; }
+.mp-review-track > div { flex: none; min-width: 0; gap: var(--mp-card-gap); }
+.mp-review-track > div > div { display: flex; flex: 1 0 var(--mp-card-width); width: var(--mp-card-width); }
+.mp-marquee[data-moving=false] .mp-review-track > div { min-width: 100%; }
+.mp-marquee[data-moving=true] .mp-review-track {
+  animation: mp-slide var(--mp-travel) linear infinite;
+}
+.mp-marquee[data-moving=true] .mp-review-track > div { padding-right: var(--mp-card-gap); }
+.mp-marquee .mp-review-track + .mp-review-track { animation-direction: reverse; margin-top: var(--mp-card-gap); }
+.mp-marquee:is(:hover, :focus-within, [data-offscreen]) .mp-review-track { animation-play-state: paused; }
+@keyframes mp-slide { to { transform: translateX(-50%); } }
+.mp-reviews .mp-review-track blockquote {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px;
+  background: white;
+  border-radius: 18px;
+  gap: 3cqw;
+  min-height: clamp(280px, 24cqw, 400px);
+}
+.mp-reviews .mp-review-track blockquote p {
+  color: #34343b;
+  font: 470 clamp(13px, 1cqw, 18px)/1.5 var(--mp-mono);
+  letter-spacing: -.02em;
+  text-transform: uppercase;
+}
+.mp-review-track blockquote p::before { content: "“"; display: block; font: 700 56px/.7 "Maren Text", sans-serif; color: #c5c5cc; }
+.mp-review-track footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.mp-review-track footer span { display: block; font-size: 13px; color: #686870; }
+.mp-reviews .mp-review-track img { display: block; flex: none; object-fit: cover; width: 54px; height: 54px; border-radius: 10px; }
+@container maren-reviews (max-width: 980px) {
+  .orange-block.mp-reviews { padding-inline: 5cqw; }
+  .mp-review-heading { grid-template-columns: 54% 42%; }
+}
+@container maren-reviews (max-width: 730px) {
+  .orange-block.mp-reviews { --mp-card-gap: 12px; --mp-card-width: min(270px, 88cqw); padding-top: 72px; }
+  .mp-review-heading { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .mp-review-heading p { max-width: 33em; }
+  .mp-reviews .mp-marquee { mask-image: none; margin-inline: -5cqw; }
+  .mp-reviews .mp-marquee[data-moving=false] { padding-inline: 5cqw; }
+  .mp-reviews .mp-review-track blockquote { min-height: 235px; padding: 18px; }
+  .mp-reviews .mp-review-track img { width: 42px; height: 42px; }
+}
+/* A reduced-motion visitor can explicitly opt into playback with the play button. */
+@media (prefers-reduced-motion: reduce) {
+  .mp-reviews .mp-marquee[data-moving=true] .mp-review-track { animation-name: mp-slide !important; animation-duration: var(--mp-travel) !important; animation-timing-function: linear !important; animation-iteration-count: infinite !important; }
+  .mp-reviews .mp-marquee[data-moving=true] .mp-review-track + .mp-review-track { animation-direction: reverse !important; }
+  .mp-reviews .mp-marquee:is(:hover, :focus-within, [data-offscreen]) .mp-review-track { animation-play-state: paused !important; }
+}
+@media (forced-colors: active) {
+  .mp-reviews .mp-marquee { mask-image: none; }
+  .mp-review-track blockquote, .mp-review-heading .wu-motion { border: 1px solid CanvasText; }
+}

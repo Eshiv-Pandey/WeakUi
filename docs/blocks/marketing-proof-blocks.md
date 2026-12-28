@@ -14,6 +14,7 @@ Reference numbers follow the supplied order within each category. Reference layo
 | Testimonials 2 | `CollageTestimonials`, `/blocks/collage-testimonials` | Tilted lime, pink and cream quote cards on a white stage, with portraits and ratings. |
 | Testimonials 3 | `PortraitTestimonials`, `/blocks/portrait-testimonials` | Emerald photographic quotation frame on a dark stage. |
 | Testimonials 4 | `InfiniteTestimonials`, `/blocks/infinite-testimonials` | Four seamless rounded quote rows moving left, right, left and right. |
+| Testimonials 5 | `MarenTestimonials`, `/blocks/maren-testimonials` | Two opposing rows of white quote cards with small portraits, faded edges and a pause button. |
 | Pricing 1 | `GlassPricing`, `/blocks/glass-pricing` | Three translucent black/cyan plan panels and a luminous featured plan. |
 | Pricing 2 | `TicketPricing`, `/blocks/ticket-pricing` | Orange heading, cream/lime perforated tickets on ink, and a pink group offer. |
 | FAQ 1 | `FolderFaq`, `/blocks/folder-faq` | Amber folders on cream; an open folder reveals a white answer sheet above its question. |
@@ -24,6 +25,7 @@ Reference numbers follow the supplied order within each category. Reference layo
 ## Interaction and responsive contracts
 
 - `StackedTestimonials` and `PortraitTestimonials` use named Previous/Next buttons, wrap at either end and announce the selected position. They do not rotate automatically. `CollageTestimonials` is a static reading composition. Empty story arrays show an explicit empty state; omitted portraits use initials.
+- `MarenTestimonials` shares its layout with Maren Portfolio. Pass an array of `{ quote, name, role, imageSrc? }` objects as `testimonials`. Set `duration` in seconds or `animate={false}` for static cards. Hover or focus to hold the rows in place. The playback button switches to a scrollable reading view. Reduced motion starts in that view. Each story is exposed once to screen readers. The bundled sample portraits are credited in `public/art/templates/NOTICE.md`.
 - `InfiniteTestimonials` distributes stories across four rows and duplicates visual groups for seamless travel. Duplicate stories are hidden from assistive technology. `duration` defaults to 55 seconds, is bounded to 15 through 180 seconds, and increases by four seconds for each following row. Hovering or focusing a row pauses its track while the other rows keep moving. Offscreen and hidden-document motion pauses. Reduced motion or `animate={false}` removes travel and visual duplicates, wrapping each story once into readable static lists.
 - `GlassPricing` switches between monthly and yearly totals with native pressed-state billing buttons. `TicketPricing` selects a ticket or optional group offer; `groupOffer={null}` removes that strip. Prices use the configured currency, with USD fallback for an invalid code. Actions require `onChoose`, stay disabled while a callback is pending, and expose success or recoverable error feedback. Callbacks belong to the consuming application and do not redirect automatically; pass them from a client component in Next.js.
 - `FolderFaq`, `BubbleFaq` and `PosterFaq` use native `details`/`summary`. Enter or Space expands the focused question, focus remains on it, and multiple answers can stay open. `defaultOpen` sets the initial index; `null` starts closed. `AccordionFaq` retains single-open, collapsible behavior plus Arrow keys and Home/End trigger navigation. Empty question arrays show an empty state. Reduced motion removes disclosure-icon transitions without removing disclosure behavior.
@@ -39,7 +41,7 @@ Accordion is removed from the public Components catalogue. `/components/accordio
 
 ## Source and licensed assets
 
-Source is in `components/ui/blocks/{testimonial-variants,pricing-variants,faq-variants}.tsx`, with corresponding files under `styles/`. `testimonial-data.ts`, shared block behavior, the motion activity hook, Accordion, Section materials and Section artwork remain transitive dependencies. Keep the downloaded `components/`, `styles/` and `public/` folders together.
+Source is in `components/ui/blocks/{testimonial-variants,maren-testimonials,pricing-variants,faq-variants}.tsx`, with corresponding files under `styles/`. `testimonial-data.ts`, shared block behavior, the motion activity hook, Accordion, Section materials and Section artwork remain transitive dependencies. Keep the downloaded `components/`, `styles/` and `public/` folders together.
 
 The self-hosted Section fonts are Bricolage Grotesque, weight 800, and Barlow Condensed, weight 900, distributed under SIL OFL 1.1. Preserve `public/fonts/sections/NOTICE.md` and the corresponding license files. The Section aliases remain local to blocks.
 

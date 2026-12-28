@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { MarenTestimonials } from "../../src/components/ui/blocks/maren-testimonials";
 import { StackedTestimonials, PortraitTestimonials, InfiniteTestimonials, CollageTestimonials } from "../../src/components/ui/blocks/testimonial-variants";
 import { GlassPricing, TicketPricing } from "../../src/components/ui/blocks/pricing-variants";
 import { AccordionFaq, FolderFaq, BubbleFaq, PosterFaq } from "../../src/components/ui/blocks/faq-variants";
@@ -34,9 +35,33 @@ it("keeps only original stories in the four-row reading tree and focuses each ro
   expect(screen.getByRole("group", { name: "Testimonials row 1" })).not.toHaveAttribute("tabindex");
   expect(container.querySelector(".mt-stream-root")).toHaveAttribute("data-animate", "false");
 });
+it("keeps the two Maren tracks accessible and switches to one copy of each story when paused", async () => {
+  const user = userEvent.setup();
+  const { container, rerender } = render(<MarenTestimonials title={"A few\nkind words."} testimonials={stories} duration={3} />);
+  const rows = screen.getByRole("region", { name: "Client testimonials" });
+  expect(rows).toHaveAttribute("data-moving", "true");
+  expect(rows.style.getPropertyValue("--mp-travel")).toBe("15s");
+  expect(rows.querySelectorAll(".mp-review-track")).toHaveLength(2);
+  expect(screen.getAllByRole("blockquote")).toHaveLength(2);
+  expect(container.querySelectorAll("blockquote").length).toBeGreaterThan(2);
+  expect(container.querySelector("h2 span")).toHaveTextContent("kind words.");
+  await user.click(screen.getByRole("button", { name: "Pause animations" }));
+  expect(rows).toHaveAttribute("data-moving", "false");
+  expect(container.querySelectorAll("blockquote")).toHaveLength(2);
+  await user.keyboard("{Enter}");
+  expect(rows).toHaveAttribute("data-moving", "true");
+
+  rerender(<MarenTestimonials testimonials={stories.slice(0, 1)} />);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(container.querySelectorAll("blockquote")).toHaveLength(1);
+  rerender(<MarenTestimonials animate={false} />);
+  expect(screen.queryByRole("button")).toBeNull();
+  expect(container.querySelectorAll("blockquote")).toHaveLength(6);
+  expect(container.querySelectorAll("img")).toHaveLength(6);
+});
 it("renders empty testimonial and FAQ collections without invented fallback content", () => {
-  render(<>{[StackedTestimonials, CollageTestimonials, PortraitTestimonials, InfiniteTestimonials].map((Component, index) => <Component key={index} testimonials={[]} />)}{[FolderFaq, BubbleFaq, PosterFaq, AccordionFaq].map((Component, index) => <Component key={index} questions={[]} />)}</>);
-  expect(screen.getAllByText("No stories to show yet.")).toHaveLength(4);
+  render(<>{[StackedTestimonials, CollageTestimonials, PortraitTestimonials, InfiniteTestimonials, MarenTestimonials].map((Component, index) => <Component key={index} testimonials={[]} />)}{[FolderFaq, BubbleFaq, PosterFaq, AccordionFaq].map((Component, index) => <Component key={index} questions={[]} />)}</>);
+  expect(screen.getAllByText("No stories to show yet.")).toHaveLength(5);
   expect(screen.getAllByText("No questions to show yet.")).toHaveLength(4);
 });
 it("selects yearly totals, blocks duplicate requests and recovers from pricing failure", async () => {
@@ -70,7 +95,7 @@ it("preserves accordion keyboard navigation in its new FAQ section", async () =>
   await user.keyboard("{ArrowDown}"); expect(screen.getByRole("button", { name: "Can I bring my team?" })).toHaveFocus();
 });
 it("orders active blocks and keeps legacy accordion source lookup", () => {
-  expect(blocks.filter(block => block.category === "Testimonials").map(block => block.slug)).toEqual(["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials"]);
+  expect(blocks.filter(block => block.category === "Testimonials").map(block => block.slug)).toEqual(["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "maren-testimonials"]);
   expect(blocks.filter(block => block.category === "Pricing").map(block => block.slug)).toEqual(["glass-pricing", "ticket-pricing"]);
   expect(blocks.filter(block => block.category === "FAQ").map(block => block.slug)).toEqual(["folder-faq", "bubble-faq", "poster-faq", "accordion-faq"]);
   expect(components.some(component => component.slug === "accordion")).toBe(false);

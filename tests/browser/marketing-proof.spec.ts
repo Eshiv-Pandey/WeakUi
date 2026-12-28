@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, writeFile } from "node:fs/promises";
 
-const slugs = ["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing", "folder-faq", "bubble-faq", "poster-faq", "accordion-faq"];
+const slugs = ["stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "maren-testimonials", "glass-pricing", "ticket-pricing", "folder-faq", "bubble-faq", "poster-faq", "accordion-faq"];
 for (const width of [1280, 390]) test(`new blocks at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 }); await page.emulateMedia({ reducedMotion: "reduce" });
   const errors: string[] = []; page.on("pageerror", error => errors.push(error.message));
@@ -27,6 +27,54 @@ for (const width of [1280, 390]) test(`new blocks at ${width}px`, async ({ page 
   await writeFile(`out/marketing-proof/a11y-${width}.json`, JSON.stringify(audit, null, 2));
   expect(errors).toEqual([]);
   expect(audit.flatMap(row => row.violations.map(violation => `${row.slug}: ${violation.id}`))).toEqual([]);
+});
+
+test("Maren cards share the portfolio design, pause for reading and support manual scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1240, height: 980 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/blocks/maren-testimonials");
+  const root = page.locator(".mp-reviews");
+  const region = root.getByRole("region", { name: "Client testimonials" });
+  const rows = root.locator(".mp-review-track");
+  const playback = () => rows.evaluateAll(items => items.map(item => getComputedStyle(item).animationPlayState));
+  const positions = () => rows.evaluateAll(items => items.map(item => new DOMMatrix(getComputedStyle(item).transform).m41));
+  await expect(region).toHaveAttribute("data-moving", "true");
+  await expect(region.getByRole("blockquote")).toHaveCount(6);
+  await expect(rows).toHaveCount(2);
+  const start = await positions();
+  await expect.poll(async () => {
+    const [top, bottom] = await positions();
+    return top < start[0] && bottom > start[1];
+  }).toBe(true);
+  await region.hover();
+  await expect.poll(playback).toEqual(["paused", "paused"]);
+  await region.focus();
+  await page.mouse.move(0, 0);
+  await expect.poll(playback).toEqual(["paused", "paused"]);
+  await page.keyboard.press("Shift+Tab");
+  await expect(root.getByRole("button", { name: "Pause animations" })).toBeFocused();
+  await expect.poll(playback).toEqual(["running", "running"]);
+  await page.keyboard.press("Space");
+  await expect(region).toHaveAttribute("data-moving", "false");
+  await expect(region.locator("blockquote")).toHaveCount(6);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => region.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+  await root.getByRole("button", { name: "Play animations" }).click();
+  await expect(region).toHaveAttribute("data-moving", "true");
+  await expect.poll(() => region.evaluate(node => node.scrollLeft)).toEqual(0);
+  const quotes = await region.getByRole("blockquote").allTextContents();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const path of ["/preview/blocks/maren-portfolio", "/blocks/category/testimonials#block-maren-testimonials"]) {
+    await page.goto(path);
+    await root.scrollIntoViewIfNeeded();
+    await expect(region).toHaveAttribute("data-moving", "false");
+    await expect(region.locator("blockquote")).toHaveCount(6);
+    expect(await region.getByRole("blockquote").allTextContents()).toEqual(quotes);
+    await root.getByRole("button", { name: "Play animations" }).click();
+    await expect.poll(() => rows.first().evaluate(item => getComputedStyle(item).animationName)).toEqual("mp-slide");
+  }
 });
 
 test("four alternating tracks travel, pause, resume and become readable static lists", async ({ page }) => {

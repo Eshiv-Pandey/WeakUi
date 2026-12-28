@@ -3,7 +3,8 @@
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Calendar, Menu, X, Zap } from "lucide-react";
 import { Inquiry, Questions, SiteImage, useSite, type SiteProps } from "./site";
-import { faqs, notes, packages, portrait, projects, reviews } from "./maren-data";
+import { faqs, notes, packages, portrait, projects } from "./maren-data";
+import { MarenTestimonialsView } from "../maren-testimonials";
 import "../../../../styles/maren-portfolio.css";
 
 export type MarenPortfolioProps = SiteProps;
@@ -76,20 +77,6 @@ function Services({ jump }: { jump: boolean }) {
       </article>)}</div>
   </section>;
 }
-function Reviews({ motion }: { motion: ReactNode }) {
-  return <section className="mp-reviews">
-    <SectionTitle label="Client notes" title="What it’s like" sub="on the other side.">
-      <p>From the people who launched their first collection, opened a studio or made a small shop easier to use.</p>{motion}</SectionTitle>
-    <div className="mp-marquee" role="region" aria-label="Client testimonials" tabIndex={0}>{[0, 3].map(start => <div key={start}>
-      {[0, 1].map(pass => <div key={pass} aria-hidden={pass === 1}>
-        {reviews.map((_, index) => {
-          const [quote, name, company, image] = reviews[(index + start) % reviews.length];
-          return <blockquote key={name}><p>{quote}</p><footer><div>{name}<span>{company}</span></div><SiteImage src={image} /></footer></blockquote>;
-        })}
-      </div>)}
-    </div>)}</div>
-  </section>;
-}
 function NoteList({ all = false }: { all?: boolean }) {
   return <div className="mp-note-list">{notes.slice(0, all ? undefined : 3).map(note =>
     <a key={note.slug} href={home + "notes/" + note.slug} data-reveal>
@@ -104,7 +91,7 @@ function FAQ() {
     <Questions rows={faqs} />
   </section>;
 }
-function PortfolioHome({ view, motion }: { view: string; motion: ReactNode }) {
+function PortfolioHome({ view, motion, paused }: { view: string; motion: ReactNode; paused: boolean }) {
   return <>
     <Masthead />
     <section className="mp-work" tabIndex={-1} data-destination={view === "selected" || undefined}>
@@ -115,7 +102,7 @@ function PortfolioHome({ view, motion }: { view: string; motion: ReactNode }) {
       <ProjectGrid />
     </section>
     <Services jump={view === "services"} />
-    <Reviews motion={motion} />
+    <MarenTestimonialsView motion={motion} paused={paused} />
     <section className="mp-notes">
       <SectionTitle label="Notebook" title="Field notes" sub="for founders.">
         <p>Short reads about getting a design project off the ground and keeping it moving.</p>
@@ -245,7 +232,7 @@ export function MarenPortfolio({ email = "hello@maren.example", className = "", 
         section === "about" ? <About /> :
         section === "contact" ? <Contact email={email} onContact={onContact} selected={packages[Number(slug)]?.[0]} /> :
         section === "privacy" || section === "terms" ? <Policy email={email} privacy={section === "privacy"} /> :
-        <PortfolioHome view={view} motion={motion} />}
+        <PortfolioHome view={view} motion={motion} paused={paused} />}
     </div>
     <Footer email={email} />
   </div>;

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Pause, Play, Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
+import { useBlockPlayback } from "../use-block-playback";
 import "../../../../styles/template-site.css";
 
 export type ProjectInquiry = {
@@ -26,13 +27,6 @@ const subscribeLocation = (notify: () => void) => {
   return () => window.removeEventListener("hashchange", notify);
 };
 
-function prefersQuiet() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
-function subscribeMotion(notify: () => void) {
-  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  motion.addEventListener("change", notify);
-  return () => motion.removeEventListener("change", notify);
-}
-
 function moveToView(node: HTMLElement) {
   const target = node.querySelector<HTMLElement>("[data-destination]");
   if (getComputedStyle(node).overflowY === "auto") {
@@ -51,9 +45,7 @@ export function useSite(prefix: string) {
   const view = hash.startsWith(base) ? hash.slice(base.length) : "";
   const root = useRef<HTMLDivElement>(null);
   const last = useRef("");
-  const [quiet, setQuiet] = useState<boolean>();
-  const reduced = useSyncExternalStore(subscribeMotion, prefersQuiet, () => true);
-  const paused = quiet ?? reduced;
+  const { motion, paused } = useBlockPlayback();
 
   useEffect(() => {
     const node = root.current;
@@ -78,10 +70,6 @@ export function useSite(prefix: string) {
     return () => node.removeEventListener("click", follow);
   }, [base]);
 
-  const motion = <button type="button" className="wu-motion" aria-label={paused ? "Play animations" : "Pause animations"}
-    title={paused ? "Play animations" : "Pause animations"} onClick={() => setQuiet(!paused)}>
-    {paused ? <Play size={15} /> : <Pause size={15} />}
-  </button>;
   return { view, root, motion, paused, base };
 }
 

@@ -83,15 +83,6 @@ export const packages = [
   ["Studio support", "A few days each month for launches, packaging and the things that pop up.", "$2,200", desk],
 ] as const;
 
-export const reviews = [
-  ["Maren spent a day with us in the field. The new site sounds like the people who use our tools.", "Daniel Moss", "Relay Works", "/art/templates/indigo.webp"],
-  ["Our catalogue finally makes sense to someone buying their first lens. I send the comparison link every day.", "Ivy Park", "Aura Instruments", "/art/templates/teal.webp"],
-  ["Every Friday we knew exactly what was ready to try on the watch. Even our engineers loved the process.", "Ada Green", "Tempo", "/art/templates/rose.webp"],
-  ["We can explain the range in two questions. It used to take a twenty-minute call.", "Alex Cole", "Hum Audio", "/art/templates/portrait.webp"],
-  ["I had a shoebox of samples and a hunch. Maren turned both into something we can keep printing for years.", "Eva Shore", "Kindred", "/art/templates/pearl.webp"],
-  ["The site feels like our studio on a quiet morning. The plans and photographs can finally breathe.", "Sam West", "Fold", "/art/templates/steel.webp"],
-] as const;
-
 export const notes = [
   {
     slug: "first-brief", title: "What goes in a good design brief?", topic: "Planning", image: paper,

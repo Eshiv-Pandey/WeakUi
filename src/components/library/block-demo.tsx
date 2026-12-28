@@ -17,6 +17,7 @@ import { FeatureStory, LogoCloud, IntegrationDirectory, CallToAction } from "../
 import { ImageGallery, EmptyPage } from "../ui/blocks/content";
 import { AppShell, WorkspaceOverview, SettingsPanel, NotificationInbox } from "../ui/blocks/workspace";
 import { SpindleStudio, MarenPortfolio } from "../ui/blocks/templates";
+import { MarenTestimonials } from "../ui/blocks/maren-testimonials";
 import { StackedTestimonials, CollageTestimonials, PortraitTestimonials, InfiniteTestimonials } from "../ui/blocks/testimonial-variants";
 import { GlassPricing, TicketPricing } from "../ui/blocks/pricing-variants";
 import { FolderFaq, BubbleFaq, PosterFaq, AccordionFaq } from "../ui/blocks/faq-variants";
@@ -60,6 +61,7 @@ export function BlockDemo({ slug, controls = true, theme = "auto" }: { slug: str
     case "stacked-testimonials": content = <StackedTestimonials />; break;
     case "collage-testimonials": content = <CollageTestimonials />; break;
     case "portrait-testimonials": content = <PortraitTestimonials />; break;
+    case "maren-testimonials": content = <MarenTestimonials />; break;
     case "infinite-testimonials": content = <InfiniteTestimonials />; break;
     case "glass-pricing": content = <GlassPricing onChoose={async () => { await service(); }} />; break;
     case "ticket-pricing": content = <TicketPricing onChoose={async () => { await service(); }} />; break;

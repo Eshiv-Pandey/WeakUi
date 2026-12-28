@@ -14,7 +14,7 @@ const capturedPreviews = new Set([
   "spindle-studio", "maren-portfolio",
   "dot-stats", "pulse-stats", "poster-stats", "poster-announcement", "reminder-announcement", "scene-announcement",
   "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
-  "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "glass-pricing", "ticket-pricing",
+  "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "maren-testimonials", "glass-pricing", "ticket-pricing",
   "folder-faq", "bubble-faq", "poster-faq", "accordion-faq", "wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento",
   "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer",
   "neon-sign-404", "chai-break-404", "pavilion-footer",

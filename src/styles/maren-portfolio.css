@@ -1,9 +1,3 @@
-@font-face {
-  font-family: "Maren Mono";
-  src: url("/fonts/portfolio/geist-mono-variable.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
 .mp-site {
   --mp-mono: "Maren Mono", ui-monospace, monospace;
   --mp-paper: #fff;
@@ -175,35 +169,6 @@
 .mp-service-list .mp-button:hover { color: var(--mp-ink); }
 .mp-service-list figure { position: relative; overflow: hidden; border-radius: 10px; }
 .mp-service-list figure img { position: absolute; inset: 0; }
-.mp-site .mp-pages > .mp-reviews { padding-top: 9cqw; }
-.mp-reviews .mp-section-title > div:last-child { display: flex; align-items: center; gap: 16px; }
-.mp-reviews .wu-motion { flex: none; background: white; }
-.mp-marquee { margin: 0 -3cqw; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); overflow: hidden; }
-.mp-marquee > div { display: flex; width: max-content; animation: mp-slide 56s linear infinite; }
-.mp-marquee > div:nth-child(2) { animation-direction: reverse; margin-top: 20px; }
-.mp-marquee:is(:hover, :focus-within) > div { animation-play-state: paused; }
-.mp-marquee > div > div { display: flex; }
-.mp-site[data-paused=true] .mp-marquee { overflow: auto; mask-image: none; }
-.mp-site[data-paused=true] .mp-marquee > div > [aria-hidden=true] { display: none; }
-.mp-marquee blockquote {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 26px;
-  background: white;
-  border-radius: 18px;
-  gap: 3cqw;
-  width: clamp(276px, 22.5cqw, 400px);
-  min-height: clamp(280px, 24cqw, 400px);
-  margin-right: 20px;
-}
-.mp-marquee blockquote p { color: #34343b; font: 470 clamp(13px, 1cqw, 18px)/1.5 var(--mp-mono); letter-spacing: -.02em; text-transform: uppercase; }
-.mp-marquee blockquote p::before { content: "“"; display: block; font: 700 56px/.7 "Site Geist", sans-serif; color: #c5c5cc; }
-.mp-marquee blockquote footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.mp-marquee footer span { display: block; font-size: 13px; color: var(--mp-dim); }
-.mp-marquee img { width: 54px; height: 54px; border-radius: 10px; }
-@keyframes mp-slide { to { transform: translateX(-50%); } }
-
 .mp-note-list { display: grid; gap: 13px; }
 .mp-note-list > a {
   display: flex;
@@ -322,11 +287,6 @@
   .mp-service-list article > div { padding: 16px; }
   .mp-service-list p { margin-bottom: 12px; }
   .mp-service-list h3 { margin-block: 12px 24px; max-width: 24em; }
-  .mp-site .mp-pages > .mp-reviews { padding-top: 72px; }
-  .mp-marquee { mask-image: none; margin: 0 -5cqw; }
-  .mp-marquee blockquote { width: 270px; min-height: 235px; padding: 18px; margin-right: 12px; }
-  .mp-marquee img { width: 42px; height: 42px; }
-  .mp-marquee > div:nth-child(2) { margin-top: 12px; }
   .mp-note-list > a { padding: 6px 12px 6px 6px; }
   .mp-note-list img { width: 26%; aspect-ratio: 1; }
   .mp-note-list h3 { font-size: 16px; margin: 2px 0 6px; }

@@ -1,8 +1,8 @@
 # Original page blocks
 
-WeakUi includes 42 original blocks across 28 categories, including two composed templates. Start at `/blocks`, choose a category, and compare its working examples at `/blocks/category/<slug>`. Every entry has a live preview, typed prop documentation, source-file browsing, a complete ZIP and a shadcn-compatible registry command.
+WeakUi includes 61 active blocks, including two complete website templates. Start at `/blocks`, choose a category, and compare its working examples at `/blocks/category/<slug>`. Every entry has a live preview, typed prop documentation, source-file browsing, a complete ZIP and a shadcn-compatible registry command.
 
-Auth has five distinct layouts and Footer has seven. Other categories have one to three examples; five layouts per category have not been completed.
+The Testimonials category has five layouts. Maren shares its moving portrait cards with the portfolio template.
 
 ## Start here
 
@@ -14,6 +14,7 @@ Auth has five distinct layouts and Footer has seven. Other categories have one t
 - `/blocks/<block-slug>`: dedicated documentation, typed props and usage examples.
 - `/blocks/editorial-hero` and `/blocks/product-hero`: two distinct openings.
 - `/blocks/spindle-studio` includes a draggable photo loop, a project archive, services, studio and an inquiry form.
+- `/blocks/maren-testimonials` includes the two moving quote rows, pause button and portraits from Maren Portfolio.
 - `/blocks/maren-portfolio` includes a floating menu, project stories, packages, notes, contact and legal pages.
 
 Both templates use hash links for internal navigation and include their own responsive art direction, local photographs and licenses. Set `email` for the mail draft or pass `onContact` to connect a submission handler. Replace all fictional data before publishing.
@@ -65,7 +66,7 @@ The five new layouts use typed application data and retain their local artwork a
 | Features | FeatureStory |
 | Bento | BentoOverview |
 | Pricing | PricingSection |
-| Testimonials | TestimonialSection |
+| Testimonials | StackedTestimonials, CollageTestimonials, PortraitTestimonials, InfiniteTestimonials, MarenTestimonials |
 | Logo Cloud | LogoCloud |
 | Integrations | IntegrationDirectory |
 | FAQ | FaqSection |
