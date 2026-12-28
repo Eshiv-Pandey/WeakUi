@@ -12,7 +12,8 @@ import { GET as registryGet } from "../../src/app/r/[name]/route";
 it("preserves categories and exposes only the active block examples", () => {
   expect(new Set(blocks.map(block => block.slug)).size).toBe(blocks.length);
   expect(blocks.filter(block => block.category === "Auth").map(block => block.slug)).toEqual(["studio-auth", "contrast-auth", "playful-auth"]);
-  expect(blocks.filter(block => block.category === "Navbar").map(block => block.slug)).toEqual(["signal-navbar", "glass-morph-navbar", "edge-tab-navbar"]);
+  expect(blocks.filter(block => block.category === "Navbar").map(block => block.slug)).toEqual(["liquid-shader-navbar", "glass-morph-navbar", "edge-tab-navbar"]);
+  expect(findBlock("signal-navbar")).toBeUndefined();
   expect(blockCategories).not.toContain("Header");
   expect(findBlockCategory("newsletter")).toBe("Newsletter");
   expect(upcomingBlockCategories).toEqual(["Newsletter", "Blog", "Careers", "File Upload", "Widgets"]);
@@ -33,7 +34,13 @@ it("extracts and typechecks every usage example with complete standalone depende
   for (const block of blocks) {
     const bundle = await blockSource(block);
     expect(bundle.files[block.file]).toBeDefined(); expect(Object.keys(bundle.files).some(file => file.endsWith(".css"))).toBe(true); expect(bundle.dependencies).not.toContain("next");
-    if (block.category === "Navbar") expect(bundle.files["styles/navbar-blocks.css"]).toBeDefined();
+    if (block.slug === "liquid-shader-navbar") {
+      expect(bundle.files["styles/liquid-shader-navbar.css"]).toBeDefined();
+      expect(bundle.files["components/ui/creative-webgl.ts"]).toBeDefined();
+      expect(bundle.files["components/ui/use-motion-activity.ts"]).toBeDefined();
+      expect(bundle.files["styles/navbar-images.css"]).toBeUndefined();
+    }
+    else if (block.category === "Navbar") expect(bundle.files["styles/navbar-blocks.css"]).toBeDefined();
     else if (block.slug === "maren-testimonials") {
       expect(bundle.files["styles/maren-testimonials.css"]).toBeDefined();
       expect(bundle.dependencies).toContain("lucide-react");
@@ -97,7 +104,7 @@ it("ships outreach backgrounds, original team art and the contact serif font por
 }, 30000);
 
 it("ships credited and replaceable navbar photos in both install formats", async () => {
-  const entry = findBlock("signal-navbar")!;
+  const entry = findInstallableBlock("signal-navbar")!;
   const files = unzipSync(await blockZip(entry));
   for (const name of ["signal-blue-night.webp", "navbar-neon-street.webp"]) {
     expect(files["public/art/sections/" + name]?.byteLength).toBeGreaterThan(100_000);

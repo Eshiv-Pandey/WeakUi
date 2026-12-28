@@ -31,7 +31,27 @@ signal.props = [
   { name: "imageSrc / secondaryImageSrc", type: "string / string", defaultValue: "Bundled night photographs", description: "Optional decorative image URLs for the two overlapping photos." },
 ];
 
+const liquid: BlockDefinition = {
+  ...navbar("liquid-shader-navbar", "LiquidShaderNavbar", "Liquid Shader Navbar",
+    "A glass menu opens from the top edge. Move between its numbered links to shift the light and the flowing backdrop.",
+    '<LiquidShaderNavbar links={[{ label: "Home", href: "/", current: true }, { label: "Work", href: "/work", color: "#966bca" }]} action={{ label: "Get in touch", href: "/contact" }} />'),
+  file: "components/ui/blocks/liquid-shader-navbar.tsx",
+  props: [
+    { name: "links", type: "readonly LiquidShaderNavbarLink[]", defaultValue: "Five example links", description: "Label, href, optional hex color and current-page flag for each destination." },
+    { name: "color", type: "string", defaultValue: "#ff742e", description: "Resting shader color in three or six digit hex." },
+    { name: "action", type: "{ label: string; href: string } | null", defaultValue: "Get in touch", description: "Set to null to omit the trailing link." },
+    { name: "label", type: "string", defaultValue: "Menu", description: "Trigger text and accessible name for the navigation." },
+    { name: "children", type: "ReactNode", defaultValue: "Optional", description: "Content over the shader. Use --lsn-height to set the minimum height." },
+    ...props.slice(2),
+  ],
+  notes: [
+    "This Polished example uses fictional destinations. Replace the links and action with your own URLs.",
+    "The backdrop uses WebGL with a CSS gradient fallback. It pauses offscreen and holds still with reduced motion.",
+  ],
+};
+
 export const NAVBAR_BLOCKS = [
+  liquid,
   signal,
   navbar("glass-morph-navbar", "GlassMorphNavbar", "Glass Morph Navbar", "A translucent pill morphs into a frosted menu with visible focus and current-link states."),
   edge,

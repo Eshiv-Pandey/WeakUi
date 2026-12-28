@@ -95,7 +95,7 @@ const [originalFooter] = blockDefinitions.splice(blockDefinitions.findIndex(item
 blockDefinitions.push(originalFooter);
 blockDefinitions.push(...NAVBAR_BLOCKS);
 
-const retiredSlugs = new Set(["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "hillside-footer", "bento-overview", "focus-widget"]);
+const retiredSlugs = new Set(["auth-panel", "quiet-auth", "editorial-hero", "product-hero", "site-header", "signal-navbar", "hillside-footer", "bento-overview", "focus-widget"]);
 const isRetired = (entry: BlockDefinition) => retiredSlugs.has(entry.slug)
   || /(?:^|-)section(?:-|$)/i.test(entry.slug)
   || /Section$/.test(entry.name)

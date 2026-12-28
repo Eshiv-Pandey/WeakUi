@@ -2,6 +2,7 @@
 
 import { lazy, Suspense } from "react";
 import type { Appearance } from "../ui/appearance";
+import { INTERACTIVE_SLUGS } from "../../lib/interactive-components";
 import { PORTFOLIO_COMPONENT_SLUGS } from "../../lib/portfolio-components";
 import { ADAPTIVE_COMPONENT_SLUGS } from "../../lib/adaptive-components";
 import { ATMOSPHERE_SLUGS } from "../../lib/atmosphere-components";
@@ -13,6 +14,7 @@ import "../../styles/component-preview-fit.css";
 import "../../styles/thinking-states.css";
 
 const PrimitiveDemo = lazy(() => import("./primitive-demo"));
+const InteractiveDemo = lazy(() => import("./interactive-demo"));
 const CursorDemo = lazy(() => import("./cursor-demo"));
 const AnimeDemos = lazy(() => import("./anime-demos"));
 const AvatarDemo = lazy(() => import("./avatar-demo"));
@@ -70,6 +72,7 @@ export function ComponentDemo(props: DemoProps) {
 }
 
 function Demo({ slug, appearance = "polished", thumbnail = false }: DemoProps) {
+  if (INTERACTIVE_SLUGS.includes(slug)) return <InteractiveDemo key={slug} slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ANIME_COMPONENT_SLUGS.includes(slug)) return <AnimeDemos key={slug} slug={slug} appearance={appearance} thumbnail={thumbnail} />;
   if (ADAPTIVE_COMPONENT_SLUGS.includes(slug)) return <Suspense fallback={<div className="creative-demo-loading" data-preview-pending>Preparing card preview...</div>}><AdaptiveDemos slug={slug} appearance={appearance} thumbnail={thumbnail} /></Suspense>;
   if (slug === "sticker-social-icons") return <StickerSocialDemo appearance={appearance} thumbnail={thumbnail} />;

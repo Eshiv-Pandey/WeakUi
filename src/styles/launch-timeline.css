@@ -1,0 +1,62 @@
+@import "./library-base.css";
+
+.launch-timeline, .launch-timeline * { box-sizing: border-box; }
+.launch-timeline {
+  --lt-step: 11px;
+  --lt-half: calc(var(--lt-step) * var(--lt-last) / 2);
+  display: grid;
+  align-items: center;
+  grid-template-columns: min(17%, 62px) minmax(0, 1fr);
+  width: min(100%, 412px);
+  margin-inline: auto;
+  padding: 24px;
+  color: #f2f2f2;
+  background: #101010;
+  font: 400 14px/1.45 var(--font-body), Arial, sans-serif;
+  text-align: left;
+}
+.launch-timeline:not([data-appearance="polished"]) .lt-detail { border-radius: 3px; }
+.launch-timeline[data-appearance="terminal"] { font-family: var(--font-mono); }
+.launch-timeline[data-appearance="pixel"] { font-family: var(--font-display); font-size: 16px; }
+.lt-rail {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: var(--lt-step);
+  align-items: center;
+  padding-right: 10px;
+  outline-offset: 3px;
+  touch-action: none;
+  cursor: pointer;
+  user-select: none;
+}
+.lt-rail:focus-visible { outline: 2px solid #bfbfbf; border-radius: 4px; }
+.lt-rail span {
+  display: block;
+  pointer-events: none;
+  border-radius: 4px;
+  max-width: 100%;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+  transition: opacity .16s ease, transform .2s ease;
+}
+.lt-rail span[data-active] { transform: scaleY(1.2); }
+.lt-detail {
+  margin-block: var(--lt-half);
+  transform: translateY(calc(var(--lt-active) * var(--lt-step) - var(--lt-half)));
+  transition: transform .17s cubic-bezier(.22,.8,.28,1);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: #f4f4f4;
+  background: #202020;
+  box-shadow: inset 0 0 0 1px #ffffff07;
+  letter-spacing: -.012em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.lt-detail strong { display: block; font: inherit; font-weight: 550; }
+.lt-detail p { margin: 4px 0 0; font: inherit; font-size: .94em; color: #a0a0a0; }
+@media (pointer: coarse) { .launch-timeline { --lt-step: 18px; padding-inline: 14px; } }
+@media (prefers-reduced-motion: reduce) { .lt-rail span, .lt-detail { transition: none; } }
+@media (forced-colors: active) { .lt-rail span { background: CanvasText; } .lt-detail { border: 1px solid; } }

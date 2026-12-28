@@ -17,3 +17,11 @@ export const NAVBAR_ART_ASSETS = [
   "public/art/sections/navbar-neon-street.webp",
   "public/art/sections/NOTICE.md",
 ] as const;
+
+export const PRISM_ART_ASSETS = [
+  "public/art/sections/prism-alloy.webp",
+  "public/art/sections/prism-glass.webp",
+  "public/art/sections/prism-petal.webp",
+  "public/art/sections/prism-flute.webp",
+  "public/art/sections/NOTICE.md",
+] as const;

@@ -48,7 +48,7 @@ function Footer({ email, paused }: { email: string; paused: boolean }) {
       <svg viewBox="-625 -297 1250 594" aria-hidden="true">
         <path id={id} d="M0 0 C-160 -260 -326 -302 -484 -192 C-650 -64 -572 232 -352 232 C-175 232 -93 139 0 0 C160 -260 326 -302 484 -192 C650 -64 572 232 352 232 C175 232 93 139 0 0 Z"
           pathLength={3600} stroke="currentColor" strokeWidth={96} fill="none" />
-        <text dy="15" fill="#151315">
+        <text dy="15" fill="var(--sp-ink)">
           <textPath href={"#" + id} textLength="7200" lengthAdjust="spacingAndGlyphs">
             {!paused && <animate attributeName="startOffset" from="-100%" to="0%" dur="56s" repeatCount="indefinite" />}
             {("Let’s make something together ✦ Spindle Studio ✦ ").repeat(8)}
@@ -70,7 +70,7 @@ function Testimonials() {
         const card = (index + offset) % voices.length;
         const [quote, name, role, src] = voices[card];
         return <button key={offset} type="button" onClick={() => change(1)} disabled={offset !== 0} aria-hidden={offset !== 0}
-          data-card={offset} style={{ background: ["#ffe181", "#fc947e", "#b4e2ff", "#f7b6db", "#caf379"][card] }}>
+          data-card={offset} style={{ background: ["var(--sp-oat)", "var(--sp-peach)", "#acd8eb", "var(--sp-lilac)", "var(--sp-pop)"][card] }}>
           <SiteImage src={src} /><span key={name} data-appear>“{quote}”<small><b>{name}</b>{role}</small></span>
         </button>;
       })}

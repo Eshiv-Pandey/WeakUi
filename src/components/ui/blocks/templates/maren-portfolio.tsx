@@ -37,7 +37,7 @@ function MenuBar({ current }: { current: string }) {
 
 function Masthead() {
   return <section className="mp-hero" onPointerMove={event => {
-    if (event.currentTarget.closest("[data-paused=true]")) return;
+    if (event.pointerType !== "mouse" || event.currentTarget.closest("[data-paused=true]")) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     event.currentTarget.style.setProperty("--glow-x", 50 + ((event.clientX - bounds.left) / bounds.width - .5) * 18 + "%");
   }} onPointerLeave={event => event.currentTarget.style.removeProperty("--glow-x")}>

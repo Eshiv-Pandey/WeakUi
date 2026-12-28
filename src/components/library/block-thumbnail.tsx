@@ -11,7 +11,7 @@ const Action = ({ children = "Let's begin" }: { children?: ReactNode }) => <b>{c
 const Field = ({ label }: { label: string }) => <div className="bt-field"><span>{label}</span><i /></div>;
 const projectNames = ["A fresh identity", "The everyday journal", "A better welcome"];
 const capturedPreviews = new Set([
-  "spindle-studio", "maren-portfolio",
+  "spindle-studio", "maren-portfolio", "liquid-shader-navbar",
   "dot-stats", "pulse-stats", "poster-stats", "poster-announcement", "reminder-announcement", "scene-announcement",
   "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
   "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "maren-testimonials", "glass-pricing", "ticket-pricing",
@@ -56,7 +56,6 @@ export function BlockThumbnail({ block, eager = false }: { block: BlockDefinitio
     case "Auth": content = <AuthMiniature slug={block.slug} />; break;
     case "Hero": content = <div className="bt-hero"><div><Brand /><strong>{block.slug === "product-hero" ? "Less juggling.\nMore doing." : "Good things need\na little room."}</strong><p>A thoughtful space for ideas and good work.</p><Action>Find your space</Action></div>{block.slug === "product-hero" ? <div className="bt-plan"><strong>A good day<br />to make progress.</strong>{["Make a little space", "Bring the team together", "Ship something thoughtful"].map(text => <span key={text}><Check />{text}</span>)}</div> : <Photo scene="desert" />}</div>; break;
     case "Navbar": return <div className={'block-thumbnail nb-mini nb-mini-' + block.slug} aria-hidden="true">
-      {block.slug === "signal-navbar" && <><div className="nb-mini-signal-top">Signal Atlas <span>Explore</span></div><div className="nb-mini-signal-body"><div><strong>Collections</strong><strong>Components</strong><strong>Guide</strong></div><div className="nb-mini-art"><div className="nb-mini-photo nb-signal-photo-blue" /><div className="nb-mini-photo nb-signal-photo-neon" /></div></div></>}
       {block.slug === "glass-morph-navbar" && <div className="nb-mini-glass"><div>Opaline <span>Browse⌄</span></div><strong>Collections</strong><strong>Components</strong><strong>Guide</strong></div>}
       {block.slug === "edge-tab-navbar" && <><div className="nb-edge-photo" /><div className="nb-mini-edge-tab"><span>Menu</span></div><strong>After dark</strong></>}
     </div>;

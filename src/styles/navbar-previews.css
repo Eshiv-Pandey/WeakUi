@@ -1,8 +1,8 @@
 @import "./navbar-images.css";
 
 .nb-demo { min-width: 0; position: relative; }
-.nb-demo-signal { min-height: 410px; background: #090913 url("/art/sections/signal-blue-night.webp") 65% 52% / cover no-repeat; }
-.nb-demo-signal .nb-signal[data-open="false"] { background: #090913c9; }
+.block-demo .lsn-stage { --lsn-height: clamp(410px, 55vw, 680px); }
+.standalone-block-preview .lsn-stage { --lsn-height: max(410px, calc(100svh - 62px)); }
 
 .nb-demo-glass, .nb-mini-glass-morph-navbar {
   background:
@@ -37,17 +37,6 @@
 .nb-demo-edge-copy h2 { margin: 0; color: #f8f5ff; font: 900 clamp(47px, 10cqi, 126px)/.82 "Navbar Condensed", "Arial Narrow", sans-serif; letter-spacing: -.045em; text-transform: uppercase; }
 
 .nb-mini { container-type: inline-size; }
-.nb-mini.nb-mini-signal-navbar { background: radial-gradient(ellipse at 68% 78%, #201936, #090913 77%); color: #f5f1ff; }
-.nb-mini-signal-top { display: flex; align-items: center; gap: 12px; padding: 5% 7%; font-size: clamp(10px, 3.2cqi, 24px); font-weight: 800; text-transform: uppercase; }
-.nb-mini-signal-top span { padding: 3px 9px; border-radius: 999px; background: #eeeaff; color: #141322; font: 700 .62em/1.2 var(--font-mono), monospace; }
-.nb-mini-signal-body { display: grid; align-items: center; grid-template-columns: 1fr 1fr; gap: 7%; margin: 0 7%; }
-.nb-mini-signal-body strong { display: block; color: #aba0ca; font: 900 clamp(18px, 7.8cqi, 70px)/.98 "Navbar Condensed", "Arial Narrow", sans-serif; text-transform: uppercase; }
-.nb-mini-signal-body strong:first-child { color: #f8f5ff; }
-.nb-mini-art { position: relative; height: 34cqi; }
-.nb-mini-photo { position: absolute; width: 65%; height: 100%; border-radius: 6px; background-size: cover; background-position: center; box-shadow: 0 9px 21px #0008; }
-.nb-mini-photo.nb-signal-photo-blue { left: 3%; z-index: 1; transform: rotate(-8deg); }
-.nb-mini-photo.nb-signal-photo-neon { right: 0; transform: translateY(7%) rotate(10deg) scale(.88); filter: brightness(.68); }
-
 .nb-mini-edge-tab-navbar { isolation: isolate; }
 .nb-mini-edge-tab-navbar .nb-edge-photo { background-position: center 44%; }
 .nb-mini-edge-tab-navbar::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #0a1427e8, transparent 84%), linear-gradient(0deg,#0b1426be,transparent 75%); content: ""; }

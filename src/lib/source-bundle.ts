@@ -5,7 +5,7 @@ import { componentUsage, type ComponentDefinition } from "./components";
 import type { Appearance } from "../components/ui/appearance";
 import { externalPackage, relativeSourceImport, rewriteSourceImports, sourceAlias, sourceImports, type SourceImport } from "./source-imports";
 import { FOOTER_ASSETS } from "./footer-assets";
-import { NAVBAR_ART_ASSETS, SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
+import { NAVBAR_ART_ASSETS, PRISM_ART_ASSETS, SECTION_ASSETS, SECTION_ART_ASSETS } from "./section-assets";
 import { sourceTransport } from "./source-transport-cache";
 
 const MONO_VARIABLE = "public/fonts/portfolio/geist-mono-variable.woff2";
@@ -29,7 +29,7 @@ function allowedSource(relative: string): boolean {
     || relative === MONO_VARIABLE
     || relative === CURSOR_CLICK_ASSET
     || BUNDLED_FONTS.some((name) => relative === `public/fonts/${name}`)
-    || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS, ...NAVBAR_ART_ASSETS].some((name) => relative === name)
+    || [...CREATIVE_FONT_ASSETS, ...FILM_FONT_ASSETS, ...CREATIVE_AUDIO_ASSETS, ...KEEPSAKE_PHOTO_ASSETS, ...TESTIMONIAL_PHOTO_ASSETS, ...PORTFOLIO_ASSETS, ...FOOTER_ASSETS, ...SECTION_ASSETS, ...SECTION_ART_ASSETS, ...NAVBAR_ART_ASSETS, ...PRISM_ART_ASSETS].some((name) => relative === name)
     || relative === "LICENSE" || relative === NOTICE_SOURCE;
 }
 
@@ -169,14 +169,16 @@ export async function collectComponentSource(component: ComponentDefinition, app
     await include("lib/avatar/png.ts");
   }
   for (const font of BUNDLED_FONTS) await include("public/fonts/" + font);
-  // Include only the local photographs referenced by this template's modules.
+  // Include only the local photographs referenced by the selected modules.
   for (const [file, bytes] of Object.entries(files)) {
-    if (!file.startsWith("components/ui/blocks/templates/")) continue;
-    for (const match of Buffer.from(bytes).toString("utf8").matchAll(/"(\/art\/templates\/[a-z-]+\.webp)"/g)) {
+    if (!file.startsWith("components/ui/blocks/templates/") && file !== "components/ui/prism-lens-carousel.tsx") continue;
+    for (const match of Buffer.from(bytes).toString("utf8").matchAll(/"(\/(art\/templates|photos\/keepsakes)\/[a-z-]+\.(?:webp|jpg))"/g)) {
       await include("public" + match[1]);
-      await include("public/art/templates/NOTICE.md");
+      await include("public/" + match[2] + "/NOTICE.md");
     }
   }
+  if (files["components/ui/prism-service-card.tsx"]) for (const asset of PRISM_ART_ASSETS) await include(asset);
+  if (files["styles/crumpled-paper-reveal.css"]) await include("public/fonts/footer/OFL-pacifico.txt");
   if (files[MONO_VARIABLE]) await include("public/fonts/portfolio/OFL-geist-mono.txt");
   if (files["styles/chai-break-404.css"]) for (const asset of CREATIVE_FONT_ASSETS) await include(asset);
   if (files["styles/endless-film.css"]) for (const asset of FILM_FONT_ASSETS) await include(asset);

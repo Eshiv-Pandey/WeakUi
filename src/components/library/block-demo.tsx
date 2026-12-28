@@ -9,7 +9,8 @@ import { PavilionFooter } from "../ui/pavilion-footer";
 import { BlueHourFooter } from "../ui/blocks/landscape-footers";
 import { StudioFooter, ColonyFooter } from "../ui/blocks/playful-footers";
 import { SkylineFooter } from "../ui/blocks/skyline-footer";
-import { EdgeTabNavbar, GlassMorphNavbar, SignalNavbar } from "../ui/blocks/navbar-variants";
+import { EdgeTabNavbar, GlassMorphNavbar } from "../ui/blocks/navbar-variants";
+import { LiquidShaderNavbar } from "../ui/blocks/liquid-shader-navbar";
 import { PlaygroundHero, OddkinHero, WovenHero, NeonHero } from "../ui/blocks/hero-variants";
 import { WildseedBento, CurrentBento, RevenueBento, StudioBento, NeonBento } from "../ui/blocks/bento-variants";
 import { SiteFooter, AnnouncementBar } from "../ui/blocks/navigation";
@@ -88,7 +89,13 @@ export function BlockDemo({ slug, controls = true, theme = "auto" }: { slug: str
     case "oddkin-hero": content = <OddkinHero />; break;
     case "woven-hero": content = <WovenHero />; break;
     case "neon-hero": content = <NeonHero />; break;
-    case "signal-navbar": content = <div className="nb-demo nb-demo-signal"><SignalNavbar homeHref="/blocks/category/navbar" links={navbarLinks} defaultOpen /></div>; break;
+    case "liquid-shader-navbar": content = <LiquidShaderNavbar links={[
+      { label: "Home", href: landing, current: true },
+      { label: "Work", href: `${landing}#spindle/work` },
+      { label: "About", href: `${landing}#spindle/about` },
+      { label: "Journal", href: "/preview/blocks/maren-portfolio#maren/notes" },
+      { label: "Contact", href: `${landing}#spindle/contact` },
+    ]} action={{ label: "Get in touch", href: `${landing}#spindle/contact` }} />; break;
     case "glass-morph-navbar": content = <div className="nb-demo nb-demo-glass"><GlassMorphNavbar homeHref="/blocks/category/navbar" links={navbarLinks} /></div>; break;
     case "edge-tab-navbar": content = <div className="nb-demo nb-demo-edge"><EdgeTabNavbar brand="Nightwalk" homeHref="/blocks/category/navbar" links={navbarLinks}><div className="nb-demo-edge-copy"><h2>After dark</h2></div></EdgeTabNavbar></div>; break;
     case "site-footer": content = <SiteFooter groups={[{ title: "Explore", links }, { title: "Say hello", links: [{ label: "Contact", href: `${landing}#spindle/contact` }, { label: "The journal", href: "/blocks/category/blog" }, { label: "The team", href: "/blocks/category/team" }] }]} />; break;

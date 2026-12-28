@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ADAPTIVE_COMPONENT_SLUGS } from "../../lib/adaptive-components";
+import { INTERACTIVE_SLUGS } from "../../lib/interactive-components";
 import { PRIMITIVE_COMPONENT_SLUGS } from "../../lib/component-presentation";
 import { useDemoPlayer, type DemoStep } from "./use-demo-player";
 import "../../styles/preview-card.css";
@@ -12,6 +13,7 @@ ADAPTIVE_COMPONENT_SLUGS.forEach(slug => STATIC_PREVIEWS.add(slug));
 PRIMITIVE_COMPONENT_SLUGS.forEach(slug => STATIC_PREVIEWS.add(slug));
 
 STATIC_PREVIEWS.add("paper-cut");
+INTERACTIVE_SLUGS.forEach(slug => { STATIC_PREVIEWS.add(slug); FULL_CANVAS_PREVIEWS.add(slug); });
 
 /** Simple catalogue examples stay still and do not consume a playback slot. */
 export function PreviewCard({ staticPreview = false, ...props }: { children: ReactNode; demo?: DemoStep[]; autonomous?: boolean; pixel?: boolean; label: string; staticPreview?: boolean; interactive?: boolean; intentOnly?: boolean; eager?: boolean }) {

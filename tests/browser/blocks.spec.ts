@@ -97,16 +97,18 @@ test("retained categories and navbar previews fill their canvas and support keyb
     const canvases = page.locator(".bc-preview-canvas");
     expect(await canvases.evaluateAll(nodes => nodes.every(canvas => Math.abs(canvas.getBoundingClientRect().width - (canvas.parentElement?.clientWidth ?? 0)) < 1))).toBe(true);
 
-    for (const [slug, toggle] of [["signal-navbar", "Explore"], ["glass-morph-navbar", "Browse"], ["edge-tab-navbar", "Menu"]]) {
-      const preview = page.locator('#block-' + slug + ' .nb-root');
+    await expect(page.locator("#block-signal-navbar")).toHaveCount(0);
+    for (const [slug, toggle] of [["liquid-shader-navbar", "Menu"], ["glass-morph-navbar", "Browse"], ["edge-tab-navbar", "Menu"]]) {
+      const liquid = slug === "liquid-shader-navbar";
+      const preview = page.locator('#block-' + slug + (liquid ? ' .lsn-stage' : ' .nb-root'));
       const open = preview.locator("button[aria-controls]");
       if (await open.getAttribute("aria-expanded") === "true") await open.click();
       await expect(open).toHaveAccessibleName(toggle);
       await open.focus();
       await page.keyboard.press("Enter");
       await expect(open).toHaveAttribute("aria-expanded", "true");
-      const firstLink = preview.getByRole("link", { name: /Collections/ });
-      await expect(firstLink).toHaveAttribute("href", "/blocks");
+      const firstLink = preview.getByRole("link", { name: liquid ? /Home/ : /Collections/ });
+      await expect(firstLink).toHaveAttribute("href", liquid ? "/preview/blocks/spindle-studio" : "/blocks");
       await page.keyboard.press("Tab");
       if (slug === "edge-tab-navbar") await page.keyboard.press("Tab");
       await expect(firstLink).toBeFocused();
@@ -117,9 +119,10 @@ test("retained categories and navbar previews fill their canvas and support keyb
 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   }
-  for (const slug of ["signal-navbar", "glass-morph-navbar", "edge-tab-navbar"]) {
+  for (const slug of ["liquid-shader-navbar", "signal-navbar", "glass-morph-navbar", "edge-tab-navbar"]) {
     const payload = await (await request.get('/r/block-' + slug + '.json')).json();
     expect(payload.type).toBe("registry:block");
-    expect(payload.files.some((file: { path: string }) => file.path.endsWith("navbar-blocks.css"))).toBe(true);
+    const css = slug === "liquid-shader-navbar" ? "liquid-shader-navbar.css" : "navbar-blocks.css";
+    expect(payload.files.some((file: { path: string }) => file.path.endsWith(css))).toBe(true);
   }
 });

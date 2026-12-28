@@ -30,7 +30,7 @@ it("uses existing populated local captures for every image-based block thumbnail
   const document = new DOMParser().parseFromString(markup, "text/html");
   const images = [...document.querySelectorAll<HTMLImageElement>(".block-scene-thumbnail img")];
   expect(images.length).toBeGreaterThan(30);
-  expect(images.map(image => image.getAttribute("src"))).toEqual(expect.arrayContaining(["/blocks/spindle-studio.webp", "/blocks/maren-portfolio.webp", "/blocks/maren-testimonials.webp"]));
+  expect(images.map(image => image.getAttribute("src"))).toEqual(expect.arrayContaining(["/blocks/spindle-studio.webp", "/blocks/maren-portfolio.webp", "/blocks/maren-testimonials.webp", "/blocks/liquid-shader-navbar.webp"]));
   for (const img of images) {
     const source = img.getAttribute("src")!;
     expect(source).toMatch(/^\/blocks\/[a-z0-9-]+\.webp$/);

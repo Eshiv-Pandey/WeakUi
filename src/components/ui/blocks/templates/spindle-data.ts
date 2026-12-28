@@ -1,6 +1,6 @@
 export const work = [
   {
-    id: "afterglow", name: "Afterglow", year: "2026", field: "Beauty", color: "#cbf869",
+    id: "afterglow", name: "Afterglow", year: "2026", field: "Beauty", color: "#b0e4d9",
     lead: "/art/templates/volt.webp", second: "/art/templates/violet.webp", third: "/art/templates/neon.webp",
     caption: "An electric portrait series for a new generation of colour cosmetics.",
     brief: "What happens to a shade of blush when the sun goes down? Afterglow wanted a launch that would feel as at home in the queue for a club as it did on a department store counter.",
@@ -8,7 +8,7 @@ export const work = [
     result: "The first run was gone before the lights came back on.", numbers: ["8 shades", "3 cities", "46 portraits"],
   },
   {
-    id: "kiln", name: "Kiln Objects", year: "2025", field: "Ceramics", color: "#ffb8ca",
+    id: "kiln", name: "Kiln Objects", year: "2025", field: "Ceramics", color: "#c4caff",
     lead: "/art/templates/clay.webp", second: "/art/templates/slip.webp", third: "/art/templates/earth.webp",
     caption: "A family of small-batch vessels, photographed in the long light of a winter afternoon.",
     brief: "The shop grid made a bowl thrown by hand look just like its neighbour. Kiln asked us to make the irregular edges, flecks of iron and traces of the potter visible again.",
@@ -16,7 +16,7 @@ export const work = [
     result: "Every vessel found a home. The printed index is now in its third run.", numbers: ["64 objects", "2 firings", "3 editions"],
   },
   {
-    id: "rouge", name: "Rouge Sport", year: "2025", field: "Fashion", color: "#ff623c",
+    id: "rouge", name: "Rouge Sport", year: "2025", field: "Fashion", color: "#edb59f",
     lead: "/art/templates/red.webp", second: "/art/templates/ember.webp", third: "/art/templates/bloom.webp",
     caption: "One colour, fourteen looks and a launch film built around the movement of fabric.",
     brief: "With no runway on the calendar, a young label needed a front row everyone could get to. The entire collection was red, from the stitching to the soles.",
@@ -24,7 +24,7 @@ export const work = [
     result: "For a week, the high street had a new catwalk.", numbers: ["14 looks", "3 windows", "7 nights"],
   },
   {
-    id: "sorbet", name: "Sorbet Lab", year: "2024", field: "Skincare", color: "#4844d8",
+    id: "sorbet", name: "Sorbet Lab", year: "2024", field: "Skincare", color: "#305849",
     lead: "/art/templates/milk.webp", second: "/art/templates/peach.webp", third: "/art/templates/petal.webp",
     caption: "A skincare shop organised around the three moments in a daily routine.",
     brief: "Sorbet stocked nine products from four different makers. Customers knew which bottles they liked but kept asking what to use first.",
@@ -32,7 +32,7 @@ export const work = [
     result: "An easier way to find a routine, in the shop and online.", numbers: ["3 rituals", "9 products", "4 makers"],
   },
   {
-    id: "diffusion", name: "Diffusion", year: "2024", field: "Culture", color: "#ffd76d",
+    id: "diffusion", name: "Diffusion", year: "2024", field: "Culture", color: "#eed8a7",
     lead: "/art/templates/spectrum.webp", second: "/art/templates/haze.webp", third: "/art/templates/burst.webp",
     caption: "Posters that look like the last thing you remember from a very good gig.",
     brief: "A small festival of experimental performance wanted a visual identity that felt different on each night of its programme.",
@@ -40,7 +40,7 @@ export const work = [
     result: "One identity gave fifteen very different performances a shared home.", numbers: ["15 acts", "4 rooms", "5 nights"],
   },
   {
-    id: "side-b", name: "Side B", year: "2023", field: "Sound", color: "#9cdbff",
+    id: "side-b", name: "Side B", year: "2023", field: "Sound", color: "#acd8eb",
     lead: "/art/templates/metal.webp", second: "/art/templates/echo.webp", third: "/art/templates/quiet.webp",
     caption: "A quieter kind of product launch for a pair of beautifully simple headphones.",
     brief: "Side B had spent years refining the exact tension of a headband. They needed the digital launch to communicate how that decision felt.",

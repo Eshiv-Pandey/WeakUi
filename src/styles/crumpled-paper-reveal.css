@@ -1,0 +1,44 @@
+@import "./library-base.css";
+
+@font-face { font-family: "Paper Script"; src: url("/fonts/footer/pacifico-latin.woff2") format("woff2"); font-display: swap; }
+.cpr, .cpr * { box-sizing: border-box; }
+.cpr { position: relative; isolation: isolate; width: min(100%, 298px); aspect-ratio: 4 / 5; container-type: inline-size; color: #212b40; }
+.cpr-mesh { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(8px 13px 5px #21190f54); transition: filter .55s ease; }
+.cpr[data-open="true"] .cpr-mesh { filter: drop-shadow(2px 3px 6px #21190f48); }
+.cpr-mesh polygon {
+  transform: var(--cpr-fold); fill: var(--cpr-rest); stroke: var(--cpr-rest); stroke-width: .32;
+  transition: transform .65s cubic-bezier(.2,.75,.26,1), fill .47s ease, stroke .47s ease;
+}
+.cpr[data-open="true"] .cpr-mesh polygon { transform: matrix(1,0,0,1,0,0); fill: var(--cpr-flat); stroke: var(--cpr-flat); transition-delay: var(--cpr-delay); }
+.cpr-sheet {
+  position: absolute; inset: 0; opacity: 0; transform: scale(.52, .54) rotate(-4deg);
+  visibility: hidden; pointer-events: none; overflow: auto; scrollbar-width: thin;
+  background: linear-gradient(133deg, #f7eddc32 18%, transparent 48%, #4b38170b 49%, #faf3df33 53%, transparent 78%);
+  transition: transform .55s cubic-bezier(.2,.8,.25,1), opacity .3s ease, visibility 0s .65s;
+  font-size: clamp(11px, 5.65cqi, 17px);
+}
+.cpr[data-open="true"] .cpr-sheet { opacity: 1; transform: none; visibility: visible; transition-delay: .12s, .24s, 0s; }
+.cpr-hit {
+  position: absolute; border: 0; padding: 0; background: transparent; cursor: pointer;
+  inset: 17% 15%; border-radius: 20%; -webkit-tap-highlight-color: transparent;
+}
+.cpr-hit:focus-visible { outline: 2px solid #344973; outline-offset: 4px; }
+.cpr[data-open="true"] .cpr-hit { inset: 0; border-radius: 2px; }
+.cpr[data-open="true"] .cpr-sheet :is(a, button, input, select, textarea) { pointer-events: auto; }
+.cpr-letter, .cpr-note { min-height: 100%; padding: 8% 9%; line-height: 1.38; }
+.cpr-letter { font: 400 .83em/1.55 "Paper Script", cursive; }
+.cpr[data-appearance="pixel"] .cpr-note { font-family: var(--font-display); }
+.cpr[data-appearance="terminal"] .cpr-letter { font-family: var(--font-mono); }
+.cpr-letter small, .cpr-letter span { display: block; text-align: right; }
+.cpr-letter p { margin: .65em 0; }
+.cpr-note { font-family: ui-monospace, monospace; font-size: .84em; }
+.cpr-note h3 { margin: 1em 0; font: 700 1.35em/1.15 ui-monospace, monospace; }
+.cpr-note p { margin: .7em 0; }
+.cpr-note small { letter-spacing: .12em; }
+.cpr-stamp { display: block; width: 2.9em; margin: 6% 0 0 auto; padding: .4em; text-align: center; border: 2px dotted #8f3929; color: #8f3929; transform: rotate(-10deg); }
+.cpr-print { display: flex; flex-direction: column; gap: 3%; margin: 0; height: 100%; padding: 5%; font: italic .86em/1.2 Georgia, serif; }
+.cpr-print svg { min-height: 0; flex: 1 1 auto; width: 100%; }
+.cpr-print figcaption { display: flex; justify-content: space-between; gap: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .cpr-mesh, .cpr-mesh polygon, .cpr[data-open="true"] .cpr-mesh polygon, .cpr-sheet, .cpr[data-open="true"] .cpr-sheet { transition: none; }
+}
