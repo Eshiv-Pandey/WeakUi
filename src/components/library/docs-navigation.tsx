@@ -13,12 +13,6 @@ import { useLibrary } from "./library-shell";
 import { IntentLink } from "./intent-link";
 import "../../styles/docs-navigation.css";
 
-const subscribeHash = (notify: () => void) => {
-  window.addEventListener("hashchange", notify);
-  window.addEventListener("popstate", notify);
-  return () => { window.removeEventListener("hashchange", notify); window.removeEventListener("popstate", notify); };
-};
-const readHash = () => window.location.hash.slice(1);
 type Expansion = Record<string, { open: boolean; path: string }>;
 const initialExpansion: Expansion = {};
 let navigationExpansion: Expansion = initialExpansion;
@@ -30,13 +24,13 @@ export type DocsNavigationProps = { close?: () => void; query?: string };
 
 /** Installation, the four offerings, then component families on every device. */
 export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
-  const pathname = usePathname(), hash = useSyncExternalStore(subscribeHash, readHash, () => "");
+  const pathname = usePathname();
   const { href, appearance } = useLibrary(), id = useId();
   const expanded = useSyncExternalStore(subscribeExpansion, readExpansion, serverExpansion);
   const searching = !!query.trim(), showingBlocks = pathname.startsWith("/blocks");
   const offerings = OFFERING_LINKS.filter(entry => matchesDocsEntry(entry, query));
   const groups = docsNavigationGroups.map(group => ({ ...group, entries: group.entries.filter(entry => matchesDocsEntry(entry, query)) })).filter(group => group.entries.length);
-  const setup = DOC_SECTIONS.filter(section => section.id !== "installation" && matchesDocsEntry({ ...section, href: `/docs#${section.id}`, description: "Installation and getting started" }, query));
+  const setup = DOC_SECTIONS.filter(section => section.id !== "installation" && matchesDocsEntry({ ...section, href: `/docs/${section.id}`, description: "Installation and getting started" }, query));
   const collections = APPEARANCES.filter(item => `${item.label} ${item.description} appearance`.toLowerCase().includes(query.toLowerCase().trim()));
 
   function navigationLink(entry: DocsNavigationEntry, offering = false) {
@@ -53,7 +47,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
     }
     const controls = `${id}-${key}`;
     const meta = <span className="docs-nav-group-meta" aria-hidden="true">{!installation && <span className="docs-nav-count">{count}</span>}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="m6 4 4 4-4 4" /></svg></span>;
-    const installationLink = installation && (pathname === "/docs" ? <a className="docs-nav-installation-link" href="#installation" onClick={close} aria-current={hash === "installation" ? "location" : undefined}><DocsInstallationLabel /></a> : <Link className="docs-nav-installation-link" prefetch={false} href={`${href("/docs")}#installation`} onClick={close}><DocsInstallationLabel /></Link>);
+    const installationLink = installation && <Link className="docs-nav-installation-link" prefetch={false} href="/docs/installation" onClick={close}><DocsInstallationLabel /></Link>;
     return <li className={`docs-nav-group sidebar-tree-scope${installation ? " docs-nav-installation" : ""}`} key={key} data-open={open || undefined} data-active={active || undefined} onKeyDown={event => {
       if (event.key === "Escape" && open && !searching) { event.preventDefault(); event.stopPropagation(); change(false); event.currentTarget.querySelector<HTMLButtonElement>(".docs-nav-disclosure")?.focus(); }
     }}>
@@ -65,7 +59,7 @@ export function DocsNavigation({ close, query = "" }: DocsNavigationProps) {
   const resultCount = offerings.length + groups.reduce((count, group) => count + group.entries.length, 0) + setup.length + collections.length;
   return <DocsPreviewProvider><nav className="library-nav docs-navigation" aria-label="Component navigation">
     <ul className="docs-nav-setup">
-      {disclosure("installation", "Installation", setup.length, pathname === "/docs" && !!hash && DOC_SECTIONS.some(section => section.id === hash), <ul>{setup.map(section => <li key={section.id} data-tree-item>{pathname === "/docs" ? <a href={`#${section.id}`} onClick={close} aria-current={hash === section.id ? "location" : undefined}>{section.label}</a> : <Link prefetch={false} href={`${href("/docs")}#${section.id}`} onClick={close}>{section.label}</Link>}</li>)}</ul>, true)}
+      {disclosure("installation", "Installation", setup.length, false, <ul>{setup.map(section => <li key={section.id} data-tree-item><Link prefetch={false} href={`/docs/${section.id}`} onClick={close}>{section.label}</Link></li>)}</ul>, true)}
     </ul>
     {!!offerings.length && <div className="docs-nav-offerings" role="group" aria-label="Main offerings"><ul>{offerings.map(entry => navigationLink(entry, true))}</ul></div>}
     {showingBlocks && <BlockSectionNav query={query} pathname={pathname} close={close} />}

@@ -21,11 +21,14 @@ function previewFor(page: Page, name: string) {
 }
 
 async function setPagePalette(page: Page, palette: "light" | "dark") {
-  const toggle = page.getByRole("button", { name: "Dark mode", exact: true });
-  const pressed = palette === "dark" ? "true" : "false";
-  if (await toggle.getAttribute("aria-pressed") !== pressed) await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", pressed);
-  await expect(page.locator("html")).toHaveAttribute("data-theme", palette);
+  // The pre-paint script restores the saved theme before the button hydrates.
+  const html = page.locator("html");
+  const initial = await html.getAttribute("data-theme");
+  const toggle = page.getByRole("button", { name: /^Switch to (light|dark) theme$/ });
+  await expect(toggle).toHaveAttribute("aria-pressed", String(initial === "dark"));
+  if (initial !== palette) await toggle.click();
+  await expect(html).toHaveAttribute("data-theme", palette);
+  await expect(toggle).toHaveAttribute("aria-pressed", String(palette === "dark"));
 }
 
 async function readyAssets(page: Page, scope: Locator) {
@@ -321,7 +324,7 @@ test("blocked clipboard access exposes focused, selected install and source fall
 
 test("legacy Auth and migrated scene URLs redirect permanently to their Blocks destinations", async ({ page, request }) => {
   for (const [source, destination, heading] of [
-    ["/blocks/auth", "/blocks/category/auth", "Auth blocks"],
+    ["/blocks/auth", "/blocks/category/auth", "Auth"],
     ["/components/neon-sign-404", "/blocks/neon-sign-404", "Closed for the night."],
     ["/components/chai-break-404", "/blocks/chai-break-404", "A little chai. A different path."],
     ["/components/pavilion-footer", "/blocks/pavilion-footer", "A place to return."],
@@ -359,7 +362,15 @@ for (const scene of [
       await page.goto(`/blocks/category/${scene.category}`);
       await setPagePalette(page, viewport.palette);
       const entry = entryFor(page, scene.title), live = previewFor(page, scene.name);
-      await entry.getByRole("button", { name: `${scene.name} phone width`, exact: true }).click();
+      if (viewport.name === "desktop") {
+        await entry.getByRole("button", { name: `${scene.name} phone width`, exact: true }).click();
+      } else {
+        await entry.getByRole("button", { name: `${scene.name} preview settings`, exact: true }).click();
+        const compact = page.getByRole("group", { name: `${scene.name} compact preview width`, exact: true });
+        await compact.getByRole("button", { name: "Phone", exact: true }).click();
+        await page.keyboard.press("Escape");
+        await expect(compact).toBeHidden();
+      }
       await expect(entry.getByRole("combobox", { name: `${scene.name} preview palette`, exact: true })).toHaveCount(0);
       await expect(live).toHaveAttribute("data-width", "phone");
       await expect(live.locator(scene.root)).toBeVisible();
@@ -376,7 +387,7 @@ for (const scene of [
       }
       if (scene.heading) {
         await expect(live.getByRole("heading", { level: 1, name: scene.heading, exact: true })).toBeVisible();
-        await expect(live.getByRole("link", { name: "Take me home", exact: true })).toHaveAttribute("href", "/preview/blocks/studio-landing");
+        await expect(live.getByRole("link", { name: "Take me home", exact: true })).toHaveAttribute("href", "/preview/blocks/spindle-studio");
       } else {
         await expect(live.getByRole("navigation", { name: "Footer navigation", exact: true })).toBeVisible();
       }

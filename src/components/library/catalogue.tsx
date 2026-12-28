@@ -1,10 +1,9 @@
 "use client";
+import { CatalogueSearch } from "./catalogue-search";
 import { Fragment, memo, useMemo, useState } from "react";
-import { Search } from "lucide-react";
 import { componentCategories, components, type ComponentDefinition } from "../../lib/components";
 import { isComingSoonComponent } from "../../lib/component-categories";
 import { isPrimitiveComponent, orderCatalogueComponents } from "../../lib/component-presentation";
-import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ComponentDemo } from "./component-demo";
 import { useLibrary } from "./library-shell";
@@ -59,8 +58,8 @@ export function Catalogue() {
   return <>
     <div className="library-heading catalogue-heading"><div><h1>Components</h1><p>React components, artwork and interactive effects. Try them. Take the source.</p></div><a href="#ui-styles" className="text-link">Compare UI styles <span aria-hidden="true">↓</span></a></div>
     <div className="catalogue-toolbar">
-      <div className="catalogue-filters" role="group" aria-label="Browse components">{browseOptions.map(item => <button type="button" key={item.value} aria-pressed={browse === item.value} onClick={() => setBrowse(item.value)}>{item.label}</button>)}</div>
-      <div className="catalogue-controls"><Input label="Search all components" hideLabel icon={<Search size={16} />} type="search" placeholder="Search components..." value={query} onChange={event => setQuery(event.target.value)} /><label className="catalogue-category"><span className="sr-only">Category</span><select value={category} onChange={event => setCategory(event.target.value)}><option value="All">All categories</option>{componentCategories.map(item => <option value={item} key={item}>{item}</option>)}</select></label></div>
+      <div className="catalogue-filters" role="group" aria-label="Browse components">{browseOptions.map(item => <button type="button" key={item.value} aria-pressed={browse === item.value} aria-label={item.label} onClick={() => setBrowse(item.value)}>{item.label.replace(" components", "")}{item.value !== "foundations" && <span className="filter-long"> components</span>}</button>)}</div>
+      <div className="catalogue-controls"><CatalogueSearch subject="components" label="Search all components" value={query} onChange={setQuery} /><label className="catalogue-category"><span className="sr-only">Category</span><select value={category} onChange={event => setCategory(event.target.value)}><option value="All">All categories</option>{componentCategories.map(item => <option value={item} key={item}>{item}</option>)}</select></label></div>
       <p className="catalogue-count" role="status">{filtered.length} of {components.length} components</p>
     </div>
     <div className="component-grid" data-appearance={appearance}>{groups.filter(group => group.entries.length).map((group, groupIndex) => <Fragment key={group.id}>

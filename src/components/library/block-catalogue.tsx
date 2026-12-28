@@ -1,10 +1,10 @@
 "use client";
+import { CatalogueSearch } from "./catalogue-search";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { blocks, blockSections, upcomingBlockCategories, blockCategoryHref, type BlockCategory } from "../../lib/blocks";
-import { Input } from "../ui/input";
 import { BlockThumbnail } from "./block-thumbnail";
 import { ComingSoonThumbnail } from "./coming-soon-thumbnail";
 import { GalleryCardArrow } from "./gallery-card-arrow";
@@ -18,10 +18,10 @@ export function BlockCatalogue() {
   const examples = useMemo(() => searchableBlocks.filter(({ block, text }) => (family === "All" || block.family === family) && text.includes(query.trim().toLowerCase())).map(({ block }) => block), [query, family]);
   const showExamples = view === "examples" || Boolean(query.trim());
   function clear() { setQuery(""); setFamily("All"); }
-  return <div className="blocks-catalogue"><header className="blocks-intro"><h1>Blocks</h1><span className="blocks-result-count" role="status">{showExamples ? `${examples.length} examples` : `${blockSections.length} sections`}</span></header>
+  return <div className="blocks-catalogue"><header className="blocks-intro"><div><h1>Blocks</h1><p>Explore page sections and complete templates. Preview the interactions and take the source.</p></div><span className="blocks-result-count" role="status">{showExamples ? `${examples.length} examples` : `${blockSections.length} sections`}</span></header>
     <div className="blocks-toolbar" role="group" aria-label="Block tools">
       <div className="blocks-view-switch" role="group" aria-label="Browse blocks"><button type="button" aria-label="Browse sections" aria-pressed={!showExamples} onClick={() => { setView("sections"); clear(); }}>Sections</button><button type="button" aria-label="All examples" aria-pressed={showExamples} onClick={() => setView("examples")}>Examples</button></div>
-      <div className="blocks-filters"><Input type="search" label="Search blocks" hideLabel icon={<Search size={15} />} placeholder="Search blocks..." value={query} onChange={event => setQuery(event.target.value)} /><label className="blocks-category-picker"><span className="blocks-visually-hidden">Open a section</span><select aria-label="Block category" value="All" onChange={event => { if (event.target.value !== "All") router.push(blockCategoryHref(event.target.value as BlockCategory)); }}><option value="All">All sections</option>{blockSections.map(({ category }) => <option key={category}>{category}</option>)}</select></label></div>
+      <div className="blocks-filters"><CatalogueSearch subject="blocks" label="Search blocks" value={query} onChange={setQuery} /><label className="blocks-category-picker"><span className="blocks-visually-hidden">Open a section</span><select aria-label="Block category" value="All" onChange={event => { if (event.target.value !== "All") router.push(blockCategoryHref(event.target.value as BlockCategory)); }}><option value="All">All sections</option>{blockSections.map(({ category }) => <option key={category}>{category}</option>)}</select></label></div>
       {showExamples && <label className="blocks-family-picker"><span className="blocks-visually-hidden">Block family</span><select aria-label="Block family" value={family} onChange={event => setFamily(event.target.value)}>{["All", "Marketing", "Content", "Workspace", "Templates"].map(item => <option value={item} key={item}>{item === "All" ? "All families" : item}</option>)}</select></label>}
     </div>
     {showExamples ? <><div className="blocks-grid">{examples.map((block, index) =>

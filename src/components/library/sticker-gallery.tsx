@@ -1,9 +1,10 @@
 "use client";
+import { CatalogueSearch } from "./catalogue-search";
 import Link from "next/link";
 import { STICKER_PACKAGE_DOWNLOAD, STICKER_PACKAGE_INSTALL } from "../../lib/sticker-package";
 import { captureUsage } from "../../lib/analytics-client";
 import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Copy, Download, Search, X, ArrowUpRight, ChevronDown, SlidersHorizontal, MousePointer2, LayoutGrid, RotateCcw } from "lucide-react";
+import { Check, Copy, Download, ArrowUpRight, SlidersHorizontal, MousePointer2, LayoutGrid, RotateCcw } from "lucide-react";
 import { Sticker, STICKERS, STICKER_CATEGORIES, getSticker, stickerSvg, type StickerName, type StickerCategory } from "../ui/sticker-pack";
 import { WiggleText } from "../ui/wiggle-text";
 import { StickerControls } from "./sticker-controls";
@@ -99,8 +100,8 @@ export function StickerGallery() {
     </header>
     <div className="sticker-workspace-bar" role="group" aria-label="Sticker tools">
       <div className="sticker-view-tabs" role="group" aria-label="Sticker workspace"><button type="button" className="sticker-collection-label" aria-pressed={view === "browse"} onClick={() => setView("browse")}><LayoutGrid size={14} aria-hidden="true" /><span>Collection</span><span className="sticker-collection-count">{STICKERS.length}</span></button><button ref={playgroundControl} type="button" className="sticker-open-playground" aria-pressed={view === "playground"} onClick={openPlayground}><MousePointer2 size={14} aria-hidden="true" /><span>Playground</span><ArrowUpRight className="sticker-playground-arrow" size={13} aria-hidden="true" /></button></div>
-      <div className="sticker-category"><label className="sr-only" htmlFor="sticker-category">Sticker collection</label><select id="sticker-category" value={category} onChange={event => setCategory(event.target.value as StickerCategory | "All")}>{(["All", ...STICKER_CATEGORIES] as const).map(item => <option value={item} key={item}>{item === "All" ? "All stickers" : item} ({item === "All" ? STICKERS.length : categoryCounts[item]})</option>)}</select><ChevronDown size={13} aria-hidden="true" /></div>
-      <div className="sticker-search"><Search size={15} aria-hidden="true" /><label className="sr-only" htmlFor="sticker-search">Search stickers</label><input id="sticker-search" type="search" placeholder="Search stickers..." value={query} onChange={event => setQuery(event.target.value)} />{query && <button type="button" aria-label="Clear sticker search" onClick={() => setQuery("")}><X size={14} aria-hidden="true" /></button>}</div>
+      <div className="sticker-category"><label className="sr-only" htmlFor="sticker-category">Sticker collection</label><select id="sticker-category" value={category} onChange={event => setCategory(event.target.value as StickerCategory | "All")}>{(["All", ...STICKER_CATEGORIES] as const).map(item => <option value={item} key={item}>{item === "All" ? "All stickers" : `${item} (${categoryCounts[item]})`}</option>)}</select></div>
+      <CatalogueSearch subject="stickers" label="Search stickers" value={query} onChange={setQuery} />
       <a className="sticker-source-link" href="/api/stickers" download="weakui-stickers.zip" aria-label="All SVGs" title="Download all SVGs"><Download size={14} aria-hidden="true" /><span>All SVGs</span></a>
       <div className="sticker-finish-choice" role="group" aria-label="Artwork finish">{(["sharp", "playful"] as const).map(finish => <button type="button" key={finish} aria-pressed={options.finish === finish} onClick={() => update({ finish })}>{finish === "sharp" ? "Sharp" : "Playful"}</button>)}</div>
     </div>
