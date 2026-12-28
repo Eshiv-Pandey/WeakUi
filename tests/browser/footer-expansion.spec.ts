@@ -2,11 +2,43 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { unzipSync } from "fflate";
 
 const slugs = ["blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer"];
 const selectors = [".lf-blue-hour", ".pf-studio", ".pf-colony", ".skyline-footer"];
 const captures = path.resolve("out/iteration/footer-expansion/captures");
 test.beforeAll(async () => { await mkdir(captures, { recursive: true }); });
+
+test("the reusable WeakUi footer matches the homepage and installs without Next.js", async ({ page, request }) => {
+  const footer = page.locator("footer.roots-footer");
+  const links = () => footer.locator("a").evaluateAll(anchors =>
+    anchors.map(anchor => [anchor.textContent?.trim(), anchor.getAttribute("href")]));
+  await page.goto("/");
+  await footer.scrollIntoViewIfNeeded();
+  const homepage = await links();
+  expect(homepage.map(([, href]) => href)).toEqual(expect.arrayContaining([
+    "/", "https://eshiv.in", "/components", "/blocks", "/components/morphing-icons", "/stickers", "/docs",
+    "/sponsors", "https://github.com/Eshiv-Pandey/WeakUi", "/license", "/privacy", "/report-issue",
+  ]));
+  await page.goto("/preview/blocks/weakui-footer");
+  await expect(footer).toBeVisible();
+  expect(await links()).toEqual(homepage);
+  const download = await request.get("/api/blocks/weakui-footer");
+  expect(download.ok()).toBe(true);
+  const files = unzipSync(await download.body());
+  expect(Object.keys(files)).toEqual(expect.arrayContaining([
+    "components/ui/blocks/weakui-footer.tsx", "components/ui/use-motion-activity.ts",
+    "styles/weakui-footer.css", "public/fonts/geist-latin.woff2", "public/fonts/portfolio/geist-mono-variable.woff2",
+    "public/fonts/OFL-Geist.txt", "public/fonts/portfolio/OFL-geist-mono.txt",
+  ]));
+  const registry = await request.get("/r/block-weakui-footer.json");
+  expect(registry.ok()).toBe(true);
+  const item = await registry.json();
+  expect(item.type).toBe("registry:block");
+  const source = item.files.map((file: { content: string }) => file.content).join("\n");
+  expect(source).toContain("data:font/woff2;base64,");
+  expect(source).not.toMatch(/from ["']next\/|url\(["']?\/fonts\/|\/landing\/|\/styles\/roots\.css|library-base\.css/);
+});
 
 test("footer endpoints ship portable images, fonts and notices with private paths excluded", async ({ request }) => {
   for (const slug of slugs) {
@@ -53,15 +85,15 @@ test("all four footer compositions render at desktop and phone widths in both pa
 test("compact browsing leads with previews and preserves the requested footer order", async ({ page }) => {
   await page.goto("/blocks/category/footer");
   await expect(page.getByRole("heading", { name: "Footer", level: 1, exact: true })).toBeVisible();
-  expect(await page.locator(".bc-entry").evaluateAll(entries => entries.map(entry => entry.id))).toEqual([...slugs, "pavilion-footer", "site-footer"].map(slug => `block-${slug}`));
+  expect(await page.locator(".bc-entry").evaluateAll(entries => entries.map(entry => entry.id))).toEqual(["weakui-footer", ...slugs, "pavilion-footer", "site-footer"].map(slug => `block-${slug}`));
   const first = page.locator(".bc-preview-canvas").first();
   expect((await first.boundingBox())?.y).toBeLessThan(410);
-  for (let i = 0; i < slugs.length; i++) {
-    const entry = page.locator(`#block-${slugs[i]}`);
+  for (const slug of ["weakui-footer", ...slugs]) {
+    const entry = page.locator(`#block-${slug}`);
     for (const width of ["phone", "tablet"]) {
       await entry.getByRole("button", { name: new RegExp(`${width} width$`) }).click();
       const canvas = entry.locator(".bc-preview-canvas");
-      expect(await canvas.evaluate(element => element.scrollWidth <= element.clientWidth + 1), `${slugs[i]} embedded ${width}`).toBe(true);
+      expect(await canvas.evaluate(element => element.scrollWidth <= element.clientWidth + 1), `${slug} embedded ${width}`).toBe(true);
     }
     await entry.getByRole("button", { name: /full width$/ }).click();
   }

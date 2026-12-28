@@ -40,6 +40,13 @@ it("extracts and typechecks every usage example with complete standalone depende
       expect(bundle.files["components/ui/use-motion-activity.ts"]).toBeDefined();
       expect(bundle.files["styles/navbar-images.css"]).toBeUndefined();
     }
+    else if (block.slug === "weakui-footer") {
+      expect(bundle.files["styles/weakui-footer.css"]).toBeDefined();
+      expect(bundle.files["components/ui/use-motion-activity.ts"]).toBeDefined();
+      expect(bundle.files["styles/roots.css"]).toBeUndefined();
+      expect(bundle.files["styles/library-base.css"]).toBeUndefined();
+      expect(bundle.dependencies).toContain("lucide-react");
+    }
     else if (block.category === "Navbar") expect(bundle.files["styles/navbar-blocks.css"]).toBeDefined();
     else if (block.slug === "maren-testimonials") {
       expect(bundle.files["styles/maren-testimonials.css"]).toBeDefined();
@@ -50,7 +57,8 @@ it("extracts and typechecks every usage example with complete standalone depende
     }
     else if (block.category === "Templates") expect(bundle.files["styles/template-site.css"]).toBeDefined();
     else if (block.file.startsWith("components/ui/blocks/") && !["landscape-footers", "playful-footers", "skyline-footer"].some(file => block.file.endsWith(`${file}.tsx`))) { expect(bundle.files["styles/blocks.css"]).toBeDefined(); expect(bundle.dependencies).toContain("lucide-react"); }
-    expect(strFromU8(bundle.files["README.md"])).toContain("fictional"); expect(strFromU8(bundle.files["README.md"])).not.toContain("all five appearances");
+    expect(strFromU8(bundle.files["README.md"])).toContain(block.slug === "weakui-footer" ? "footer from WeakUi" : "fictional");
+    expect(strFromU8(bundle.files["README.md"])).not.toContain("all five appearances");
     for (const [relative, bytes] of Object.entries(bundle.files)) {
       expect(relative).not.toMatch(/AGENTS|USER_INSTRUCTIONS|CONTRIBUTION_RULES|out\/|\.env/);
       const target = path.join(root, relative === "Example.tsx" ? `Example-${block.slug}.tsx` : relative);

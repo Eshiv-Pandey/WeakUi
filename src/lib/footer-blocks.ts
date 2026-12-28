@@ -25,6 +25,26 @@ function footer(slug: string, name: string, title: string, file: string, descrip
 }
 
 export const FOOTER_BLOCKS: BlockDefinition[] = [
+  {
+    ...footer("weakui-footer", "WeakUiFooter", "WeakUi Footer", "weakui-footer", "The WeakUi homepage footer with a pointer-responsive light tunnel, three link groups and a compact credit line."),
+    props: [
+      prop("brand", "string", "Wordmark and accessible home link name.", "WeakUi"),
+      prop("mark", "ReactNode", "Replace the interlock symbol or pass null to hide it.", "Interlock"),
+      prop("homeHref", "string", "Destination for the wordmark.", "/"),
+      prop("tagline", "string", "Short line under the wordmark.", "WeakUi tagline"),
+      prop("credit", "{ label: string; href: string } | null", "Creator link or null to omit the credit.", "WeakUi creator"),
+      prop("groups", "readonly WeakUiFooterGroup[]", "Each group has a title and links with a label and href.", "WeakUi navigation"),
+      prop("renderLink", "(link: { label: string; href: string }) => ReactNode", "Render a custom router link from a client component.", "Native link"),
+      prop("copyright / license", "string", "Legal text below the links. An empty license hides its separator.", "Current year and MIT notice"),
+      prop("className / id", "string", "Outer footer class or anchor."),
+      prop("appearance", '"polished"', "Collection for this footer.", "polished"),
+    ],
+    keyboard: "Tab through the home link, credit and navigation. Enter follows a link. The light tunnel stays still with reduced motion.",
+    notes: [
+      "This is the footer from WeakUi. Replace the sample branding, destinations, credit and license with your own before publishing.",
+      "The tunnel uses WebGL and falls back to a static gradient. Keep the bundled font licenses when redistributing the block.",
+    ],
+  },
   footer("blue-hour-footer", "BlueHourFooter", "Blue hour", "landscape-footers", "A blue serif footer with an original engraved landscape and newsletter.", [
     prop("description", "string", "Short brand description."),
     prop("artworkSrc", "string", "Replace the decorative landscape with your own plate."),

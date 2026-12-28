@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { mkdir } from "node:fs/promises";
 
 const footers = [
+  ["weakui-footer", ".roots-footer"],
   ["blue-hour-footer", ".lf-blue-hour"], ["studio-footer", ".pf-studio"],
   ["colony-footer", ".pf-colony"],
   ["skyline-footer", ".skyline-footer"], ["pavilion-footer", ".pavilion-footer"],
@@ -17,12 +18,11 @@ test("all seven footers fit phone, tablet and desktop in both palettes", async (
     await page.setViewportSize({width,height:1000});
     for (const [slug, selector] of footers) {
       await page.goto(`/preview/blocks/${slug}`, {waitUntil:"load"});
-      await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
-      await expect(page.locator(".standalone-block-preview")).toHaveAttribute("data-theme", "dark");
       await page.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(image => {image.loading = "eager"; return image.decode().catch(() => {});})); });
       await page.addStyleTag({content:"nextjs-portal { display:none; }"});
       for (const palette of ["light", "dark"]) {
         await page.evaluate(palette => { document.documentElement.dataset.theme = palette; }, palette);
+        await expect(page.locator(".standalone-block-preview")).toHaveCSS("color-scheme", palette);
         const footer = page.locator(selector);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${slug} ${width} ${palette}`).toBe(true);
         expect.soft(await footer.locator("a[href], input").evaluateAll(elements => elements.every(element => {

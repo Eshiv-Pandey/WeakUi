@@ -16,7 +16,7 @@ const capturedPreviews = new Set([
   "editorial-contact", "channel-contact", "signal-contact", "poster-contact", "collage-team", "flip-team", "character-team", "poster-team",
   "stacked-testimonials", "collage-testimonials", "portrait-testimonials", "infinite-testimonials", "maren-testimonials", "glass-pricing", "ticket-pricing",
   "folder-faq", "bubble-faq", "poster-faq", "accordion-faq", "wildseed-bento", "current-bento", "revenue-bento", "studio-bento", "neon-bento",
-  "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer",
+  "playground-hero", "oddkin-hero", "woven-hero", "neon-hero", "weakui-footer", "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer",
   "neon-sign-404", "chai-break-404", "pavilion-footer",
 ]);
 function CapturedThumbnail({ block, eager }: { block: BlockDefinition; eager: boolean }) {

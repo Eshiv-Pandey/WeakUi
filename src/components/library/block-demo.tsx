@@ -8,6 +8,7 @@ import { ChaiBreak404 } from "../ui/chai-break-404";
 import { PavilionFooter } from "../ui/pavilion-footer";
 import { BlueHourFooter } from "../ui/blocks/landscape-footers";
 import { StudioFooter, ColonyFooter } from "../ui/blocks/playful-footers";
+import { WeakUiFooter } from "../ui/blocks/weakui-footer";
 import { SkylineFooter } from "../ui/blocks/skyline-footer";
 import { EdgeTabNavbar, GlassMorphNavbar } from "../ui/blocks/navbar-variants";
 import { LiquidShaderNavbar } from "../ui/blocks/liquid-shader-navbar";
@@ -70,6 +71,7 @@ export function BlockDemo({ slug, controls = true, theme = "auto" }: { slug: str
     case "bubble-faq": content = <BubbleFaq />; break;
     case "poster-faq": content = <PosterFaq />; break;
     case "accordion-faq": content = <AccordionFaq />; break;
+    case "weakui-footer": content = <WeakUiFooter />; break;
     case "blue-hour-footer": content = <BlueHourFooter theme={theme} homeHref={landing} groups={[
       { title: "Collections", links: [{ label: "All objects", href: "/preview/blocks/image-gallery" }, { label: "For the home", href: `${landing}#spindle/work` }, { label: "Small editions", href: "/blocks/category/pricing" }, { label: "The journal", href: "/blocks/category/blog" }] },
       { title: "Our studio", links: [{ label: "Our story", href: `${landing}#spindle/about` }, { label: "Our work", href: `${landing}#spindle/work` }, { label: "The people", href: "/blocks/category/team" }, { label: "Join the studio", href: "/blocks/category/careers" }] },

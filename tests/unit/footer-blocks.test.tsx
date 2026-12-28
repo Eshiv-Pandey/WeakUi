@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 it("keeps the active reference footers first and the original simple footer last", () => {
   expect(blocks.filter(block => block.category === "Footer").map(block => block.slug)).toEqual([
-    "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer", "pavilion-footer", "site-footer",
+    "weakui-footer", "blue-hour-footer", "studio-footer", "colony-footer", "skyline-footer", "pavilion-footer", "site-footer",
   ]);
 });
 
