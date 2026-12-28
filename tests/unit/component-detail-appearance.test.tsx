@@ -19,8 +19,8 @@ vi.mock("../../src/components/library/component-demo", () => ({
 beforeEach(() => { library.appearance = "polished"; vi.spyOn(window, "scrollTo").mockImplementation(() => {}); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); library.choose.mockClear(); });
 
-it("offers every style for collection components and preserves edits while preview and exports follow the selection", () => {
-  const component = { ...findComponent("emberling")!, collection: "polished" as const };
+it("preserves edits in multi-style components while preview and exports follow the selection", () => {
+  const component = findComponent("emberling")!;
   const { rerender } = render(<ComponentDetail component={component} source="export function Emberling() {}" />);
   const picker = screen.getByRole("combobox", { name: "Component style" });
   expect(screen.getByText("Comes in 5 styles. Try another look.")).toBeVisible();
@@ -44,4 +44,14 @@ it("offers every style for collection components and preserves edits while previ
 
   fireEvent.click(screen.getByRole("button", { name: "Reset demo" }));
   expect(screen.getByRole("textbox", { name: "Demo edit" })).toHaveValue("Initial edit");
+});
+
+it("keeps single-collection previews and downloads in the supported style", () => {
+  library.appearance = "pixel";
+  const component = findComponent("retro-camera")!;
+  render(<ComponentDetail component={component} source="export function RetroCamera() {}" />);
+  expect(screen.queryByRole("combobox", { name: "Component style" })).toBeNull();
+  expect(screen.getByTestId("style-demo")).toHaveAttribute("data-appearance", "retro-os");
+  expect(screen.getByRole("button", { name: /Copy install command:/ }).getAttribute("aria-label")).toContain("style=retro-os");
+  for (const link of screen.getAllByRole("link", { name: "Download source" })) expect(link).toHaveAttribute("href", "/api/components/retro-camera?style=retro-os");
 });

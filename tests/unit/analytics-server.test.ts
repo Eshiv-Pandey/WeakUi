@@ -5,7 +5,7 @@ vi.mock("next/server", () => ({ after: background.after }));
 vi.mock("../../src/lib/components", () => ({ findComponent: (slug: string) => slug === "button" ? { slug } : undefined }));
 vi.mock("../../src/lib/source-bundle", () => ({ componentZip: background.zip }));
 vi.mock("../../src/lib/component-registry", () => ({ componentRegistryItem: background.registry }));
-vi.mock("../../src/lib/blocks", () => ({ findBlock: (slug: string) => slug === "sample-hero" ? { slug } : undefined }));
+vi.mock("../../src/lib/blocks", () => ({ findInstallableBlock: (slug: string) => slug === "sample-hero" ? { slug } : undefined }));
 vi.mock("../../src/lib/block-source", () => ({ blockZip: background.zip, blockRegistryItem: background.registry }));
 
 beforeEach(() => {
