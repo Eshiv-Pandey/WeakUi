@@ -13,6 +13,108 @@ async function open(page: Page, slug: string, appearance = "polished") {
   return page.getByTestId("live-demo");
 }
 
+test("the lens scrolls without buttons and releases the wheel at either end", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const demo = await open(page, "prism-lens-carousel");
+  const rail = demo.locator(".plc-rail");
+  await expect(demo.locator(".plc button")).toHaveCount(0);
+  await expect(demo.locator(".plc-glass")).toHaveAttribute("data-ready", "true");
+  await rail.hover();
+  const left = () => rail.evaluate(node => node.scrollLeft);
+  const initial = await left();
+  await page.mouse.wheel(0, 55);
+  await expect.poll(left).toBeGreaterThan(initial);
+  // Sample the opaque part of each photograph, excluding the drop shadows.
+  const profile = await demo.locator("canvas.plc-glass").evaluate((canvas: HTMLCanvasElement) => {
+    const { width, height } = canvas;
+    const pixels = canvas.getContext("2d")!.getImageData(0, 0, width, height).data;
+    return [.001, .1, .38, .9, .999].map(x => {
+      const column = Math.floor(x * width);
+      for (let y = 0; y < height / 2; y++) {
+        if (pixels[(y * width + column) * 4 + 3] > 248) return y / height;
+      }
+      return -1;
+    });
+  });
+  const [leftRim, leftInner, middle, rightInner, rightRim] = profile;
+  expect(Math.min(...profile)).toBeGreaterThan(0);
+  expect(Math.max(leftRim, rightRim)).toBeLessThan(middle - .045);
+  expect(leftInner).toBeGreaterThan(leftRim);
+  expect(rightInner).toBeGreaterThan(rightRim);
+  expect(Math.abs(leftRim - rightRim)).toBeLessThan(.015);
+  for (const [key, deltaY] of [["End", 40], ["Home", -40]] as const) {
+    await rail.press(key);
+    await expect.poll(() => rail.evaluate((node, key) =>
+      Math.abs(node.scrollLeft - (key === "Home" ? 0 : node.scrollWidth - node.clientWidth)), key)).toBeLessThan(1);
+    const released = await rail.evaluate((node, deltaY) =>
+      node.dispatchEvent(new WheelEvent("wheel", { deltaY, bubbles: true, cancelable: true })), deltaY);
+    expect(released).toBe(true);
+  }
+});
+
+test("launch details follow the selected tick and disappear when the pointer leaves", async ({ page }) => {
+  const demo = await open(page, "launch-timeline");
+  const rail = demo.getByRole("slider", { name: "Product launches" });
+  const card = demo.locator(".lt-detail");
+  const ticks = rail.locator("span");
+  await expect(ticks).toHaveCount(19);
+  await expect(card).toBeHidden();
+  const width = () => ticks.nth(9).evaluate(node => node.getBoundingClientRect().width);
+  const resting = await width();
+  const box = (await rail.boundingBox())!;
+  for (const index of [2, 10, 17]) {
+    const y = box.y + (index + .5) * box.height / 19;
+    await page.mouse.move(box.x + 6, y);
+    await expect(rail).toHaveAttribute("aria-valuenow", String(index + 1));
+    await expect(card).toBeVisible();
+    const bounds = (await card.boundingBox())!;
+    expect(Math.abs(bounds.y + bounds.height / 2 - y)).toBeLessThan(1);
+    if (index === 10) expect(await width()).toBeGreaterThan(resting);
+  }
+  await page.mouse.move(box.x + box.width + 20, box.y);
+  await expect(card).toBeHidden();
+  await rail.press("End");
+  await expect(rail).toHaveAttribute("aria-valuenow", "19");
+  await expect(card).toBeVisible();
+  await rail.press("Escape");
+  await expect(card).toBeHidden();
+  const start = page.getByRole("slider", { name: "Starting entry" });
+  await expect(start).toHaveValue("2");
+  await start.press("End");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Wrap-up");
+  await expect(page.getByRole("spinbutton", { name: "Starting entry value" })).toHaveValue("19");
+  await start.press("Home");
+  await expect(card).toContainText("New dashboard");
+  await start.blur();
+  await expect(card).toBeHidden();
+  await expect(rail).toHaveAttribute("aria-valuenow", "1");
+});
+
+test.describe("touch previews", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
+
+  test("both papers open on tap and the timeline keeps a tapped entry readable", async ({ page }) => {
+    const papers = (await open(page, "crumpled-paper-reveal")).locator(".cpr");
+    await expect(papers).toHaveCount(2);
+    for (const paper of [papers.first(), papers.last()]) {
+      const button = paper.getByRole("button");
+      await button.tap();
+      await expect(button).toHaveAttribute("aria-expanded", "true");
+      const sheet = paper.locator(".cpr-sheet");
+      await expect(sheet).toBeVisible();
+      expect(await sheet.evaluate(node => node.scrollHeight <= node.clientHeight + 1)).toBe(true);
+      await button.tap();
+      await expect(sheet).toBeHidden();
+    }
+    const timeline = await open(page, "launch-timeline");
+    const rail = timeline.getByRole("slider", { name: "Product launches" });
+    await rail.tap();
+    await expect(rail).toHaveAttribute("aria-valuenow", "10");
+    await expect(timeline.locator(".lt-detail")).toBeVisible();
+  });
+});
+
 async function expectMainInert(page: Page, inert: boolean) {
   await expect.poll(() => page.locator("#library-main").evaluate((main) => Boolean(main.closest("[inert]")))).toBe(inert);
   if (!inert) {

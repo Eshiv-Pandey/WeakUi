@@ -105,7 +105,7 @@
 }
 .sp-strip > div img { border-radius: 19px; }
 .sp-hero > p { position: absolute; bottom: 3.6%; left: var(--sp-pad); max-width: 13.8em; font-weight: 480; }
-.sp-site .sp-hero > a, .sp-site .sp-drag {
+.sp-site .sp-hero > a {
   position: absolute;
   display: inline-flex;
   z-index: 4;
@@ -115,7 +115,7 @@
   font-size: 14px;
   font-weight: 500;
 }
-.sp-site .sp-drag { left: 50%; translate: -50%; padding: 10px 16px; border: 1px solid #0001; background: #ffffffa8; border-radius: 40px; }
+.sp-strip:focus-visible { outline: 2px solid var(--sp-ink); outline-offset: -2px; border-radius: 20px; }
 .sp-hero > a { right: var(--sp-pad); color: #435d53; }
 .sp-hero > a span { background: transparent; border: 1px solid #173d323a; width: 38px; height: 38px; color: var(--sp-ink); }
 .sp-hero > a:hover span { translate: 0 3px; }
@@ -360,7 +360,6 @@
   .sp-site .sp-hero h1 { font-size: 23cqw; top: 45%; }
   .sp-hero > p { max-width: 82%; bottom: 22px; font-size: 17px; }
   .sp-site .sp-hero > a { display: none; }
-  .sp-site .sp-drag { bottom: 97px; font-size: 12px; padding: 6px 12px; }
   .sp-site .sp-pages .sp-intro { padding-inline: var(--sp-pad); }
   .sp-intro > div { flex-direction: column; align-items: start; padding-top: 18px; }
   .sp-heading { align-items: start; flex-direction: column; gap: 16px; }

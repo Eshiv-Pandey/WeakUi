@@ -28,10 +28,11 @@
 .cpr[data-open="true"] .cpr-hit { inset: 0; border-radius: 2px; }
 .cpr[data-open="true"] .cpr-sheet :is(a, button, input, select, textarea) { pointer-events: auto; }
 .cpr-letter, .cpr-note { min-height: 100%; padding: 8% 9%; line-height: 1.38; }
-.cpr-letter { font: 400 .8em/1.64 "Paper Script", cursive; color: #302e38bc; }
+.cpr-letter { font: 400 5.25cqi/1.64 "Paper Script", cursive; color: #302e38cf; }
 .cpr[data-appearance="pixel"] .cpr-note { font-family: var(--font-display); }
-.cpr[data-appearance="terminal"] .cpr-letter { font-family: var(--font-mono); }
+.cpr[data-appearance="terminal"] .cpr-letter { font-family: var(--font-mono); font-size: 4cqi; }
 .cpr-letter small, .cpr-letter span { display: block; text-align: right; }
+.cpr-letter small { font-size: .8em; }
 .cpr-letter p { margin: .85em 0; }
 .cpr-letter span { font-size: 1.22em; line-height: 1.35; padding-right: 14%; transform: rotate(-5deg); }
 .cpr-note { font-family: ui-monospace, monospace; font-size: .84em; }

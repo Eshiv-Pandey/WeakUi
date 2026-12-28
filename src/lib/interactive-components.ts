@@ -4,11 +4,11 @@ const shared: PropDoc = { name: "appearance / id / className", type: "Appearance
 export const INTERACTIVE_COMPONENTS: ComponentDefinition[] = [
   {
     slug: "prism-lens-carousel", name: "PrismLensCarousel", displayName: "Prism Lens Carousel",
-    category: "Galleries & photography", customizerPreview: true, keywords: ["images", "drag", "curved", "glass", "gallery", "slider"],
+    category: "Galleries & photography", customizerPreview: true, keywords: ["images", "scroll", "drag", "curved", "glass", "gallery", "slider"],
     file: "components/ui/prism-lens-carousel.tsx",
-    description: "Drag a row of photographs through a curved lens. The edges stretch while the centre stays in focus.",
+    description: "Scroll through a row of photographs behind a curved lens. The edges stretch while the centre stays in focus.",
     usage: "<PrismLensCarousel strength={0.86} />",
-    keyboard: "Use the left and right arrows on the gallery, or Home and End to reach either edge. Tab to the previous and next buttons. Reduced motion moves instantly.",
+    keyboard: "Scroll, swipe or drag through the photos. Focus the gallery to use the left and right arrow keys, Home or End. Reduced motion moves instantly.",
     props: [
       { name: "images", type: "readonly PrismLensImage[]", defaultValue: "Seven local photographs", description: "Source, alt text and optional [x, y] focal point from 0 to 1 for each image." },
       { name: "strength", type: "number", defaultValue: "0.86", description: "Bend at the edges of the gallery, from 0 to 1." },
@@ -52,10 +52,11 @@ export const INTERACTIVE_COMPONENTS: ComponentDefinition[] = [
     file: "components/ui/launch-timeline.tsx",
     description: "Scrub a stack of fine lines to read the story of each release beside its marker.",
     usage: "<LaunchTimeline defaultIndex={1} />",
-    keyboard: "Tab to the timeline. Move by one launch with the arrows, five with Page Up or Page Down, or jump to the first or last with Home or End.",
+    keyboard: "Hover or slide along the ticks to inspect a release. Tab to the timeline and press Escape to dismiss its card. Move by one launch with the arrows, five with Page Up or Page Down, or jump to the first or last with Home or End.",
     props: [
-      { name: "entries", type: "readonly LaunchEvent[]", defaultValue: "Sixteen milestones", description: "A title and description for each line, in order." },
+      { name: "entries", type: "readonly LaunchEvent[]", defaultValue: "Nineteen milestones", description: "A title and description for each line, in order." },
       { name: "defaultIndex", type: "number", defaultValue: "1", description: "Initial zero-based selection, clamped to the available entries." },
+      { name: "defaultOpen", type: "boolean", defaultValue: "false", description: "Show the starting entry until the visitor leaves the rail or presses Escape." },
       { name: "onIndexChange", type: "(index: number) => void", defaultValue: "Optional", description: "Called when a visitor selects a different entry." },
       { name: "label", type: "string", defaultValue: "Product launches", description: "Accessible name for the vertical slider." }, shared,
     ],

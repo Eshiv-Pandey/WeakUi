@@ -21,7 +21,7 @@ function Links({ view }: { view?: string }) {
 function Action({ to = "contact", children = "Start a project" }: { to?: string; children?: ReactNode }) {
   return <a className="sp-action" href={home + to}>{children}<span><ArrowUpRight size={16} /></span></a>;
 }
-function Navigation({ view, motion }: { view: string; motion: ReactNode }) {
+function Navigation({ view }: { view: string }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
@@ -31,7 +31,7 @@ function Navigation({ view, motion }: { view: string; motion: ReactNode }) {
     if (event.key === "Escape" && open) { setOpen(false); trigger.current?.focus(); }
   }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     <a className="sp-logo" href={home} aria-label="Spindle home">spindle<sup>®</sup></a>
-    <div>{motion}<Action />
+    <div><Action />
       <button ref={trigger} type="button" className="sp-menu" aria-controls={id} aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
       </button>
@@ -225,10 +225,10 @@ function Contact({ email, onContact }: Required<Pick<SiteProps, "email">> & Pick
 }
 
 export function SpindleStudio({ email = "hello@spindle.example", className = "", appearance = "polished", id, onContact }: SpindleStudioProps) {
-  const { root, view, motion, paused } = useSite("spindle");
+  const { root, view, paused } = useSite("spindle");
   const index = work.findIndex(project => view === "work/" + project.id);
   return <div className={`wu-site sp-site ${className}`} id={id} ref={root} tabIndex={-1} data-paused={paused} data-appearance={appearance}>
-    <Navigation view={view} motion={motion} />
+    <Navigation view={view} />
     <div className="sp-pages" key={view === "intro" ? "" : view}>
       {index >= 0 ? <CaseStudy index={index} /> :
         view === "work" ? <Archive /> :

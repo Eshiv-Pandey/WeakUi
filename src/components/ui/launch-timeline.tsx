@@ -8,36 +8,42 @@ export type LaunchEvent = { title: string; description: string };
 export type LaunchTimelineProps = AppearanceProps & {
   entries?: readonly LaunchEvent[];
   defaultIndex?: number;
+  defaultOpen?: boolean;
   onIndexChange?: (index: number) => void;
   label?: string;
   id?: string;
 };
 
-const launches: readonly LaunchEvent[] = [
+export const sampleLaunches: readonly LaunchEvent[] = [
   { title: "Preview · New dashboard", description: "The first group of teams gets access to the new workspace." },
   { title: "Launch 1 · Billing redesign", description: "Invoices move into the dashboard. The old portal retires." },
-  { title: "Launch 2 · Team invites", description: "Invite an entire team with a single, expiring link." },
-  { title: "Launch 3 · Quick search", description: "Jump to a project, a file or a teammate from anywhere." },
-  { title: "Launch 4 · Drafts", description: "Pick up an unfinished note on any of your devices." },
-  { title: "Launch 5 · Activity log", description: "See who moved, archived or renamed a project and when." },
-  { title: "Launch 6 · Pinned views", description: "Keep the boards you use every day at the top of your sidebar." },
-  { title: "Launch 7 · Offline mode", description: "Read saved documents on the train, even between stations." },
-  { title: "Launch 8 · Comments", description: "Start a discussion by selecting a passage in a document." },
-  { title: "Launch 9 · Mentions", description: "Bring a teammate into the thread with an @ mention." },
-  { title: "Launch 10 · Reminders", description: "Choose a time for a conversation to return to your inbox." },
-  { title: "Launch 11 · Weekly digest", description: "One email covers the week’s decisions and open questions." },
-  { title: "Launch 12 · Guest roles", description: "Give clients read access to just the work you share." },
-  { title: "Launch 13 · Version history", description: "Compare edits and restore a previous version in one click." },
-  { title: "Launch 14 · Project export", description: "Download a whole project with its files and comments." },
-  { title: "Launch 15 · Shared templates", description: "Turn your team’s best project into a reusable starting point." },
+  { title: "Launch 2 · Team spaces", description: "Shared folders with roles. Beta with twelve customers." },
+  { title: "Launch 3 · Offline mode", description: "Read and edit saved documents without a connection." },
+  { title: "Release order", description: "Can we move offline access ahead of team spaces?" },
+  { title: "Customer feedback", description: "Field teams need a way to save work on the train." },
+  { title: "Then offline goes first", description: "Moved to week 6. Team spaces follow in week 9." },
+  { title: "Sync changes", description: "Show pending edits until the connection returns." },
+  { title: "Rollout plan", description: "Open the preview to one workspace at a time." },
+  { title: "Migration", description: "Move invoices in the background." },
+  { title: "Pilot results", description: "All twelve teams can see their invoices." },
+  { title: "Risks", description: "Large workspaces take longer to backfill. We’ll batch them." },
+  { title: "Support", description: "Put a link to the migration guide in the dashboard." },
+  { title: "Launch email", description: "Send after the last batch finishes." },
+  { title: "Final checks", description: "Test the export link on a read-only account." },
+  { title: "Ready to ship", description: "The last invoice has moved." },
+  { title: "Anything blocking?", description: "Legal sign-off on the new terms." },
+  { title: "Legal signed off", description: "The terms are approved with two small wording changes." },
+  { title: "Wrap-up", description: "Dates locked. Next check-in on Monday." },
 ];
 
-const lengths = [52, 36, 36, 31, 35, 19, 15, 13, 22, 12, 12, 12, 22, 12, 12, 18];
+// Keep the major ticks legible as the local swell travels along the rail.
+const swell = [24, 22, 18, 12, 5];
 
 export function LaunchTimeline({
-  entries = launches, defaultIndex = 1, label = "Product launches", onIndexChange, id, className = "", appearance = "polished",
+  entries = sampleLaunches, defaultIndex = 1, defaultOpen = false, label = "Product launches", onIndexChange, id, className = "", appearance = "polished",
 }: LaunchTimelineProps) {
   const [index, setIndex] = useState(Number.isFinite(defaultIndex) ? Math.round(defaultIndex) : 0);
+  const [active, setActive] = useState(defaultOpen);
   const last = entries.length - 1;
   const clamp = (value: number) => Math.min(last, Math.max(0, value));
   const current = clamp(index);
@@ -52,6 +58,7 @@ export function LaunchTimeline({
   }
   function scrub(event: PointerEvent<HTMLDivElement>) {
     const rect = event.currentTarget.getBoundingClientRect();
+    setActive(true);
     if (rect.height) select(Math.floor((event.clientY - rect.top) / rect.height * entries.length));
   }
   function navigate(event: KeyboardEvent<HTMLDivElement>) {
@@ -62,28 +69,39 @@ export function LaunchTimeline({
       case "PageUp": select(current - 5); break;
       case "Home": select(0); break;
       case "End": select(last); break;
+      case "Escape": setActive(false); return;
       default: return;
     }
+    setActive(true);
     event.preventDefault();
   }
 
   return <div id={id} className={`launch-timeline ${className}`} data-appearance={appearance}
-    style={{ "--lt-last": last, "--lt-active": current } as CSSProperties}>
+    data-active={active} style={{ "--lt-offset": current - last / 2 } as CSSProperties}>
     <div role="slider" className="lt-rail" tabIndex={0} aria-orientation="vertical" aria-label={label}
       aria-valuemin={1} aria-valuemax={entries.length} aria-valuenow={current + 1}
       aria-valuetext={`${entry.title}. ${entry.description}`} onKeyDown={navigate}
+      onFocus={event => { if (event.currentTarget.matches(":focus-visible")) setActive(true); }}
+      onBlur={() => setActive(false)}
+      onPointerEnter={event => { if (event.pointerType !== "touch") scrub(event); }}
       onPointerDown={event => {
         if (!event.isPrimary || event.button !== 0) return;
+        event.currentTarget.focus({ preventScroll: true });
         event.currentTarget.setPointerCapture(event.pointerId);
         scrub(event);
       }}
       onPointerMove={event => {
-        if (event.pointerType === "mouse" || event.currentTarget.hasPointerCapture(event.pointerId)) scrub(event);
-      }}>
+        if (event.isPrimary && (event.pointerType !== "touch" || event.currentTarget.hasPointerCapture(event.pointerId))) scrub(event);
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType !== "touch" && !event.currentTarget.hasPointerCapture(event.pointerId)) setActive(false);
+      }}
+      onPointerCancel={() => setActive(false)}>
       {entries.map((_, i) => {
         const distance = Math.abs(i - current);
-        return <span key={i} aria-hidden="true" data-active={distance === 0 || undefined}
-          style={{ width: lengths[i % lengths.length], opacity: distance === 0 ? 1 : .25 + .46 / (distance + .36) }} />;
+        const base = i === 0 ? 30 : i === last ? 17 : i % 4 === 0 ? 22 : 12;
+        return <span key={i} aria-hidden="true" data-current={distance === 0 || undefined}
+          style={{ "--lt-base": base, "--lt-grow": swell[distance] ?? 0 } as CSSProperties} />;
       })}
     </div>
     <div className="lt-detail" aria-hidden="true">

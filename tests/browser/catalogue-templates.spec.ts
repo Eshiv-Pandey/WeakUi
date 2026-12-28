@@ -77,7 +77,8 @@ test("Spindle ribbon, testimonial controls, case studies and repeated home links
   const matrix = () => frame.evaluate(node => node.style.transform);
   await expect.poll(matrix).toContain("matrix3d");
   const first = await matrix();
-  await page.locator(".sp-drag").press("ArrowRight");
+  await expect(page.locator(".sp-drag, .wu-motion")).toHaveCount(0);
+  await page.getByRole("group", { name: "Studio photo ribbon" }).press("ArrowRight");
   await expect.poll(matrix).not.toEqual(first);
   const second = await matrix();
   await page.locator(".sp-strip").hover();

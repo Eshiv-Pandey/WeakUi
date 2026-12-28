@@ -91,7 +91,7 @@ function FAQ() {
     <Questions rows={faqs} />
   </section>;
 }
-function PortfolioHome({ view, motion, paused }: { view: string; motion: ReactNode; paused: boolean }) {
+function PortfolioHome({ view, paused }: { view: string; paused: boolean }) {
   return <>
     <Masthead />
     <section className="mp-work" tabIndex={-1} data-destination={view === "selected" || undefined}>
@@ -102,7 +102,7 @@ function PortfolioHome({ view, motion, paused }: { view: string; motion: ReactNo
       <ProjectGrid />
     </section>
     <Services jump={view === "services"} />
-    <MarenTestimonialsView motion={motion} paused={paused} />
+    <MarenTestimonialsView paused={paused} />
     <section className="mp-notes">
       <SectionTitle label="Notebook" title="Field notes" sub="for founders.">
         <p>Short reads about getting a design project off the ground and keeping it moving.</p>
@@ -217,7 +217,7 @@ function Policy({ privacy, email }: { privacy: boolean; email: string }) {
 }
 
 export function MarenPortfolio({ email = "hello@maren.example", className = "", appearance = "polished", id, onContact }: MarenPortfolioProps) {
-  const { root, view, motion, paused } = useSite("maren");
+  const { root, view, paused } = useSite("maren");
   const [section, slug] = view.split("/");
   const project = projects.findIndex(item => item.slug === slug);
   const note = notes.findIndex(item => item.slug === slug);
@@ -232,7 +232,7 @@ export function MarenPortfolio({ email = "hello@maren.example", className = "", 
         section === "about" ? <About /> :
         section === "contact" ? <Contact email={email} onContact={onContact} selected={packages[Number(slug)]?.[0]} /> :
         section === "privacy" || section === "terms" ? <Policy email={email} privacy={section === "privacy"} /> :
-        <PortfolioHome view={view} motion={motion} paused={paused} />}
+        <PortfolioHome view={view} paused={paused} />}
     </div>
     <Footer email={email} />
   </div>;

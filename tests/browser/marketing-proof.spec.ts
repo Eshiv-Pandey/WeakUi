@@ -65,14 +65,19 @@ test("Maren cards share the portfolio design, pause for reading and support manu
   await expect(region).toHaveAttribute("data-moving", "true");
   await expect.poll(() => region.evaluate(node => node.scrollLeft)).toEqual(0);
   const quotes = await region.getByRole("blockquote").allTextContents();
-  await page.emulateMedia({ reducedMotion: "reduce" });
   for (const path of ["/preview/blocks/maren-portfolio", "/blocks/category/testimonials#block-maren-testimonials"]) {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await root.scrollIntoViewIfNeeded();
     await expect(region).toHaveAttribute("data-moving", "false");
     await expect(region.locator("blockquote")).toHaveCount(6);
     expect(await region.getByRole("blockquote").allTextContents()).toEqual(quotes);
-    await root.getByRole("button", { name: "Play animations" }).click();
+    if (path.includes("maren-portfolio")) {
+      await expect(page.locator(".wu-motion")).toHaveCount(0);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+    } else {
+      await root.getByRole("button", { name: "Play animations" }).click();
+    }
     await expect.poll(() => rows.first().evaluate(item => getComputedStyle(item).animationName)).toEqual("mp-slide");
   }
 });

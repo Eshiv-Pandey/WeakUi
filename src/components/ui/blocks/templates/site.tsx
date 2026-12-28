@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { useBlockPlayback } from "../use-block-playback";
+import { useReducedMotion } from "../use-block-playback";
 import "../../../../styles/template-site.css";
 
 export type ProjectInquiry = {
@@ -45,7 +45,7 @@ export function useSite(prefix: string) {
   const view = hash.startsWith(base) ? hash.slice(base.length) : "";
   const root = useRef<HTMLDivElement>(null);
   const last = useRef("");
-  const { motion, paused } = useBlockPlayback();
+  const paused = useReducedMotion();
 
   useEffect(() => {
     const node = root.current;
@@ -70,7 +70,7 @@ export function useSite(prefix: string) {
     return () => node.removeEventListener("click", follow);
   }, [base]);
 
-  return { view, root, motion, paused, base };
+  return { view, root, paused, base };
 }
 
 export function SiteImage({ src, alt = "", eager = false }: { src: string; alt?: string; eager?: boolean }) {

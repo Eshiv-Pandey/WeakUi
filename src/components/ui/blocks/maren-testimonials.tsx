@@ -31,13 +31,13 @@ function ReviewCard({ story }: { story: MarenTestimonial }) {
   </blockquote>;
 }
 
-/** The portfolio supplies its page-wide playback control in this same slot. */
+/** The standalone block includes playback controls. The template follows system motion settings. */
 export function MarenTestimonialsView({
   id, className = "", appearance = "polished", label = "Client notes",
   title = "What it’s like\non the other side.",
   description = "From the people who launched their first collection, opened a studio or made a small shop easier to use.",
   testimonials = marenReviews, duration = 56, animate = true, motion, paused,
-}: MarenTestimonialsProps & { motion: ReactNode; paused: boolean }) {
+}: MarenTestimonialsProps & { motion?: ReactNode; paused: boolean }) {
   const [firstLine, ...rest] = title.split("\n");
   const viewport = useRef<HTMLDivElement>(null);
   const count = testimonials.length;

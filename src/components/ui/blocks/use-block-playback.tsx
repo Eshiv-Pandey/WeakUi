@@ -10,10 +10,14 @@ function subscribeMotion(notify: () => void) {
   return () => motion.removeEventListener("change", notify);
 }
 
+export function useReducedMotion() {
+  return useSyncExternalStore(subscribeMotion, prefersQuiet, () => true);
+}
+
 /** Start still for reduced motion, then respect an explicit play or pause choice. */
 export function useBlockPlayback() {
   const [choice, setChoice] = useState<{ reduced: boolean; paused: boolean }>();
-  const reduced = useSyncExternalStore(subscribeMotion, prefersQuiet, () => true);
+  const reduced = useReducedMotion();
   const paused = choice?.reduced === reduced ? choice.paused : reduced;
 
   const motion = <button type="button" className="wu-motion" aria-label={paused ? "Play animations" : "Pause animations"}

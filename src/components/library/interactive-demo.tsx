@@ -5,7 +5,7 @@ import type { Appearance } from "../ui/appearance";
 import { CustomizerRange, CustomizerSelect, CustomizerToggle } from "../ui/artwork-customizer";
 import { WorkbenchInspector } from "../ui/workbench-inspector";
 import { CrumpledPaperReveal } from "../ui/crumpled-paper-reveal";
-import { LaunchTimeline } from "../ui/launch-timeline";
+import { LaunchTimeline, sampleLaunches } from "../ui/launch-timeline";
 import { PrismLensCarousel } from "../ui/prism-lens-carousel";
 import { PrismServiceCard, sampleServices } from "../ui/prism-service-card";
 import "../../styles/interactive-demo.css";
@@ -15,7 +15,6 @@ const services = sampleServices.map((item, i) => ({ ...item, href: "/preview/blo
 const paper = [
   { value: "letter", label: "Letter to Robin" },
   { value: "print", label: "Mountain print" },
-  { value: "note", label: "Field notes" },
 ] as const;
 
 export default function InteractiveDemo({ slug, appearance, thumbnail }: {
@@ -26,7 +25,8 @@ export default function InteractiveDemo({ slug, appearance, thumbnail }: {
   const [numbers, setNumbers] = useState(true);
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState("all");
-  const [launch, setLaunch] = useState(1);
+  const [launch, setLaunch] = useState(2);
+  const [editingLaunch, setEditingLaunch] = useState(false);
   let example: ReactNode, controls: ReactNode;
   if (slug === "prism-lens-carousel") {
     example = <PrismLensCarousel appearance={appearance} strength={strength} />;
@@ -43,12 +43,17 @@ export default function InteractiveDemo({ slug, appearance, thumbnail }: {
         <CrumpledPaperReveal key={value + open} appearance={appearance} label={label} variant={value} defaultOpen={open} />)}
     </div>;
     controls = <>
-      <CustomizerSelect label="Paper" value={sheet} onChange={setSheet} options={[{ value: "all", label: "All three" }, ...paper]} />
+      <CustomizerSelect label="Paper" value={sheet} onChange={setSheet} options={[{ value: "all", label: "Both papers" }, ...paper]} />
       <CustomizerToggle label="Start unfolded" checked={open} onChange={setOpen} />
     </>;
   } else {
-    example = <LaunchTimeline appearance={appearance} key={launch} defaultIndex={launch} />;
-    controls = <CustomizerRange label="Starting entry" min={0} max={15} step={1} value={launch} onChange={setLaunch} formatValue={value => String(value + 1)} />;
+    example = <LaunchTimeline appearance={appearance} key={launch + "-" + editingLaunch}
+      defaultIndex={thumbnail ? 7 : launch - 1} defaultOpen={thumbnail || editingLaunch} />;
+    controls = <div onFocus={() => setEditingLaunch(true)} onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setEditingLaunch(false);
+    }}>
+      <CustomizerRange label="Starting entry" min={1} max={sampleLaunches.length} step={1} value={launch} onChange={setLaunch} />
+    </div>;
   }
   return <>
     <div className={`interactive-demo interactive-${slug}`} data-thumbnail={thumbnail || undefined} data-main-preview="">

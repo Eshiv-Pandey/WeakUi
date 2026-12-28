@@ -21,7 +21,7 @@ function template(slug: string, name: string, title: string, description: string
   const entry = block(slug, name, title, "Templates", "Templates", `templates/${slug}`, description, [
     p("onContact", "(inquiry: ProjectInquiry) => void | Promise<void>", "Submit the brief using your own service."),
     p("email", "string", "Destination for direct mail and the fallback draft.", slug === "spindle-studio" ? "hello@spindle.example" : "hello@maren.example"),
-  ], `<${name} onContact={async (inquiry) => console.info(inquiry)} />`, native + " Escape closes mobile navigation. Use the motion button to pause continuous animation.", "page");
+  ], `<${name} onContact={async (inquiry) => console.info(inquiry)} />`, native + " Escape closes mobile navigation." + (slug === "spindle-studio" ? " Focus the photo ribbon and use the left and right arrow keys to move it." : ""), "page");
   return { ...entry, notes: [
     "This Polished template uses its own art direction in both themes. Mount the page at full width. Its internal views use hash links and support browser history.",
     "The people, projects, metrics and testimonials are fictional. Replace the content, contact address, photography and policy text before publishing.",

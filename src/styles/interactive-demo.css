@@ -14,24 +14,27 @@
 .interactive-prism-lens-carousel:not([data-thumbnail]) { padding-block: 42px; }
 .interactive-prism-lens-carousel { padding-inline: 0; background: #eeeef2; }
 .interactive-crumpled-paper-reveal { background: #e9e4da; }
-.interactive-launch-timeline { background: #101010; }
-.interactive-papers { width: min(100%, 1068px); display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(16px, 2.6cqi, 36px); }
-.interactive-papers .cpr:not(:only-child) { width: 29%; }
+.interactive-launch-timeline { background: #101010; padding-block: 42px; }
+.interactive-papers { width: min(100%, 708px); display: flex; justify-content: center; align-items: center; gap: clamp(16px, 7cqi, 90px); }
+.interactive-papers .cpr:not(:only-child) { width: min(40%, 274px); }
 @container interactive (max-width: 670px) {
   .interactive-papers .cpr:not(:only-child) { width: 44%; }
   .interactive-papers { gap: 5cqi; }
 }
-.interactive-demo[data-thumbnail] .interactive-papers { gap: 0; }
-.interactive-demo[data-thumbnail] .cpr:not(:only-child) { width: 32%; }
+@container interactive (max-width: 250px) {
+  .interactive-demo:not([data-thumbnail]) .interactive-papers { flex-direction: column; gap: 20px; }
+  .interactive-demo:not([data-thumbnail]) .interactive-papers .cpr:not(:only-child) { width: 78%; }
+}
+.interactive-demo[data-thumbnail] .interactive-papers { gap: 6cqi; }
+.interactive-demo[data-thumbnail] .cpr:not(:only-child) { width: 39%; }
 .interactive-demo[data-thumbnail] .plc, .interactive-demo[data-thumbnail] .plc-stage,
 .interactive-demo[data-thumbnail] .plc-rail { height: 100%; }
 .interactive-demo[data-thumbnail] .plc-rail ul {
   --plc-card-width: 27cqi;
   min-height: 100%;
-  padding: 0 2cqi;
+  padding: 0 13cqi;
   gap: 4cqi;
 }
-.interactive-demo[data-thumbnail] .plc-controls { display: none; }
 .interactive-demo[data-thumbnail] .psc { width: 82%; }
 .interactive-demo[data-thumbnail] .psc ul { grid-template-columns: 1fr 1fr; gap: 3cqi; }
 .interactive-demo[data-thumbnail] .psc li a { aspect-ratio: .85; border-radius: 7px; padding: 7cqi; }
@@ -41,6 +44,6 @@
 .interactive-demo[data-thumbnail] .psc-copy p { font-size: 5cqi; margin-top: 3cqi; }
 .interactive-demo[data-thumbnail] .psc-copy span { font-size: 5cqi; gap: 2px; padding: 3px 5px; margin-top: 4px; }
 .interactive-demo[data-thumbnail] .psc svg { width: 6cqi; height: 6cqi; }
-.interactive-demo[data-thumbnail] .launch-timeline { --lt-step: 2.5cqi; padding: 3cqi; width: 89%; font-size: clamp(9px, 3.2cqi, 15px); }
+.interactive-demo[data-thumbnail] .launch-timeline { --lt-step: 2.5cqi; --lt-unit: .24cqi; padding: 3cqi; width: 84%; grid-template-columns: 0 18% 1fr; font-size: clamp(9px, 3.2cqi, 15px); }
 .interactive-demo[data-thumbnail] .lt-detail { padding: 2.4cqi 3.2cqi; border-radius: 3cqi; }
 .interactive-demo[data-thumbnail] .lt-rail span { height: 1.5px; }

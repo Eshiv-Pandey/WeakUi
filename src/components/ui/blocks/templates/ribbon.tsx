@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Hand } from "lucide-react";
 import { SiteImage } from "./site";
 
 const frames = [
@@ -141,17 +140,14 @@ export function Ribbon({ paused }: { paused: boolean }) {
       node.removeEventListener("lostpointercapture", end);
     };
   }, [paused, step]);
-  return <>
-    <div className="sp-strip" ref={strip} aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => <div key={i}><SiteImage src={frames[i % frames.length]} eager /></div>)}
-    </div>
-    <button type="button" className="sp-drag" aria-label="Advance ribbon, or use the arrow keys"
-      onClick={() => setStep(n => n + 1)}
-      onKeyDown={event => {
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-          event.preventDefault();
-          setStep(n => n + (event.key === "ArrowRight" ? 1 : -1));
-        }
-      }}><Hand size={15} aria-hidden="true" /> Drag the film</button>
-  </>;
+  return <div className="sp-strip" ref={strip} role="group" tabIndex={0}
+    aria-label="Studio photo ribbon" aria-keyshortcuts="ArrowLeft ArrowRight"
+    onKeyDown={event => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        setStep(n => n + (event.key === "ArrowLeft" ? -1 : 1));
+      }
+    }}>
+    {Array.from({ length: count }, (_, i) => <div key={i} aria-hidden="true"><SiteImage src={frames[i % frames.length]} eager /></div>)}
+  </div>;
 }

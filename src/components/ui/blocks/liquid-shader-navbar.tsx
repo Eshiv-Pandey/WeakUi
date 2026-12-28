@@ -136,7 +136,7 @@ export function LiquidShaderNavbar({
       if (!menu.current?.querySelector(".lsn-panel :focus-visible")) setHighlight(null);
     }}>
       <button ref={trigger} className="lsn-trigger" type="button" aria-expanded={open} aria-controls={panelId}
-        onClick={() => { setOpen(!open); setHighlight(null); }}><span aria-hidden="true" />{label}</button>
+        onClick={() => { setOpen(!open); setHighlight(null); }}><span className="lsn-handle">{label}</span></button>
       <div className="lsn-panel" id={panelId} inert={!open} aria-hidden={!open}>
         <span className="lsn-mobile-caption">Navigate</span>
         <nav aria-label={label}><ul>
